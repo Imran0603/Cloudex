@@ -22,9 +22,17 @@ Before modifying any feature in this repository, read [`docs/CLOUDEX_ECOSYSTEM_W
 - **Settings, AI Core & Task:** Centralized multi-provider AI Core, CloudeX Task, Account/Telegram session settings.
 - **CI/CD & OTA Releases:** Bump `pubspec.yaml`, `lib/services/ota_update_service.dart`, and `tool/publish_ota.dart`; GitHub Actions workflow `.github/workflows/build_and_publish_android_ota.yml` builds `com.bytex.cloudex` APK and publishes OTA via `${{ secrets.HF_TOKEN }}`.
 
-### Mandatory Post-Edit Repo Update & Cloud VM OTA Rule (For All Cloud AI Agents)
+### Mandatory Post-Edit Repo Update & Zero-Touch GitHub Actions CI/CD Rule (For All Cloud AI Agents)
+All 3 production secrets are already configured in **GitHub Repository Secrets** (`Imran0603/Cloudex -> Settings -> Secrets -> Actions`):
+- **`HF_TOKEN`**: Hugging Face write token for OTA dataset `6002-30-90/8472916304` (used automatically by `.github/workflows/build_and_publish_android_ota.yml` via `dart run tool/publish_ota.dart`).
+- **`ANDROID_DEBUG_KEYSTORE_B64`**: Base64 of the shared Android signing keystore (restored automatically to `~/.android/debug.keystore` by GitHub Actions so every APK keeps the exact same signature as existing `com.bytex.cloudex` installs).
+- **`CF_TOKEN`**: Cloudflare API token (used automatically by `.github/workflows/deploy_cloudflare_worker.yml` as `CLOUDFLARE_API_TOKEN` to deploy `cloudflare-worker/` to `https://cloudex.bytex.work`).
+
+**Important:** Cloud AI VMs do NOT hold these secrets directly — **GitHub Actions executes all signed APK builds, OTA publishes, and Cloudflare Worker deploys automatically when you push to `main`!**
+
 After making any code change, feature addition, or bug fix in `Imran0603/Cloudex`:
 1. **Always update `docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md`** (and this `AGENTS.md` summary if top-level architecture changes) to reflect all newly added, modified, or removed files and workflows so the repository documentation never goes stale.
-2. **APK Signing Keystore Consistency (`~/.android/debug.keystore`):** When building on a Cloud VM, restore the shared `debug.keystore` from `ANDROID_DEBUG_KEYSTORE_B64` into `~/.android/debug.keystore` BEFORE `flutter build apk --release` so OTA updates install cleanly over existing `com.bytex.cloudex` installs without Android signature conflicts.
-3. **Cloud VM Build & OTA Publish:** Bump the 3 version files (`pubspec.yaml`, `lib/services/ota_update_service.dart`, `tool/publish_ota.dart`), run `dart analyze` + `flutter test`, build `flutter build apk --release`, run `dart run tool/publish_ota.dart` (uses `HF_TOKEN` from VM env), and verify `https://cloudex.bytex.work/api/ota/version`.
-4. **Always commit and push the updated files back to `Imran0603/Cloudex` (`main`)** cleanly (including updated `version.json`, `versions_history.json`, and docs) so the repository always holds the newest working state. Never commit secrets (`hf_token.txt`, `.env`, `*.keystore`, `*.jks`) or large binaries (`*.apk`, `*.cdxpatch`).
+2. **Verify locally in the VM:** Run `dart analyze --no-fatal-warnings` on touched files and relevant `flutter test` suites.
+3. **For Flutter/Android app releases:** Bump all 3 version files (`pubspec.yaml`, `lib/services/ota_update_service.dart`, `tool/publish_ota.dart`). Pushing the bumped `pubspec.yaml` to `main` **automatically triggers** `.github/workflows/build_and_publish_android_ota.yml` (which restores `ANDROID_DEBUG_KEYSTORE_B64`, builds `com.bytex.cloudex` APK, publishes OTA + Smart Delta + FCM Push via `HF_TOKEN`, and commits updated `version.json` & `versions_history.json` back to `main`).
+4. **For Cloudflare Worker changes (`cloudflare-worker/**`):** Pushing to `main` **automatically triggers** `.github/workflows/deploy_cloudflare_worker.yml` using `CF_TOKEN`.
+5. **Always commit and push the updated files back to `Imran0603/Cloudex` (`main`)** cleanly. Never commit secrets (`hf_token.txt`, `.env`, `*.keystore`, `*.jks`) or large binaries (`*.apk`, `*.cdxpatch`).
