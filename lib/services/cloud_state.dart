@@ -77,6 +77,7 @@ class CloudState extends ChangeNotifier {
   final BytexIntelligenceService intelligenceService =
       BytexIntelligenceService();
   String _hfToken = '';
+  bool _pcVaultSyncedThisSession = false;
   static String _pcRepoIdStore = '';
 
   String _repoId = '';
@@ -751,6 +752,7 @@ class CloudState extends ChangeNotifier {
         }
         if (changed) {
           notifyListeners();
+          _pcVaultSyncedThisSession = true;
           unawaited(BackendGatewayService.instance.syncPcVaultKey(
             hfToken: _hfToken,
             phoneRepoId: _repoId,
@@ -762,6 +764,20 @@ class CloudState extends ChangeNotifier {
                 .firestoreUpsertUserProfile(AccountService.instance.account));
           }
         }
+      }
+
+      // Backfill encrypted .pc_vault once per session for users who already saved
+      // their HF API key locally so reinstalls restore it automatically on login.
+      if (!_pcVaultSyncedThisSession &&
+          _hfToken.trim().isNotEmpty &&
+          AccountService.instance.account.isSignedIn) {
+        _pcVaultSyncedThisSession = true;
+        unawaited(BackendGatewayService.instance.syncPcVaultKey(
+          hfToken: _hfToken,
+          phoneRepoId: _repoId,
+          pcRepoId: _pcRepoIdStore,
+          vaultRepoId: _vaultRepoId,
+        ));
       }
     } catch (e) {
       debugPrint('Auto 3-dataset recovery skipped: $e');
@@ -1562,12 +1578,13 @@ class CloudState extends ChangeNotifier {
       _repoId = cleanRepo;
       _isConnected = true;
 
-      unawaited(BackendGatewayService.instance.syncPcVaultKey(
+      final vaultOk = await BackendGatewayService.instance.syncPcVaultKey(
         hfToken: cleanToken,
         phoneRepoId: _repoId,
         pcRepoId: _pcRepoIdStore,
         vaultRepoId: _vaultRepoId,
-      ));
+      );
+      if (vaultOk) _pcVaultSyncedThisSession = true;
       if (AccountService.instance.account.isSignedIn) {
         unawaited(BackendGatewayService.instance
             .firestoreUpsertUserProfile(AccountService.instance.account));
@@ -1618,12 +1635,13 @@ class CloudState extends ChangeNotifier {
       if (vaultId.isNotEmpty) _vaultRepoId = vaultId;
       _isConnected = true;
 
-      unawaited(BackendGatewayService.instance.syncPcVaultKey(
+      final vaultOk = await BackendGatewayService.instance.syncPcVaultKey(
         hfToken: token,
         phoneRepoId: _repoId,
         pcRepoId: _pcRepoIdStore,
         vaultRepoId: _vaultRepoId,
-      ));
+      );
+      if (vaultOk) _pcVaultSyncedThisSession = true;
       if (AccountService.instance.account.isSignedIn) {
         unawaited(BackendGatewayService.instance
             .firestoreUpsertUserProfile(AccountService.instance.account));
@@ -1791,9 +1809,19 @@ class CloudState extends ChangeNotifier {
     if (_hfToken.isEmpty) {
       await _secureStorage.delete(key: 'hf_token');
       _isConnected = false;
+      _pcVaultSyncedThisSession = false;
     } else {
       await _secureStorage.write(key: 'hf_token', value: _hfToken);
       _isConnected = true;
+      if (AccountService.instance.account.isSignedIn) {
+        final vaultOk = await BackendGatewayService.instance.syncPcVaultKey(
+          hfToken: _hfToken,
+          phoneRepoId: _repoId,
+          pcRepoId: _pcRepoIdStore,
+          vaultRepoId: _vaultRepoId,
+        );
+        if (vaultOk) _pcVaultSyncedThisSession = true;
+      }
     }
     notifyListeners();
   }

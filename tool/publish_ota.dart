@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Official Android Package ID Migration (com.bytex.cloudex): Migrated full Android & Flutter channels cleanly to com.bytex.cloudex (Firebase cloudex-bytex native match)\n'
-    '• Includes 100% Hugging Face Self-Contained Virtual Catalog, Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU), and CloudeX Chat Notification Suppression & Unread Stacking';
+    '• Bound Account HF API Key Auto-Restore Fix: Fixes encrypted .pc_vault key derivation on Cloudflare Worker (HF_BYTEX_TOKEN fallback) so your Hugging Face API key is reliably bound once to your CloudeX account and automatically restored on app reinstall or new-device login\n'
+    '• Full Multi-Alias Recovery (UID, CloudeX ID, Email, Google Email & Phone): Sends all bound account aliases during /pc/fetch-key lookup and enables full HF key + 3-dataset restoration on Phone + Password sign-in\n'
+    '• Proactive Vault Backfill: Automatically backs up already-configured local HF API keys to your bound encrypted vault once per session so existing users never have to re-enter their key after reinstalling';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

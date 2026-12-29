@@ -41,8 +41,8 @@ function jsonResponse(body, status = 200) {
 }
 
 async function getPcVaultEncryptionKey(env) {
-  const secret = String(env.CRP_ENCRYPTION_KEY || '').trim();
-  if (secret.length < 32) {
+  const secret = String(env.CRP_ENCRYPTION_KEY || env.HF_BYTEX_TOKEN || '').trim();
+  if (secret.length < 16) {
     throw new Error('PC vault encryption key is not configured.');
   }
   const material = new TextEncoder().encode(`cloudex-pc-vault-v1:${secret}`);
@@ -1076,6 +1076,7 @@ export default {
         cloudexAlias,
         pcEmailAliasKey(verifiedEmail),
         pcEmailAliasKey(body.email || ''),
+        pcEmailAliasKey(body.googleEmail || ''),
         pcPhoneAliasKey(body.phone || ''),
       ];
       const hit = await readPcVaultByAliases(candidateIds);

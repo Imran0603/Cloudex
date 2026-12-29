@@ -604,6 +604,7 @@ class AccountService extends ChangeNotifier {
     required String fallbackDisplayName,
     required String authMethod,
     String? googleEmail,
+    String? phone,
   }) async {
     final sameLocal = _account.cloudexId == resolvedId ||
         _account.emailValue.toLowerCase() == cleanEmail ||
@@ -632,8 +633,28 @@ class AccountService extends ChangeNotifier {
       String cTok = (cloud?['hfToken'] as String? ?? '').trim();
 
       if (cTok.isEmpty || cRepo.isEmpty || cVault.isEmpty || cPc.isEmpty) {
+        final lookupEmail = pick(
+          cloud?['email'] as String?,
+          cleanEmail,
+          '',
+        );
+        final lookupGoogleEmail = pick(
+          cloud?['googleEmail'] as String?,
+          googleEmail,
+          '',
+        );
+        final lookupPhone = pick(
+          cloud?['phone'] as String?,
+          phone,
+          '',
+        );
         final workerVault = await BackendGatewayService.instance
-            .fetchPcVaultKey(cloudexId: resolvedId);
+            .fetchPcVaultKey(
+          cloudexId: resolvedId,
+          email: lookupEmail,
+          googleEmail: lookupGoogleEmail,
+          phone: lookupPhone,
+        );
         if (workerVault != null) {
           if (cTok.isEmpty) cTok = workerVault['hfToken'] ?? '';
           if (cRepo.isEmpty) cRepo = workerVault['phoneRepoId'] ?? '';
@@ -1014,7 +1035,16 @@ class AccountService extends ChangeNotifier {
       return fbRes.errorMessage ?? 'Invalid phone number or password.';
     }
 
-    _account = linked.copyWith(
+    final restored = await _mergeRestoredProfile(
+      resolvedId: linked.cloudexId,
+      cleanEmail: linked.emailValue,
+      fallbackUsername: linked.username,
+      fallbackDisplayName: linked.displayName,
+      authMethod: 'Phone & Password',
+      googleEmail: linked.googleEmailValue,
+      phone: normPhone,
+    );
+    _account = restored.copyWith(
       phone: normPhone,
       authMethod: 'Phone & Password',
       isSignedIn: true,
@@ -1068,6 +1098,7 @@ class AccountService extends ChangeNotifier {
       fallbackDisplayName:
           existingUnified?.displayName ?? res.displayName ?? phoneNumber.trim(),
       authMethod: 'Phone Number',
+      phone: normPhone,
     );
     _account = restored.copyWith(
       phone: normPhone,

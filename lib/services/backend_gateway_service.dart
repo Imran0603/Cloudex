@@ -882,15 +882,26 @@ class BackendGatewayService extends ChangeNotifier {
 
   /// Recovers the user's AES-GCM-encrypted HF API key and 3 dataset IDs from
   /// the Cloudflare Worker `.pc_vault/{uid}.json` store on mobile re-login.
-  Future<Map<String, String>?> fetchPcVaultKey({String cloudexId = ''}) async {
+  Future<Map<String, String>?> fetchPcVaultKey({
+    String cloudexId = '',
+    String email = '',
+    String googleEmail = '',
+    String phone = '',
+  }) async {
     await ensureInitialized();
     final bearer = ((await ensureFreshIdToken()) ?? '').trim();
     if (bearer.isEmpty || !isCloudflareConfigured) {
       return null;
     }
-    final cid = cloudexId.trim().isNotEmpty
-        ? cloudexId.trim()
-        : AccountService.instance.account.cloudexId;
+    final acct = AccountService.instance.account;
+    final cid = cloudexId.trim().isNotEmpty ? cloudexId.trim() : acct.cloudexId;
+    final resolvedEmail =
+        email.trim().isNotEmpty ? email.trim().toLowerCase() : acct.emailValue.toLowerCase();
+    final resolvedGoogleEmail = googleEmail.trim().isNotEmpty
+        ? googleEmail.trim().toLowerCase()
+        : (acct.googleEmail ?? '').trim().toLowerCase();
+    final resolvedPhone =
+        phone.trim().isNotEmpty ? phone.trim() : acct.phoneValue.trim();
     try {
       final res = await http
           .post(
@@ -903,6 +914,10 @@ class BackendGatewayService extends ChangeNotifier {
             body: jsonEncode({
               'idToken': bearer,
               if (cid.isNotEmpty) 'cloudexId': cid,
+              if (resolvedEmail.isNotEmpty) 'email': resolvedEmail,
+              if (resolvedGoogleEmail.isNotEmpty)
+                'googleEmail': resolvedGoogleEmail,
+              if (resolvedPhone.isNotEmpty) 'phone': resolvedPhone,
             }),
           )
           .timeout(const Duration(seconds: 10));

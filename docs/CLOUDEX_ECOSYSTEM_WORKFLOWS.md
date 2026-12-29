@@ -35,6 +35,7 @@ This document is the authoritative architectural and workflow map for the entire
   - Virtual metadata catalog is stored as compact gzipped JSON at `index/catalog.json.gz` (decoded in a background isolate via `compute`).
   - Move, rename, copy, trash, and favorite operations update the virtual catalog + `.trash_index.json` + `.favorites_index.json` without re-uploading raw media.
 - **Fast Cross-Device Login & Lazy Loading Invariants:**
+  - **Bound Account HF API Key Persistence (`.pc_vault`):** Entering the Hugging Face API key once in Settings binds it (AES-256-GCM encrypted in Cloudflare Worker `.pc_vault/{alias}.json` using `CRP_ENCRYPTION_KEY || HF_BYTEX_TOKEN`) across Firebase UID, CloudeX ID, Email, Google Email, and Phone aliases. Reinstalling or logging in on a new device via Email, Google, Phone OTP, or Phone + Password automatically restores the HF API key and all 3 dataset IDs via `AccountService._mergeRestoredProfile` + `BackendGatewayService.fetchPcVaultKey`. Existing signed-in devices proactively backfill `.pc_vault` once per session in `CloudState._autoRecoverThreeDatasetsIfNeeded`.
   - New device login hydrates `index/catalog.json.gz` in `<1s` before running any full tree scan.
   - Legacy `Photos/Metadata/*.json` hydration runs `unawaited` in the background after UI renders (never blocks startup).
   - Video thumbnails (`lib/services/video_metadata_service.dart`) are **100% lazy-loaded on demand** (do not re-introduce bulk startup prewarm loops).
