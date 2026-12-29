@@ -20,6 +20,7 @@ Before modifying any feature in this repository, read [`docs/CLOUDEX_ECOSYSTEM_W
 - **CloudeX Learn:** Winding Snake Road, 5-Round Independent Quiz Pools, BTX v1.0 & BTX Creator Prompt v7.3.3.
 - **Music Studio:** ExoPlayer + HyperOS Super Island, thermal-safe `72x128` real-cover fluid backdrop, synced lyrics, DJ mixing, unlimited radio.
 - **Settings, AI Core & Task:** Centralized multi-provider AI Core, CloudeX Task, Account/Telegram session settings.
+- **Web Apps & Cloudflare Worker Gateway:** `cloudflare-worker/` (`https://cloudex.bytex.work`, Durable Objects, Static Assets `cloudflare-worker/public/`, auto-deployed via `.github/workflows/deploy_cloudflare_worker.yml` using `CF_TOKEN`), plus standalone web apps in `web-apps/` (`cloudex/`, `cloudearn/`, `cloudhat/`, `shared/`) and Flutter Web (`web/`).
 - **CI/CD & OTA Releases:** Bump `pubspec.yaml`, `lib/services/ota_update_service.dart`, and `tool/publish_ota.dart`; GitHub Actions workflow `.github/workflows/build_and_publish_android_ota.yml` builds `com.bytex.cloudex` APK and publishes OTA via `${{ secrets.HF_TOKEN }}`.
 
 ### Mandatory Post-Edit Repo Update & Zero-Touch GitHub Actions CI/CD Rule (For All Cloud AI Agents)
