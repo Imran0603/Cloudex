@@ -11,3 +11,19 @@ For UI, copy, people, mobile layout, or code comments work, read these installed
 Before starting, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice.
 Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
 <!-- antislop:end -->
+
+## CloudeX Ecosystem Workflows & Architecture (Read First)
+Before modifying any feature in this repository, read [`docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md`](docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md) for the complete architecture, file map, invariants, and release workflow covering:
+- **Core App & Adaptive Performance:** Android package `com.bytex.cloudex`, `DevicePerformanceService` (RAM/CPU/GPU + live `FrameTiming` + `onTrimMemory`), `LiquidGlassShader` (`high`/`balanced`/`lite`).
+- **Cloud Files:** 100% Hugging Face self-contained virtual catalog (`index/catalog.json.gz`), SQLite mirror, lazy-load thumbnails, Private Vault & Trash search exclusion, Google Drive import, Telegram private download.
+- **CloudeX Chat:** Real-time WebSocket messenger, WebRTC calls, native Android `CloudexCallAndChatNotifier.kt` (active-thread foreground suppression + `MessagingStyle` unread stacking).
+- **CloudeX Learn:** Winding Snake Road, 5-Round Independent Quiz Pools, BTX v1.0 & BTX Creator Prompt v7.3.3.
+- **Music Studio:** ExoPlayer + HyperOS Super Island, thermal-safe `72x128` real-cover fluid backdrop, synced lyrics, DJ mixing, unlimited radio.
+- **Settings, AI Core & Task:** Centralized multi-provider AI Core, CloudeX Task, Account/Telegram session settings.
+- **CI/CD & OTA Releases:** Bump `pubspec.yaml`, `lib/services/ota_update_service.dart`, and `tool/publish_ota.dart`; GitHub Actions workflow `.github/workflows/build_and_publish_android_ota.yml` builds `com.bytex.cloudex` APK and publishes OTA via `${{ secrets.HF_TOKEN }}`.
+
+### Mandatory Post-Edit Repo Update Rule (For All Cloud AI Agents)
+After making any code change, feature addition, or bug fix in `Imran0603/Cloudex`:
+1. **Always update `docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md`** (and this `AGENTS.md` summary if top-level architecture changes) to reflect all newly added, modified, or removed files and workflows so the repository documentation never goes stale.
+2. **Always commit and push the updated files back to `Imran0603/Cloudex` (`main`)** cleanly (after passing `dart analyze` and relevant `flutter test` checks) so the repository always holds the newest working state.
+3. **Never commit secrets or large binaries** (`.gitignore` blocks `hf_token.txt`, `.env`, `*.jks`, `*.apk`, `*.cdxpatch`). For OTA releases, bump the 3 version files and push a `vX.Y.Z` tag (or trigger `.github/workflows/build_and_publish_android_ota.yml`).
