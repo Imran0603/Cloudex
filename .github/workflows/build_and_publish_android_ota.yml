@@ -1,0 +1,67 @@
+name: Build Android APK & Publish OTA
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_ota:
+        description: 'Publish OTA to Hugging Face + send FCM push (requires HF_TOKEN secret)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Restore Android signing keystore (keeps OTA signature identical)
+        if: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 != '' }}
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          printf '%s' "${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}" | base64 -d > "$HOME/.android/debug.keystore"
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Android Release APK (com.bytex.cloudex)
+        run: flutter build apk --release
+
+      - name: Upload CloudeX APK as GitHub Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudeX-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+      - name: Publish OTA update to Hugging Face & FCM Push
+        if: ${{ (github.event_name == 'push' || inputs.publish_ota == 'true') && secrets.HF_TOKEN != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: dart run tool/publish_ota.dart
+
+      - name: Notice when HF_TOKEN secret is not set
+        if: ${{ (github.event_name == 'push' || inputs.publish_ota == 'true') && secrets.HF_TOKEN == '' }}
+        run: |
+          echo "::warning::HF_TOKEN secret is not configured in GitHub Repo Settings -> Secrets -> Actions. APK was built and uploaded as a GitHub Artifact, but OTA publish was skipped."

@@ -1,7 +1,32 @@
 {
-  "latest": "1.0.119",
-  "latestCode": 185,
+  "latest": "1.0.120",
+  "latestCode": 186,
   "versions": [
+    {
+      "version": "1.0.120",
+      "versionCode": 186,
+      "releaseDate": "2026-12-30",
+      "releaseNotes": "• Official Android Package ID Migration (com.bytex.cloudex): Migrated full Android & Flutter channels cleanly to com.bytex.cloudex (Firebase cloudex-bytex native match)\n• Includes 100% Hugging Face Self-Contained Virtual Catalog, Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU), and CloudeX Chat Notification Suppression & Unread Stacking",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "147.4 MB",
+      "apkSha256": "a950287c659d1e63a30e0300bf6b06ed1a13477367b7d7837d4d0e0fcc94c972",
+      "deltas": [
+        {
+          "fromVersionCode": 185,
+          "fromSha256": "82ab73603e31840bd316a2dc8520e724f9f2f9342b07674e108367b98268a8ce",
+          "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v185_to_v186.cdxpatch",
+          "patchSizeBytes": 32236522,
+          "patchSize": "30.7 MB"
+        },
+        {
+          "fromVersionCode": 184,
+          "fromSha256": "ab96331c302fb012cb61783e03833a4ff72c1324ca7bdb6704778d7687c651cf",
+          "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v184_to_v186.cdxpatch",
+          "patchSizeBytes": 32236412,
+          "patchSize": "30.7 MB"
+        }
+      ]
+    },
     {
       "version": "1.0.119",
       "versionCode": 185,
@@ -11,6 +36,13 @@
       "fileSize": "147.4 MB",
       "apkSha256": "82ab73603e31840bd316a2dc8520e724f9f2f9342b07674e108367b98268a8ce",
       "deltas": [
+        {
+          "fromVersionCode": 186,
+          "fromSha256": "a950287c659d1e63a30e0300bf6b06ed1a13477367b7d7837d4d0e0fcc94c972",
+          "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v186_to_v185.cdxpatch",
+          "patchSizeBytes": 32236801,
+          "patchSize": "30.7 MB"
+        },
         {
           "fromVersionCode": 184,
           "fromSha256": "ab96331c302fb012cb61783e03833a4ff72c1324ca7bdb6704778d7687c651cf",
@@ -36,6 +68,13 @@
       "fileSize": "147.2 MB",
       "apkSha256": "ab96331c302fb012cb61783e03833a4ff72c1324ca7bdb6704778d7687c651cf",
       "deltas": [
+        {
+          "fromVersionCode": 186,
+          "fromSha256": "a950287c659d1e63a30e0300bf6b06ed1a13477367b7d7837d4d0e0fcc94c972",
+          "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v186_to_v184.cdxpatch",
+          "patchSizeBytes": 32213328,
+          "patchSize": "30.7 MB"
+        },
         {
           "fromVersionCode": 185,
           "fromSha256": "82ab73603e31840bd316a2dc8520e724f9f2f9342b07674e108367b98268a8ce",

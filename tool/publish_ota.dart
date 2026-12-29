@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• 100% Hugging Face Self-Contained Virtual Catalog (Zero Cloudflare D1 Limit): Stores compact gzipped index/catalog.json.gz right inside each user\'s HF dataset for <1s cross-device login with zero central server GB limits\n'
-    '• Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU): Probes real GPU renderer, CPU max frequency, RAM, and live FrameTiming/onTrimMemory to independently tune RAM ImageCache vs GPU Liquid Glass tier (high/balanced/lite), so low-RAM flagships stay smooth and budget phones never lag or force-close\n'
-    '• CloudeX Chat Notification Fix: Suppresses top system notifications while you are actively inside that chat thread, and stacks all unread messages in chronological order (MessagingStyle) until read';
+    '• Official Android Package ID Migration (com.bytex.cloudex): Migrated full Android & Flutter channels cleanly to com.bytex.cloudex (Firebase cloudex-bytex native match)\n'
+    '• Includes 100% Hugging Face Self-Contained Virtual Catalog, Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU), and CloudeX Chat Notification Suppression & Unread Stacking';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
