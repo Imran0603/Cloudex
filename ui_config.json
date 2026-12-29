@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "minAppVersionCode": 14,
+  "enabled": true,
+  "accent": "violet",
+  "cardStyle": "glass",
+  "motion": "ios",
+  "showStudioShortcut": true,
+  "showAlbums": true,
+  "homeTitle": "Imran"
+}

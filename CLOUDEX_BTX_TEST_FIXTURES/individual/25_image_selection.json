@@ -1,0 +1,51 @@
+{
+  "id": "demo_image_selection",
+  "question": "Which illustration represents Electrical Engineering?",
+  "type": "image_selection",
+  "options": [
+    "Electrical Circuits",
+    "Mathematics",
+    "Programming",
+    "Science Lab"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "The Electrical Circuits illustration depicts electronic components and circuit pathways.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [
+    "assets/images/subjects/subj_electrical.jpg",
+    "assets/images/subjects/subj_math.jpg",
+    "assets/images/subjects/subj_programming.jpg",
+    "assets/images/subjects/subj_science.jpg"
+  ],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Which illustration represents Electrical Engineering?",
+    "ms": "Ilustrasi manakah yang mewakili Kejuruteraan Elektrik?"
+  },
+  "explanationLocalized": {
+    "en": "The Electrical Circuits illustration depicts electronic components and circuit pathways.",
+    "ms": "Ilustrasi Litar Elektrik memaparkan komponen elektronik dan laluan litar."
+  },
+  "canonicalTypeId": "image_selection",
+  "questionText": {
+    "en": "Which illustration represents Electrical Engineering?",
+    "ms": "Ilustrasi manakah yang mewakili Kejuruteraan Elektrik?"
+  },
+  "correctAnswer": 0
+}

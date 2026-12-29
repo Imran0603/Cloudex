@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CloudeX — Personal Cloud Storage</title>
+  <link rel="icon" type="image/png" href="../shared/app_icon.png" />
+  <link rel="stylesheet" href="../shared/cloudex-tokens.css" />
+  <link rel="stylesheet" href="./cloudex.css" />
+</head>
+<body>
+  <!-- Drag & Drop Curtain -->
+  <div class="cx-drop-curtain" id="dropCurtain">Drop files anywhere to upload to CloudeX Cloud</div>
+
+  <div class="cx-shell">
+    <!-- ── PERSISTENT LEFT NAVIGATION RAIL (>= 820px, matches TabletNavigationRail) ── -->
+    <aside class="cx-rail" aria-label="CloudeX Navigation">
+      <div class="cx-rail-brand">
+        <img src="../shared/app_icon.png" alt="CloudeX" style="width:30px;height:30px;border-radius:9px;object-fit:cover;flex-shrink:0;" />
+        <span class="cx-rail-brand-text">CloudeX</span>
+      </div>
+
+      <div class="cx-rail-section">CLOUD</div>
+      <nav class="cx-rail-nav">
+        <button class="cx-rail-item active" data-route="home">
+          <i class="ci" style="font-size:18px;">&#xf6ca;</i>
+          Home
+        </button>
+        <button class="cx-rail-item" data-route="photos">
+          <i class="ci" style="font-size:18px;">&#xf769;</i>
+          Photos
+          <span class="cx-rail-badge" id="railPhotosCount">0</span>
+        </button>
+        <button class="cx-rail-item" data-route="library">
+          <i class="ci" style="font-size:18px;">&#xf435;</i>
+          Library
+        </button>
+      </nav>
+
+      <div class="cx-rail-section">WORKSPACES</div>
+      <nav class="cx-rail-nav cx-rail-workspaces">
+        <a class="cx-rail-item" href="../cloudearn/index.html">
+          <i class="ci" style="font-size:18px;">&#xf3e8;</i>
+          eLearning
+        </a>
+        <a class="cx-rail-item" href="../cloudhat/index.html">
+          <i class="ci" style="font-size:18px;">&#xf8bd;</i>
+          Cloudhat Chat
+        </a>
+        <button class="cx-rail-item" data-route="docs">
+          <i class="ci" style="font-size:18px;">&#xf639;</i>
+          Docs Space
+        </button>
+        <button class="cx-rail-item" data-route="music">
+          <i class="ci" style="font-size:18px;">&#xf46c;</i>
+          Music Studio
+        </button>
+        <button class="cx-rail-item" data-route="vault">
+          <i class="ci" style="font-size:18px;">&#xf6ff;</i>
+          Private Vault
+        </button>
+        <button class="cx-rail-item" data-route="trash">
+          <i class="ci" style="font-size:18px;">&#xf4c5;</i>
+          Recently Deleted
+          <span class="cx-rail-badge" id="railTrashCount">0</span>
+        </button>
+        <button class="cx-rail-item" data-route="version">
+          <i class="ci" style="font-size:18px;">&#xf5fb;</i>
+          App Version
+        </button>
+      </nav>
+
+      <!-- Bottom Storage Footer Card -->
+      <div class="cx-rail-footer">
+        <div class="cx-rail-storage-box">
+          <div class="cx-rail-storage-row">
+            <span id="railStorageUsed">0 B</span>
+            <span>8 TB</span>
+          </div>
+          <div class="cx-rail-bar">
+            <div class="cx-rail-bar-fill" id="railStorageFill" style="width:0%;"></div>
+          </div>
+          <button class="cx-rail-profile-btn" data-route="profile">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="color:var(--cx-text-2);"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 4a3 3 0 1 1-3 3 3 3 0 0 1 3-3Zm0 13.4a7.3 7.3 0 0 1-5.6-2.6c.2-1.9 3.7-2.9 5.6-2.9s5.4 1 5.6 2.9a7.3 7.3 0 0 1-5.6 2.6Z"/></svg>
+            <span id="railUserLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Account</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT AREA ── -->
+    <div class="cx-main">
+      <!-- Pinned Top App Bar -->
+      <header class="cx-appbar">
+        <div class="cx-appbar-left">
+          <button class="cx-avatar-btn" id="btnAppBarAvatar" title="Account & Settings">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.2 0-7.5 2.1-7.5 4.8V20h15v-1.2c0-2.7-3.3-4.8-7.5-4.8Z"/></svg>
+          </button>
+          <span class="cx-appbar-title" id="appBarTitle">CloudeX</span>
+        </div>
+        <div class="cx-appbar-actions">
+          <button class="glass-circle-btn" id="btnGlobalSearch" title="Global Search">
+            <i class="ci" style="font-size:18px;">&#xf4a5;</i>
+          </button>
+          <button class="glass-circle-btn" id="btnQuickAdd" title="Upload or Import">
+            <i class="ci" style="font-size:20px;">&#xf489;</i>
+          </button>
+          <input type="file" id="hiddenFileInput" multiple hidden />
+        </div>
+      </header>
+
+      <!-- Inline Search Drawer -->
+      <div class="cx-page-wrap" id="globalSearchDrawer" style="display:none;margin-bottom:12px;">
+        <div class="liquid-glass" style="border-radius:16px;padding:6px 12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--cx-muted);"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="globalSearchInput" placeholder="Search files, photos, videos, and music…" style="flex:1;border:0;background:transparent;color:var(--cx-text);font-size:14px;outline:none;padding:6px 0;" />
+          <button id="btnCloseSearch" style="border:0;background:transparent;color:var(--cx-muted);cursor:pointer;font-size:13px;">Close</button>
+        </div>
+        <div id="globalSearchResults" class="cx-file-list" style="margin-top:8px;"></div>
+      </div>
+
+      <main class="cx-page-wrap">
+        <!-- ══════════ VIEW: HOME ══════════ -->
+        <section id="view-home">
+          <div class="cx-greeting">
+            <div class="cx-greeting-sub" id="greetingSub">Good morning</div>
+            <div class="cx-greeting-row">
+              <h1 class="cx-greeting-name" id="greetingName">Guest</h1>
+              <button class="cx-status-pill" id="btnStatusPill">
+                <span class="cx-status-dot"></span>
+                <span id="statusLabel">Offline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Island Activity Capsule (matches CloudexActivityCapsule) -->
+          <div class="cx-island-slot" id="activityIslandSlot">
+            <div class="cx-island-underglow"></div>
+            <div class="cx-island-pill" id="activityIslandPill">
+              <div class="cx-island-left">
+                <div class="cx-island-icon" id="islandIcon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="13" height="13"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </div>
+                <span class="cx-island-title" id="islandTitle">Uploading</span>
+              </div>
+              <span class="cx-island-trailing" id="islandTrailing">0%</span>
+            </div>
+          </div>
+
+          <!-- Adaptive 1-Col Phone / 2-Col Tablet & Desktop Grid -->
+          <div class="cx-home-layout">
+            <!-- LEFT COLUMN -->
+            <div>
+              <!-- Big Cloud Storage Card -->
+              <div class="liquid-glass cx-storage-card" id="storageCard">
+                <div class="cx-storage-head">
+                  <div>
+                    <div class="cx-storage-label">Cloud Storage</div>
+                    <div class="cx-storage-usage">
+                      <span class="cx-storage-num" id="homeUsedStorage">0 B</span>
+                      <span class="cx-storage-cap">of 8 TB</span>
+                    </div>
+                    <div class="cx-storage-sub" id="homeStorageSub">8 TB free · 0 files</div>
+                  </div>
+                  <button class="cx-manage-btn" id="btnManageStorage">Manage</button>
+                </div>
+                <div class="cx-storage-track">
+                  <div class="cx-storage-fill" id="homeStorageBar" style="width:0%;"></div>
+                </div>
+                <div class="cx-legend-grid">
+                  <div class="cx-legend-item"><span class="cx-legend-dot"></span>Photos <strong id="szPhotos">0 B</strong></div>
+                  <div class="cx-legend-item"><span class="cx-legend-dot"></span>Videos <strong id="szVideos">0 B</strong></div>
+                  <div class="cx-legend-item"><span class="cx-legend-dot"></span>Documents <strong id="szDocs">0 B</strong></div>
+                  <div class="cx-legend-item"><span class="cx-legend-dot"></span>Audio <strong id="szAudio">0 B</strong></div>
+                </div>
+              </div>
+
+              <!-- PHONE ONLY: 4 Rounded-Square Quick Buttons -->
+              <div class="cx-quick-phone-row" style="margin-top:20px;">
+                <a class="liquid-glass pressable cx-quick-sq" href="../cloudearn/index.html">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Zm9-2.5h4.5A2.5 2.5 0 0 1 20 5.5v12a2.5 2.5 0 0 1-2.5 2.5H13V3Z"/></svg>
+                  <span>eLearning</span>
+                </a>
+                <a class="liquid-glass pressable cx-quick-sq" href="../cloudhat/index.html">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.55 1.25 4.84 3.24 6.43L4 21.5l3.64-1.45c1.33.44 2.8.7 4.36.7 5.52 0 10-3.92 10-8.75S17.52 3 12 3Z"/></svg>
+                  <span>Cloudhat</span>
+                </a>
+                <button class="liquid-glass pressable cx-quick-sq" data-route="docs">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V8h4.5L13 3.5Z"/></svg>
+                  <span>Docs</span>
+                </button>
+                <button class="liquid-glass pressable cx-quick-sq" data-route="music">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18a3 3 0 1 1-2-2.83V6l11-2v9.17A3 3 0 1 1 16 16V7.5l-7 1.27V18Z"/></svg>
+                  <span>Music</span>
+                </button>
+              </div>
+
+              <!-- TABLET/PC ONLY: 2x2 Workspace Tiles -->
+              <div class="cx-tablet-workspaces">
+                <a class="liquid-glass pressable cx-ws-tile" href="../cloudearn/index.html">
+                  <div class="cx-ws-icon" style="background:rgba(10,108,255,0.16);color:#0A6CFF;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Zm9-2.5h4.5A2.5 2.5 0 0 1 20 5.5v12a2.5 2.5 0 0 1-2.5 2.5H13V3Z"/></svg>
+                  </div>
+                  <div><div class="cx-ws-title">eLearning</div><div class="cx-ws-sub">Courses, Notes & BTX</div></div>
+                </a>
+                <button class="liquid-glass pressable cx-ws-tile" data-route="vault">
+                  <div class="cx-ws-icon" style="background:rgba(16,185,129,0.16);color:#10B981;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+                  </div>
+                  <div><div class="cx-ws-title">Private Vault</div><div class="cx-ws-sub">PIN Encrypted Files</div></div>
+                </button>
+                <button class="liquid-glass pressable cx-ws-tile" data-route="docs">
+                  <div class="cx-ws-icon" style="background:rgba(245,158,11,0.16);color:#F59E0B;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V8h4.5L13 3.5Z"/></svg>
+                  </div>
+                  <div><div class="cx-ws-title">Docs Space</div><div class="cx-ws-sub">PDF, Word & Notes</div></div>
+                </button>
+                <button class="liquid-glass pressable cx-ws-tile" data-route="music">
+                  <div class="cx-ws-icon" style="background:rgba(236,72,153,0.16);color:#EC4899;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18a3 3 0 1 1-2-2.83V6l11-2v9.17A3 3 0 1 1 16 16V7.5l-7 1.27V18Z"/></svg>
+                  </div>
+                  <div><div class="cx-ws-title">Music Studio</div><div class="cx-ws-sub">Audio & Vocal EQ</div></div>
+                </button>
+              </div>
+
+              <!-- PHONE ONLY: Recent Horizontal Shaped Cards -->
+              <div class="cx-recent-phone">
+                <h2 class="cx-recent-heading">Recent</h2>
+                <div class="cx-recent-scroll" id="homeRecentPhone"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN (TABLET/PC ONLY) -->
+            <div class="cx-tablet-right">
+              <div class="liquid-glass cx-panel-glass">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h3 class="cx-panel-title" style="margin:0;">Recent Files</h3>
+                  <button class="cx-manage-btn" id="btnRefreshCloud" style="font-size:12.5px;">Refresh</button>
+                </div>
+                <div id="homeRecentTablet"></div>
+              </div>
+
+              <div class="liquid-glass cx-panel-glass">
+                <h3 class="cx-panel-title">Cloudhat & Linked Devices</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <a class="liquid-glass pressable cx-ws-tile" href="../cloudhat/index.html" style="padding:12px;">
+                    <div class="cx-ws-icon" style="background:rgba(10,108,255,0.16);color:#0A6CFF;">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.55 1.25 4.84 3.24 6.43L4 21.5l3.64-1.45c1.33.44 2.8.7 4.36.7 5.52 0 10-3.92 10-8.75S17.52 3 12 3Z"/></svg>
+                    </div>
+                    <div><div class="cx-ws-title">Messages</div><div class="cx-ws-sub">Calls & Chats</div></div>
+                  </a>
+                  <button class="liquid-glass pressable cx-ws-tile" id="btnOpenSocialImport" style="padding:12px;">
+                    <div class="cx-ws-icon" style="background:rgba(34,197,94,0.16);color:#22C55E;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </div>
+                    <div><div class="cx-ws-title">Import Link</div><div class="cx-ws-sub">YT / TikTok / X</div></div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ VIEW: GALLERY (Photos Tab) ══════════ -->
+        <section id="view-photos" style="display:none;">
+          <div class="cx-large-title-row">
+            <h1 class="cx-large-title">Gallery</h1>
+            <button class="cx-filter-pill" id="btnToggleSelect">Select</button>
+          </div>
+          <div class="cx-filter-row" id="galleryFilterRow">
+            <button class="cx-filter-pill active" data-gfilter="all">All</button>
+            <button class="cx-filter-pill" data-gfilter="photos">Photos</button>
+            <button class="cx-filter-pill" data-gfilter="videos">Videos</button>
+            <button class="cx-filter-pill" data-gfilter="favorites">Favorites</button>
+          </div>
+          <div id="galleryTimeline"></div>
+        </section>
+
+        <!-- ══════════ VIEW: LIBRARY (Exact 13 Rows from library_screen.dart) ══════════ -->
+        <section id="view-library" style="display:none;">
+          <div class="cx-large-title-row">
+            <h1 class="cx-large-title">Library</h1>
+          </div>
+          <div class="cx-lib-section-label">LOCATIONS &amp; COLLECTIONS</div>
+          <div class="cx-lib-rows" id="libraryRowsGrid"></div>
+        </section>
+
+        <!-- ══════════ VIEW: DOCS SPACE ══════════ -->
+        <section id="view-docs" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title" style="flex:1;">Docs Space</h2>
+            <button class="cx-filter-pill" id="btnDocsToggleLayout">Grid</button>
+          </div>
+          <div class="cx-filter-row" id="docsCategoryRow">
+            <button class="cx-filter-pill active" data-dcat="all">All</button>
+            <button class="cx-filter-pill" data-dcat="pdf">PDF</button>
+            <button class="cx-filter-pill" data-dcat="word">Word</button>
+            <button class="cx-filter-pill" data-dcat="excel">Excel</button>
+            <button class="cx-filter-pill" data-dcat="slides">Slides</button>
+            <button class="cx-filter-pill" data-dcat="notes">Notes</button>
+            <button class="cx-filter-pill" data-dcat="code">Code</button>
+            <button class="cx-filter-pill" data-dcat="archives">Archives</button>
+            <button class="cx-filter-pill" data-dcat="apk">APK</button>
+          </div>
+          <div id="docsContainer"></div>
+        </section>
+
+        <!-- ══════════ VIEW: MUSIC STUDIO ══════════ -->
+        <section id="view-music" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title" style="flex:1;">Music Studio</h2>
+            <button class="cx-filter-pill" id="btnYtMusicImport">+ YouTube</button>
+          </div>
+          <div class="cx-music-hero">
+            <div class="cx-music-hero-top">
+              <div class="cx-music-art">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30"><path d="M9 18a3 3 0 1 1-2-2.83V6l11-2v9.17A3 3 0 1 1 16 16V7.5l-7 1.27V18Z"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div id="musicNowTitle" style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select a track</div>
+                <div id="musicNowArtist" style="font-size:12.5px;color:#EC4899;margin-top:2px;">CloudeX Music Studio · 5-Band Web Audio EQ</div>
+              </div>
+              <button class="cx-filter-pill" id="btnResetEq">Reset EQ</button>
+            </div>
+            <audio id="studioAudio" controls crossorigin="anonymous" style="width:100%;height:38px;"></audio>
+            <div class="cx-eq-row">
+              <div class="cx-eq-col"><input type="range" min="-12" max="12" value="0" data-eq="0" /><span>60Hz</span></div>
+              <div class="cx-eq-col"><input type="range" min="-12" max="12" value="0" data-eq="1" /><span>230Hz</span></div>
+              <div class="cx-eq-col"><input type="range" min="-12" max="12" value="0" data-eq="2" /><span>910Hz</span></div>
+              <div class="cx-eq-col"><input type="range" min="-12" max="12" value="0" data-eq="3" /><span>3.6kHz</span></div>
+              <div class="cx-eq-col"><input type="range" min="-12" max="12" value="0" data-eq="4" /><span>14kHz</span></div>
+            </div>
+            <div style="margin-top:14px;border-top:1px solid var(--cx-border);padding-top:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:12px;font-weight:700;color:var(--cx-text-2);letter-spacing:0.3px;">SYNCED LYRICS (LRC)</span>
+                <button class="cx-filter-pill" id="btnEditLyrics" style="padding:4px 10px;font-size:11.5px;">Edit / Paste LRC</button>
+              </div>
+              <div id="lyricsSyncedStage" style="max-height:170px;overflow-y:auto;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.03);font-size:14px;line-height:1.8;color:var(--cx-text-2);">
+                Select a track to load synced .lrc lyrics.
+              </div>
+              <div id="lyricsEditorWrap" style="display:none;margin-top:8px;">
+                <textarea id="lyricsEditorInput" rows="5" class="auth-field" style="font-family:monospace;font-size:12px;" placeholder="[00:12.00] First line&#10;[00:18.50] Second line"></textarea>
+                <div style="display:flex;gap:8px;">
+                  <button class="cx-filter-pill" id="btnCancelLyrics">Cancel</button>
+                  <button class="cx-filter-pill active" id="btnSaveLyrics">Save .lrc to Cloud</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="musicTrackList" class="cx-file-list"></div>
+        </section>
+
+        <!-- ══════════ VIEW: STORAGE MANAGER ══════════ -->
+        <section id="view-storage" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title">Storage Manager</h2>
+          </div>
+          <div id="storageManagerBody"></div>
+        </section>
+
+        <!-- ══════════ VIEW: FOLDERS ══════════ -->
+        <section id="view-folders" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title" style="flex:1;">Folders</h2>
+            <button class="cx-filter-pill" id="btnCreateFolder">+ New Folder</button>
+          </div>
+          <div id="foldersContainer" class="cx-file-list"></div>
+        </section>
+
+        <!-- ══════════ VIEW: RECENTLY DELETED (Trash) ══════════ -->
+        <section id="view-trash" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title" style="flex:1;">Recently Deleted</h2>
+            <button class="cx-filter-pill" id="btnEmptyTrash" style="color:#EF4444;">Empty</button>
+          </div>
+          <div id="trashContainer" class="cx-file-list"></div>
+        </section>
+
+        <!-- ══════════ VIEW: PRIVATE VAULT ══════════ -->
+        <section id="view-vault" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title" style="flex:1;">Private Vault</h2>
+            <button class="cx-filter-pill" id="btnLockVault" style="display:none;">Lock</button>
+          </div>
+          <div id="vaultPinGate" class="liquid-glass" style="max-width:380px;margin:28px auto;padding:24px;border-radius:24px;text-align:center;">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="38" height="38" style="color:var(--cx-muted);margin-bottom:10px;"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+            <h3 style="margin:0 0 6px;">Unlock Private Vault</h3>
+            <p id="vaultPinHint" style="margin:0 0 16px;font-size:13px;color:var(--cx-text-2);">Enter your 4-digit PIN (first time sets your PIN).</p>
+            <input class="auth-field" id="vaultPinInput" type="password" maxlength="6" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:20px;" />
+            <button class="auth-btn" id="btnUnlockVault">Unlock Vault</button>
+          </div>
+          <div id="vaultFileList" class="cx-file-list" style="display:none;"></div>
+        </section>
+
+        <!-- ══════════ VIEW: PROFILE & SETTINGS ══════════ -->
+        <section id="view-profile" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h2 class="cx-sub-title">Profile &amp; Settings</h2>
+          </div>
+
+          <div class="cx-settings-group">
+            <div class="cx-setting-row">
+              <div>
+                <h4 id="profileCardName">Guest Account</h4>
+                <p id="profileCardSub">Sign in to sync your live CloudeX Cloud Storage</p>
+              </div>
+              <button class="cx-filter-pill" id="btnProfileAuth">Sign In</button>
+            </div>
+            <div class="cx-setting-row" style="cursor:pointer;" data-route="version">
+              <div>
+                <h4>App Version &amp; Updates</h4>
+                <p id="profileVersionSub">CloudeX Web · Live OTA Check</p>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--cx-muted);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="cx-settings-group">
+            <div class="cx-setting-row">
+              <div>
+                <h4>Appearance</h4>
+                <p>Switch between OLED Dark and Light mode</p>
+              </div>
+              <button class="cx-filter-pill" id="btnToggleTheme">Dark</button>
+            </div>
+            <div class="cx-setting-row">
+              <div>
+                <h4>Accent Color</h4>
+                <p>Personalize highlights across CloudeX</p>
+              </div>
+              <div class="cx-swatch-row" id="accentSwatches">
+                <button class="cx-swatch active" data-accent="#A1A1AA" style="background:#A1A1AA;" title="Zinc"></button>
+                <button class="cx-swatch" data-accent="#0A84FF" style="background:#0A84FF;" title="Blue"></button>
+                <button class="cx-swatch" data-accent="#22C55E" style="background:#22C55E;" title="Emerald"></button>
+                <button class="cx-swatch" data-accent="#EC4899" style="background:#EC4899;" title="Rose"></button>
+                <button class="cx-swatch" data-accent="#F59E0B" style="background:#F59E0B;" title="Amber"></button>
+              </div>
+            </div>
+            <div class="cx-setting-row">
+              <div>
+                <h4>Fluid Slime &amp; Touch Glow</h4>
+                <p>Interactive fingertip glow &amp; water-wave ripple</p>
+              </div>
+              <button class="cx-filter-pill active" id="btnToggleFluidFx">On</button>
+            </div>
+            <div class="cx-setting-row">
+              <div>
+                <h4>Reduce Motion</h4>
+                <p>Minimize glass animations and transitions</p>
+              </div>
+              <button class="cx-filter-pill" id="btnToggleReduceMotion">Off</button>
+            </div>
+          </div>
+
+          <div class="cx-settings-group">
+            <div class="cx-setting-row" style="cursor:pointer;" id="btnSettingSyncCloud">
+              <div>
+                <h4>Sync Cloud Now</h4>
+                <p>Refresh file index from Hugging Face dataset</p>
+              </div>
+              <button class="cx-filter-pill">Sync</button>
+            </div>
+            <div class="cx-setting-row" style="cursor:pointer;" id="btnSettingLinkedDevices">
+              <div>
+                <h4>Linked Devices &amp; PC Cloud Disk (X:\)</h4>
+                <p>Generate pairing code for desktop &amp; mobile</p>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--cx-muted);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+            <div class="cx-setting-row" style="cursor:pointer;" data-route="storage">
+              <div>
+                <h4>Storage Manager</h4>
+                <p>Inspect breakdown by Photos, Videos, Docs &amp; Audio</p>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--cx-muted);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+            <div class="cx-setting-row" style="cursor:pointer;" data-route="vault">
+              <div>
+                <h4>Private Vault</h4>
+                <p>PIN-protected private cloud files</p>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--cx-muted);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="cx-settings-group">
+            <div class="cx-setting-row">
+              <div>
+                <h4>Confirm Before Delete</h4>
+                <p>Ask before moving files to Recently Deleted</p>
+              </div>
+              <button class="cx-filter-pill active" data-pref-toggle="pref_confirm_delete">On</button>
+            </div>
+            <div class="cx-setting-row">
+              <div>
+                <h4>Auto-Retry Uploads</h4>
+                <p>Automatically retry failed cloud uploads</p>
+              </div>
+              <button class="cx-filter-pill active" data-pref-toggle="pref_auto_retry">On</button>
+            </div>
+            <div class="cx-setting-row">
+              <div>
+                <h4>Transfer &amp; Update Alerts</h4>
+                <p>Show live status notifications for transfers &amp; OTA</p>
+              </div>
+              <button class="cx-filter-pill active" data-pref-toggle="pref_alerts">On</button>
+            </div>
+            <div class="cx-setting-row" style="cursor:pointer;" id="btnClearWebCache">
+              <div>
+                <h4>Clear Local Cache</h4>
+                <p>Reset cached recent lists without deleting cloud files</p>
+              </div>
+              <button class="cx-filter-pill">Clear</button>
+            </div>
+          </div>
+
+          <div class="cx-settings-group" id="profileSignOutGroup" style="display:none;">
+            <div class="cx-setting-row">
+              <div>
+                <h4 style="color:#EF4444;">Sign Out</h4>
+                <p>Clear local browser session credentials</p>
+              </div>
+              <button class="cx-filter-pill" id="btnSignOut" style="color:#EF4444;border-color:rgba(239,68,68,0.35);">Sign Out</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ VIEW: APP VERSION (HyperOS CloudeX blue eX) ══════════ -->
+        <section id="view-version" style="display:none;">
+          <div class="cx-sub-header">
+            <button class="cx-back-btn" data-route="profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div style="flex:1;"></div>
+            <button class="cx-back-btn" id="btnRefreshOta" title="Check for Updates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+          <div class="cx-version-hero">
+            <div class="cx-version-wordmark">Cloud<span class="ex">eX</span></div>
+            <div class="cx-version-build" id="otaBuildBadge">LOADING BUILD…</div>
+          </div>
+          <div class="cx-version-notes">
+            <div style="font-size:13px;font-weight:700;color:var(--cx-text-2);margin-bottom:8px;">Release Notes</div>
+            <div id="otaNotesBody" style="font-size:13.5px;line-height:1.55;color:var(--cx-text);">Checking Hugging Face OTA release manifest…</div>
+          </div>
+          <button class="cx-version-pill-btn" id="otaActionBtn">You are up to date</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ── GALLERY MULTI-SELECT BAR ── -->
+  <div class="liquid-glass cx-selection-bar" id="gallerySelectionBar">
+    <span id="selectionCountTxt" style="font-size:13px;font-weight:700;padding:0 6px;">0 selected</span>
+    <button class="cx-filter-pill" id="btnSelVault">To Vault</button>
+    <button class="cx-filter-pill" id="btnSelDelete" style="color:#EF4444;">Delete</button>
+    <button class="cx-filter-pill" id="btnSelCancel">Done</button>
+  </div>
+
+  <!-- ── PHONE FLOATING BOTTOM DOCK + MINI MUSIC PLAYER (< 820px, matches LiquidNavBar) ── -->
+  <div class="cx-dock-container">
+    <div class="liquid-glass cx-mini-player" id="floatingMiniPlayer">
+      <div style="width:36px;height:36px;border-radius:10px;background:#EC4899;display:grid;place-items:center;color:#fff;flex-shrink:0;">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M9 18a3 3 0 1 1-2-2.83V6l11-2v9.17A3 3 0 1 1 16 16V7.5l-7 1.27V18Z"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div id="miniTrackTitle" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Now Playing</div>
+        <div style="font-size:11px;color:#EC4899;">Music Studio</div>
+      </div>
+      <button id="btnMiniPlayPause" style="border:0;background:transparent;color:var(--cx-text);cursor:pointer;padding:6px;">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+    </div>
+
+    <nav class="liquid-glass cx-dock-pill" aria-label="Bottom Navigation">
+      <div class="cx-dock-indicator" id="dockIndicator"></div>
+      <button class="cx-dock-tab active" data-route="home" data-dock-idx="0">
+        <i class="ci" style="font-size:19px;">&#xf6ca;</i>
+        <span>Home</span>
+      </button>
+      <button class="cx-dock-tab" data-route="photos" data-dock-idx="1">
+        <i class="ci" style="font-size:19px;">&#xf769;</i>
+        <span>Photos</span>
+      </button>
+      <button class="cx-dock-tab" data-route="library" data-dock-idx="2">
+        <i class="ci" style="font-size:19px;">&#xf435;</i>
+        <span>Library</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ── QUICK ADD ACTION SHEET (CompactActionSheet) ── -->
+  <div class="cx-sheet-backdrop" id="quickAddSheet">
+    <div class="cx-sheet">
+      <div class="cx-sheet-handle"></div>
+      <h3 class="cx-sheet-title">Upload to CloudeX</h3>
+      <button class="cx-action-item" data-pick="image/*">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="color:#10B981;"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/></svg>
+        Photos &amp; Images
+      </button>
+      <button class="cx-action-item" data-pick="video/*">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="color:#3B82F6;"><path d="M3 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3.5l4-2.5v10l-4-2.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>
+        Videos
+      </button>
+      <button class="cx-action-item" data-pick="audio/*">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="color:#EC4899;"><path d="M9 18a3 3 0 1 1-2-2.83V6l11-2v9.17A3 3 0 1 1 16 16V7.5l-7 1.27V18Z"/></svg>
+        Music &amp; Audio
+      </button>
+      <button class="cx-action-item" data-pick="*/*">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="color:#8B5CF6;"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/></svg>
+        Documents &amp; Files
+      </button>
+      <button class="cx-action-item" id="btnSheetImportLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" style="color:#38BDF8;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Import YouTube / TikTok / X
+      </button>
+      <button class="cx-action-item" id="btnSheetNewFolder">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="color:#F59E0B;"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>
+        New Folder
+      </button>
+    </div>
+  </div>
+
+  <!-- ── SOCIAL / YOUTUBE LINK IMPORT SHEET ── -->
+  <div class="cx-sheet-backdrop" id="socialImportSheet">
+    <div class="cx-sheet">
+      <div class="cx-sheet-handle"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div id="webSocialBrandLogo" style="width:42px;height:42px;border-radius:12px;background:rgba(10,132,255,0.16);display:grid;place-items:center;flex-shrink:0;overflow:hidden;">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 3v10.5l3.5-3.5 1.4 1.4-5.9 5.9-5.9-5.9 1.4-1.4 3.5 3.5V3h2ZM4 19h16v2H4v-2Z"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <h3 class="cx-sheet-title" id="webSocialBrandTitle" style="margin:0;">Import to CloudeX Cloud</h3>
+          <div id="webSocialBrandSub" style="font-size:12px;color:var(--cx-text-2);margin-top:2px;">YouTube, TikTok, IG, X, FB &amp; Web Links</div>
+        </div>
+      </div>
+      <input class="auth-field" id="socialLinkInput" placeholder="https://youtube.com/watch?v=…" />
+      <div id="socialLinkPreview" style="display:none;background:var(--cx-surface-2);border:1px solid var(--cx-border);border-radius:14px;padding:10px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="auth-btn secondary" id="btnCloseSocialSheet" style="margin-top:0;">Cancel</button>
+        <button class="auth-btn" id="btnResolveSocialLink" style="margin-top:0;">Resolve Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FULLSCREEN DOCUMENT READER MODAL ── -->
+  <div class="cx-viewer" id="docReaderModal">
+    <div class="cx-viewer-top">
+      <button class="glass-circle-btn" id="btnDocClose" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div style="text-align:center;min-width:0;padding:0 12px;">
+        <div id="docReaderTitle" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Document</div>
+        <div id="docReaderMeta" style="font-size:11.5px;color:var(--cx-text-2);"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="cx-filter-pill" id="btnDocEditToggle" style="display:none;">Edit</button>
+        <button class="cx-filter-pill active" id="btnDocSaveCloud" style="display:none;">Save to Cloud</button>
+        <button class="glass-circle-btn" id="btnDocDownload" title="Download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="docReaderStage" style="flex:1;min-height:0;overflow:auto;padding:18px;max-width:960px;width:100%;margin:0 auto;"></div>
+  </div>
+
+  <!-- ── FULLSCREEN iOS MEDIA VIEWER ── -->
+  <div class="cx-viewer" id="iosMediaViewer">
+    <div class="cx-viewer-top">
+      <button class="glass-circle-btn" id="btnViewerClose" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div style="text-align:center;min-width:0;padding:0 12px;">
+        <div id="viewerFileName" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Media</div>
+        <div id="viewerFileMeta" style="font-size:11.5px;color:var(--cx-text-2);"></div>
+      </div>
+      <button class="glass-circle-btn" id="btnViewerDownload" title="Download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </button>
+    </div>
+    <div class="cx-viewer-stage" id="viewerStage"></div>
+    <div class="cx-viewer-bottom">
+      <button class="glass-circle-btn" id="btnViewerPrev" title="Previous">‹</button>
+      <button class="glass-circle-btn" id="btnViewerFav" title="Favorite">♥</button>
+      <button class="glass-circle-btn" id="btnViewerVault" title="Move to Vault">🔒</button>
+      <button class="glass-circle-btn" id="btnViewerDelete" title="Move to Recently Deleted" style="color:#EF4444;">🗑</button>
+      <button class="glass-circle-btn" id="btnViewerNext" title="Next">›</button>
+    </div>
+  </div>
+
+  <!-- ── GLOBAL SEARCH MODAL ── -->
+  <div class="cx-sheet-backdrop" id="globalSearchModal">
+    <div class="cx-sheet" style="max-width:640px;">
+      <div class="cx-sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="cx-sheet-title" style="margin:0;">Global Cloud Search</h3>
+        <button class="cx-filter-pill" id="btnCloseGlobalSearch">Close</button>
+      </div>
+      <input class="auth-field" id="globalSearchInput" placeholder="Search photos, videos, docs, music, code, folders…" autocomplete="off" />
+      <div id="globalSearchChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="cx-filter-pill active" data-gscat="all">All</button>
+        <button class="cx-filter-pill" data-gscat="photo">Photos</button>
+        <button class="cx-filter-pill" data-gscat="video">Videos</button>
+        <button class="cx-filter-pill" data-gscat="audio">Music</button>
+        <button class="cx-filter-pill" data-gscat="doc">Docs</button>
+        <button class="cx-filter-pill" data-gscat="code">Code</button>
+      </div>
+      <div id="globalSearchResults" class="cx-file-list" style="max-height:52vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ── LINKED DEVICES (QR & PAIRING CODE) MODAL ── -->
+  <div class="cx-sheet-backdrop" id="linkedDevicesModal">
+    <div class="cx-sheet" style="max-width:480px;">
+      <div class="cx-sheet-handle"></div>
+      <h3 class="cx-sheet-title">Linked Devices &amp; PC Disk</h3>
+      <p style="margin:-6px 0 12px;font-size:12.5px;color:var(--cx-text-2);">Pair CloudeX Desktop or another device using this one-time pairing code.</p>
+      <div style="background:var(--cx-surface-2);border:1px solid var(--cx-border);border-radius:16px;padding:18px;text-align:center;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--cx-text-2);margin-bottom:6px;">PAIRING CODE</div>
+        <div id="linkedPairCode" style="font-size:28px;font-weight:800;letter-spacing:5px;font-family:monospace;color:var(--cx-accent);">CDX-0000</div>
+        <div style="font-size:11.5px;color:var(--cx-text-2);margin-top:8px;">Active Session: <strong id="linkedSessionDevice">Web Browser</strong></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="auth-btn secondary" id="btnCloseLinkedModal" style="margin-top:0;">Close</button>
+        <button class="auth-btn" id="btnRegenPairCode" style="margin-top:0;">New Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LIVE ACCOUNT / HUGGING FACE AUTH MODAL ── -->
+  <div class="auth-overlay hidden" id="authModal">
+    <div class="auth-card">
+      <h2>Sign in to Cloud<span style="color:#0D66FF;">eX</span></h2>
+      <p class="sub">Connect your real CloudeX account or Hugging Face Dataset.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="email">CloudeX Account</button>
+        <button class="auth-tab" data-auth-tab="hf">Hugging Face Direct</button>
+      </div>
+      <div class="auth-err" id="authErr" style="display:none;padding:10px 12px;font-size:12.5px;margin-bottom:10px;"></div>
+
+      <form id="formEmailAuth">
+        <input class="auth-field" id="inpEmail" type="email" placeholder="Email address" required />
+        <input class="auth-field" id="inpPassword" type="password" placeholder="Password" required />
+        <button class="auth-btn" type="submit" id="btnEmailSubmit">Sign In</button>
+      </form>
+
+      <form id="formHfAuth" style="display:none;">
+        <input class="auth-field" id="inpHfRepo" placeholder="Dataset Repo (e.g. username/my-cloud)" required />
+        <input class="auth-field" id="inpHfToken" type="password" placeholder="Hugging Face Access Token (hf_…)" required />
+        <input class="auth-field" id="inpHfName" placeholder="Display Name (optional)" />
+        <button class="auth-btn" type="submit" id="btnHfSubmit">Connect Storage</button>
+      </form>
+
+      <button class="auth-btn secondary" id="btnCloseAuth">Continue as Guest</button>
+    </div>
+  </div>
+
+  <script src="../shared/cloudex-api.js"></script>
+  <script src="../shared/cloudex-immersive.js"></script>
+  <script src="./cloudex-app.js"></script>
+</body>
+</html>

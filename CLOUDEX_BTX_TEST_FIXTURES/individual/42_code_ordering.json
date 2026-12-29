@@ -1,0 +1,53 @@
+{
+  "id": "demo_code_ordering",
+  "question": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+  "type": "code_ordering",
+  "options": [
+    "    print(i)",
+    "for i in range(1, 6):",
+    "# print numbers 1 to 5"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [
+    2,
+    1,
+    0
+  ],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+    "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+  },
+  "explanationLocalized": {
+    "en": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+    "ms": "Mulakan dengan komen, diikuti gelung for, dan akhir sekali pernyataan print(i) yang diinden di dalam gelung."
+  },
+  "canonicalTypeId": "code_ordering",
+  "questionText": {
+    "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+    "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+  },
+  "correctAnswer": [
+    2,
+    1,
+    0
+  ]
+}

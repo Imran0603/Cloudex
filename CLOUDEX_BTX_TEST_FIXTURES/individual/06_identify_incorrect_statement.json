@@ -1,0 +1,46 @@
+{
+  "id": "demo_identify_incorrect_statement",
+  "question": "Identify the INCORRECT statement about SI units:",
+  "type": "identify_incorrect_statement",
+  "options": [
+    "Mass is measured in Newtons (N)",
+    "Length is measured in Meters (m)",
+    "Time is measured in Seconds (s)",
+    "Current is measured in Amperes (A)"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the identify incorrect statement concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Identify the INCORRECT statement about SI units:",
+    "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the identify incorrect statement concept.",
+    "ms": "Pilihan A menerangkan konsep kenal pasti pernyataan salah dengan tepat."
+  },
+  "canonicalTypeId": "identify_incorrect_statement",
+  "questionText": {
+    "en": "Identify the INCORRECT statement about SI units:",
+    "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+  },
+  "correctAnswer": 0
+}

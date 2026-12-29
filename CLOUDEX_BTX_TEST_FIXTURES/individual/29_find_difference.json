@@ -1,0 +1,46 @@
+{
+  "id": "demo_find_difference",
+  "question": "Select the most accurate technical option:",
+  "type": "find_difference",
+  "options": [
+    "Correct technical answer (Option A)",
+    "Plausible distractor B",
+    "Plausible distractor C",
+    "Plausible distractor D"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the find the difference concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Select the most accurate technical option:",
+    "ms": "Pilih pilihan teknikal yang paling tepat:"
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the find the difference concept.",
+    "ms": "Pilihan A menerangkan konsep cari perbezaan dengan tepat."
+  },
+  "canonicalTypeId": "find_difference",
+  "questionText": {
+    "en": "Select the most accurate technical option:",
+    "ms": "Pilih pilihan teknikal yang paling tepat:"
+  },
+  "correctAnswer": 0
+}

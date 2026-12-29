@@ -1,0 +1,64 @@
+{
+  "id": "demo_graph_interpretation",
+  "question": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+  "type": "graph_interpretation",
+  "options": [
+    "$4\\ \\Omega$",
+    "$2\\ \\Omega$",
+    "$0.25\\ \\Omega$",
+    "$8\\ \\Omega$"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "The slope of the V-I graph is R = ΔV / ΔI = 8 V / 2 A = 4 Ω.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+    "ms": "Berdasarkan graf V-I di bawah, berapakah rintangan ($R = V / I$) konduktor tersebut?"
+  },
+  "explanationLocalized": {
+    "en": "The slope of the V-I graph is R = ΔV / ΔI = 8 V / 2 A = 4 Ω.",
+    "ms": "Kecerunan graf V-I ialah R = ΔV / ΔI = 8 V / 2 A = 4 Ω."
+  },
+  "canonicalTypeId": "graph_interpretation",
+  "interactionData": {
+    "xLabel": "Current I (A)",
+    "yLabel": "Voltage V (V)",
+    "xValues": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "points": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0
+    ]
+  },
+  "questionText": {
+    "en": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+    "ms": "Berdasarkan graf V-I di bawah, berapakah rintangan ($R = V / I$) konduktor tersebut?"
+  },
+  "correctAnswer": 0
+}

@@ -1,0 +1,50 @@
+{
+  "id": "demo_assertion_reason",
+  "question": "Judge each statement below.",
+  "type": "assertion_reason",
+  "options": [
+    "Both true, Reason explains Assertion",
+    "Assertion is true, Reason is false",
+    "Assertion is false, Reason is true",
+    "Both Assertion and Reason are false"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the assertion & reason concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Judge each statement below.",
+    "ms": "Nilaikan setiap pernyataan di bawah."
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the assertion & reason concept.",
+    "ms": "Pilihan A menerangkan konsep pernyataan & sebab dengan tepat."
+  },
+  "canonicalTypeId": "assertion_reason",
+  "interactionData": {
+    "assertion": "Copper is widely used for electrical house wiring.",
+    "reason": "Copper has very low electrical resistance and high ductility."
+  },
+  "questionText": {
+    "en": "Judge each statement below.",
+    "ms": "Nilaikan setiap pernyataan di bawah."
+  },
+  "correctAnswer": 0
+}

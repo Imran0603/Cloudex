@@ -1,0 +1,45 @@
+{
+  "id": "demo_process_sequencing",
+  "question": "Arrange the lab steps in the correct order to measure resistance safely:",
+  "type": "process_sequencing",
+  "options": [
+    "Turn off the circuit power supply",
+    "Disconnect one leg of the resistor",
+    "Set the multimeter dial to Ohms (Ω)",
+    "Place the probes across the resistor leads"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Always power off and isolate the resistor before switching the meter to Ω and measuring.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Arrange the lab steps in the correct order to measure resistance safely:",
+    "ms": "Susun langkah makmal mengikut urutan yang betul untuk mengukur rintangan dengan selamat:"
+  },
+  "explanationLocalized": {
+    "en": "Always power off and isolate the resistor before switching the meter to Ω and measuring.",
+    "ms": "Sentiasa matikan kuasa dan asingkan perintang sebelum melaras meter ke Ω dan mengukur."
+  },
+  "canonicalTypeId": "process_sequencing",
+  "questionText": {
+    "en": "Arrange the lab steps in the correct order to measure resistance safely:",
+    "ms": "Susun langkah makmal mengikut urutan yang betul untuk mengukur rintangan dengan selamat:"
+  }
+}

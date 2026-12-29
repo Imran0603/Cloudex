@@ -1,0 +1,25 @@
+{
+  "version": "1.0.119",
+  "versionCode": 185,
+  "releaseDate": "2026-12-30T01:09:48.598106",
+  "releaseNotes": "• 100% Hugging Face Self-Contained Virtual Catalog (Zero Cloudflare D1 Limit): Stores compact gzipped index/catalog.json.gz right inside each user's HF dataset for <1s cross-device login with zero central server GB limits\n• Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU): Probes real GPU renderer, CPU max frequency, RAM, and live FrameTiming/onTrimMemory to independently tune RAM ImageCache vs GPU Liquid Glass tier (high/balanced/lite), so low-RAM flagships stay smooth and budget phones never lag or force-close\n• CloudeX Chat Notification Fix: Suppresses top system notifications while you are actively inside that chat thread, and stacks all unread messages in chronological order (MessagingStyle) until read",
+  "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+  "fileSize": "147.4 MB",
+  "apkSha256": "82ab73603e31840bd316a2dc8520e724f9f2f9342b07674e108367b98268a8ce",
+  "deltas": [
+    {
+      "fromVersionCode": 184,
+      "fromSha256": "ab96331c302fb012cb61783e03833a4ff72c1324ca7bdb6704778d7687c651cf",
+      "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v184_to_v185.cdxpatch",
+      "patchSizeBytes": 32108618,
+      "patchSize": "30.6 MB"
+    },
+    {
+      "fromVersionCode": 183,
+      "fromSha256": "126b9e47065ebb32481633263af23e7303c234f36912668329f7bcc40404703a",
+      "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v183_to_v185.cdxpatch",
+      "patchSizeBytes": 32108997,
+      "patchSize": "30.6 MB"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "demo_diagram_completion",
+  "question": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+  "type": "diagram_completion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {
+    "Stage 1": "Transformer",
+    "Stage 2": "Rectifier",
+    "Stage 3": "Regulator"
+  },
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "A linear DC power supply steps down AC voltage (Transformer), converts AC to DC (Rectifier), and stabilizes output (Regulator).",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+    "ms": "Lengkapkan 3 peringkat rajah blok Bekalan Kuasa DC Terkawal:"
+  },
+  "explanationLocalized": {
+    "en": "A linear DC power supply steps down AC voltage (Transformer), converts AC to DC (Rectifier), and stabilizes output (Regulator).",
+    "ms": "Bekalan kuasa DC menurunkan voltan AC (Transformer), menukar AC ke DC (Rectifier), dan menstabilkan output (Regulator)."
+  },
+  "canonicalTypeId": "diagram_completion",
+  "interactionData": {
+    "slotOptions": {
+      "Stage 1": [
+        "Transformer",
+        "Oscillator",
+        "Amplifier"
+      ],
+      "Stage 2": [
+        "Rectifier",
+        "Inverter",
+        "Modulator"
+      ],
+      "Stage 3": [
+        "Regulator",
+        "Demodulator",
+        "Antenna"
+      ]
+    }
+  },
+  "questionText": {
+    "en": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+    "ms": "Lengkapkan 3 peringkat rajah blok Bekalan Kuasa DC Terkawal:"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "demo_simulation_based",
+  "question": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+  "type": "simulation_based",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "$I = 2.00\\,\\mathrm{A}$ (e.g. $V = 12\\,\\mathrm{V}, R = 6\\,\\Omega$)",
+  "acceptableAnswers": [
+    "current",
+    "limit",
+    "resistance",
+    "protect",
+    "led"
+  ],
+  "explanation": "By Ohm's Law ($I = V / R$), setting $V = 12\\,\\mathrm{V}$ and $R = 6\\,\\Omega$ yields $I = 2.00\\,\\mathrm{A}$.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+    "ms": "Laraskan Voltan $V$ dan Rintangan $R$ untuk mencapai arus sasaran selamat $I = 2.00\\,\\mathrm{A}$."
+  },
+  "explanationLocalized": {
+    "en": "By Ohm's Law ($I = V / R$), setting $V = 12\\,\\mathrm{V}$ and $R = 6\\,\\Omega$ yields $I = 2.00\\,\\mathrm{A}$.",
+    "ms": "Mengikut Hukum Ohm ($I = V / R$), tetapan $V = 12\\,\\mathrm{V}$ dan $R = 6\\,\\Omega$ menghasilkan $I = 2.00\\,\\mathrm{A}$."
+  },
+  "canonicalTypeId": "simulation_based",
+  "interactionData": {
+    "simMode": "circuit",
+    "allowModePreview": true,
+    "initialValues": {
+      "voltage": 12.0,
+      "resistance": 10.0
+    },
+    "targetOutputs": {
+      "current": 2.0
+    },
+    "enableCalculator": false,
+    "enableMathKeyboard": false
+  },
+  "questionText": {
+    "en": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+    "ms": "Laraskan Voltan $V$ dan Rintangan $R$ untuk mencapai arus sasaran selamat $I = 2.00\\,\\mathrm{A}$."
+  },
+  "correctAnswer": "current"
+}

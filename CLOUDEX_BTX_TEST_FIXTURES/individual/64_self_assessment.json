@@ -1,0 +1,44 @@
+{
+  "id": "demo_self_assessment",
+  "question": "Check each skill you feel ready to perform before moving to the next module:",
+  "type": "self_assessment",
+  "options": [
+    "Calculate current using $I = V / R$",
+    "Identify series vs parallel circuit branches",
+    "Choose a safe current-limiting resistor for an LED"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Self-assessment checklist completed.",
+  "acceptableAnswers": [],
+  "explanation": "Review any unchecked skills before advancing to the next topic.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Check each skill you feel ready to perform before moving to the next module:",
+    "ms": "Tandakan setiap kemahiran yang anda yakin boleh lakukan sebelum ke modul seterusnya:"
+  },
+  "explanationLocalized": {
+    "en": "Review any unchecked skills before advancing to the next topic.",
+    "ms": "Semak semula kemahiran yang belum ditanda sebelum meneruskan ke topik seterusnya."
+  },
+  "canonicalTypeId": "self_assessment",
+  "questionText": {
+    "en": "Check each skill you feel ready to perform before moving to the next module:",
+    "ms": "Tandakan setiap kemahiran yang anda yakin boleh lakukan sebelum ke modul seterusnya:"
+  }
+}

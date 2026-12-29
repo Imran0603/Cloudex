@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "cloudex-core",
+    "cloudex-wasm",
+    "cloudex-server",
+    "cloudex-flutter-bridge",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["CloudeX / BYTEX"]
+
+[workspace.dependencies]
+aes-gcm = "0.10"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }

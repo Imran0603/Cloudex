@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cloudearn — CloudeX Learn</title>
+  <link rel="icon" type="image/png" href="../shared/cloudearn_icon.png" />
+  <link rel="stylesheet" href="../shared/cloudex-tokens.css" />
+  <link rel="stylesheet" href="./cloudearn.css" />
+</head>
+<body>
+  <div class="ce-shell">
+    <!-- Left Sidebar Rail (>= 820px) -->
+    <aside class="ce-rail" aria-label="Cloudearn Navigation">
+      <div class="ce-brand">
+        <img src="../shared/cloudearn_icon.png" alt="Cloudearn" style="width:32px;height:32px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+        <div class="ce-brand-name">Cloud<span>earn</span></div>
+      </div>
+
+      <div class="ce-rail-sec">LEARN</div>
+      <button class="ce-rail-btn active" data-tab="home">
+        <i class="ci" style="font-size:18px;">&#xf6ca;</i>
+        Home
+      </button>
+      <button class="ce-rail-btn" data-tab="subject">
+        <i class="ci" style="font-size:18px;">&#xf3e8;</i>
+        Subject
+      </button>
+      <button class="ce-rail-btn" data-tab="play">
+        <i class="ci" style="font-size:18px;">&#xf488;</i>
+        Play
+      </button>
+      <button class="ce-rail-btn" data-tab="profile">
+        <i class="ci" style="font-size:18px;">&#xf47e;</i>
+        Profile
+      </button>
+
+      <div class="ce-rail-sec" style="margin-top:14px;">ECOSYSTEM</div>
+      <a class="ce-rail-btn" href="../cloudex/index.html">
+        <i class="ci" style="font-size:18px;">&#xf5fb;</i>
+        CloudeX Cloud
+      </a>
+      <a class="ce-rail-btn" href="../cloudhat/index.html">
+        <i class="ci" style="font-size:18px;">&#xf8bd;</i>
+        Cloudhat Chat
+      </a>
+
+      <div style="margin-top:auto;display:flex;gap:6px;padding-top:12px;">
+        <button class="ce-btn-secondary" id="btnRailLang" style="flex:1;padding:8px 0;font-size:12px;">EN / BM</button>
+        <button class="ce-btn-secondary" id="btnRailCalc" style="padding:8px 12px;font-size:13px;" title="Calculator">🧮</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="ce-main">
+      <main class="ce-wrap">
+        <!-- ══════════ TAB 1: HOME (Exact 1:1 LearningHubScreen._buildHomeTab) ══════════ -->
+        <section id="tab-home">
+          <!-- 1. Compact Profile + LEVEL + Join Code + XPBadge Header -->
+          <header class="ce-home-header">
+            <button class="ce-avatar-44" data-tab="profile" title="Profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="21" height="21"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            </button>
+            <div class="ce-header-id">
+              <div class="ce-header-name" id="homeDisplayName">Student</div>
+              <span class="ce-level-pill" id="homeLevelBadge">LEVEL 1</span>
+            </div>
+            <button class="ce-join-pill" id="btnJoinCode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" style="color:var(--ce-primary);"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/></svg>
+              Join Code
+            </button>
+            <button class="ce-xp-badge" data-tab="profile">
+              ⚡ <span id="homeXpVal">0</span> XP
+            </button>
+          </header>
+
+          <!-- 2. Continue ProgressCard (Blurred Cover + 84x84 Thumb + 36px Crimson Play) -->
+          <div id="continueCardSlot"></div>
+
+          <!-- 3. Enrolled Subject Horizontal Strip (74x74 selected / 58x58 unselected) -->
+          <div class="ce-sec-head">
+            <h2 class="ce-sec-title">Enrolled Subject</h2>
+            <button class="ce-sec-action" data-tab="subject">View All</button>
+          </div>
+          <div class="ce-enrolled-strip" id="enrolledStrip"></div>
+
+          <!-- 4. Quiz 2/3/4-Column Grid (QuizCard with 78px real cover + 32x32 play) -->
+          <div class="ce-sec-head">
+            <div>
+              <h2 class="ce-sec-title">Quiz</h2>
+              <div class="ce-sec-sub" id="homeQuizSub">All Sem 1 Subjects</div>
+            </div>
+            <button class="ce-sec-action" id="btnOpenSelectedSubject" style="display:none;">Open Subject</button>
+          </div>
+          <div class="ce-quiz-grid" id="homeQuizGrid"></div>
+
+          <!-- 5. Recent Learning Activity (Exact learning_hub_screen.dart L1115-1185) -->
+          <div id="recentActivityWrap" style="display:none;margin-top:22px;">
+            <div class="ce-sec-head"><h2 class="ce-sec-title">Recent Learning Activity</h2></div>
+            <div id="recentActivityList"></div>
+          </div>
+        </section>
+
+        <!-- ══════════ TAB 2: SUBJECT (Exact LearningHubScreen._buildSubjectTab) ══════════ -->
+        <section id="tab-subject" style="display:none;">
+          <div class="ce-large-head">
+            <h1 class="ce-large-title">Subject</h1>
+            <div style="display:flex;gap:8px;">
+              <button class="ce-btn-secondary" id="btnSubjSort" style="padding:7px 12px;font-size:12px;">Sort: Default</button>
+              <button class="ce-btn-secondary" id="btnSubjLang" style="padding:7px 12px;font-size:12px;">EN</button>
+            </div>
+          </div>
+          <input class="ce-search-field" id="subjectSearch" placeholder="Find Subject or Enter Subject Code" />
+          <div class="ce-chips" id="subjectCatChips">
+            <button class="ce-chip active" data-cat="All">All</button>
+            <button class="ce-chip" data-cat="Saved">Saved</button>
+            <button class="ce-chip" data-cat="MATH">MATH</button>
+            <button class="ce-chip" data-cat="SCIENCE">SCIENCE</button>
+            <button class="ce-chip" data-cat="PROGRAM">PROGRAM</button>
+            <button class="ce-chip" data-cat="CAD">CAD</button>
+            <button class="ce-chip" data-cat="SKILLS">SKILLS</button>
+          </div>
+          <div class="ce-course-dir" id="subjectDirGrid"></div>
+        </section>
+
+        <!-- ══════════ SUB-VIEW: SUBJECT DETAIL (Chapters, Notes, Formulas) ══════════ -->
+        <section id="tab-subject-detail" style="display:none;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <button class="ce-btn-secondary" id="btnBackSubjects" style="padding:8px 12px;">‹ Back</button>
+            <div style="min-width:0;">
+              <h2 id="detailCourseTitle" style="margin:0;font-size:20px;font-weight:800;">Subject</h2>
+              <div id="detailCourseMeta" style="font-size:12px;color:var(--ce-text-2);"></div>
+            </div>
+          </div>
+          <div class="ce-chips" id="detailTabs">
+            <button class="ce-chip active" data-dtab="chapters">Chapters &amp; Quizzes</button>
+            <button class="ce-chip" data-dtab="notes">Study Notes</button>
+            <button class="ce-chip" data-dtab="formulas">Formulas &amp; Cheatsheet</button>
+          </div>
+          <div id="detailBody"></div>
+        </section>
+
+        <!-- ══════════ TAB 3: PLAY CENTER (Exact LearnPlayScreen) ══════════ -->
+        <section id="tab-play" style="display:none;">
+          <div class="ce-large-head">
+            <h1 class="ce-large-title">Play</h1>
+            <div style="display:flex;gap:8px;">
+              <button class="ce-btn-secondary" id="btnPlayCalc" style="padding:7px 11px;">🧮</button>
+              <div class="ce-xp-badge" style="height:34px;">🔥 <span id="playStreakVal">1</span></div>
+            </div>
+          </div>
+          <div class="ce-chips" id="playScopeChips"></div>
+
+          <div class="ce-daily-hero">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#FF6B78;letter-spacing:0.6px;margin-bottom:4px;">DAILY CHALLENGE</div>
+              <h2 style="margin:0 0 4px;font-size:20px;">Daily Goal Drill</h2>
+              <div id="dailyStatusText" style="font-size:13px;color:var(--ce-text-2);">10 Questions · All Subjects · +100 Bonus XP</div>
+            </div>
+            <button class="ce-btn-primary" id="btnPlayDaily">Start Drill</button>
+          </div>
+
+          <div class="ce-sec-head"><h3 class="ce-sec-title">Quick Play</h3></div>
+          <div class="ce-mode-grid">
+            <button class="ce-mode-card" data-mode="quick_drill"><div class="ce-mode-ico" style="background:rgba(112,87,200,0.2);color:#B7A6F5;">⚡</div><strong>Quick Drill</strong><span style="font-size:12px;color:var(--ce-text-2);">10 Qs · Instant feedback</span></button>
+            <button class="ce-mode-card" data-mode="timed_sprint"><div class="ce-mode-ico" style="background:rgba(198,106,61,0.2);color:#EB9B73;">⏱</div><strong>Timed Sprint</strong><span style="font-size:12px;color:var(--ce-text-2);">90s speed countdown</span></button>
+            <button class="ce-mode-card" data-mode="speed_battle"><div class="ce-mode-ico" style="background:rgba(245,158,11,0.2);color:#FBBF24;">🔥</div><strong>Speed Battle</strong><span style="font-size:12px;color:var(--ce-text-2);">Rapid 60s · Combo XP</span></button>
+            <button class="ce-mode-card" data-mode="survival"><div class="ce-mode-ico" style="background:rgba(214,40,57,0.2);color:#FF6B78;">❤️</div><strong>Survival Mode</strong><span style="font-size:12px;color:var(--ce-text-2);">3 lives · Streak mastery</span></button>
+            <button class="ce-mode-card" data-mode="boss"><div class="ce-mode-ico" style="background:rgba(197,138,53,0.2);color:#E8B768;">👑</div><strong>Boss Challenge</strong><span style="font-size:12px;color:var(--ce-text-2);">5-stage escalating boss</span></button>
+            <button class="ce-mode-card" data-mode="exam"><div class="ce-mode-ico" style="background:rgba(71,125,184,0.2);color:#8AB9EB;">📝</div><strong>Exam Simulator</strong><span style="font-size:12px;color:var(--ce-text-2);">Timed exam report</span></button>
+            <button class="ce-mode-card" data-mode="duel"><div class="ce-mode-ico" style="background:rgba(16,185,129,0.2);color:#34D399;">⚔️</div><strong>Quiz Duel</strong><span style="font-size:12px;color:var(--ce-text-2);">Room code challenge</span></button>
+            <button class="ce-mode-card" data-mode="random"><div class="ce-mode-ico" style="background:rgba(56,135,107,0.2);color:#72C9A8;">🎲</div><strong>Random Mix</strong><span style="font-size:12px;color:var(--ce-text-2);">All Sem 1 subjects</span></button>
+          </div>
+
+          <div class="ce-sec-head"><h3 class="ce-sec-title">Study Tools &amp; Hands-on Lab</h3></div>
+          <div class="ce-mode-grid">
+            <button class="ce-mode-card" id="btnOpenFlashcards"><div class="ce-mode-ico" style="background:rgba(184,95,130,0.2);color:#E59AB7;">🃏</div><strong>Flashcard Flip</strong><span style="font-size:12px;color:var(--ce-text-2);">Tap to flip Q&amp;A</span></button>
+            <button class="ce-mode-card" id="btnOpenMistakes"><div class="ce-mode-ico" style="background:rgba(214,40,57,0.2);color:#FF6B78;">🩺</div><strong>Mistake Clinic</strong><span id="mistakeCountSub" style="font-size:12px;color:var(--ce-text-2);">0 saved mistakes</span></button>
+            <button class="ce-mode-card" id="btnOpenLogicLab"><div class="ce-mode-ico" style="background:rgba(98,95,168,0.2);color:#A8A5E6;">🔌</div><strong>Logic Gate Lab</strong><span style="font-size:12px;color:var(--ce-text-2);">Interactive truth tables</span></button>
+            <button class="ce-mode-card" id="btnOpenCircuitLab"><div class="ce-mode-ico" style="background:rgba(16,185,129,0.2);color:#34D399;">🔋</div><strong>Circuit Builder</strong><span style="font-size:12px;color:var(--ce-text-2);">2D Ohm's Law &amp; LED lab</span></button>
+            <button class="ce-mode-card" id="btnOpenCodeLab"><div class="ce-mode-ico" style="background:rgba(59,130,246,0.2);color:#60A5FA;">💻</div><strong>C Code Lab</strong><span style="font-size:12px;color:var(--ce-text-2);">Trace variables &amp; output</span></button>
+            <button class="ce-mode-card" id="btnOpenPhysicsLab"><div class="ce-mode-ico" style="background:rgba(245,158,11,0.2);color:#FBBF24;">📈</div><strong>Physics Lab</strong><span style="font-size:12px;color:var(--ce-text-2);">Kinematics live graph</span></button>
+          </div>
+          <div id="playLabStage"></div>
+        </section>
+
+        <!-- ══════════ TAB 4: PROFILE ══════════ -->
+        <section id="tab-profile" style="display:none;">
+          <div class="ce-large-head"><h1 class="ce-large-title">Profile</h1></div>
+          <div class="ce-daily-hero">
+            <div>
+              <div id="profLevelBadge" style="font-size:11px;font-weight:800;color:#FF6B78;margin-bottom:4px;">LEVEL 1</div>
+              <h2 id="profName" style="margin:0 0 4px;">Student</h2>
+              <div id="profSummary" style="font-size:13px;color:var(--ce-text-2);">0 XP · 0 Quizzes · 0% Accuracy</div>
+            </div>
+            <button class="ce-btn-secondary" id="btnToggleLearnTheme">Dark / Light</button>
+          </div>
+          <div class="ce-chapter-card" id="profAnalyticsCard" style="margin-bottom:12px;">
+            <strong style="display:block;margin-bottom:10px;">My Performance Analytics</strong>
+            <div id="profAnalyticsBody" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--ce-text-2);">Complete a quiz to track subject mastery.</div>
+          </div>
+          <div class="ce-chapter-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--ce-border);">
+              <div><strong>Learning Language</strong><div style="font-size:12px;color:var(--ce-text-2);">English / Bahasa Melayu</div></div>
+              <button class="ce-btn-secondary" id="btnProfLang">English</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ce-border);">
+              <div><strong>Daily XP Goal</strong><div style="font-size:12px;color:var(--ce-text-2);">Target XP per day</div></div>
+              <button class="ce-btn-secondary" id="btnDailyXpGoal">100 XP</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ce-border);">
+              <div><strong>Text Size</strong><div style="font-size:12px;color:var(--ce-text-2);">Reading &amp; Quiz font scale</div></div>
+              <button class="ce-btn-secondary" id="btnLearnTextSize">Standard</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ce-border);">
+              <div><strong>Fluid Touch &amp; Ripple</strong><div style="font-size:12px;color:var(--ce-text-2);">Interactive glow &amp; water-wave dock</div></div>
+              <button class="ce-btn-secondary" id="btnLearnFluidFx">On</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ce-border);">
+              <div><strong>BTX Creator Prompt</strong><div style="font-size:12px;color:var(--ce-text-2);">Copy official bilingual AI course prompt</div></div>
+              <button class="ce-btn-secondary" id="btnCopyBtxPrompt">Copy Prompt</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;">
+              <div><strong>Mistake Clinic</strong><div id="profMistakesInfo" style="font-size:12px;color:var(--ce-text-2);">0 saved</div></div>
+              <button class="ce-btn-secondary" id="btnResetProgress" style="color:#FF6B78;">Reset Stats</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Phone 4-Tab Floating Dock (< 820px) -->
+  <nav class="liquid-glass ce-dock" aria-label="Bottom Navigation">
+    <button class="ce-dock-btn active" data-tab="home">
+      <i class="ci" style="font-size:19px;">&#xf6ca;</i>
+      <span>Home</span>
+    </button>
+    <button class="ce-dock-btn" data-tab="subject">
+      <i class="ci" style="font-size:19px;">&#xf3e8;</i>
+      <span>Subject</span>
+    </button>
+    <button class="ce-dock-btn" data-tab="play">
+      <i class="ci" style="font-size:19px;">&#xf488;</i>
+      <span>Play</span>
+    </button>
+    <button class="ce-dock-btn" data-tab="profile">
+      <i class="ci" style="font-size:19px;">&#xf47e;</i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Fullscreen Quiz Engine -->
+  <div class="ce-quiz-overlay" id="quizOverlay">
+    <header class="ce-quiz-head">
+      <button class="ce-btn-secondary" id="btnQuitQuiz" style="padding:7px 12px;">✕</button>
+      <div style="flex:1;min-width:0;">
+        <div id="quizTitle" style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Quiz</div>
+        <div class="ce-prog-track" style="margin-top:5px;"><div class="ce-prog-fill" id="quizProgBar" style="width:0%;background:var(--ce-primary);"></div></div>
+      </div>
+      <div id="quizHudRight" style="font-size:12.5px;font-weight:700;white-space:nowrap;"></div>
+    </header>
+    <div class="ce-quiz-body" id="quizStage"></div>
+  </div>
+
+  <!-- Scientific Calculator Modal -->
+  <div class="auth-overlay hidden" id="calcModal">
+    <div class="auth-card" style="max-width:340px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:17px;">Scientific Calculator</h2>
+        <button id="btnCloseCalc" style="border:0;background:transparent;color:#A0A5B0;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <input class="auth-field" id="calcDisplay" placeholder="0" style="text-align:right;font-size:20px;font-family:monospace;" />
+      <div id="calcKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;"></div>
+    </div>
+  </div>
+
+  <script src="../shared/cloudex-api.js"></script>
+  <script src="../shared/cloudex-immersive.js"></script>
+  <script src="./cloudearn-app.js"></script>
+</body>
+</html>

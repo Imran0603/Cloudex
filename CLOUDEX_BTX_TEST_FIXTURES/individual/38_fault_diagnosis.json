@@ -1,0 +1,46 @@
+{
+  "id": "demo_fault_diagnosis",
+  "question": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+  "type": "fault_diagnosis",
+  "options": [
+    "Short circuit causing excessive current",
+    "Open switch in parallel branch",
+    "Clean battery terminals",
+    "Low room temperature"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the fault diagnosis concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+    "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the fault diagnosis concept.",
+    "ms": "Pilihan A menerangkan konsep diagnosis kerosakan dengan tepat."
+  },
+  "canonicalTypeId": "fault_diagnosis",
+  "questionText": {
+    "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+    "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+  },
+  "correctAnswer": 0
+}

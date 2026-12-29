@@ -1,0 +1,82 @@
+{
+  "id": "demo_multiple_select",
+  "question": "Which TWO quantities are standard SI base units in Engineering Science?",
+  "type": "multiple_select",
+  "options": [
+    {
+      "en": "Meter (m)",
+      "ms": "Meter (m)"
+    },
+    {
+      "en": "Kilogram (kg)",
+      "ms": "Kilogram (kg)"
+    },
+    {
+      "en": "Watt (W)",
+      "ms": "Watt (W)"
+    },
+    {
+      "en": "Volt (V)",
+      "ms": "Volt (V)"
+    }
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [
+    0,
+    1
+  ],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+    "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+  },
+  "optionsLocalized": [
+    {
+      "en": "Meter (m)",
+      "ms": "Meter (m)"
+    },
+    {
+      "en": "Kilogram (kg)",
+      "ms": "Kilogram (kg)"
+    },
+    {
+      "en": "Watt (W)",
+      "ms": "Watt (W)"
+    },
+    {
+      "en": "Volt (V)",
+      "ms": "Volt (V)"
+    }
+  ],
+  "explanationLocalized": {
+    "en": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+    "ms": "Meter dan Kilogram ialah unit asas SI; Watt dan Volt ialah unit terbitan."
+  },
+  "canonicalTypeId": "multiple_select",
+  "questionText": {
+    "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+    "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+  },
+  "correctAnswer": [
+    0,
+    1
+  ]
+}

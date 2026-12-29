@@ -1,0 +1,45 @@
+{
+  "id": "demo_video_comprehension",
+  "question": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+  "type": "video_comprehension",
+  "options": [
+    "Pollination while collecting nectar",
+    "Photosynthesis in the roots",
+    "Mitosis cell division"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "As the bee collects nectar, pollen grains stick to its body and transfer between flowers (pollination).",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+    "ms": "Tonton klip ringkas di bawah. Apakah proses biologi yang dilakukan oleh lebah pada bunga tersebut?"
+  },
+  "explanationLocalized": {
+    "en": "As the bee collects nectar, pollen grains stick to its body and transfer between flowers (pollination).",
+    "ms": "Semasa lebah mengumpul nektar, butir debunga melekat pada badannya dan dipindahkan ke bunga lain (pendebungaan)."
+  },
+  "canonicalTypeId": "video_comprehension",
+  "questionText": {
+    "en": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+    "ms": "Tonton klip ringkas di bawah. Apakah proses biologi yang dilakukan oleh lebah pada bunga tersebut?"
+  },
+  "correctAnswer": 0
+}

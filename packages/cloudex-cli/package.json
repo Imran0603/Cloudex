@@ -1,0 +1,23 @@
+{
+  "name": "cloudex-cli",
+  "version": "2.0.2",
+  "description": "CloudeX PC Cloud Disk CLI. Run npx cx-pc to link your Windows PC with your bound CloudeX account and mount X:\\.",
+  "type": "commonjs",
+  "bin": {
+    "cloudex-cli": "bin/cloudex.js",
+    "cloudex": "bin/cloudex.js"
+  },
+  "files": [
+    "bin/"
+  ],
+  "keywords": [
+    "cloudex",
+    "cloud-storage",
+    "cli",
+    "sync"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

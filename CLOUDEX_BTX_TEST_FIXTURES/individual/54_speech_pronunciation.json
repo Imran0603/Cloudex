@@ -1,0 +1,44 @@
+{
+  "id": "demo_speech_pronunciation",
+  "question": "Practice pronouncing this key engineering term clearly:",
+  "type": "speech_pronunciation",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Semiconductor",
+  "acceptableAnswers": [],
+  "explanation": "Clear pronunciation helps during technical presentations and viva assessments.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Practice pronouncing this key engineering term clearly:",
+    "ms": "Berlatih menyebut istilah kejuruteraan ini dengan jelas:"
+  },
+  "explanationLocalized": {
+    "en": "Clear pronunciation helps during technical presentations and viva assessments.",
+    "ms": "Sebutan yang jelas membantu semasa pembentangan teknikal dan penilaian viva."
+  },
+  "canonicalTypeId": "speech_pronunciation",
+  "interactionData": {
+    "targetPhrase": "Semiconductor",
+    "phonetic": "/ˌsem.i.kənˈdʌk.tər/"
+  },
+  "questionText": {
+    "en": "Practice pronouncing this key engineering term clearly:",
+    "ms": "Berlatih menyebut istilah kejuruteraan ini dengan jelas:"
+  }
+}

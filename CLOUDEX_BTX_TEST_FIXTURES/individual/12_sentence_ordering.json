@@ -1,0 +1,45 @@
+{
+  "id": "demo_sentence_ordering",
+  "question": "Arrange the segments to form a complete technical sentence:",
+  "type": "sentence_ordering",
+  "options": [
+    "Electric current",
+    "is the rate of flow",
+    "of electric charge",
+    "through a conductor."
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Electric current is defined as the rate of flow of electric charge through a conductor.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Arrange the segments to form a complete technical sentence:",
+    "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+  },
+  "explanationLocalized": {
+    "en": "Electric current is defined as the rate of flow of electric charge through a conductor.",
+    "ms": "Arus elektrik ditakrifkan sebagai kadar pengaliran cas elektrik melalui konduktor."
+  },
+  "canonicalTypeId": "sentence_ordering",
+  "questionText": {
+    "en": "Arrange the segments to form a complete technical sentence:",
+    "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+  }
+}

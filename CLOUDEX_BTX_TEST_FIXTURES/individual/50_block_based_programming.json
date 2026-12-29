@@ -1,0 +1,62 @@
+{
+  "id": "demo_block_based_programming",
+  "question": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+  "type": "block_based_programming",
+  "options": [
+    "  int sum = a + b;",
+    "#include <stdio.h>",
+    "  printf(\"Sum = %d\\n\", sum);",
+    "int main() {",
+    "  int a = 5, b = 7;",
+    "  return 0; }"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [
+    1,
+    3,
+    4,
+    0,
+    2,
+    5
+  ],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "A valid C program includes <stdio.h>, opens int main(), declares a and b, computes sum = a + b, prints it with printf, and returns 0.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+    "ms": "Susun blok kod C mengikut urutan yang betul untuk mengira dan mencetak jumlah 5 dan 7:"
+  },
+  "explanationLocalized": {
+    "en": "A valid C program includes <stdio.h>, opens int main(), declares a and b, computes sum = a + b, prints it with printf, and returns 0.",
+    "ms": "Atur cara C yang sah bermula dengan #include <stdio.h>, membuka int main(), mengisytiharkan a dan b, mengira sum = a + b, mencetak dengan printf, dan menamatkan dengan return 0."
+  },
+  "canonicalTypeId": "block_based_programming",
+  "questionText": {
+    "en": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+    "ms": "Susun blok kod C mengikut urutan yang betul untuk mengira dan mencetak jumlah 5 dan 7:"
+  },
+  "correctAnswer": [
+    1,
+    3,
+    4,
+    0,
+    2,
+    5
+  ]
+}

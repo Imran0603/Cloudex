@@ -1,0 +1,87 @@
+{
+  "id": "demo_code_to_flowchart",
+  "question": "Draw the flowchart that matches the C code below:",
+  "type": "code_to_flowchart",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Variable assignment uses Process (rectangle), if-condition uses Decision (diamond), and printf uses Output (parallelogram).",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": "int x = 5;\nif (x >= 0) {\n  printf(\"Positive\");\n}\nreturn 0;",
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Draw the flowchart that matches the C code below:",
+    "ms": "Lukiskan carta alir yang sepadan dengan kod C di bawah:"
+  },
+  "explanationLocalized": {
+    "en": "Variable assignment uses Process (rectangle), if-condition uses Decision (diamond), and printf uses Output (parallelogram).",
+    "ms": "Penetapan pemboleh ubah guna Process (segi empat tepat), syarat if guna Decision (berlian), dan printf guna Output (paralelogram)."
+  },
+  "flowchartMode": "codeToFlowchart",
+  "expectedFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 180.0,
+        "y": 20.0
+      },
+      {
+        "id": "n2",
+        "type": "process",
+        "label": "x = 5",
+        "x": 180.0,
+        "y": 100.0
+      },
+      {
+        "id": "n3",
+        "type": "decision",
+        "label": "x >= 0?",
+        "x": 180.0,
+        "y": 190.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      },
+      {
+        "id": "e2",
+        "fromId": "n2",
+        "toId": "n3",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "canonicalTypeId": "code_to_flowchart",
+  "interactionData": {
+    "language": "c"
+  },
+  "questionText": {
+    "en": "Draw the flowchart that matches the C code below:",
+    "ms": "Lukiskan carta alir yang sepadan dengan kod C di bawah:"
+  }
+}

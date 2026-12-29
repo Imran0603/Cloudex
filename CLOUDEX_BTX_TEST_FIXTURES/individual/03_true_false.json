@@ -1,0 +1,60 @@
+{
+  "id": "demo_true_false",
+  "question": "In a series electrical circuit, the same current flows through every component.",
+  "type": "true_false",
+  "options": [
+    {
+      "en": "True",
+      "ms": "Benar"
+    },
+    {
+      "en": "False",
+      "ms": "Palsu"
+    }
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "In a series electrical circuit, the same current flows through every component.",
+    "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+  },
+  "optionsLocalized": [
+    {
+      "en": "True",
+      "ms": "Benar"
+    },
+    {
+      "en": "False",
+      "ms": "Palsu"
+    }
+  ],
+  "explanationLocalized": {
+    "en": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+    "ms": "Litar sesiri hanya mempunyai satu laluan arus, maka nilai arus adalah sama di setiap komponen."
+  },
+  "canonicalTypeId": "true_false",
+  "questionText": {
+    "en": "In a series electrical circuit, the same current flows through every component.",
+    "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+  },
+  "correctAnswer": 0
+}

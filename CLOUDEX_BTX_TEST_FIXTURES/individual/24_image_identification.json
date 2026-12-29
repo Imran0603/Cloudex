@@ -1,0 +1,46 @@
+{
+  "id": "demo_image_identification",
+  "question": "Identify the IEEE/IEC electronic component symbol shown below:",
+  "type": "image_identification",
+  "options": [
+    "Operational Amplifier (Op-Amp)",
+    "NPN Bipolar Transistor",
+    "Logic XOR Gate",
+    "Zener Diode"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "The triangle with inverting (−) and non-inverting (+) inputs is the standard IEEE/IEC symbol for an Operational Amplifier.",
+  "imageUrl": "ee_symbol:op_amp",
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Identify the IEEE/IEC electronic component symbol shown below:",
+    "ms": "Kenal pasti simbol komponen elektronik IEEE/IEC di bawah:"
+  },
+  "explanationLocalized": {
+    "en": "The triangle with inverting (−) and non-inverting (+) inputs is the standard IEEE/IEC symbol for an Operational Amplifier.",
+    "ms": "Segi tiga dengan input penyongsang (−) dan bukan penyongsang (+) ialah simbol piawai IEEE/IEC bagi Penguat Operasi (Op-Amp)."
+  },
+  "canonicalTypeId": "image_identification",
+  "questionText": {
+    "en": "Identify the IEEE/IEC electronic component symbol shown below:",
+    "ms": "Kenal pasti simbol komponen elektronik IEEE/IEC di bawah:"
+  },
+  "correctAnswer": 0
+}

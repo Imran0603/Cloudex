@@ -1,0 +1,66 @@
+{
+  "id": "demo_structured_problem_solving",
+  "question": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+  "type": "structured_problem_solving",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "12",
+  "acceptableAnswers": [],
+  "explanation": "Given m = 4 kg and a = 3 m/s². Using F = m × a = 4 × 3 = 12 N.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+    "ms": "Sebuah troli berjisim 4 kg memecut pada 3 m/s² di atas landasan licin. Keluarkan maklumat diberi, tulis formula, dan kira daya paduan yang bertindak ke atas troli."
+  },
+  "explanationLocalized": {
+    "en": "Given m = 4 kg and a = 3 m/s². Using F = m × a = 4 × 3 = 12 N.",
+    "ms": "Diberi m = 4 kg dan a = 3 m/s². Guna F = m × a = 4 × 3 = 12 N."
+  },
+  "numericTolerance": 0.05,
+  "unit": "N",
+  "canonicalTypeId": "structured_problem_solving",
+  "interactionData": {
+    "givens": [
+      {
+        "symbol": "m",
+        "label": "Mass (Jisim)",
+        "value": "4",
+        "unit": "kg"
+      },
+      {
+        "symbol": "a",
+        "label": "Acceleration (Pecutan)",
+        "value": "3",
+        "unit": "m/s²"
+      }
+    ],
+    "acceptedFormulas": [
+      "F = m * a",
+      "F = ma",
+      "F = a * m",
+      "F = am"
+    ],
+    "formulaHint": "e.g. F = m × a",
+    "expectedAnswer": 12.0
+  },
+  "questionText": {
+    "en": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+    "ms": "Sebuah troli berjisim 4 kg memecut pada 3 m/s² di atas landasan licin. Keluarkan maklumat diberi, tulis formula, dan kira daya paduan yang bertindak ke atas troli."
+  }
+}

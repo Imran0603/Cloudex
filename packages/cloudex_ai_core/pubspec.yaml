@@ -1,0 +1,15 @@
+name: cloudex_ai_core
+description: Independent, reusable multi-provider AI Core SDK, encrypted credential vault, intelligent model router, and usage engine for the CloudeX ecosystem.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  crypto: ^3.0.3
+  http: ^1.2.2
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.25.0

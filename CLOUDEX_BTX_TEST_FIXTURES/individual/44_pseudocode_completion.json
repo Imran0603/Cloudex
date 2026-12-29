@@ -1,0 +1,46 @@
+{
+  "id": "demo_pseudocode",
+  "question": "Write structured pseudocode to read a user's name and output a greeting.",
+  "type": "pseudocode_completion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Write structured pseudocode to read a user's name and output a greeting.",
+    "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+  },
+  "explanationLocalized": {
+    "en": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+    "ms": "Setiap pseudokod lengkap bermula dengan START, membaca INPUT, memaparkan OUTPUT, dan tamat dengan END."
+  },
+  "expectedPseudocode": [
+    "START",
+    "INPUT name",
+    "OUTPUT \"Hello\", name",
+    "END"
+  ],
+  "canonicalTypeId": "pseudocode_completion",
+  "questionText": {
+    "en": "Write structured pseudocode to read a user's name and output a greeting.",
+    "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+  }
+}

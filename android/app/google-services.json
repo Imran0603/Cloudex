@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "7183875842",
+    "project_id": "cloudex-bytex",
+    "storage_bucket": "cloudex-bytex.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:7183875842:android:08cd59057cf6f78ea74c1b",
+        "android_client_info": {
+          "package_name": "com.bytex.cloudex"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "7183875842-ost0u0uvvgcsihpmhgojgbs5gifdtj12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWIxbkBZW4v09qdelonh1JRgR20DUJtsU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "7183875842-ost0u0uvvgcsihpmhgojgbs5gifdtj12.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:7183875842:android:08cd59057cf6f78ea74c1b",
+        "android_client_info": {
+          "package_name": "com.imran0603.cloudex"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "7183875842-ost0u0uvvgcsihpmhgojgbs5gifdtj12.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWIxbkBZW4v09qdelonh1JRgR20DUJtsU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "7183875842-ost0u0uvvgcsihpmhgojgbs5gifdtj12.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
+

@@ -1,0 +1,45 @@
+{
+  "id": "demo_audio_listening",
+  "question": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+  "type": "audio_listening",
+  "options": [
+    "Turn off the circuit power supply",
+    "Increase the voltage to maximum",
+    "Touch both probes with bare fingers"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Measuring resistance on a live circuit can give false readings or damage the multimeter.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": "Before connecting an ohmmeter to a resistor, always switch off the circuit power supply and discharge any capacitors.",
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+    "ms": "Dengar taklimat keselamatan makmal. Apakah langkah PERTAMA sebelum mengukur rintangan?"
+  },
+  "explanationLocalized": {
+    "en": "Measuring resistance on a live circuit can give false readings or damage the multimeter.",
+    "ms": "Mengukur rintangan pada litar hidup boleh memberi bacaan salah atau merosakkan multimeter."
+  },
+  "canonicalTypeId": "audio_listening",
+  "questionText": {
+    "en": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+    "ms": "Dengar taklimat keselamatan makmal. Apakah langkah PERTAMA sebelum mengukur rintangan?"
+  },
+  "correctAnswer": 0
+}

@@ -1,0 +1,45 @@
+{
+  "id": "demo_sentence_completion",
+  "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+  "type": "sentence_completion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "ohm",
+  "acceptableAnswers": [
+    "ohm",
+    "ohms",
+    "Ω"
+  ],
+  "explanation": "Check the exact formula, syntax, or SI unit name.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+    "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+  },
+  "explanationLocalized": {
+    "en": "Check the exact formula, syntax, or SI unit name.",
+    "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+  },
+  "canonicalTypeId": "sentence_completion",
+  "questionText": {
+    "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+    "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+  },
+  "correctAnswer": "ohm"
+}

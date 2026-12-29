@@ -1,0 +1,43 @@
+{
+  "id": "demo_code_completion",
+  "question": "Complete the Python output statement:  ___(\"CloudeX\")",
+  "type": "code_completion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "print",
+  "acceptableAnswers": [
+    "print"
+  ],
+  "explanation": "Check the exact formula, syntax, or SI unit name.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+    "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+  },
+  "explanationLocalized": {
+    "en": "Check the exact formula, syntax, or SI unit name.",
+    "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+  },
+  "canonicalTypeId": "code_completion",
+  "questionText": {
+    "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+    "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+  },
+  "correctAnswer": "print"
+}

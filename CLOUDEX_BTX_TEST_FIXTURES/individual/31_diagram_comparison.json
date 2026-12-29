@@ -1,0 +1,52 @@
+{
+  "id": "demo_diagram_comparison",
+  "question": "How does total resistance in Diagram B compare to Diagram A?",
+  "type": "diagram_comparison",
+  "options": [
+    "Diagram B has lower total resistance than Diagram A",
+    "Diagram B has higher total resistance than Diagram A",
+    "Both diagrams have the exact same total resistance",
+    "No current can flow through Diagram B"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "In parallel (Diagram B), current splits across multiple paths, so total resistance is always lower than in series (Diagram A).",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "How does total resistance in Diagram B compare to Diagram A?",
+    "ms": "Bagaimanakah jumlah rintangan dalam Rajah B berbanding Rajah A?"
+  },
+  "explanationLocalized": {
+    "en": "In parallel (Diagram B), current splits across multiple paths, so total resistance is always lower than in series (Diagram A).",
+    "ms": "Dalam litar selari (Rajah B), arus terbahagi kepada beberapa laluan, maka jumlah rintangan sentiasa lebih rendah berbanding litar bersiri (Rajah A)."
+  },
+  "canonicalTypeId": "diagram_comparison",
+  "interactionData": {
+    "diagramA": "Series Circuit",
+    "diagramB": "Parallel Circuit",
+    "visualA": "series_circuit_2d",
+    "visualB": "parallel_circuit_2d"
+  },
+  "questionText": {
+    "en": "How does total resistance in Diagram B compare to Diagram A?",
+    "ms": "Bagaimanakah jumlah rintangan dalam Rajah B berbanding Rajah A?"
+  },
+  "correctAnswer": 0
+}

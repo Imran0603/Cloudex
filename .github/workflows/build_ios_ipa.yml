@@ -1,0 +1,51 @@
+name: Build CloudeX iOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'shaders/**'
+      - 'pubspec.yaml'
+
+jobs:
+  build_ios:
+    name: Build iOS App (macOS + Xcode)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout CloudeX
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install --repo-update
+
+      - name: Run Flutter Tests
+        run: flutter test test/ai_lrc_formatting_test.dart test/ota_and_study_groups_test.dart test/audio_dsp_sheet_test.dart
+
+      - name: Build Unsigned iOS App Bundle (.app)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Unsigned CloudeX.ipa (for Sideloadly / AltStore / TrollStore)
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -r -y CloudeX-iOS-unsigned.ipa Payload
+
+      - name: Upload CloudeX-iOS-unsigned.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudeX-iOS-IPA
+          path: CloudeX-iOS-unsigned.ipa
+          retention-days: 14

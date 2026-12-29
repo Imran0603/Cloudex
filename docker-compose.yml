@@ -1,0 +1,196 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    container_name: bytex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bytex_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe_Production_Secret_99!}
+      POSTGRES_DB: ${POSTGRES_DB:-bytex_cyberdeck}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bytex_pgdata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bytex_admin} -d ${POSTGRES_DB:-bytex_cyberdeck}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: bytex-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - bytex_redis:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  minio:
+    image: minio/minio:RELEASE.2024-10-02T17-50-41Z
+    container_name: bytex-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-bytex_artifact_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-ChangeMe_Minio_Secret_99!}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - bytex_minio:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bytex-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-bytex_admin}:${POSTGRES_PASSWORD:-ChangeMe_Production_Secret_99!}@postgres:5432/${POSTGRES_DB:-bytex_cyberdeck}
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      BYTEX_JWT_SECRET: ${BYTEX_JWT_SECRET:-bytex-cyberdeck-x-local-dev-jwt-key-change-in-prod}
+      BYTEX_OWNER_EMAIL: ${BYTEX_OWNER_EMAIL:-owner@bytex.local}
+      BYTEX_OWNER_PASSWORD: ${BYTEX_OWNER_PASSWORD:-BytexOwner#2026!}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  frontend:
+    build:
+      context: ./desktop
+      dockerfile: Dockerfile
+    container_name: bytex-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 2G
+
+  worker-amd64:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bytex-worker-amd64
+    platform: linux/amd64
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "-m", "app.worker", "--arch", "amd64"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-bytex_admin}:${POSTGRES_PASSWORD:-ChangeMe_Production_Secret_99!}@postgres:5432/${POSTGRES_DB:-bytex_cyberdeck}
+      REDIS_URL: redis://redis:6379/0
+      RUNNER_ARCH: amd64
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+
+  worker-arm64:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bytex-worker-arm64
+    platform: linux/arm64
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "-m", "app.worker", "--arch", "arm64"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-bytex_admin}:${POSTGRES_PASSWORD:-ChangeMe_Production_Secret_99!}@postgres:5432/${POSTGRES_DB:-bytex_cyberdeck}
+      REDIS_URL: redis://redis:6379/0
+      RUNNER_ARCH: arm64
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+  local-ai:
+    image: ollama/ollama:0.3.14
+    container_name: bytex-local-ai
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - bytex_ollama:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 6G
+
+  monitoring:
+    image: prom/prometheus:v2.54.1
+    container_name: bytex-monitoring
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - bytex_prometheus:/prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1G
+
+  reverse-proxy:
+    image: caddy:2.8.4-alpine
+    container_name: bytex-reverse-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+volumes:
+  bytex_pgdata:
+  bytex_redis:
+  bytex_minio:
+  bytex_ollama:
+  bytex_prometheus:

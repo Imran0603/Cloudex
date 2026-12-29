@@ -1,0 +1,76 @@
+{
+  "id": "demo_choose_best_sentence",
+  "question": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+  "type": "choose_best_sentence",
+  "options": [
+    {
+      "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+      "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+    },
+    {
+      "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+      "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+    },
+    {
+      "en": "A resistor stores magnetic energy forever without losing any heat.",
+      "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+    },
+    {
+      "en": "A resistor only works when connected to an AC power outlet.",
+      "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+    }
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+    "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+  },
+  "optionsLocalized": [
+    {
+      "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+      "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+    },
+    {
+      "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+      "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+    },
+    {
+      "en": "A resistor stores magnetic energy forever without losing any heat.",
+      "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+    },
+    {
+      "en": "A resistor only works when connected to an AC power outlet.",
+      "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+    }
+  ],
+  "explanationLocalized": {
+    "en": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+    "ms": "Perintang menentang aliran arus (diukur dalam Ohm) dan membebaskan tenaga sebagai haba."
+  },
+  "canonicalTypeId": "choose_best_sentence",
+  "questionText": {
+    "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+    "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+  },
+  "correctAnswer": 0
+}

@@ -1,0 +1,7 @@
+{
+  "id": "neg_bad_chapters",
+  "title": "Malformed Chapters",
+  "chapters": {
+    "not": "a list"
+  }
+}

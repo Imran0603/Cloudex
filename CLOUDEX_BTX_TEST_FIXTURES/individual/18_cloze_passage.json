@@ -1,0 +1,60 @@
+{
+  "id": "demo_cloze_passage",
+  "question": "Fill in the blanks to complete the passage.",
+  "type": "cloze_passage",
+  "options": [
+    "ampere",
+    "ohm",
+    "resistance",
+    "watt",
+    "capacitor"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "ampere, ohm, resistance",
+  "acceptableAnswers": [
+    "ampere",
+    "ohm",
+    "resistance"
+  ],
+  "explanation": "Current is measured in ampere (A), resistance in ohm (Ω), and Ohm's Law is V = I × R (current × resistance).",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Fill in the blanks to complete the passage.",
+    "ms": "Isi tempat kosong untuk melengkapkan petikan."
+  },
+  "explanationLocalized": {
+    "en": "Current is measured in ampere (A), resistance in ohm (Ω), and Ohm's Law is V = I × R (current × resistance).",
+    "ms": "Arus diukur dalam ampere (A), rintangan dalam ohm (Ω), dan Hukum Ohm ialah V = I × R (arus × rintangan)."
+  },
+  "canonicalTypeId": "cloze_passage",
+  "interactionData": {
+    "passage": "In a DC circuit, electric current is measured in ___ while electrical resistance is measured in ___. According to Ohm's Law, voltage equals current multiplied by ___.",
+    "passageMs": "Dalam litar DC, arus elektrik diukur dalam unit ___ manakala rintangan elektrik diukur dalam unit ___. Mengikut Hukum Ohm, voltan bersamaan dengan arus didarab dengan ___.",
+    "blanks": [
+      "ampere",
+      "ohm",
+      "resistance"
+    ]
+  },
+  "questionText": {
+    "en": "Fill in the blanks to complete the passage.",
+    "ms": "Isi tempat kosong untuk melengkapkan petikan."
+  },
+  "correctAnswer": "ampere"
+}

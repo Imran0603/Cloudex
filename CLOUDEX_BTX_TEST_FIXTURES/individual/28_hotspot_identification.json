@@ -1,0 +1,62 @@
+{
+  "id": "demo_diagram_labelling",
+  "question": "Tap the Resistor in the DC circuit diagram:",
+  "type": "hotspot_identification",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Resistor (top zigzag symbol)",
+  "acceptableAnswers": [],
+  "explanation": "The zigzag symbol along the top branch represents the current-limiting Resistor.",
+  "imageUrl": null,
+  "diagramType": "dc_circuit_hotspot",
+  "diagramHotspots": [
+    {
+      "id": "h_battery",
+      "label": "Battery",
+      "normalizedX": 0.16,
+      "normalizedY": 0.5,
+      "description": ""
+    },
+    {
+      "id": "h_resistor",
+      "label": "Resistor",
+      "normalizedX": 0.5,
+      "normalizedY": 0.22,
+      "description": ""
+    },
+    {
+      "id": "h_led",
+      "label": "LED",
+      "normalizedX": 0.84,
+      "normalizedY": 0.5,
+      "description": ""
+    }
+  ],
+  "targetHotspotId": "h_resistor",
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Tap the Resistor in the DC circuit diagram:",
+    "ms": "Ketik komponen Perintang (Resistor) dalam rajah litar DC:"
+  },
+  "explanationLocalized": {
+    "en": "The zigzag symbol along the top branch represents the current-limiting Resistor.",
+    "ms": "Simbol zigzag di bahagian atas mewakili Perintang (Resistor) pengehad arus."
+  },
+  "canonicalTypeId": "hotspot_identification",
+  "questionText": {
+    "en": "Tap the Resistor in the DC circuit diagram:",
+    "ms": "Ketik komponen Perintang (Resistor) dalam rajah litar DC:"
+  }
+}

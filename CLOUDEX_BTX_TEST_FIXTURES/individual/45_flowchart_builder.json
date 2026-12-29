@@ -1,0 +1,84 @@
+{
+  "id": "demo_flowchart_builder",
+  "question": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+  "type": "flowchart_builder",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Start with a Terminator, add Input, Decision, Output, and close with End.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+    "ms": "Bina carta alir untuk: Mula → Input nombor → Keputusan (nombor ≥ 0?) → Output → Tamat."
+  },
+  "explanationLocalized": {
+    "en": "Start with a Terminator, add Input, Decision, Output, and close with End.",
+    "ms": "Mulakan dengan Terminator, tambah Input, Keputusan, Output, dan tamatkan dengan End."
+  },
+  "flowchartMode": "pseudocodeToFlowchart",
+  "expectedFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 180.0,
+        "y": 20.0
+      },
+      {
+        "id": "n2",
+        "type": "input",
+        "label": "Input number",
+        "x": 174.0,
+        "y": 110.0
+      },
+      {
+        "id": "n3",
+        "type": "end",
+        "label": "End",
+        "x": 180.0,
+        "y": 220.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      },
+      {
+        "id": "e2",
+        "fromId": "n2",
+        "toId": "n3",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "canonicalTypeId": "flowchart_builder",
+  "questionText": {
+    "en": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+    "ms": "Bina carta alir untuk: Mula → Input nombor → Keputusan (nombor ≥ 0?) → Output → Tamat."
+  }
+}

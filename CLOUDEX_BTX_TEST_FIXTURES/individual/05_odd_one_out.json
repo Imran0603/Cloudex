@@ -1,0 +1,46 @@
+{
+  "id": "demo_odd_one_out",
+  "question": "Select the ODD ONE OUT among these electrical components:",
+  "type": "odd_one_out",
+  "options": [
+    "Wooden Ruler",
+    "Resistor",
+    "Capacitor",
+    "Inductor"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the odd one out concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Select the ODD ONE OUT among these electrical components:",
+    "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the odd one out concept.",
+    "ms": "Pilihan A menerangkan konsep pilih yang berbeza dengan tepat."
+  },
+  "canonicalTypeId": "odd_one_out",
+  "questionText": {
+    "en": "Select the ODD ONE OUT among these electrical components:",
+    "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+  },
+  "correctAnswer": 0
+}

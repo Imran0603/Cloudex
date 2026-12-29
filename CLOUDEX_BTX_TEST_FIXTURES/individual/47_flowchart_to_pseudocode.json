@@ -1,0 +1,89 @@
+{
+  "id": "demo_flowchart_to_pseudocode",
+  "question": "Convert the flowchart below into structured pseudocode:",
+  "type": "flowchart_to_pseudocode",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Each flowchart symbol maps directly to START, INPUT, OUTPUT, and END lines in pseudocode.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Convert the flowchart below into structured pseudocode:",
+    "ms": "Tukarkan carta alir di bawah kepada pseudokod berstruktur:"
+  },
+  "explanationLocalized": {
+    "en": "Each flowchart symbol maps directly to START, INPUT, OUTPUT, and END lines in pseudocode.",
+    "ms": "Setiap simbol carta alir dipetakan terus kepada baris START, INPUT, OUTPUT, dan END dalam pseudokod."
+  },
+  "starterFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 110.0,
+        "y": 12.0
+      },
+      {
+        "id": "n2",
+        "type": "input",
+        "label": "Input x",
+        "x": 104.0,
+        "y": 80.0
+      },
+      {
+        "id": "n3",
+        "type": "output",
+        "label": "Print x * 2",
+        "x": 104.0,
+        "y": 148.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      },
+      {
+        "id": "e2",
+        "fromId": "n2",
+        "toId": "n3",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "expectedPseudocode": [
+    "START",
+    "INPUT x",
+    "OUTPUT x * 2",
+    "END"
+  ],
+  "canonicalTypeId": "flowchart_to_pseudocode",
+  "questionText": {
+    "en": "Convert the flowchart below into structured pseudocode:",
+    "ms": "Tukarkan carta alir di bawah kepada pseudokod berstruktur:"
+  }
+}

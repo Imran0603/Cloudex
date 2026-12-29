@@ -1,0 +1,26 @@
+# EXAMPLE ONLY — DO NOT MERGE INTO ACTIVE wrangler.toml WITHOUT PAID PLAN APPROVAL
+# Cloudflare Containers require the Workers Paid plan ($5 USD/month+; NO free tier).
+#
+# When ready & explicitly approved by an administrator, bind a Container DO like this:
+#
+# [[containers]]
+# class_name = "CrpWorkerContainer"
+# image = "../crp-docker-agent/Dockerfile"
+# max_instances = 3
+#
+# [[durable_objects.bindings]]
+# name = "CRP_CONTAINER"
+# class_name = "CrpWorkerContainer"
+#
+# [exports.CrpWorkerContainer]
+# type = "durable-object"
+# storage = "sqlite"
+#
+# Free-First D1 Option (available on Cloudflare Workers Free tier):
+# 1. Run: npx wrangler d1 create cloudex-crp-db
+# 2. Apply schema: npx wrangler d1 execute cloudex-crp-db --remote --file=migrations/0001_crp_schema.sql
+# 3. Add to wrangler.toml:
+#    [[d1_databases]]
+#    binding = "CRP_DB"
+#    database_name = "cloudex-crp-db"
+#    database_id = "<YOUR_D1_DATABASE_ID>"

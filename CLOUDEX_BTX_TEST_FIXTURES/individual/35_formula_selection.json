@@ -1,0 +1,46 @@
+{
+  "id": "demo_formula_selection",
+  "question": "Which formula calculates electrical power using voltage and current?",
+  "type": "formula_selection",
+  "options": [
+    "$P = V \\times I$",
+    "$P = \\frac{V}{I}$",
+    "$P = \\frac{I}{R}$",
+    "$P = V + I$"
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Option A correctly addresses the formula selection concept.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Which formula calculates electrical power using voltage and current?",
+    "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+  },
+  "explanationLocalized": {
+    "en": "Option A correctly addresses the formula selection concept.",
+    "ms": "Pilihan A menerangkan konsep pemilihan formula dengan tepat."
+  },
+  "canonicalTypeId": "formula_selection",
+  "questionText": {
+    "en": "Which formula calculates electrical power using voltage and current?",
+    "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+  },
+  "correctAnswer": 0
+}

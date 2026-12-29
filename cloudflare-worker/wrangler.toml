@@ -1,0 +1,54 @@
+name = "cloudex-bytex-gateway"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+workers_dev = true
+
+routes = [
+  { pattern = "cloudex.bytex.work", custom_domain = true }
+]
+
+[vars]
+HF_SHARING_REPO = "6002-30-90/3964715820"
+HF_LEARN_REPO = "6002-30-90/5193048276"
+HF_OTA_REPO = "6002-30-90/8472916304"
+SOCIAL_YTDLP_ENDPOINT = ""
+FIREBASE_PROJECT_ID = "cloudex-bytex"
+FIREBASE_WEB_API_KEY = "AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+[durable_objects]
+bindings = [
+  { name = "MESSENGER_HUB", class_name = "MessengerHubDO" },
+  { name = "CRP_HUB", class_name = "CrpCoordinatorDO" },
+  { name = "PLAY_ARENA_HUB", class_name = "PlayArenaDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MessengerHubDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["CrpCoordinatorDO"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["PlayArenaDO"]
+
+[[d1_databases]]
+binding = "CLOUD_INDEX_DB"
+database_name = "cloudex-file-index"
+database_id = "663205bb-17f2-49e6-934a-dfddaa4e3e9f"
+
+[observability]
+enabled = true
+
+# Set your Hugging Face Write Token securely via Wrangler secret:
+# npx.cmd wrangler secret put HF_BYTEX_TOKEN
+

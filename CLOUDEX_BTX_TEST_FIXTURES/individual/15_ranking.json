@@ -1,0 +1,45 @@
+{
+  "id": "demo_ranking",
+  "question": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+  "type": "ranking",
+  "options": [
+    "Silver (Ag)",
+    "Copper (Cu)",
+    "Gold (Au)",
+    "Aluminum (Al)"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Electrical conductivity order from highest to lowest: Silver > Copper > Gold > Aluminum.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+    "ms": "Susun logam berikut dari #1 (kekonduksian elektrik tertinggi) hingga #4 (terendah):"
+  },
+  "explanationLocalized": {
+    "en": "Electrical conductivity order from highest to lowest: Silver > Copper > Gold > Aluminum.",
+    "ms": "Urutan kekonduksian elektrik dari tertinggi ke terendah: Perak > Kuprum > Emas > Aluminium."
+  },
+  "canonicalTypeId": "ranking",
+  "questionText": {
+    "en": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+    "ms": "Susun logam berikut dari #1 (kekonduksian elektrik tertinggi) hingga #4 (terendah):"
+  }
+}

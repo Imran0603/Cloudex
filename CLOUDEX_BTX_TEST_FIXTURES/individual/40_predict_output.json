@@ -1,0 +1,43 @@
+{
+  "id": "demo_predict_output",
+  "question": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+  "type": "predict_output",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "11",
+  "acceptableAnswers": [
+    "11"
+  ],
+  "explanation": "Check the exact formula, syntax, or SI unit name.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+    "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+  },
+  "explanationLocalized": {
+    "en": "Check the exact formula, syntax, or SI unit name.",
+    "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+  },
+  "canonicalTypeId": "predict_output",
+  "questionText": {
+    "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+    "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+  },
+  "correctAnswer": "11"
+}

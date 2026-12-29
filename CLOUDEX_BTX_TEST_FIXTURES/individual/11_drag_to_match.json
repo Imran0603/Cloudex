@@ -1,0 +1,45 @@
+{
+  "id": "demo_drag_to_match",
+  "question": "Match each electrical quantity with its correct SI unit:",
+  "type": "drag_to_match",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {
+    "Voltage": "Volt (V)",
+    "Current": "Ampere (A)",
+    "Resistance": "Ohm (Ω)",
+    "Power": "Watt (W)"
+  },
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Match each electrical quantity with its correct SI unit:",
+    "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+  },
+  "explanationLocalized": {
+    "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+    "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+  },
+  "canonicalTypeId": "drag_to_match",
+  "questionText": {
+    "en": "Match each electrical quantity with its correct SI unit:",
+    "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+  }
+}

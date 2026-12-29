@@ -1,0 +1,48 @@
+{
+  "id": "demo_code_write_run",
+  "question": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+  "type": "code_write_run",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Sum = 12",
+  "acceptableAnswers": [
+    "Sum = 12",
+    "12"
+  ],
+  "explanation": "Line 3 was missing a semicolon (;). Fixing it to \"int sum = a + b;\" allows the C program to compile and print \"Sum = 12\".",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": "#include <stdio.h>\n\nint main() {\n  int a = 5;\n  int b = 7;\n  int sum = a + b\n  printf(\"Sum = %d\\n\", sum);\n  return 0;\n}",
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+    "ms": "Tulis dan jalankan kod C untuk mengira jumlah a = 5 dan b = 7, kemudian cetak \"Sum = 12\"."
+  },
+  "explanationLocalized": {
+    "en": "Line 3 was missing a semicolon (;). Fixing it to \"int sum = a + b;\" allows the C program to compile and print \"Sum = 12\".",
+    "ms": "Baris 3 tertinggal tanda koma bertitik (;). Membetulkannya kepada \"int sum = a + b;\" membolehkan atur cara C dijalankan dan mencetak \"Sum = 12\"."
+  },
+  "canonicalTypeId": "code_write_run",
+  "interactionData": {
+    "language": "c",
+    "expectedOutput": "Sum = 12"
+  },
+  "questionText": {
+    "en": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+    "ms": "Tulis dan jalankan kod C untuk mengira jumlah a = 5 dan b = 7, kemudian cetak \"Sum = 12\"."
+  },
+  "correctAnswer": "Sum = 12"
+}

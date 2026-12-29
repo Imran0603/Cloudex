@@ -1,0 +1,119 @@
+{
+  "id": "demo_flowchart_error_correction",
+  "question": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+  "type": "flowchart_error_correction",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Connect Input number to End so every node lies on a valid flow path.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+    "ms": "Carta alir di bawah terputus. Betulkan sambungan yang hilang supaya Input number bersambung ke End."
+  },
+  "explanationLocalized": {
+    "en": "Connect Input number to End so every node lies on a valid flow path.",
+    "ms": "Sambungkan Input number ke End supaya aliran carta alir lengkap."
+  },
+  "flowchartMode": "completeMissingSymbols",
+  "expectedFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 180.0,
+        "y": 20.0
+      },
+      {
+        "id": "n2",
+        "type": "input",
+        "label": "Input number",
+        "x": 174.0,
+        "y": 110.0
+      },
+      {
+        "id": "n3",
+        "type": "end",
+        "label": "End",
+        "x": 180.0,
+        "y": 220.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      },
+      {
+        "id": "e2",
+        "fromId": "n2",
+        "toId": "n3",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "starterFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 180.0,
+        "y": 20.0
+      },
+      {
+        "id": "n2",
+        "type": "input",
+        "label": "Input number",
+        "x": 174.0,
+        "y": 110.0
+      },
+      {
+        "id": "n3",
+        "type": "end",
+        "label": "End",
+        "x": 180.0,
+        "y": 220.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "canonicalTypeId": "flowchart_error_correction",
+  "questionText": {
+    "en": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+    "ms": "Carta alir di bawah terputus. Betulkan sambungan yang hilang supaya Input number bersambung ke End."
+  }
+}

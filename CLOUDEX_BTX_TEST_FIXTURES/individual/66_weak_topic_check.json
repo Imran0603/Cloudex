@@ -1,0 +1,45 @@
+{
+  "id": "demo_weak_topic_check",
+  "question": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+  "type": "weak_topic_check",
+  "options": [
+    "Ohm's Law Calculations ($V = I \\times R$)",
+    "Series vs Parallel Resistance",
+    "Kirchhoff's Voltage & Current Laws",
+    "LED Current-Limiting Resistor Design"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Adaptive practice preferences saved.",
+  "acceptableAnswers": [],
+  "explanation": "Selected subtopics will be prioritized in your next personalized practice quiz.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+    "ms": "Subtopik manakah yang anda mahu lebih banyak latihan? Kami akan sesuaikan kuiz latihan seterusnya untuk bantu anda kuasainya."
+  },
+  "explanationLocalized": {
+    "en": "Selected subtopics will be prioritized in your next personalized practice quiz.",
+    "ms": "Subtopik yang dipilih akan diutamakan dalam kuiz latihan peribadi anda seterusnya."
+  },
+  "canonicalTypeId": "weak_topic_check",
+  "questionText": {
+    "en": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+    "ms": "Subtopik manakah yang anda mahu lebih banyak latihan? Kami akan sesuaikan kuiz latihan seterusnya untuk bantu anda kuasainya."
+  }
+}

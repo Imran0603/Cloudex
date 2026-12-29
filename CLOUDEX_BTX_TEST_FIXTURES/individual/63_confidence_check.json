@@ -1,0 +1,76 @@
+{
+  "id": "demo_confidence_check",
+  "question": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+  "type": "confidence_check",
+  "options": [
+    {
+      "en": "Very confident: I can solve and explain it",
+      "ms": "Sangat yakin: saya boleh selesai dan terangkan"
+    },
+    {
+      "en": "Confident: I can solve standard problems",
+      "ms": "Yakin: saya boleh selesaikan soalan biasa"
+    },
+    {
+      "en": "Somewhat sure: I need a quick formula reminder",
+      "ms": "Agak pasti: perlukan peringatan formula ringkas"
+    },
+    {
+      "en": "Not confident yet: I need beginner notes first",
+      "ms": "Belum yakin: perlukan nota asas dahulu"
+    }
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Confidence checks help CloudeX recommend targeted beginner revision.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+    "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+  },
+  "optionsLocalized": [
+    {
+      "en": "Very confident: I can solve and explain it",
+      "ms": "Sangat yakin: saya boleh selesai dan terangkan"
+    },
+    {
+      "en": "Confident: I can solve standard problems",
+      "ms": "Yakin: saya boleh selesaikan soalan biasa"
+    },
+    {
+      "en": "Somewhat sure: I need a quick formula reminder",
+      "ms": "Agak pasti: perlukan peringatan formula ringkas"
+    },
+    {
+      "en": "Not confident yet: I need beginner notes first",
+      "ms": "Belum yakin: perlukan nota asas dahulu"
+    }
+  ],
+  "explanationLocalized": {
+    "en": "Confidence checks help CloudeX recommend targeted beginner revision.",
+    "ms": "Semakan keyakinan membantu CloudeX mencadangkan ulang kaji asas."
+  },
+  "canonicalTypeId": "confidence_check",
+  "questionText": {
+    "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+    "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+  },
+  "correctAnswer": 0
+}

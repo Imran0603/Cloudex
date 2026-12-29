@@ -1,0 +1,45 @@
+{
+  "id": "demo_transcription",
+  "question": "Listen to the audio clip and type the exact sentence you hear:",
+  "type": "transcription",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Always switch off the power supply before measuring resistance.",
+  "acceptableAnswers": [
+    "switch off",
+    "power supply",
+    "measuring resistance"
+  ],
+  "explanation": "Accurate transcription confirms you heard the exact technical instruction.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Listen to the audio clip and type the exact sentence you hear:",
+    "ms": "Dengar klip audio dan taip ayat tepat yang anda dengar:"
+  },
+  "explanationLocalized": {
+    "en": "Accurate transcription confirms you heard the exact technical instruction.",
+    "ms": "Transkripsi yang tepat mengesahkan anda mendengar arahan teknikal dengan betul."
+  },
+  "canonicalTypeId": "transcription",
+  "questionText": {
+    "en": "Listen to the audio clip and type the exact sentence you hear:",
+    "ms": "Dengar klip audio dan taip ayat tepat yang anda dengar:"
+  },
+  "correctAnswer": "switch off"
+}

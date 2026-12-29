@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="cloudex">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>cloudex</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&family=Roboto+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <style>
+    html, body { scrollbar-width: none; -ms-overflow-style: none; }
+    ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    window.cloudexGoogleSignInPopup = async function () {
+      try {
+        if (!window.firebase || !window.firebase.auth) {
+          return JSON.stringify({ ok: false, error: 'Firebase Auth SDK failed to load.' });
+        }
+        if (!firebase.apps || firebase.apps.length === 0) {
+          firebase.initializeApp({
+            apiKey: 'AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo',
+            authDomain: 'cloudex-bytex.firebaseapp.com',
+            projectId: 'cloudex-bytex',
+          });
+        }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await firebase.auth().signInWithPopup(provider);
+        const user = result && result.user;
+        if (!user || !user.email) {
+          return JSON.stringify({ ok: false, error: 'No Google account email returned.' });
+        }
+        return JSON.stringify({
+          ok: true,
+          email: user.email,
+          displayName: user.displayName || user.email.split('@')[0],
+          photoUrl: user.photoURL || '',
+          uid: user.uid || '',
+        });
+      } catch (err) {
+        const code = (err && err.code) ? String(err.code) : '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return JSON.stringify({ ok: false, cancelled: true, error: 'Google Sign-In was cancelled.' });
+        }
+        if (code === 'auth/unauthorized-domain') {
+          return JSON.stringify({
+            ok: false,
+            error: 'Add "' + location.hostname + '" to Firebase Console -> Authentication -> Settings -> Authorized domains.',
+          });
+        }
+        return JSON.stringify({ ok: false, error: (err && err.message) ? String(err.message) : 'Google Sign-In failed.' });
+      }
+    };
+
+    window.__cloudexPhoneConfirmation = null;
+    window.__cloudexRecaptchaVerifier = null;
+
+    window.cloudexSendPhoneOtp = async function (phoneNumber) {
+      try {
+        if (!window.firebase || !window.firebase.auth) {
+          return JSON.stringify({ ok: false, error: 'Firebase Auth SDK failed to load.' });
+        }
+        if (!firebase.apps || firebase.apps.length === 0) {
+          firebase.initializeApp({
+            apiKey: 'AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo',
+            authDomain: 'cloudex-bytex.firebaseapp.com',
+            projectId: 'cloudex-bytex',
+          });
+        }
+        let container = document.getElementById('cloudex-recaptcha-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'cloudex-recaptcha-container';
+          container.style.position = 'fixed';
+          container.style.bottom = '0';
+          container.style.right = '0';
+          container.style.zIndex = '999999';
+          document.body.appendChild(container);
+        }
+        if (window.__cloudexRecaptchaVerifier) {
+          try { window.__cloudexRecaptchaVerifier.clear(); } catch (_) {}
+          window.__cloudexRecaptchaVerifier = null;
+        }
+        window.__cloudexRecaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+          container,
+          { size: 'invisible' }
+        );
+        window.__cloudexPhoneConfirmation = await firebase
+          .auth()
+          .signInWithPhoneNumber(phoneNumber, window.__cloudexRecaptchaVerifier);
+        return JSON.stringify({ ok: true, smsSent: true });
+      } catch (err) {
+        const code = (err && err.code) ? String(err.code) : '';
+        if (code === 'auth/operation-not-allowed') {
+          return JSON.stringify({
+            ok: false,
+            error: 'Enable Phone Sign-In in Firebase Console -> Authentication -> Sign-in method -> Phone.',
+          });
+        }
+        if (code === 'auth/billing-not-enabled') {
+          return JSON.stringify({
+            ok: false,
+            error: 'Firebase requires Blaze plan (or a Test Phone Number in Firebase Console) to send real SMS.',
+          });
+        }
+        if (code === 'auth/unauthorized-domain') {
+          return JSON.stringify({
+            ok: false,
+            error: 'Add "' + location.hostname + '" to Firebase Console -> Authentication -> Settings -> Authorized domains.',
+          });
+        }
+        return JSON.stringify({
+          ok: false,
+          error: (err && err.message) ? String(err.message) : 'Failed to send SMS OTP.',
+        });
+      }
+    };
+
+    window.cloudexVerifyPhoneOtp = async function (otpCode) {
+      try {
+        if (!window.__cloudexPhoneConfirmation) {
+          return JSON.stringify({ ok: false, error: 'Request a new SMS code first.' });
+        }
+        const cred = await window.__cloudexPhoneConfirmation.confirm(otpCode);
+        const user = cred && cred.user;
+        window.__cloudexPhoneConfirmation = null;
+        return JSON.stringify({
+          ok: true,
+          uid: (user && user.uid) ? user.uid : '',
+          phoneNumber: (user && user.phoneNumber) ? user.phoneNumber : '',
+        });
+      } catch (err) {
+        return JSON.stringify({
+          ok: false,
+          error: (err && err.message) ? String(err.message) : 'Invalid 6-digit SMS code.',
+        });
+      }
+    };
+  </script>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

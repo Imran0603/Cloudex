@@ -1,0 +1,46 @@
+{
+  "id": "demo_compare_contrast",
+  "question": "Compare and contrast Series circuits and Parallel circuits.",
+  "type": "compare_contrast",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Both carry electrical current from a source, but series has one path (same current) while parallel has multiple branches (same voltage).",
+  "acceptableAnswers": [
+    "current",
+    "voltage",
+    "path",
+    "branch"
+  ],
+  "explanation": "In series circuits current is identical everywhere; in parallel circuits voltage is identical across every branch.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Compare and contrast Series circuits and Parallel circuits.",
+    "ms": "Bandingkan dan bezakan antara litar Siri dan litar Selari."
+  },
+  "explanationLocalized": {
+    "en": "In series circuits current is identical everywhere; in parallel circuits voltage is identical across every branch.",
+    "ms": "Dalam litar siri arus adalah sama di semua titik; dalam litar selari voltan adalah sama pada setiap cabang."
+  },
+  "canonicalTypeId": "compare_contrast",
+  "questionText": {
+    "en": "Compare and contrast Series circuits and Parallel circuits.",
+    "ms": "Bandingkan dan bezakan antara litar Siri dan litar Selari."
+  },
+  "correctAnswer": "current"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "demo_image_labelling_type",
+  "question": "Type the name of each numbered component in the DC circuit:",
+  "type": "image_labelling_type",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {
+    "Pin 1": "Battery",
+    "Pin 2": "Resistor",
+    "Pin 3": "LED"
+  },
+  "isSubjective": false,
+  "sampleAnswer": "Pin 1: Battery, Pin 2: Resistor, Pin 3: LED",
+  "acceptableAnswers": [],
+  "explanation": "Pin 1 is the Battery, Pin 2 is the Resistor, and Pin 3 is the LED.",
+  "imageUrl": null,
+  "diagramType": "dc_circuit_2d",
+  "diagramHotspots": [
+    {
+      "id": "Pin 1",
+      "label": "Battery",
+      "normalizedX": 0.3,
+      "normalizedY": 0.5,
+      "description": ""
+    },
+    {
+      "id": "Pin 2",
+      "label": "Resistor",
+      "normalizedX": 0.5,
+      "normalizedY": 0.43,
+      "description": ""
+    },
+    {
+      "id": "Pin 3",
+      "label": "LED",
+      "normalizedX": 0.7,
+      "normalizedY": 0.5,
+      "description": ""
+    }
+  ],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Type the name of each numbered component in the DC circuit:",
+    "ms": "Taip nama setiap komponen bernombor dalam litar DC berikut:"
+  },
+  "explanationLocalized": {
+    "en": "Pin 1 is the Battery, Pin 2 is the Resistor, and Pin 3 is the LED.",
+    "ms": "Pin 1 ialah Bateri, Pin 2 ialah Perintang, dan Pin 3 ialah LED."
+  },
+  "canonicalTypeId": "image_labelling_type",
+  "interactionData": {
+    "inputMode": "type"
+  },
+  "questionText": {
+    "en": "Type the name of each numbered component in the DC circuit:",
+    "ms": "Taip nama setiap komponen bernombor dalam litar DC berikut:"
+  }
+}

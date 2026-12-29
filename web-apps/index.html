@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CloudeX Ecosystem — Cloud · Chat · Learn</title>
+  <link rel="icon" type="image/png" href="./shared/app_icon.png" />
+  <link rel="stylesheet" href="./shared/cloudex-tokens.css" />
+  <style>
+    body {
+      background: #000000;
+      color: #F7F8FA;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+    .hub {
+      width: 100%;
+      max-width: 960px;
+    }
+    .hub-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .hub-logo {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1.4px;
+      margin: 0;
+    }
+    .hub-logo .ex { color: #0D66FF; }
+    .hub-sub {
+      color: #A0A5B0;
+      font-size: 14.5px;
+      margin-top: 8px;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .hub-card {
+      border-radius: 24px;
+      padding: 24px;
+      text-decoration: none;
+      color: #F7F8FA;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .hub-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .hub-card h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .hub-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #A0A5B0;
+      line-height: 1.5;
+    }
+    .hub-go {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="hub">
+    <header class="hub-head">
+      <h1 class="hub-logo">Cloud<span class="ex">eX</span> Ecosystem</h1>
+      <p class="hub-sub">Three dedicated web apps connected live to your CloudeX account &amp; cloud backend.</p>
+    </header>
+    <div class="hub-grid">
+      <a class="liquid-glass hub-card" href="./cloudex/index.html">
+        <img src="./shared/app_icon.png" alt="CloudeX" style="width:48px;height:48px;border-radius:14px;object-fit:cover;" />
+        <h2>CloudeX</h2>
+        <p>8 TB Personal Cloud Storage, Gallery, 13-Collection Library, Docs Space, Music Studio EQ, Private Vault &amp; Recently Deleted.</p>
+        <div class="hub-go" style="color:#38BDF8;">Open CloudeX →</div>
+      </a>
+
+      <a class="liquid-glass hub-card" href="./cloudhat/index.html">
+        <img src="./shared/cloudhat_icon.png" alt="Cloudhat" style="width:48px;height:48px;border-radius:14px;object-fit:cover;" />
+        <h2>Cloudhat</h2>
+        <p>Real-time encrypted Messenger with WebSocket sync, rich link previews, tapback reactions, voice notes &amp; WebRTC calls.</p>
+        <div class="hub-go" style="color:#4DA3FF;">Open Cloudhat →</div>
+      </a>
+
+      <a class="liquid-glass hub-card" href="./cloudearn/index.html">
+        <img src="./shared/cloudearn_icon.png" alt="Cloudearn" style="width:48px;height:48px;border-radius:14px;object-fit:cover;" />
+        <h2>Cloudearn</h2>
+        <p>Interactive Sem 1 Engineering eLearning, 939 live questions, study notes, cheatsheets, Play Center, Flashcards &amp; Logic Gate Lab.</p>
+        <div class="hub-go" style="color:#FF6B78;">Open Cloudearn →</div>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

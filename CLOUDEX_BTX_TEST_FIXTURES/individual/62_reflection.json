@@ -1,0 +1,47 @@
+{
+  "id": "demo_reflection",
+  "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+  "type": "reflection",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+  "acceptableAnswers": [
+    "current",
+    "limit",
+    "resistance",
+    "protect",
+    "led"
+  ],
+  "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+  },
+  "explanationLocalized": {
+    "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+  },
+  "canonicalTypeId": "reflection",
+  "questionText": {
+    "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+  },
+  "correctAnswer": "current"
+}

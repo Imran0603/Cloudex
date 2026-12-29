@@ -1,0 +1,24 @@
+{
+  "id": "neg_unknown_type",
+  "title": "Unknown Type Course",
+  "chapters": [
+    {
+      "id": "ch1",
+      "number": 1,
+      "title": "Ch 1",
+      "quizzes": [
+        {
+          "id": "qz1",
+          "title": "Quiz 1",
+          "questions": [
+            {
+              "id": "q_bad",
+              "type": "nonexistent_question_type_xyz",
+              "questionText": "Unknown type"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

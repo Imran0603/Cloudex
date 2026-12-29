@@ -1,0 +1,42 @@
+{
+  "id": "demo_unit_conversion",
+  "question": "Convert 2.5 kilowatts (kW) into watts (W).",
+  "type": "unit_conversion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "2500",
+  "acceptableAnswers": [],
+  "explanation": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+    "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+  },
+  "explanationLocalized": {
+    "en": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+    "ms": "1 kW = 1000 W, maka 2.5 × 1000 = 2500 W."
+  },
+  "numericTolerance": 0.05,
+  "unit": "W",
+  "canonicalTypeId": "unit_conversion",
+  "questionText": {
+    "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+    "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "demo_show_your_working",
+  "question": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+  "type": "show_your_working",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "3 A",
+  "acceptableAnswers": [
+    "3 A",
+    "3A",
+    "3",
+    "I = V/R",
+    "12/4"
+  ],
+  "explanation": "Using Ohm’s Law: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+    "ms": "Sebuah bateri $12\\,\\mathrm{V}$ disambungkan merentasi perintang $4\\,\\Omega$. Tunjukkan jalan kerja untuk mencari arus $I$."
+  },
+  "explanationLocalized": {
+    "en": "Using Ohm’s Law: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$.",
+    "ms": "Menggunakan Hukum Ohm: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$."
+  },
+  "canonicalTypeId": "show_your_working",
+  "questionText": {
+    "en": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+    "ms": "Sebuah bateri $12\\,\\mathrm{V}$ disambungkan merentasi perintang $4\\,\\Omega$. Tunjukkan jalan kerja untuk mencari arus $I$."
+  },
+  "correctAnswer": "3 A"
+}

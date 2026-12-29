@@ -1,0 +1,54 @@
+{
+  "id": "demo_cloze_type",
+  "question": "Type the missing words to complete the passage.",
+  "type": "cloze_type",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "100, H2O, oxygen",
+  "acceptableAnswers": [
+    "100",
+    "H2O",
+    "oxygen"
+  ],
+  "explanation": "Pure water boils at 100 °C at 1 atm, has formula H2O, and is composed of hydrogen and oxygen.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Type the missing words to complete the passage.",
+    "ms": "Taip perkataan yang hilang untuk melengkapkan petikan."
+  },
+  "explanationLocalized": {
+    "en": "Pure water boils at 100 °C at 1 atm, has formula H2O, and is composed of hydrogen and oxygen.",
+    "ms": "Air tulen mendidih pada 100 °C pada 1 atm, mempunyai formula H2O, dan terdiri daripada hidrogen dan oksigen."
+  },
+  "canonicalTypeId": "cloze_type",
+  "interactionData": {
+    "passage": "Water boils at ___ °C at standard atmospheric pressure. Its chemical formula is ___, made of hydrogen and ___.",
+    "passageMs": "Air mendidih pada suhu ___ °C pada tekanan atmosfera piawai. Formula kimianya ialah ___, terdiri daripada hidrogen dan ___.",
+    "blanks": [
+      "100",
+      "H2O|h2o",
+      "oxygen|oksigen"
+    ]
+  },
+  "questionText": {
+    "en": "Type the missing words to complete the passage.",
+    "ms": "Taip perkataan yang hilang untuk melengkapkan petikan."
+  },
+  "correctAnswer": "100"
+}

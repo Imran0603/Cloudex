@@ -1,0 +1,76 @@
+{
+  "id": "demo_multiple_choice",
+  "question": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+  "type": "multiple_choice",
+  "options": [
+    {
+      "en": "3 A",
+      "ms": "3 A"
+    },
+    {
+      "en": "4 A",
+      "ms": "4 A"
+    },
+    {
+      "en": "8 A",
+      "ms": "8 A"
+    },
+    {
+      "en": "48 A",
+      "ms": "48 A"
+    }
+  ],
+  "correctOptionIndex": 0,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+    "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+  },
+  "optionsLocalized": [
+    {
+      "en": "3 A",
+      "ms": "3 A"
+    },
+    {
+      "en": "4 A",
+      "ms": "4 A"
+    },
+    {
+      "en": "8 A",
+      "ms": "8 A"
+    },
+    {
+      "en": "48 A",
+      "ms": "48 A"
+    }
+  ],
+  "explanationLocalized": {
+    "en": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+    "ms": "Mengikut Hukum Ohm, I = V / R = 12 V / 4 Ω = 3 A."
+  },
+  "canonicalTypeId": "multiple_choice",
+  "questionText": {
+    "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+    "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+  },
+  "correctAnswer": 0
+}

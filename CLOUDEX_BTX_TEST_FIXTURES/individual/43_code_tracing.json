@@ -1,0 +1,56 @@
+{
+  "id": "demo_code_tracing",
+  "question": "Trace the value of each variable as the code runs line by line.",
+  "type": "code_tracing",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {
+    "Step 1 (x)": "2",
+    "Step 2 (y)": "5",
+    "Step 3 (x)": "10"
+  },
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": "x = 2\ny = x + 3\nx = y * 2",
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Trace the value of each variable as the code runs line by line.",
+    "ms": "Jejak nilai setiap pemboleh ubah semasa kod dijalankan baris demi baris."
+  },
+  "explanationLocalized": {
+    "en": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+    "ms": "x bermula dengan 2, y menjadi 2 + 3 = 5, dan x dikemas kini kepada 5 * 2 = 10."
+  },
+  "canonicalTypeId": "code_tracing",
+  "interactionData": {
+    "traceVars": [
+      "x",
+      "y",
+      "x"
+    ],
+    "expectedTrace": [
+      "2",
+      "5",
+      "10"
+    ]
+  },
+  "questionText": {
+    "en": "Trace the value of each variable as the code runs line by line.",
+    "ms": "Jejak nilai setiap pemboleh ubah semasa kod dijalankan baris demi baris."
+  }
+}

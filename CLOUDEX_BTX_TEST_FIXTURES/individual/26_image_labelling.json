@@ -1,0 +1,93 @@
+{
+  "id": "demo_image_labelling",
+  "question": "Label the three numbered components in the DC circuit:",
+  "type": "image_labelling",
+  "options": [
+    "Battery",
+    "Resistor",
+    "LED",
+    "Capacitor"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {
+    "Pin 1": "Battery",
+    "Pin 2": "Resistor",
+    "Pin 3": "LED"
+  },
+  "isSubjective": false,
+  "sampleAnswer": "Pin 1: Battery, Pin 2: Resistor, Pin 3: LED",
+  "acceptableAnswers": [],
+  "explanation": "Pin 1 is the DC Battery source, Pin 2 is the current-limiting Resistor, and Pin 3 is the LED load.",
+  "imageUrl": null,
+  "diagramType": "dc_circuit_2d",
+  "diagramHotspots": [
+    {
+      "id": "Pin 1",
+      "label": "Battery",
+      "normalizedX": 0.3,
+      "normalizedY": 0.5,
+      "description": ""
+    },
+    {
+      "id": "Pin 2",
+      "label": "Resistor",
+      "normalizedX": 0.5,
+      "normalizedY": 0.43,
+      "description": ""
+    },
+    {
+      "id": "Pin 3",
+      "label": "LED",
+      "normalizedX": 0.7,
+      "normalizedY": 0.5,
+      "description": ""
+    }
+  ],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Label the three numbered components in the DC circuit:",
+    "ms": "Labelkan tiga komponen bernombor dalam litar DC berikut:"
+  },
+  "explanationLocalized": {
+    "en": "Pin 1 is the DC Battery source, Pin 2 is the current-limiting Resistor, and Pin 3 is the LED load.",
+    "ms": "Pin 1 ialah punca Bateri DC, Pin 2 ialah Perintang pengehad arus, dan Pin 3 ialah beban LED."
+  },
+  "canonicalTypeId": "image_labelling",
+  "interactionData": {
+    "pinOptions": {
+      "Pin 1": [
+        "Battery",
+        "Transformer",
+        "AC Generator",
+        "Fuse"
+      ],
+      "Pin 2": [
+        "Resistor",
+        "Inductor",
+        "Capacitor",
+        "Potentiometer"
+      ],
+      "Pin 3": [
+        "LED",
+        "Transistor",
+        "Switch",
+        "Buzzer"
+      ]
+    }
+  },
+  "questionText": {
+    "en": "Label the three numbered components in the DC circuit:",
+    "ms": "Labelkan tiga komponen bernombor dalam litar DC berikut:"
+  }
+}

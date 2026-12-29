@@ -1,0 +1,44 @@
+{
+  "id": "demo_subtopic_confidence",
+  "question": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+  "type": "subtopic_confidence",
+  "options": [
+    "Ohm's Law ($V = I \\times R$)",
+    "Series Circuits",
+    "Parallel Circuits"
+  ],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "Subtopic confidence profile recorded.",
+  "acceptableAnswers": [],
+  "explanation": "Any subtopic rated 1 or 2 is automatically queued for extra personalized practice.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+    "ms": "Nilai tahap keyakinan anda (1 = Perlu bantuan, 5 = Kuasai) bagi setiap subtopik di bawah:"
+  },
+  "explanationLocalized": {
+    "en": "Any subtopic rated 1 or 2 is automatically queued for extra personalized practice.",
+    "ms": "Sebarang subtopik bertahap 1 atau 2 akan dimasukkan automatik ke latihan tambahan anda."
+  },
+  "canonicalTypeId": "subtopic_confidence",
+  "questionText": {
+    "en": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+    "ms": "Nilai tahap keyakinan anda (1 = Perlu bantuan, 5 = Kuasai) bagi setiap subtopik di bawah:"
+  }
+}

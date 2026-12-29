@@ -1,0 +1,3715 @@
+{
+  "id": "cloudex_all_61_types",
+  "title": {
+    "en": "CloudeX Complete 61 Question Types Benchmark",
+    "ms": "Penanda Aras Lengkap 61 Jenis Soalan CloudeX"
+  },
+  "description": {
+    "en": "Combined course containing all 61 canonical BTX question types.",
+    "ms": "Kursus gabungan yang mengandungi kesemua 61 jenis soalan BTX."
+  },
+  "chapters": [
+    {
+      "id": "ch_all_61",
+      "number": 1,
+      "title": {
+        "en": "All 61 Question Types"
+      },
+      "description": "Complete 61-type assessment suite",
+      "quizzes": [
+        {
+          "id": "quiz_all_61",
+          "title": {
+            "en": "61-Type Assessment"
+          },
+          "questions": [
+            {
+              "id": "q_01_multiple_choice",
+              "question": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+              "type": "multiple_choice",
+              "options": [
+                {
+                  "en": "3 A",
+                  "ms": "3 A"
+                },
+                {
+                  "en": "4 A",
+                  "ms": "4 A"
+                },
+                {
+                  "en": "8 A",
+                  "ms": "8 A"
+                },
+                {
+                  "en": "48 A",
+                  "ms": "48 A"
+                }
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+                "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+              },
+              "optionsLocalized": [
+                {
+                  "en": "3 A",
+                  "ms": "3 A"
+                },
+                {
+                  "en": "4 A",
+                  "ms": "4 A"
+                },
+                {
+                  "en": "8 A",
+                  "ms": "8 A"
+                },
+                {
+                  "en": "48 A",
+                  "ms": "48 A"
+                }
+              ],
+              "explanationLocalized": {
+                "en": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+                "ms": "Mengikut Hukum Ohm, I = V / R = 12 V / 4 Ω = 3 A."
+              },
+              "canonicalTypeId": "multiple_choice",
+              "questionText": {
+                "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+                "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_02_multiple_select",
+              "question": "Which TWO quantities are standard SI base units in Engineering Science?",
+              "type": "multiple_select",
+              "options": [
+                {
+                  "en": "Meter (m)",
+                  "ms": "Meter (m)"
+                },
+                {
+                  "en": "Kilogram (kg)",
+                  "ms": "Kilogram (kg)"
+                },
+                {
+                  "en": "Watt (W)",
+                  "ms": "Watt (W)"
+                },
+                {
+                  "en": "Volt (V)",
+                  "ms": "Volt (V)"
+                }
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [
+                0,
+                1
+              ],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+                "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+              },
+              "optionsLocalized": [
+                {
+                  "en": "Meter (m)",
+                  "ms": "Meter (m)"
+                },
+                {
+                  "en": "Kilogram (kg)",
+                  "ms": "Kilogram (kg)"
+                },
+                {
+                  "en": "Watt (W)",
+                  "ms": "Watt (W)"
+                },
+                {
+                  "en": "Volt (V)",
+                  "ms": "Volt (V)"
+                }
+              ],
+              "explanationLocalized": {
+                "en": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+                "ms": "Meter dan Kilogram ialah unit asas SI; Watt dan Volt ialah unit terbitan."
+              },
+              "canonicalTypeId": "multiple_select",
+              "questionText": {
+                "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+                "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+              },
+              "correctAnswer": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "q_03_true_false",
+              "question": "In a series electrical circuit, the same current flows through every component.",
+              "type": "true_false",
+              "options": [
+                {
+                  "en": "True",
+                  "ms": "Benar"
+                },
+                {
+                  "en": "False",
+                  "ms": "Palsu"
+                }
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "In a series electrical circuit, the same current flows through every component.",
+                "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+              },
+              "optionsLocalized": [
+                {
+                  "en": "True",
+                  "ms": "Benar"
+                },
+                {
+                  "en": "False",
+                  "ms": "Palsu"
+                }
+              ],
+              "explanationLocalized": {
+                "en": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+                "ms": "Litar sesiri hanya mempunyai satu laluan arus, maka nilai arus adalah sama di setiap komponen."
+              },
+              "canonicalTypeId": "true_false",
+              "questionText": {
+                "en": "In a series electrical circuit, the same current flows through every component.",
+                "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_04_choose_best_sentence",
+              "question": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+              "type": "choose_best_sentence",
+              "options": [
+                {
+                  "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+                  "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+                },
+                {
+                  "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+                  "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+                },
+                {
+                  "en": "A resistor stores magnetic energy forever without losing any heat.",
+                  "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+                },
+                {
+                  "en": "A resistor only works when connected to an AC power outlet.",
+                  "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+                }
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+                "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+              },
+              "optionsLocalized": [
+                {
+                  "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+                  "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+                },
+                {
+                  "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+                  "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+                },
+                {
+                  "en": "A resistor stores magnetic energy forever without losing any heat.",
+                  "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+                },
+                {
+                  "en": "A resistor only works when connected to an AC power outlet.",
+                  "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+                }
+              ],
+              "explanationLocalized": {
+                "en": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+                "ms": "Perintang menentang aliran arus (diukur dalam Ohm) dan membebaskan tenaga sebagai haba."
+              },
+              "canonicalTypeId": "choose_best_sentence",
+              "questionText": {
+                "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+                "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_05_odd_one_out",
+              "question": "Select the ODD ONE OUT among these electrical components:",
+              "type": "odd_one_out",
+              "options": [
+                "Wooden Ruler",
+                "Resistor",
+                "Capacitor",
+                "Inductor"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the odd one out concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Select the ODD ONE OUT among these electrical components:",
+                "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the odd one out concept.",
+                "ms": "Pilihan A menerangkan konsep pilih yang berbeza dengan tepat."
+              },
+              "canonicalTypeId": "odd_one_out",
+              "questionText": {
+                "en": "Select the ODD ONE OUT among these electrical components:",
+                "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_06_identify_incorrect_statement",
+              "question": "Identify the INCORRECT statement about SI units:",
+              "type": "identify_incorrect_statement",
+              "options": [
+                "Mass is measured in Newtons (N)",
+                "Length is measured in Meters (m)",
+                "Time is measured in Seconds (s)",
+                "Current is measured in Amperes (A)"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the identify incorrect statement concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Identify the INCORRECT statement about SI units:",
+                "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the identify incorrect statement concept.",
+                "ms": "Pilihan A menerangkan konsep kenal pasti pernyataan salah dengan tepat."
+              },
+              "canonicalTypeId": "identify_incorrect_statement",
+              "questionText": {
+                "en": "Identify the INCORRECT statement about SI units:",
+                "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_07_scenario_based",
+              "question": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+              "type": "scenario_based",
+              "options": [
+                "Add a current-limiting resistor in series with the LED",
+                "Double the battery voltage to 10 V",
+                "Remove all wires and connect directly to AC mains",
+                "Replace the LED with a thicker copper wire"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the scenario based concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+                "ms": "Sebuah LED dalam litar 5 V menyala terang seketika lalu terbakar. Apakah tindakan terbaik?"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the scenario based concept.",
+                "ms": "Pilihan A menerangkan konsep berasaskan senario dengan tepat."
+              },
+              "canonicalTypeId": "scenario_based",
+              "questionText": {
+                "en": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+                "ms": "Sebuah LED dalam litar 5 V menyala terang seketika lalu terbakar. Apakah tindakan terbaik?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_08_assertion_reason",
+              "question": "Judge each statement below.",
+              "type": "assertion_reason",
+              "options": [
+                "Both true, Reason explains Assertion",
+                "Assertion is true, Reason is false",
+                "Assertion is false, Reason is true",
+                "Both Assertion and Reason are false"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the assertion & reason concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Judge each statement below.",
+                "ms": "Nilaikan setiap pernyataan di bawah."
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the assertion & reason concept.",
+                "ms": "Pilihan A menerangkan konsep pernyataan & sebab dengan tepat."
+              },
+              "canonicalTypeId": "assertion_reason",
+              "interactionData": {
+                "assertion": "Copper is widely used for electrical house wiring.",
+                "reason": "Copper has very low electrical resistance and high ductility."
+              },
+              "questionText": {
+                "en": "Judge each statement below.",
+                "ms": "Nilaikan setiap pernyataan di bawah."
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_09_assertion_reason_mcq",
+              "question": "Choose the best conclusion.",
+              "type": "assertion_reason_mcq",
+              "options": [
+                "Both true, Reason explains Assertion",
+                "Assertion is true, Reason is false",
+                "Assertion is false, Reason is true",
+                "Both Assertion and Reason are false"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the assertion & reason (4 choices) concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Choose the best conclusion.",
+                "ms": "Pilih kesimpulan yang paling tepat."
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the assertion & reason (4 choices) concept.",
+                "ms": "Pilihan A menerangkan konsep pernyataan & sebab (4 pilihan) dengan tepat."
+              },
+              "canonicalTypeId": "assertion_reason_mcq",
+              "interactionData": {
+                "assertion": "Copper is widely used for electrical house wiring.",
+                "reason": "Copper has very low electrical resistance and high ductility."
+              },
+              "questionText": {
+                "en": "Choose the best conclusion.",
+                "ms": "Pilih kesimpulan yang paling tepat."
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_10_matching",
+              "question": "Match each electrical quantity with its correct SI unit:",
+              "type": "matching",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Voltage": "Volt (V)",
+                "Current": "Ampere (A)",
+                "Resistance": "Ohm (Ω)",
+                "Power": "Watt (W)"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              },
+              "explanationLocalized": {
+                "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+                "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+              },
+              "canonicalTypeId": "matching",
+              "questionText": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              }
+            },
+            {
+              "id": "q_11_drag_to_match",
+              "question": "Match each electrical quantity with its correct SI unit:",
+              "type": "drag_to_match",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Voltage": "Volt (V)",
+                "Current": "Ampere (A)",
+                "Resistance": "Ohm (Ω)",
+                "Power": "Watt (W)"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              },
+              "explanationLocalized": {
+                "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+                "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+              },
+              "canonicalTypeId": "drag_to_match",
+              "questionText": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              }
+            },
+            {
+              "id": "q_12_sentence_ordering",
+              "question": "Arrange the segments to form a complete technical sentence:",
+              "type": "sentence_ordering",
+              "options": [
+                "Electric current",
+                "is the rate of flow",
+                "of electric charge",
+                "through a conductor."
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Electric current is defined as the rate of flow of electric charge through a conductor.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Arrange the segments to form a complete technical sentence:",
+                "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+              },
+              "explanationLocalized": {
+                "en": "Electric current is defined as the rate of flow of electric charge through a conductor.",
+                "ms": "Arus elektrik ditakrifkan sebagai kadar pengaliran cas elektrik melalui konduktor."
+              },
+              "canonicalTypeId": "sentence_ordering",
+              "questionText": {
+                "en": "Arrange the segments to form a complete technical sentence:",
+                "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+              }
+            },
+            {
+              "id": "q_13_paragraph_ordering",
+              "question": "Arrange these paragraphs into a logical technical explanation:",
+              "type": "paragraph_ordering",
+              "options": [
+                "First, a solar panel absorbs sunlight and converts photons into DC electricity.",
+                "Next, an inverter converts that DC output into AC power usable by home appliances.",
+                "Finally, any surplus energy is stored in a battery bank or exported to the grid."
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "A coherent explanation flows chronologically: generation (solar panel) → conversion (inverter) → storage/export.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Arrange these paragraphs into a logical technical explanation:",
+                "ms": "Susun perenggan berikut mengikut urutan penerangan yang logik:"
+              },
+              "explanationLocalized": {
+                "en": "A coherent explanation flows chronologically: generation (solar panel) → conversion (inverter) → storage/export.",
+                "ms": "Penerangan yang tersusun mengikut urutan kronologi: penjanaan (panel solar) → penukaran (inverter) → simpanan."
+              },
+              "canonicalTypeId": "paragraph_ordering",
+              "questionText": {
+                "en": "Arrange these paragraphs into a logical technical explanation:",
+                "ms": "Susun perenggan berikut mengikut urutan penerangan yang logik:"
+              }
+            },
+            {
+              "id": "q_14_process_sequencing",
+              "question": "Arrange the lab steps in the correct order to measure resistance safely:",
+              "type": "process_sequencing",
+              "options": [
+                "Turn off the circuit power supply",
+                "Disconnect one leg of the resistor",
+                "Set the multimeter dial to Ohms (Ω)",
+                "Place the probes across the resistor leads"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Always power off and isolate the resistor before switching the meter to Ω and measuring.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Arrange the lab steps in the correct order to measure resistance safely:",
+                "ms": "Susun langkah makmal mengikut urutan yang betul untuk mengukur rintangan dengan selamat:"
+              },
+              "explanationLocalized": {
+                "en": "Always power off and isolate the resistor before switching the meter to Ω and measuring.",
+                "ms": "Sentiasa matikan kuasa dan asingkan perintang sebelum melaras meter ke Ω dan mengukur."
+              },
+              "canonicalTypeId": "process_sequencing",
+              "questionText": {
+                "en": "Arrange the lab steps in the correct order to measure resistance safely:",
+                "ms": "Susun langkah makmal mengikut urutan yang betul untuk mengukur rintangan dengan selamat:"
+              }
+            },
+            {
+              "id": "q_15_ranking",
+              "question": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+              "type": "ranking",
+              "options": [
+                "Silver (Ag)",
+                "Copper (Cu)",
+                "Gold (Au)",
+                "Aluminum (Al)"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Electrical conductivity order from highest to lowest: Silver > Copper > Gold > Aluminum.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+                "ms": "Susun logam berikut dari #1 (kekonduksian elektrik tertinggi) hingga #4 (terendah):"
+              },
+              "explanationLocalized": {
+                "en": "Electrical conductivity order from highest to lowest: Silver > Copper > Gold > Aluminum.",
+                "ms": "Urutan kekonduksian elektrik dari tertinggi ke terendah: Perak > Kuprum > Emas > Aluminium."
+              },
+              "canonicalTypeId": "ranking",
+              "questionText": {
+                "en": "Rank these metals from #1 (highest electrical conductivity) to #4 (lowest):",
+                "ms": "Susun logam berikut dari #1 (kekonduksian elektrik tertinggi) hingga #4 (terendah):"
+              }
+            },
+            {
+              "id": "q_16_categorization",
+              "question": "Match each electrical quantity with its correct SI unit:",
+              "type": "categorization",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Voltage": "Volt (V)",
+                "Current": "Ampere (A)",
+                "Resistance": "Ohm (Ω)",
+                "Power": "Watt (W)"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              },
+              "explanationLocalized": {
+                "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+                "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+              },
+              "canonicalTypeId": "categorization",
+              "questionText": {
+                "en": "Match each electrical quantity with its correct SI unit:",
+                "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+              }
+            },
+            {
+              "id": "q_17_fill_in_blank",
+              "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+              "type": "fill_in_blank",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "ohm",
+              "acceptableAnswers": [
+                "ohm",
+                "ohms",
+                "Ω"
+              ],
+              "explanation": "Check the exact formula, syntax, or SI unit name.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+                "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+              },
+              "explanationLocalized": {
+                "en": "Check the exact formula, syntax, or SI unit name.",
+                "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+              },
+              "canonicalTypeId": "fill_in_blank",
+              "questionText": {
+                "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+                "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+              },
+              "correctAnswer": "ohm"
+            },
+            {
+              "id": "q_18_cloze_passage",
+              "question": "Fill in the blanks to complete the passage.",
+              "type": "cloze_passage",
+              "options": [
+                "ampere",
+                "ohm",
+                "resistance",
+                "watt",
+                "capacitor"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "ampere, ohm, resistance",
+              "acceptableAnswers": [
+                "ampere",
+                "ohm",
+                "resistance"
+              ],
+              "explanation": "Current is measured in ampere (A), resistance in ohm (Ω), and Ohm's Law is V = I × R (current × resistance).",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Fill in the blanks to complete the passage.",
+                "ms": "Isi tempat kosong untuk melengkapkan petikan."
+              },
+              "explanationLocalized": {
+                "en": "Current is measured in ampere (A), resistance in ohm (Ω), and Ohm's Law is V = I × R (current × resistance).",
+                "ms": "Arus diukur dalam ampere (A), rintangan dalam ohm (Ω), dan Hukum Ohm ialah V = I × R (arus × rintangan)."
+              },
+              "canonicalTypeId": "cloze_passage",
+              "interactionData": {
+                "passage": "In a DC circuit, electric current is measured in ___ while electrical resistance is measured in ___. According to Ohm's Law, voltage equals current multiplied by ___.",
+                "passageMs": "Dalam litar DC, arus elektrik diukur dalam unit ___ manakala rintangan elektrik diukur dalam unit ___. Mengikut Hukum Ohm, voltan bersamaan dengan arus didarab dengan ___.",
+                "blanks": [
+                  "ampere",
+                  "ohm",
+                  "resistance"
+                ]
+              },
+              "questionText": {
+                "en": "Fill in the blanks to complete the passage.",
+                "ms": "Isi tempat kosong untuk melengkapkan petikan."
+              },
+              "correctAnswer": "ampere"
+            },
+            {
+              "id": "q_19_cloze_type",
+              "question": "Type the missing words to complete the passage.",
+              "type": "cloze_type",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "100, H2O, oxygen",
+              "acceptableAnswers": [
+                "100",
+                "H2O",
+                "oxygen"
+              ],
+              "explanation": "Pure water boils at 100 °C at 1 atm, has formula H2O, and is composed of hydrogen and oxygen.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Type the missing words to complete the passage.",
+                "ms": "Taip perkataan yang hilang untuk melengkapkan petikan."
+              },
+              "explanationLocalized": {
+                "en": "Pure water boils at 100 °C at 1 atm, has formula H2O, and is composed of hydrogen and oxygen.",
+                "ms": "Air tulen mendidih pada 100 °C pada 1 atm, mempunyai formula H2O, dan terdiri daripada hidrogen dan oksigen."
+              },
+              "canonicalTypeId": "cloze_type",
+              "interactionData": {
+                "passage": "Water boils at ___ °C at standard atmospheric pressure. Its chemical formula is ___, made of hydrogen and ___.",
+                "passageMs": "Air mendidih pada suhu ___ °C pada tekanan atmosfera piawai. Formula kimianya ialah ___, terdiri daripada hidrogen dan ___.",
+                "blanks": [
+                  "100",
+                  "H2O|h2o",
+                  "oxygen|oksigen"
+                ]
+              },
+              "questionText": {
+                "en": "Type the missing words to complete the passage.",
+                "ms": "Taip perkataan yang hilang untuk melengkapkan petikan."
+              },
+              "correctAnswer": "100"
+            },
+            {
+              "id": "q_20_sentence_completion",
+              "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+              "type": "sentence_completion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "ohm",
+              "acceptableAnswers": [
+                "ohm",
+                "ohms",
+                "Ω"
+              ],
+              "explanation": "Check the exact formula, syntax, or SI unit name.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+                "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+              },
+              "explanationLocalized": {
+                "en": "Check the exact formula, syntax, or SI unit name.",
+                "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+              },
+              "canonicalTypeId": "sentence_completion",
+              "questionText": {
+                "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+                "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+              },
+              "correctAnswer": "ohm"
+            },
+            {
+              "id": "q_21_equation_completion",
+              "question": "Complete Ohm's Law:  $V = I \\times$ ___",
+              "type": "equation_completion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "R",
+              "acceptableAnswers": [
+                "R",
+                "r",
+                "resistance"
+              ],
+              "explanation": "Check the exact formula, syntax, or SI unit name.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Complete Ohm's Law:  $V = I \\times$ ___",
+                "ms": "Lengkapkan Hukum Ohm:  $V = I \\times$ ___"
+              },
+              "explanationLocalized": {
+                "en": "Check the exact formula, syntax, or SI unit name.",
+                "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+              },
+              "canonicalTypeId": "equation_completion",
+              "questionText": {
+                "en": "Complete Ohm's Law:  $V = I \\times$ ___",
+                "ms": "Lengkapkan Hukum Ohm:  $V = I \\times$ ___"
+              },
+              "correctAnswer": "R"
+            },
+            {
+              "id": "q_22_code_completion",
+              "question": "Complete the Python output statement:  ___(\"CloudeX\")",
+              "type": "code_completion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "print",
+              "acceptableAnswers": [
+                "print"
+              ],
+              "explanation": "Check the exact formula, syntax, or SI unit name.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+                "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+              },
+              "explanationLocalized": {
+                "en": "Check the exact formula, syntax, or SI unit name.",
+                "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+              },
+              "canonicalTypeId": "code_completion",
+              "questionText": {
+                "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+                "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+              },
+              "correctAnswer": "print"
+            },
+            {
+              "id": "q_23_diagram_completion",
+              "question": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+              "type": "diagram_completion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Stage 1": "Transformer",
+                "Stage 2": "Rectifier",
+                "Stage 3": "Regulator"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "A linear DC power supply steps down AC voltage (Transformer), converts AC to DC (Rectifier), and stabilizes output (Regulator).",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+                "ms": "Lengkapkan 3 peringkat rajah blok Bekalan Kuasa DC Terkawal:"
+              },
+              "explanationLocalized": {
+                "en": "A linear DC power supply steps down AC voltage (Transformer), converts AC to DC (Rectifier), and stabilizes output (Regulator).",
+                "ms": "Bekalan kuasa DC menurunkan voltan AC (Transformer), menukar AC ke DC (Rectifier), dan menstabilkan output (Regulator)."
+              },
+              "canonicalTypeId": "diagram_completion",
+              "interactionData": {
+                "slotOptions": {
+                  "Stage 1": [
+                    "Transformer",
+                    "Oscillator",
+                    "Amplifier"
+                  ],
+                  "Stage 2": [
+                    "Rectifier",
+                    "Inverter",
+                    "Modulator"
+                  ],
+                  "Stage 3": [
+                    "Regulator",
+                    "Demodulator",
+                    "Antenna"
+                  ]
+                }
+              },
+              "questionText": {
+                "en": "Complete the 3 stages of a regulated DC Power Supply block diagram:",
+                "ms": "Lengkapkan 3 peringkat rajah blok Bekalan Kuasa DC Terkawal:"
+              }
+            },
+            {
+              "id": "q_24_image_identification",
+              "question": "Identify the IEEE/IEC electronic component symbol shown below:",
+              "type": "image_identification",
+              "options": [
+                "Operational Amplifier (Op-Amp)",
+                "NPN Bipolar Transistor",
+                "Logic XOR Gate",
+                "Zener Diode"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "The triangle with inverting (−) and non-inverting (+) inputs is the standard IEEE/IEC symbol for an Operational Amplifier.",
+              "imageUrl": "ee_symbol:op_amp",
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Identify the IEEE/IEC electronic component symbol shown below:",
+                "ms": "Kenal pasti simbol komponen elektronik IEEE/IEC di bawah:"
+              },
+              "explanationLocalized": {
+                "en": "The triangle with inverting (−) and non-inverting (+) inputs is the standard IEEE/IEC symbol for an Operational Amplifier.",
+                "ms": "Segi tiga dengan input penyongsang (−) dan bukan penyongsang (+) ialah simbol piawai IEEE/IEC bagi Penguat Operasi (Op-Amp)."
+              },
+              "canonicalTypeId": "image_identification",
+              "questionText": {
+                "en": "Identify the IEEE/IEC electronic component symbol shown below:",
+                "ms": "Kenal pasti simbol komponen elektronik IEEE/IEC di bawah:"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_25_image_selection",
+              "question": "Which illustration represents Electrical Engineering?",
+              "type": "image_selection",
+              "options": [
+                "Electrical Circuits",
+                "Mathematics",
+                "Programming",
+                "Science Lab"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "The Electrical Circuits illustration depicts electronic components and circuit pathways.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [
+                "assets/images/subjects/subj_electrical.jpg",
+                "assets/images/subjects/subj_math.jpg",
+                "assets/images/subjects/subj_programming.jpg",
+                "assets/images/subjects/subj_science.jpg"
+              ],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Which illustration represents Electrical Engineering?",
+                "ms": "Ilustrasi manakah yang mewakili Kejuruteraan Elektrik?"
+              },
+              "explanationLocalized": {
+                "en": "The Electrical Circuits illustration depicts electronic components and circuit pathways.",
+                "ms": "Ilustrasi Litar Elektrik memaparkan komponen elektronik dan laluan litar."
+              },
+              "canonicalTypeId": "image_selection",
+              "questionText": {
+                "en": "Which illustration represents Electrical Engineering?",
+                "ms": "Ilustrasi manakah yang mewakili Kejuruteraan Elektrik?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_26_image_labelling",
+              "question": "Label the three numbered components in the DC circuit:",
+              "type": "image_labelling",
+              "options": [
+                "Battery",
+                "Resistor",
+                "LED",
+                "Capacitor"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Pin 1": "Battery",
+                "Pin 2": "Resistor",
+                "Pin 3": "LED"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "Pin 1: Battery, Pin 2: Resistor, Pin 3: LED",
+              "acceptableAnswers": [],
+              "explanation": "Pin 1 is the DC Battery source, Pin 2 is the current-limiting Resistor, and Pin 3 is the LED load.",
+              "imageUrl": null,
+              "diagramType": "dc_circuit_2d",
+              "diagramHotspots": [
+                {
+                  "id": "Pin 1",
+                  "label": "Battery",
+                  "normalizedX": 0.3,
+                  "normalizedY": 0.5,
+                  "description": ""
+                },
+                {
+                  "id": "Pin 2",
+                  "label": "Resistor",
+                  "normalizedX": 0.5,
+                  "normalizedY": 0.43,
+                  "description": ""
+                },
+                {
+                  "id": "Pin 3",
+                  "label": "LED",
+                  "normalizedX": 0.7,
+                  "normalizedY": 0.5,
+                  "description": ""
+                }
+              ],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Label the three numbered components in the DC circuit:",
+                "ms": "Labelkan tiga komponen bernombor dalam litar DC berikut:"
+              },
+              "explanationLocalized": {
+                "en": "Pin 1 is the DC Battery source, Pin 2 is the current-limiting Resistor, and Pin 3 is the LED load.",
+                "ms": "Pin 1 ialah punca Bateri DC, Pin 2 ialah Perintang pengehad arus, dan Pin 3 ialah beban LED."
+              },
+              "canonicalTypeId": "image_labelling",
+              "interactionData": {
+                "pinOptions": {
+                  "Pin 1": [
+                    "Battery",
+                    "Transformer",
+                    "AC Generator",
+                    "Fuse"
+                  ],
+                  "Pin 2": [
+                    "Resistor",
+                    "Inductor",
+                    "Capacitor",
+                    "Potentiometer"
+                  ],
+                  "Pin 3": [
+                    "LED",
+                    "Transistor",
+                    "Switch",
+                    "Buzzer"
+                  ]
+                }
+              },
+              "questionText": {
+                "en": "Label the three numbered components in the DC circuit:",
+                "ms": "Labelkan tiga komponen bernombor dalam litar DC berikut:"
+              }
+            },
+            {
+              "id": "q_27_image_labelling_type",
+              "question": "Type the name of each numbered component in the DC circuit:",
+              "type": "image_labelling_type",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Pin 1": "Battery",
+                "Pin 2": "Resistor",
+                "Pin 3": "LED"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "Pin 1: Battery, Pin 2: Resistor, Pin 3: LED",
+              "acceptableAnswers": [],
+              "explanation": "Pin 1 is the Battery, Pin 2 is the Resistor, and Pin 3 is the LED.",
+              "imageUrl": null,
+              "diagramType": "dc_circuit_2d",
+              "diagramHotspots": [
+                {
+                  "id": "Pin 1",
+                  "label": "Battery",
+                  "normalizedX": 0.3,
+                  "normalizedY": 0.5,
+                  "description": ""
+                },
+                {
+                  "id": "Pin 2",
+                  "label": "Resistor",
+                  "normalizedX": 0.5,
+                  "normalizedY": 0.43,
+                  "description": ""
+                },
+                {
+                  "id": "Pin 3",
+                  "label": "LED",
+                  "normalizedX": 0.7,
+                  "normalizedY": 0.5,
+                  "description": ""
+                }
+              ],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Type the name of each numbered component in the DC circuit:",
+                "ms": "Taip nama setiap komponen bernombor dalam litar DC berikut:"
+              },
+              "explanationLocalized": {
+                "en": "Pin 1 is the Battery, Pin 2 is the Resistor, and Pin 3 is the LED.",
+                "ms": "Pin 1 ialah Bateri, Pin 2 ialah Perintang, dan Pin 3 ialah LED."
+              },
+              "canonicalTypeId": "image_labelling_type",
+              "interactionData": {
+                "inputMode": "type"
+              },
+              "questionText": {
+                "en": "Type the name of each numbered component in the DC circuit:",
+                "ms": "Taip nama setiap komponen bernombor dalam litar DC berikut:"
+              }
+            },
+            {
+              "id": "q_28_hotspot_identification",
+              "question": "Tap the Resistor in the DC circuit diagram:",
+              "type": "hotspot_identification",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Resistor (top zigzag symbol)",
+              "acceptableAnswers": [],
+              "explanation": "The zigzag symbol along the top branch represents the current-limiting Resistor.",
+              "imageUrl": null,
+              "diagramType": "dc_circuit_hotspot",
+              "diagramHotspots": [
+                {
+                  "id": "h_battery",
+                  "label": "Battery",
+                  "normalizedX": 0.16,
+                  "normalizedY": 0.5,
+                  "description": ""
+                },
+                {
+                  "id": "h_resistor",
+                  "label": "Resistor",
+                  "normalizedX": 0.5,
+                  "normalizedY": 0.22,
+                  "description": ""
+                },
+                {
+                  "id": "h_led",
+                  "label": "LED",
+                  "normalizedX": 0.84,
+                  "normalizedY": 0.5,
+                  "description": ""
+                }
+              ],
+              "targetHotspotId": "h_resistor",
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Tap the Resistor in the DC circuit diagram:",
+                "ms": "Ketik komponen Perintang (Resistor) dalam rajah litar DC:"
+              },
+              "explanationLocalized": {
+                "en": "The zigzag symbol along the top branch represents the current-limiting Resistor.",
+                "ms": "Simbol zigzag di bahagian atas mewakili Perintang (Resistor) pengehad arus."
+              },
+              "canonicalTypeId": "hotspot_identification",
+              "questionText": {
+                "en": "Tap the Resistor in the DC circuit diagram:",
+                "ms": "Ketik komponen Perintang (Resistor) dalam rajah litar DC:"
+              }
+            },
+            {
+              "id": "q_29_find_difference",
+              "question": "Select the most accurate technical option:",
+              "type": "find_difference",
+              "options": [
+                "Correct technical answer (Option A)",
+                "Plausible distractor B",
+                "Plausible distractor C",
+                "Plausible distractor D"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the find the difference concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Select the most accurate technical option:",
+                "ms": "Pilih pilihan teknikal yang paling tepat:"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the find the difference concept.",
+                "ms": "Pilihan A menerangkan konsep cari perbezaan dengan tepat."
+              },
+              "canonicalTypeId": "find_difference",
+              "questionText": {
+                "en": "Select the most accurate technical option:",
+                "ms": "Pilih pilihan teknikal yang paling tepat:"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_30_graph_interpretation",
+              "question": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+              "type": "graph_interpretation",
+              "options": [
+                "$4\\ \\Omega$",
+                "$2\\ \\Omega$",
+                "$0.25\\ \\Omega$",
+                "$8\\ \\Omega$"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "The slope of the V-I graph is R = ΔV / ΔI = 8 V / 2 A = 4 Ω.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+                "ms": "Berdasarkan graf V-I di bawah, berapakah rintangan ($R = V / I$) konduktor tersebut?"
+              },
+              "explanationLocalized": {
+                "en": "The slope of the V-I graph is R = ΔV / ΔI = 8 V / 2 A = 4 Ω.",
+                "ms": "Kecerunan graf V-I ialah R = ΔV / ΔI = 8 V / 2 A = 4 Ω."
+              },
+              "canonicalTypeId": "graph_interpretation",
+              "interactionData": {
+                "xLabel": "Current I (A)",
+                "yLabel": "Voltage V (V)",
+                "xValues": [
+                  0.0,
+                  0.5,
+                  1.0,
+                  1.5,
+                  2.0
+                ],
+                "points": [
+                  0.0,
+                  2.0,
+                  4.0,
+                  6.0,
+                  8.0
+                ]
+              },
+              "questionText": {
+                "en": "From the V-I graph below, what is the resistance ($R = V / I$) of the conductor?",
+                "ms": "Berdasarkan graf V-I di bawah, berapakah rintangan ($R = V / I$) konduktor tersebut?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_31_diagram_comparison",
+              "question": "How does total resistance in Diagram B compare to Diagram A?",
+              "type": "diagram_comparison",
+              "options": [
+                "Diagram B has lower total resistance than Diagram A",
+                "Diagram B has higher total resistance than Diagram A",
+                "Both diagrams have the exact same total resistance",
+                "No current can flow through Diagram B"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "In parallel (Diagram B), current splits across multiple paths, so total resistance is always lower than in series (Diagram A).",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "How does total resistance in Diagram B compare to Diagram A?",
+                "ms": "Bagaimanakah jumlah rintangan dalam Rajah B berbanding Rajah A?"
+              },
+              "explanationLocalized": {
+                "en": "In parallel (Diagram B), current splits across multiple paths, so total resistance is always lower than in series (Diagram A).",
+                "ms": "Dalam litar selari (Rajah B), arus terbahagi kepada beberapa laluan, maka jumlah rintangan sentiasa lebih rendah berbanding litar bersiri (Rajah A)."
+              },
+              "canonicalTypeId": "diagram_comparison",
+              "interactionData": {
+                "diagramA": "Series Circuit",
+                "diagramB": "Parallel Circuit",
+                "visualA": "series_circuit_2d",
+                "visualB": "parallel_circuit_2d"
+              },
+              "questionText": {
+                "en": "How does total resistance in Diagram B compare to Diagram A?",
+                "ms": "Bagaimanakah jumlah rintangan dalam Rajah B berbanding Rajah A?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_32_numerical",
+              "question": "Use the scientific calculator to calculate:\n$$\\frac{\\sin 60^\\circ + \\cos 30^\\circ}{\\sqrt{3}}$$",
+              "type": "numerical",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "1",
+              "acceptableAnswers": [],
+              "explanation": "sin 60° = √3/2 ≈ 0.8660 and cos 30° = √3/2 ≈ 0.8660. Their sum is √3, so √3 / √3 = 1.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Use the scientific calculator to calculate:\n$$\\frac{\\sin 60^\\circ + \\cos 30^\\circ}{\\sqrt{3}}$$",
+                "ms": "Gunakan kalkulator saintifik untuk mengira:\n$$\\frac{\\sin 60^\\circ + \\cos 30^\\circ}{\\sqrt{3}}$$"
+              },
+              "explanationLocalized": {
+                "en": "sin 60° = √3/2 ≈ 0.8660 and cos 30° = √3/2 ≈ 0.8660. Their sum is √3, so √3 / √3 = 1.",
+                "ms": "sin 60° = √3/2 ≈ 0.8660 dan cos 30° = √3/2 ≈ 0.8660. Hasil tambahnya ialah √3, maka √3 / √3 = 1."
+              },
+              "numericTolerance": 0.005,
+              "canonicalTypeId": "numerical",
+              "interactionData": {
+                "calculatorPermission": "allowed"
+              },
+              "questionText": {
+                "en": "Use the scientific calculator to calculate:\n$$\\frac{\\sin 60^\\circ + \\cos 30^\\circ}{\\sqrt{3}}$$",
+                "ms": "Gunakan kalkulator saintifik untuk mengira:\n$$\\frac{\\sin 60^\\circ + \\cos 30^\\circ}{\\sqrt{3}}$$"
+              }
+            },
+            {
+              "id": "q_33_show_your_working",
+              "question": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+              "type": "show_your_working",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "3 A",
+              "acceptableAnswers": [
+                "3 A",
+                "3A",
+                "3",
+                "I = V/R",
+                "12/4"
+              ],
+              "explanation": "Using Ohm’s Law: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+                "ms": "Sebuah bateri $12\\,\\mathrm{V}$ disambungkan merentasi perintang $4\\,\\Omega$. Tunjukkan jalan kerja untuk mencari arus $I$."
+              },
+              "explanationLocalized": {
+                "en": "Using Ohm’s Law: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$.",
+                "ms": "Menggunakan Hukum Ohm: $I = \\frac{V}{R} = \\frac{12}{4} = 3\\,\\mathrm{A}$."
+              },
+              "canonicalTypeId": "show_your_working",
+              "questionText": {
+                "en": "A $12\\,\\mathrm{V}$ battery is connected across a $4\\,\\Omega$ resistor. Show your working to find the current $I$.",
+                "ms": "Sebuah bateri $12\\,\\mathrm{V}$ disambungkan merentasi perintang $4\\,\\Omega$. Tunjukkan jalan kerja untuk mencari arus $I$."
+              },
+              "correctAnswer": "3 A"
+            },
+            {
+              "id": "q_34_structured_problem_solving",
+              "question": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+              "type": "structured_problem_solving",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "12",
+              "acceptableAnswers": [],
+              "explanation": "Given m = 4 kg and a = 3 m/s². Using F = m × a = 4 × 3 = 12 N.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+                "ms": "Sebuah troli berjisim 4 kg memecut pada 3 m/s² di atas landasan licin. Keluarkan maklumat diberi, tulis formula, dan kira daya paduan yang bertindak ke atas troli."
+              },
+              "explanationLocalized": {
+                "en": "Given m = 4 kg and a = 3 m/s². Using F = m × a = 4 × 3 = 12 N.",
+                "ms": "Diberi m = 4 kg dan a = 3 m/s². Guna F = m × a = 4 × 3 = 12 N."
+              },
+              "numericTolerance": 0.05,
+              "unit": "N",
+              "canonicalTypeId": "structured_problem_solving",
+              "interactionData": {
+                "givens": [
+                  {
+                    "symbol": "m",
+                    "label": "Mass (Jisim)",
+                    "value": "4",
+                    "unit": "kg"
+                  },
+                  {
+                    "symbol": "a",
+                    "label": "Acceleration (Pecutan)",
+                    "value": "3",
+                    "unit": "m/s²"
+                  }
+                ],
+                "acceptedFormulas": [
+                  "F = m * a",
+                  "F = ma",
+                  "F = a * m",
+                  "F = am"
+                ],
+                "formulaHint": "e.g. F = m × a",
+                "expectedAnswer": 12.0
+              },
+              "questionText": {
+                "en": "A 4 kg trolley accelerates at 3 m/s² on a frictionless track. Extract the given info, write the formula, and calculate the net force acting on the trolley.",
+                "ms": "Sebuah troli berjisim 4 kg memecut pada 3 m/s² di atas landasan licin. Keluarkan maklumat diberi, tulis formula, dan kira daya paduan yang bertindak ke atas troli."
+              }
+            },
+            {
+              "id": "q_35_formula_selection",
+              "question": "Which formula calculates electrical power using voltage and current?",
+              "type": "formula_selection",
+              "options": [
+                "$P = V \\times I$",
+                "$P = \\frac{V}{I}$",
+                "$P = \\frac{I}{R}$",
+                "$P = V + I$"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the formula selection concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Which formula calculates electrical power using voltage and current?",
+                "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the formula selection concept.",
+                "ms": "Pilihan A menerangkan konsep pemilihan formula dengan tepat."
+              },
+              "canonicalTypeId": "formula_selection",
+              "questionText": {
+                "en": "Which formula calculates electrical power using voltage and current?",
+                "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_36_unit_conversion",
+              "question": "Convert 2.5 kilowatts (kW) into watts (W).",
+              "type": "unit_conversion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "2500",
+              "acceptableAnswers": [],
+              "explanation": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+                "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+              },
+              "explanationLocalized": {
+                "en": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+                "ms": "1 kW = 1000 W, maka 2.5 × 1000 = 2500 W."
+              },
+              "numericTolerance": 0.05,
+              "unit": "W",
+              "canonicalTypeId": "unit_conversion",
+              "questionText": {
+                "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+                "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+              }
+            },
+            {
+              "id": "q_37_equation_balancing",
+              "question": "Balance the chemical equation for water formation: $\\mathrm{H}_2 + \\mathrm{O}_2 \\rightarrow \\mathrm{H}_2\\mathrm{O}$",
+              "type": "equation_balancing",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "2 H₂ + 1 O₂ → 2 H₂O",
+              "acceptableAnswers": [
+                "2,1,2"
+              ],
+              "explanation": "Two $\\mathrm{H}_2$ molecules (4 H atoms) react with one $\\mathrm{O}_2$ molecule (2 O atoms) to form two $\\mathrm{H}_2\\mathrm{O}$ molecules.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Balance the chemical equation for water formation: $\\mathrm{H}_2 + \\mathrm{O}_2 \\rightarrow \\mathrm{H}_2\\mathrm{O}$",
+                "ms": "Seimbangkan persamaan kimia pembentukan air: $\\mathrm{H}_2 + \\mathrm{O}_2 \\rightarrow \\mathrm{H}_2\\mathrm{O}$"
+              },
+              "explanationLocalized": {
+                "en": "Two $\\mathrm{H}_2$ molecules (4 H atoms) react with one $\\mathrm{O}_2$ molecule (2 O atoms) to form two $\\mathrm{H}_2\\mathrm{O}$ molecules.",
+                "ms": "Dua molekul $\\mathrm{H}_2$ (4 atom H) bertindak balas dengan satu molekul $\\mathrm{O}_2$ (2 atom O) menghasilkan dua molekul $\\mathrm{H}_2\\mathrm{O}$."
+              },
+              "canonicalTypeId": "equation_balancing",
+              "interactionData": {
+                "terms": [
+                  "H₂",
+                  "O₂",
+                  "→ H₂O"
+                ],
+                "reactantCount": 2,
+                "expectedCoefficients": [
+                  2,
+                  1,
+                  2
+                ],
+                "enableCalculator": false,
+                "enableMathKeyboard": false
+              },
+              "questionText": {
+                "en": "Balance the chemical equation for water formation: $\\mathrm{H}_2 + \\mathrm{O}_2 \\rightarrow \\mathrm{H}_2\\mathrm{O}$",
+                "ms": "Seimbangkan persamaan kimia pembentukan air: $\\mathrm{H}_2 + \\mathrm{O}_2 \\rightarrow \\mathrm{H}_2\\mathrm{O}$"
+              },
+              "correctAnswer": "2,1,2"
+            },
+            {
+              "id": "q_38_fault_diagnosis",
+              "question": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+              "type": "fault_diagnosis",
+              "options": [
+                "Short circuit causing excessive current",
+                "Open switch in parallel branch",
+                "Clean battery terminals",
+                "Low room temperature"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the fault diagnosis concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+                "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the fault diagnosis concept.",
+                "ms": "Pilihan A menerangkan konsep diagnosis kerosakan dengan tepat."
+              },
+              "canonicalTypeId": "fault_diagnosis",
+              "questionText": {
+                "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+                "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_39_simulation_based",
+              "question": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+              "type": "simulation_based",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "$I = 2.00\\,\\mathrm{A}$ (e.g. $V = 12\\,\\mathrm{V}, R = 6\\,\\Omega$)",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "By Ohm's Law ($I = V / R$), setting $V = 12\\,\\mathrm{V}$ and $R = 6\\,\\Omega$ yields $I = 2.00\\,\\mathrm{A}$.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+                "ms": "Laraskan Voltan $V$ dan Rintangan $R$ untuk mencapai arus sasaran selamat $I = 2.00\\,\\mathrm{A}$."
+              },
+              "explanationLocalized": {
+                "en": "By Ohm's Law ($I = V / R$), setting $V = 12\\,\\mathrm{V}$ and $R = 6\\,\\Omega$ yields $I = 2.00\\,\\mathrm{A}$.",
+                "ms": "Mengikut Hukum Ohm ($I = V / R$), tetapan $V = 12\\,\\mathrm{V}$ dan $R = 6\\,\\Omega$ menghasilkan $I = 2.00\\,\\mathrm{A}$."
+              },
+              "canonicalTypeId": "simulation_based",
+              "interactionData": {
+                "simMode": "circuit",
+                "allowModePreview": true,
+                "initialValues": {
+                  "voltage": 12.0,
+                  "resistance": 10.0
+                },
+                "targetOutputs": {
+                  "current": 2.0
+                },
+                "enableCalculator": false,
+                "enableMathKeyboard": false
+              },
+              "questionText": {
+                "en": "Adjust Voltage $V$ and Resistance $R$ to reach a safe target current of $I = 2.00\\,\\mathrm{A}$.",
+                "ms": "Laraskan Voltan $V$ dan Rintangan $R$ untuk mencapai arus sasaran selamat $I = 2.00\\,\\mathrm{A}$."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_40_predict_output",
+              "question": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+              "type": "predict_output",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "11",
+              "acceptableAnswers": [
+                "11"
+              ],
+              "explanation": "Check the exact formula, syntax, or SI unit name.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+                "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+              },
+              "explanationLocalized": {
+                "en": "Check the exact formula, syntax, or SI unit name.",
+                "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+              },
+              "canonicalTypeId": "predict_output",
+              "questionText": {
+                "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+                "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+              },
+              "correctAnswer": "11"
+            },
+            {
+              "id": "q_41_find_bug",
+              "question": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+              "type": "find_bug",
+              "options": [
+                "Line 3 multiplies by i instead of adding i (0 * i stays 0)",
+                "range(1, 5) is invalid Python syntax",
+                "print(total) must be inside the loop",
+                "total cannot start at 0"
+              ],
+              "correctOptionIndex": 2,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Option A correctly addresses the find the bug concept.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": "total = 0\nfor i in range(1, 5):\n  total = total * i\nprint(total)",
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+                "ms": "Apakah ralat yang menyebabkan gelung di bawah menghasilkan 0 dan bukannya jumlah 1+2+3+4?"
+              },
+              "explanationLocalized": {
+                "en": "Option A correctly addresses the find the bug concept.",
+                "ms": "Pilihan A menerangkan konsep cari ralat (bug) dengan tepat."
+              },
+              "canonicalTypeId": "find_bug",
+              "interactionData": {
+                "language": "sum_loop.py"
+              },
+              "questionText": {
+                "en": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+                "ms": "Apakah ralat yang menyebabkan gelung di bawah menghasilkan 0 dan bukannya jumlah 1+2+3+4?"
+              },
+              "correctAnswer": 2
+            },
+            {
+              "id": "q_42_code_ordering",
+              "question": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+              "type": "code_ordering",
+              "options": [
+                "    print(i)",
+                "for i in range(1, 6):",
+                "# print numbers 1 to 5"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [
+                2,
+                1,
+                0
+              ],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+                "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+              },
+              "explanationLocalized": {
+                "en": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+                "ms": "Mulakan dengan komen, diikuti gelung for, dan akhir sekali pernyataan print(i) yang diinden di dalam gelung."
+              },
+              "canonicalTypeId": "code_ordering",
+              "questionText": {
+                "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+                "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+              },
+              "correctAnswer": [
+                2,
+                1,
+                0
+              ]
+            },
+            {
+              "id": "q_43_code_tracing",
+              "question": "Trace the value of each variable as the code runs line by line.",
+              "type": "code_tracing",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {
+                "Step 1 (x)": "2",
+                "Step 2 (y)": "5",
+                "Step 3 (x)": "10"
+              },
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": "x = 2\ny = x + 3\nx = y * 2",
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Trace the value of each variable as the code runs line by line.",
+                "ms": "Jejak nilai setiap pemboleh ubah semasa kod dijalankan baris demi baris."
+              },
+              "explanationLocalized": {
+                "en": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+                "ms": "x bermula dengan 2, y menjadi 2 + 3 = 5, dan x dikemas kini kepada 5 * 2 = 10."
+              },
+              "canonicalTypeId": "code_tracing",
+              "interactionData": {
+                "traceVars": [
+                  "x",
+                  "y",
+                  "x"
+                ],
+                "expectedTrace": [
+                  "2",
+                  "5",
+                  "10"
+                ]
+              },
+              "questionText": {
+                "en": "Trace the value of each variable as the code runs line by line.",
+                "ms": "Jejak nilai setiap pemboleh ubah semasa kod dijalankan baris demi baris."
+              }
+            },
+            {
+              "id": "q_44_pseudocode_completion",
+              "question": "Write structured pseudocode to read a user's name and output a greeting.",
+              "type": "pseudocode_completion",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Write structured pseudocode to read a user's name and output a greeting.",
+                "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+              },
+              "explanationLocalized": {
+                "en": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+                "ms": "Setiap pseudokod lengkap bermula dengan START, membaca INPUT, memaparkan OUTPUT, dan tamat dengan END."
+              },
+              "expectedPseudocode": [
+                "START",
+                "INPUT name",
+                "OUTPUT \"Hello\", name",
+                "END"
+              ],
+              "canonicalTypeId": "pseudocode_completion",
+              "questionText": {
+                "en": "Write structured pseudocode to read a user's name and output a greeting.",
+                "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+              }
+            },
+            {
+              "id": "q_45_flowchart_builder",
+              "question": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+              "type": "flowchart_builder",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Start with a Terminator, add Input, Decision, Output, and close with End.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+                "ms": "Bina carta alir untuk: Mula → Input nombor → Keputusan (nombor ≥ 0?) → Output → Tamat."
+              },
+              "explanationLocalized": {
+                "en": "Start with a Terminator, add Input, Decision, Output, and close with End.",
+                "ms": "Mulakan dengan Terminator, tambah Input, Keputusan, Output, dan tamatkan dengan End."
+              },
+              "flowchartMode": "pseudocodeToFlowchart",
+              "expectedFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 180.0,
+                    "y": 20.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "input",
+                    "label": "Input number",
+                    "x": 174.0,
+                    "y": 110.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "end",
+                    "label": "End",
+                    "x": 180.0,
+                    "y": 220.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  },
+                  {
+                    "id": "e2",
+                    "fromId": "n2",
+                    "toId": "n3",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "canonicalTypeId": "flowchart_builder",
+              "questionText": {
+                "en": "Build a flowchart for: Start → Input number → Decision (number ≥ 0?) → Output → End.",
+                "ms": "Bina carta alir untuk: Mula → Input nombor → Keputusan (nombor ≥ 0?) → Output → Tamat."
+              }
+            },
+            {
+              "id": "q_46_code_to_flowchart",
+              "question": "Draw the flowchart that matches the C code below:",
+              "type": "code_to_flowchart",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Variable assignment uses Process (rectangle), if-condition uses Decision (diamond), and printf uses Output (parallelogram).",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": "int x = 5;\nif (x >= 0) {\n  printf(\"Positive\");\n}\nreturn 0;",
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Draw the flowchart that matches the C code below:",
+                "ms": "Lukiskan carta alir yang sepadan dengan kod C di bawah:"
+              },
+              "explanationLocalized": {
+                "en": "Variable assignment uses Process (rectangle), if-condition uses Decision (diamond), and printf uses Output (parallelogram).",
+                "ms": "Penetapan pemboleh ubah guna Process (segi empat tepat), syarat if guna Decision (berlian), dan printf guna Output (paralelogram)."
+              },
+              "flowchartMode": "codeToFlowchart",
+              "expectedFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 180.0,
+                    "y": 20.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "process",
+                    "label": "x = 5",
+                    "x": 180.0,
+                    "y": 100.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "decision",
+                    "label": "x >= 0?",
+                    "x": 180.0,
+                    "y": 190.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  },
+                  {
+                    "id": "e2",
+                    "fromId": "n2",
+                    "toId": "n3",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "canonicalTypeId": "code_to_flowchart",
+              "interactionData": {
+                "language": "c"
+              },
+              "questionText": {
+                "en": "Draw the flowchart that matches the C code below:",
+                "ms": "Lukiskan carta alir yang sepadan dengan kod C di bawah:"
+              }
+            },
+            {
+              "id": "q_47_flowchart_to_pseudocode",
+              "question": "Convert the flowchart below into structured pseudocode:",
+              "type": "flowchart_to_pseudocode",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Each flowchart symbol maps directly to START, INPUT, OUTPUT, and END lines in pseudocode.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Convert the flowchart below into structured pseudocode:",
+                "ms": "Tukarkan carta alir di bawah kepada pseudokod berstruktur:"
+              },
+              "explanationLocalized": {
+                "en": "Each flowchart symbol maps directly to START, INPUT, OUTPUT, and END lines in pseudocode.",
+                "ms": "Setiap simbol carta alir dipetakan terus kepada baris START, INPUT, OUTPUT, dan END dalam pseudokod."
+              },
+              "starterFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 110.0,
+                    "y": 12.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "input",
+                    "label": "Input x",
+                    "x": 104.0,
+                    "y": 80.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "output",
+                    "label": "Print x * 2",
+                    "x": 104.0,
+                    "y": 148.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  },
+                  {
+                    "id": "e2",
+                    "fromId": "n2",
+                    "toId": "n3",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "expectedPseudocode": [
+                "START",
+                "INPUT x",
+                "OUTPUT x * 2",
+                "END"
+              ],
+              "canonicalTypeId": "flowchart_to_pseudocode",
+              "questionText": {
+                "en": "Convert the flowchart below into structured pseudocode:",
+                "ms": "Tukarkan carta alir di bawah kepada pseudokod berstruktur:"
+              }
+            },
+            {
+              "id": "q_48_pseudocode_to_flowchart",
+              "question": "Convert the pseudocode below into a flowchart:",
+              "type": "pseudocode_to_flowchart",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Map START/END to Terminators, INPUT/OUTPUT to Parallelograms, and IF to a Decision diamond.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Convert the pseudocode below into a flowchart:",
+                "ms": "Tukarkan pseudokod di bawah kepada carta alir:"
+              },
+              "explanationLocalized": {
+                "en": "Map START/END to Terminators, INPUT/OUTPUT to Parallelograms, and IF to a Decision diamond.",
+                "ms": "Petakan START/END kepada Terminator, INPUT/OUTPUT kepada Paralelogram, dan IF kepada berlian Keputusan."
+              },
+              "flowchartMode": "pseudocodeToFlowchart",
+              "expectedFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 180.0,
+                    "y": 20.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "input",
+                    "label": "Input temp",
+                    "x": 174.0,
+                    "y": 100.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "decision",
+                    "label": "temp > 30?",
+                    "x": 180.0,
+                    "y": 190.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  },
+                  {
+                    "id": "e2",
+                    "fromId": "n2",
+                    "toId": "n3",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "starterPseudocode": [
+                "START",
+                "  INPUT temp",
+                "  IF temp > 30 THEN",
+                "    OUTPUT \"Hot\"",
+                "  ENDIF",
+                "END"
+              ],
+              "canonicalTypeId": "pseudocode_to_flowchart",
+              "questionText": {
+                "en": "Convert the pseudocode below into a flowchart:",
+                "ms": "Tukarkan pseudokod di bawah kepada carta alir:"
+              }
+            },
+            {
+              "id": "q_49_flowchart_error_correction",
+              "question": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+              "type": "flowchart_error_correction",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Connect Input number to End so every node lies on a valid flow path.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+                "ms": "Carta alir di bawah terputus. Betulkan sambungan yang hilang supaya Input number bersambung ke End."
+              },
+              "explanationLocalized": {
+                "en": "Connect Input number to End so every node lies on a valid flow path.",
+                "ms": "Sambungkan Input number ke End supaya aliran carta alir lengkap."
+              },
+              "flowchartMode": "completeMissingSymbols",
+              "expectedFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 180.0,
+                    "y": 20.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "input",
+                    "label": "Input number",
+                    "x": 174.0,
+                    "y": 110.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "end",
+                    "label": "End",
+                    "x": 180.0,
+                    "y": 220.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  },
+                  {
+                    "id": "e2",
+                    "fromId": "n2",
+                    "toId": "n3",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "starterFlowchart": {
+                "nodes": [
+                  {
+                    "id": "n1",
+                    "type": "start",
+                    "label": "Start",
+                    "x": 180.0,
+                    "y": 20.0
+                  },
+                  {
+                    "id": "n2",
+                    "type": "input",
+                    "label": "Input number",
+                    "x": 174.0,
+                    "y": 110.0
+                  },
+                  {
+                    "id": "n3",
+                    "type": "end",
+                    "label": "End",
+                    "x": 180.0,
+                    "y": 220.0
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e1",
+                    "fromId": "n1",
+                    "toId": "n2",
+                    "fromPort": "bottom",
+                    "toPort": "top",
+                    "edgeType": "sequence"
+                  }
+                ]
+              },
+              "canonicalTypeId": "flowchart_error_correction",
+              "questionText": {
+                "en": "The flowchart below is disconnected. Fix the missing link so Input number connects to End.",
+                "ms": "Carta alir di bawah terputus. Betulkan sambungan yang hilang supaya Input number bersambung ke End."
+              }
+            },
+            {
+              "id": "q_50_block_based_programming",
+              "question": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+              "type": "block_based_programming",
+              "options": [
+                "  int sum = a + b;",
+                "#include <stdio.h>",
+                "  printf(\"Sum = %d\\n\", sum);",
+                "int main() {",
+                "  int a = 5, b = 7;",
+                "  return 0; }"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [
+                1,
+                3,
+                4,
+                0,
+                2,
+                5
+              ],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "A valid C program includes <stdio.h>, opens int main(), declares a and b, computes sum = a + b, prints it with printf, and returns 0.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+                "ms": "Susun blok kod C mengikut urutan yang betul untuk mengira dan mencetak jumlah 5 dan 7:"
+              },
+              "explanationLocalized": {
+                "en": "A valid C program includes <stdio.h>, opens int main(), declares a and b, computes sum = a + b, prints it with printf, and returns 0.",
+                "ms": "Atur cara C yang sah bermula dengan #include <stdio.h>, membuka int main(), mengisytiharkan a dan b, mengira sum = a + b, mencetak dengan printf, dan menamatkan dengan return 0."
+              },
+              "canonicalTypeId": "block_based_programming",
+              "questionText": {
+                "en": "Arrange the C code blocks in the correct order to compute and print the sum of 5 and 7:",
+                "ms": "Susun blok kod C mengikut urutan yang betul untuk mengira dan mencetak jumlah 5 dan 7:"
+              },
+              "correctAnswer": [
+                1,
+                3,
+                4,
+                0,
+                2,
+                5
+              ]
+            },
+            {
+              "id": "q_51_code_write_run",
+              "question": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+              "type": "code_write_run",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Sum = 12",
+              "acceptableAnswers": [
+                "Sum = 12",
+                "12"
+              ],
+              "explanation": "Line 3 was missing a semicolon (;). Fixing it to \"int sum = a + b;\" allows the C program to compile and print \"Sum = 12\".",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": "#include <stdio.h>\n\nint main() {\n  int a = 5;\n  int b = 7;\n  int sum = a + b\n  printf(\"Sum = %d\\n\", sum);\n  return 0;\n}",
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+                "ms": "Tulis dan jalankan kod C untuk mengira jumlah a = 5 dan b = 7, kemudian cetak \"Sum = 12\"."
+              },
+              "explanationLocalized": {
+                "en": "Line 3 was missing a semicolon (;). Fixing it to \"int sum = a + b;\" allows the C program to compile and print \"Sum = 12\".",
+                "ms": "Baris 3 tertinggal tanda koma bertitik (;). Membetulkannya kepada \"int sum = a + b;\" membolehkan atur cara C dijalankan dan mencetak \"Sum = 12\"."
+              },
+              "canonicalTypeId": "code_write_run",
+              "interactionData": {
+                "language": "c",
+                "expectedOutput": "Sum = 12"
+              },
+              "questionText": {
+                "en": "Write and run C code to calculate the sum of a = 5 and b = 7, then print \"Sum = 12\".",
+                "ms": "Tulis dan jalankan kod C untuk mengira jumlah a = 5 dan b = 7, kemudian cetak \"Sum = 12\"."
+              },
+              "correctAnswer": "Sum = 12"
+            },
+            {
+              "id": "q_52_audio_listening",
+              "question": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+              "type": "audio_listening",
+              "options": [
+                "Turn off the circuit power supply",
+                "Increase the voltage to maximum",
+                "Touch both probes with bare fingers"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Measuring resistance on a live circuit can give false readings or damage the multimeter.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": "Before connecting an ohmmeter to a resistor, always switch off the circuit power supply and discharge any capacitors.",
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+                "ms": "Dengar taklimat keselamatan makmal. Apakah langkah PERTAMA sebelum mengukur rintangan?"
+              },
+              "explanationLocalized": {
+                "en": "Measuring resistance on a live circuit can give false readings or damage the multimeter.",
+                "ms": "Mengukur rintangan pada litar hidup boleh memberi bacaan salah atau merosakkan multimeter."
+              },
+              "canonicalTypeId": "audio_listening",
+              "questionText": {
+                "en": "Listen to the lab safety briefing. What should you do FIRST before measuring resistance?",
+                "ms": "Dengar taklimat keselamatan makmal. Apakah langkah PERTAMA sebelum mengukur rintangan?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_53_video_comprehension",
+              "question": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+              "type": "video_comprehension",
+              "options": [
+                "Pollination while collecting nectar",
+                "Photosynthesis in the roots",
+                "Mitosis cell division"
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "As the bee collects nectar, pollen grains stick to its body and transfer between flowers (pollination).",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+                "ms": "Tonton klip ringkas di bawah. Apakah proses biologi yang dilakukan oleh lebah pada bunga tersebut?"
+              },
+              "explanationLocalized": {
+                "en": "As the bee collects nectar, pollen grains stick to its body and transfer between flowers (pollination).",
+                "ms": "Semasa lebah mengumpul nektar, butir debunga melekat pada badannya dan dipindahkan ke bunga lain (pendebungaan)."
+              },
+              "canonicalTypeId": "video_comprehension",
+              "questionText": {
+                "en": "Watch the short clip below. What biological process is the honeybee performing on the flower?",
+                "ms": "Tonton klip ringkas di bawah. Apakah proses biologi yang dilakukan oleh lebah pada bunga tersebut?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_54_speech_pronunciation",
+              "question": "Practice pronouncing this key engineering term clearly:",
+              "type": "speech_pronunciation",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Semiconductor",
+              "acceptableAnswers": [],
+              "explanation": "Clear pronunciation helps during technical presentations and viva assessments.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Practice pronouncing this key engineering term clearly:",
+                "ms": "Berlatih menyebut istilah kejuruteraan ini dengan jelas:"
+              },
+              "explanationLocalized": {
+                "en": "Clear pronunciation helps during technical presentations and viva assessments.",
+                "ms": "Sebutan yang jelas membantu semasa pembentangan teknikal dan penilaian viva."
+              },
+              "canonicalTypeId": "speech_pronunciation",
+              "interactionData": {
+                "targetPhrase": "Semiconductor",
+                "phonetic": "/ˌsem.i.kənˈdʌk.tər/"
+              },
+              "questionText": {
+                "en": "Practice pronouncing this key engineering term clearly:",
+                "ms": "Berlatih menyebut istilah kejuruteraan ini dengan jelas:"
+              }
+            },
+            {
+              "id": "q_55_transcription",
+              "question": "Listen to the audio clip and type the exact sentence you hear:",
+              "type": "transcription",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Always switch off the power supply before measuring resistance.",
+              "acceptableAnswers": [
+                "switch off",
+                "power supply",
+                "measuring resistance"
+              ],
+              "explanation": "Accurate transcription confirms you heard the exact technical instruction.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Listen to the audio clip and type the exact sentence you hear:",
+                "ms": "Dengar klip audio dan taip ayat tepat yang anda dengar:"
+              },
+              "explanationLocalized": {
+                "en": "Accurate transcription confirms you heard the exact technical instruction.",
+                "ms": "Transkripsi yang tepat mengesahkan anda mendengar arahan teknikal dengan betul."
+              },
+              "canonicalTypeId": "transcription",
+              "questionText": {
+                "en": "Listen to the audio clip and type the exact sentence you hear:",
+                "ms": "Dengar klip audio dan taip ayat tepat yang anda dengar:"
+              },
+              "correctAnswer": "switch off"
+            },
+            {
+              "id": "q_56_short_answer",
+              "question": "Explain briefly why Ohm's Law ($R = V / I$) is useful when choosing a resistor for an LED.",
+              "type": "short_answer",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "It calculates the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law ($R = V / I$) is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm ($R = V / I$) berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "short_answer",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law ($R = V / I$) is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm ($R = V / I$) berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_57_long_answer",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "long_answer",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "long_answer",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_58_explain_why",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "explain_why",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "explain_why",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_59_compare_contrast",
+              "question": "Compare and contrast Series circuits and Parallel circuits.",
+              "type": "compare_contrast",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Both carry electrical current from a source, but series has one path (same current) while parallel has multiple branches (same voltage).",
+              "acceptableAnswers": [
+                "current",
+                "voltage",
+                "path",
+                "branch"
+              ],
+              "explanation": "In series circuits current is identical everywhere; in parallel circuits voltage is identical across every branch.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Compare and contrast Series circuits and Parallel circuits.",
+                "ms": "Bandingkan dan bezakan antara litar Siri dan litar Selari."
+              },
+              "explanationLocalized": {
+                "en": "In series circuits current is identical everywhere; in parallel circuits voltage is identical across every branch.",
+                "ms": "Dalam litar siri arus adalah sama di semua titik; dalam litar selari voltan adalah sama pada setiap cabang."
+              },
+              "canonicalTypeId": "compare_contrast",
+              "questionText": {
+                "en": "Compare and contrast Series circuits and Parallel circuits.",
+                "ms": "Bandingkan dan bezakan antara litar Siri dan litar Selari."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_60_case_study",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "case_study",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "case_study",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_61_problem_solving",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "problem_solving",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "problem_solving",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_62_reflection",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "reflection",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "reflection",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_63_confidence_check",
+              "question": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+              "type": "confidence_check",
+              "options": [
+                {
+                  "en": "Very confident: I can solve and explain it",
+                  "ms": "Sangat yakin: saya boleh selesai dan terangkan"
+                },
+                {
+                  "en": "Confident: I can solve standard problems",
+                  "ms": "Yakin: saya boleh selesaikan soalan biasa"
+                },
+                {
+                  "en": "Somewhat sure: I need a quick formula reminder",
+                  "ms": "Agak pasti: perlukan peringatan formula ringkas"
+                },
+                {
+                  "en": "Not confident yet: I need beginner notes first",
+                  "ms": "Belum yakin: perlukan nota asas dahulu"
+                }
+              ],
+              "correctOptionIndex": 0,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "",
+              "acceptableAnswers": [],
+              "explanation": "Confidence checks help CloudeX recommend targeted beginner revision.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+                "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+              },
+              "optionsLocalized": [
+                {
+                  "en": "Very confident: I can solve and explain it",
+                  "ms": "Sangat yakin: saya boleh selesai dan terangkan"
+                },
+                {
+                  "en": "Confident: I can solve standard problems",
+                  "ms": "Yakin: saya boleh selesaikan soalan biasa"
+                },
+                {
+                  "en": "Somewhat sure: I need a quick formula reminder",
+                  "ms": "Agak pasti: perlukan peringatan formula ringkas"
+                },
+                {
+                  "en": "Not confident yet: I need beginner notes first",
+                  "ms": "Belum yakin: perlukan nota asas dahulu"
+                }
+              ],
+              "explanationLocalized": {
+                "en": "Confidence checks help CloudeX recommend targeted beginner revision.",
+                "ms": "Semakan keyakinan membantu CloudeX mencadangkan ulang kaji asas."
+              },
+              "canonicalTypeId": "confidence_check",
+              "questionText": {
+                "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+                "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+              },
+              "correctAnswer": 0
+            },
+            {
+              "id": "q_64_self_assessment",
+              "question": "Check each skill you feel ready to perform before moving to the next module:",
+              "type": "self_assessment",
+              "options": [
+                "Calculate current using $I = V / R$",
+                "Identify series vs parallel circuit branches",
+                "Choose a safe current-limiting resistor for an LED"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Self-assessment checklist completed.",
+              "acceptableAnswers": [],
+              "explanation": "Review any unchecked skills before advancing to the next topic.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Check each skill you feel ready to perform before moving to the next module:",
+                "ms": "Tandakan setiap kemahiran yang anda yakin boleh lakukan sebelum ke modul seterusnya:"
+              },
+              "explanationLocalized": {
+                "en": "Review any unchecked skills before advancing to the next topic.",
+                "ms": "Semak semula kemahiran yang belum ditanda sebelum meneruskan ke topik seterusnya."
+              },
+              "canonicalTypeId": "self_assessment",
+              "questionText": {
+                "en": "Check each skill you feel ready to perform before moving to the next module:",
+                "ms": "Tandakan setiap kemahiran yang anda yakin boleh lakukan sebelum ke modul seterusnya:"
+              }
+            },
+            {
+              "id": "q_65_peer_assessment",
+              "question": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+              "type": "peer_assessment",
+              "options": [],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+              "acceptableAnswers": [
+                "current",
+                "limit",
+                "resistance",
+                "protect",
+                "led"
+              ],
+              "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "explanationLocalized": {
+                "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+                "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+              },
+              "canonicalTypeId": "peer_assessment",
+              "questionText": {
+                "en": "Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+                "ms": "Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+              },
+              "correctAnswer": "current"
+            },
+            {
+              "id": "q_66_weak_topic_check",
+              "question": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+              "type": "weak_topic_check",
+              "options": [
+                "Ohm's Law Calculations ($V = I \\times R$)",
+                "Series vs Parallel Resistance",
+                "Kirchhoff's Voltage & Current Laws",
+                "LED Current-Limiting Resistor Design"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Adaptive practice preferences saved.",
+              "acceptableAnswers": [],
+              "explanation": "Selected subtopics will be prioritized in your next personalized practice quiz.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+                "ms": "Subtopik manakah yang anda mahu lebih banyak latihan? Kami akan sesuaikan kuiz latihan seterusnya untuk bantu anda kuasainya."
+              },
+              "explanationLocalized": {
+                "en": "Selected subtopics will be prioritized in your next personalized practice quiz.",
+                "ms": "Subtopik yang dipilih akan diutamakan dalam kuiz latihan peribadi anda seterusnya."
+              },
+              "canonicalTypeId": "weak_topic_check",
+              "questionText": {
+                "en": "Which subtopics would you like more practice on? We will tailor your next practice quiz to help you master them.",
+                "ms": "Subtopik manakah yang anda mahu lebih banyak latihan? Kami akan sesuaikan kuiz latihan seterusnya untuk bantu anda kuasainya."
+              }
+            },
+            {
+              "id": "q_67_subtopic_confidence",
+              "question": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+              "type": "subtopic_confidence",
+              "options": [
+                "Ohm's Law ($V = I \\times R$)",
+                "Series Circuits",
+                "Parallel Circuits"
+              ],
+              "correctOptionIndex": -1,
+              "correctOptionIndices": [],
+              "matchingPairs": {},
+              "isSubjective": false,
+              "sampleAnswer": "Subtopic confidence profile recorded.",
+              "acceptableAnswers": [],
+              "explanation": "Any subtopic rated 1 or 2 is automatically queued for extra personalized practice.",
+              "imageUrl": null,
+              "diagramType": null,
+              "diagramHotspots": [],
+              "targetHotspotId": null,
+              "videoUrl": null,
+              "audioUrl": null,
+              "audioTranscript": null,
+              "maxAudioReplays": null,
+              "codeSnippet": null,
+              "contentBlocks": [],
+              "optionImages": [],
+              "difficulty": "Medium",
+              "hint": null,
+              "points": 10,
+              "questionLocalized": {
+                "en": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+                "ms": "Nilai tahap keyakinan anda (1 = Perlu bantuan, 5 = Kuasai) bagi setiap subtopik di bawah:"
+              },
+              "explanationLocalized": {
+                "en": "Any subtopic rated 1 or 2 is automatically queued for extra personalized practice.",
+                "ms": "Sebarang subtopik bertahap 1 atau 2 akan dimasukkan automatik ke latihan tambahan anda."
+              },
+              "canonicalTypeId": "subtopic_confidence",
+              "questionText": {
+                "en": "Rate your confidence (1 = Need help, 5 = Mastered) for each subtopic below:",
+                "ms": "Nilai tahap keyakinan anda (1 = Perlu bantuan, 5 = Kuasai) bagi setiap subtopik di bawah:"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

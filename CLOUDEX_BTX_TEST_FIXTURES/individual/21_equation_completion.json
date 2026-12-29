@@ -1,0 +1,45 @@
+{
+  "id": "demo_equation_completion",
+  "question": "Complete Ohm's Law:  $V = I \\times$ ___",
+  "type": "equation_completion",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "R",
+  "acceptableAnswers": [
+    "R",
+    "r",
+    "resistance"
+  ],
+  "explanation": "Check the exact formula, syntax, or SI unit name.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Complete Ohm's Law:  $V = I \\times$ ___",
+    "ms": "Lengkapkan Hukum Ohm:  $V = I \\times$ ___"
+  },
+  "explanationLocalized": {
+    "en": "Check the exact formula, syntax, or SI unit name.",
+    "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+  },
+  "canonicalTypeId": "equation_completion",
+  "questionText": {
+    "en": "Complete Ohm's Law:  $V = I \\times$ ___",
+    "ms": "Lengkapkan Hukum Ohm:  $V = I \\times$ ___"
+  },
+  "correctAnswer": "R"
+}

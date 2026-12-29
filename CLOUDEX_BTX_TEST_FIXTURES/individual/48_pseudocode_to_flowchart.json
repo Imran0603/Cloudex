@@ -1,0 +1,92 @@
+{
+  "id": "demo_pseudocode_to_flowchart",
+  "question": "Convert the pseudocode below into a flowchart:",
+  "type": "pseudocode_to_flowchart",
+  "options": [],
+  "correctOptionIndex": -1,
+  "correctOptionIndices": [],
+  "matchingPairs": {},
+  "isSubjective": false,
+  "sampleAnswer": "",
+  "acceptableAnswers": [],
+  "explanation": "Map START/END to Terminators, INPUT/OUTPUT to Parallelograms, and IF to a Decision diamond.",
+  "imageUrl": null,
+  "diagramType": null,
+  "diagramHotspots": [],
+  "targetHotspotId": null,
+  "videoUrl": null,
+  "audioUrl": null,
+  "audioTranscript": null,
+  "maxAudioReplays": null,
+  "codeSnippet": null,
+  "contentBlocks": [],
+  "optionImages": [],
+  "difficulty": "Medium",
+  "hint": null,
+  "points": 10,
+  "questionLocalized": {
+    "en": "Convert the pseudocode below into a flowchart:",
+    "ms": "Tukarkan pseudokod di bawah kepada carta alir:"
+  },
+  "explanationLocalized": {
+    "en": "Map START/END to Terminators, INPUT/OUTPUT to Parallelograms, and IF to a Decision diamond.",
+    "ms": "Petakan START/END kepada Terminator, INPUT/OUTPUT kepada Paralelogram, dan IF kepada berlian Keputusan."
+  },
+  "flowchartMode": "pseudocodeToFlowchart",
+  "expectedFlowchart": {
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "start",
+        "label": "Start",
+        "x": 180.0,
+        "y": 20.0
+      },
+      {
+        "id": "n2",
+        "type": "input",
+        "label": "Input temp",
+        "x": 174.0,
+        "y": 100.0
+      },
+      {
+        "id": "n3",
+        "type": "decision",
+        "label": "temp > 30?",
+        "x": 180.0,
+        "y": 190.0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "fromId": "n1",
+        "toId": "n2",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      },
+      {
+        "id": "e2",
+        "fromId": "n2",
+        "toId": "n3",
+        "fromPort": "bottom",
+        "toPort": "top",
+        "edgeType": "sequence"
+      }
+    ]
+  },
+  "starterPseudocode": [
+    "START",
+    "  INPUT temp",
+    "  IF temp > 30 THEN",
+    "    OUTPUT \"Hot\"",
+    "  ENDIF",
+    "END"
+  ],
+  "canonicalTypeId": "pseudocode_to_flowchart",
+  "questionText": {
+    "en": "Convert the pseudocode below into a flowchart:",
+    "ms": "Tukarkan pseudokod di bawah kepada carta alir:"
+  }
+}

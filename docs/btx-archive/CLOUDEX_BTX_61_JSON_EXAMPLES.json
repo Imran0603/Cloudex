@@ -1,0 +1,3317 @@
+[
+  {
+    "id": "demo_multiple_choice",
+    "question": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+    "type": "multiple_choice",
+    "options": [
+      {
+        "en": "3 A",
+        "ms": "3 A"
+      },
+      {
+        "en": "4 A",
+        "ms": "4 A"
+      },
+      {
+        "en": "8 A",
+        "ms": "8 A"
+      },
+      {
+        "en": "48 A",
+        "ms": "48 A"
+      }
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+      "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+    },
+    "optionsLocalized": [
+      {
+        "en": "3 A",
+        "ms": "3 A"
+      },
+      {
+        "en": "4 A",
+        "ms": "4 A"
+      },
+      {
+        "en": "8 A",
+        "ms": "8 A"
+      },
+      {
+        "en": "48 A",
+        "ms": "48 A"
+      }
+    ],
+    "explanationLocalized": {
+      "en": "By Ohm's Law, I = V / R = 12 V / 4 Ω = 3 A.",
+      "ms": "Mengikut Hukum Ohm, I = V / R = 12 V / 4 Ω = 3 A."
+    },
+    "canonicalTypeId": "multiple_choice",
+    "questionText": {
+      "en": "In a simple DC circuit, if voltage is 12 V and resistance is 4 Ω, what is the current?",
+      "ms": "Dalam litar DC ringkas, jika voltan ialah 12 V dan rintangan ialah 4 Ω, berapakah arus?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_multiple_select",
+    "question": "Which TWO quantities are standard SI base units in Engineering Science?",
+    "type": "multiple_select",
+    "options": [
+      {
+        "en": "Meter (m)",
+        "ms": "Meter (m)"
+      },
+      {
+        "en": "Kilogram (kg)",
+        "ms": "Kilogram (kg)"
+      },
+      {
+        "en": "Watt (W)",
+        "ms": "Watt (W)"
+      },
+      {
+        "en": "Volt (V)",
+        "ms": "Volt (V)"
+      }
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [
+      0,
+      1
+    ],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+      "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+    },
+    "optionsLocalized": [
+      {
+        "en": "Meter (m)",
+        "ms": "Meter (m)"
+      },
+      {
+        "en": "Kilogram (kg)",
+        "ms": "Kilogram (kg)"
+      },
+      {
+        "en": "Watt (W)",
+        "ms": "Watt (W)"
+      },
+      {
+        "en": "Volt (V)",
+        "ms": "Volt (V)"
+      }
+    ],
+    "explanationLocalized": {
+      "en": "Meter and Kilogram are SI base units; Watt and Volt are derived units.",
+      "ms": "Meter dan Kilogram ialah unit asas SI; Watt dan Volt ialah unit terbitan."
+    },
+    "canonicalTypeId": "multiple_select",
+    "questionText": {
+      "en": "Which TWO quantities are standard SI base units in Engineering Science?",
+      "ms": "Manakah DUA kuantiti yang merupakan unit asas SI dalam Sains Kejuruteraan?"
+    },
+    "correctAnswer": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "demo_true_false",
+    "question": "In a series electrical circuit, the same current flows through every component.",
+    "type": "true_false",
+    "options": [
+      {
+        "en": "True",
+        "ms": "Benar"
+      },
+      {
+        "en": "False",
+        "ms": "Palsu"
+      }
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "In a series electrical circuit, the same current flows through every component.",
+      "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+    },
+    "optionsLocalized": [
+      {
+        "en": "True",
+        "ms": "Benar"
+      },
+      {
+        "en": "False",
+        "ms": "Palsu"
+      }
+    ],
+    "explanationLocalized": {
+      "en": "A series circuit has only one single path for electric charge, so current is identical throughout.",
+      "ms": "Litar sesiri hanya mempunyai satu laluan arus, maka nilai arus adalah sama di setiap komponen."
+    },
+    "canonicalTypeId": "true_false",
+    "questionText": {
+      "en": "In a series electrical circuit, the same current flows through every component.",
+      "ms": "Dalam litar elektrik sesiri, arus yang sama mengalir melalui setiap komponen."
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_choose_best_sentence",
+    "question": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+    "type": "choose_best_sentence",
+    "options": [
+      {
+        "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+        "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+      },
+      {
+        "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+        "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+      },
+      {
+        "en": "A resistor stores magnetic energy forever without losing any heat.",
+        "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+      },
+      {
+        "en": "A resistor only works when connected to an AC power outlet.",
+        "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+      }
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+      "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+    },
+    "optionsLocalized": [
+      {
+        "en": "A resistor limits electric current and creates a controlled voltage drop in a circuit.",
+        "ms": "Perintang mengehadkan arus elektrik dan menghasilkan kejatuhan voltan terkawal dalam litar."
+      },
+      {
+        "en": "A resistor generates extra voltage whenever the battery is disconnected.",
+        "ms": "Perintang menjana voltan tambahan apabila bateri diputuskan."
+      },
+      {
+        "en": "A resistor stores magnetic energy forever without losing any heat.",
+        "ms": "Perintang menyimpan tenaga magnet selama-lamanya tanpa kehilangan haba."
+      },
+      {
+        "en": "A resistor only works when connected to an AC power outlet.",
+        "ms": "Perintang hanya berfungsi apabila disambung ke soket AC."
+      }
+    ],
+    "explanationLocalized": {
+      "en": "Resistors oppose current flow (measured in Ohms) and dissipate electrical energy as heat.",
+      "ms": "Perintang menentang aliran arus (diukur dalam Ohm) dan membebaskan tenaga sebagai haba."
+    },
+    "canonicalTypeId": "choose_best_sentence",
+    "questionText": {
+      "en": "Choose the clearest and most accurate technical sentence explaining a resistor:",
+      "ms": "Pilih ayat teknikal yang paling jelas dan tepat menerangkan perintang:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_odd_one_out",
+    "question": "Select the ODD ONE OUT among these electrical components:",
+    "type": "odd_one_out",
+    "options": [
+      "Wooden Ruler",
+      "Resistor",
+      "Capacitor",
+      "Inductor"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the odd one out concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Select the ODD ONE OUT among these electrical components:",
+      "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the odd one out concept.",
+      "ms": "Pilihan A menerangkan konsep pilih yang berbeza dengan tepat."
+    },
+    "canonicalTypeId": "odd_one_out",
+    "questionText": {
+      "en": "Select the ODD ONE OUT among these electrical components:",
+      "ms": "Pilih SATU item yang BERBEZA antara komponen elektrik berikut:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_identify_incorrect_statement",
+    "question": "Identify the INCORRECT statement about SI units:",
+    "type": "identify_incorrect_statement",
+    "options": [
+      "Mass is measured in Newtons (N)",
+      "Length is measured in Meters (m)",
+      "Time is measured in Seconds (s)",
+      "Current is measured in Amperes (A)"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the identify incorrect statement concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Identify the INCORRECT statement about SI units:",
+      "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the identify incorrect statement concept.",
+      "ms": "Pilihan A menerangkan konsep kenal pasti pernyataan salah dengan tepat."
+    },
+    "canonicalTypeId": "identify_incorrect_statement",
+    "questionText": {
+      "en": "Identify the INCORRECT statement about SI units:",
+      "ms": "Kenal pasti pernyataan yang SALAH tentang unit SI:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_scenario_based",
+    "question": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+    "type": "scenario_based",
+    "options": [
+      "Add a current-limiting resistor in series with the LED",
+      "Double the battery voltage to 10 V",
+      "Remove all wires and connect directly to AC mains",
+      "Replace the LED with a thicker copper wire"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the scenario based concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+      "ms": "Sebuah LED dalam litar 5 V menyala terang seketika lalu terbakar. Apakah tindakan terbaik?"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the scenario based concept.",
+      "ms": "Pilihan A menerangkan konsep berasaskan senario dengan tepat."
+    },
+    "canonicalTypeId": "scenario_based",
+    "questionText": {
+      "en": "An LED in a 5 V circuit glows dimly then burns out quickly. What is the best action?",
+      "ms": "Sebuah LED dalam litar 5 V menyala terang seketika lalu terbakar. Apakah tindakan terbaik?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_assertion_reason",
+    "question": "Assertion: Copper is used for house wiring. Reason: Copper has very low electrical resistance.",
+    "type": "assertion_reason",
+    "options": [
+      "Both Assertion and Reason are true, and Reason explains Assertion",
+      "Assertion is true, but Reason is false",
+      "Assertion is false, but Reason is true",
+      "Both Assertion and Reason are false"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the assertion & reason concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Assertion: Copper is used for house wiring. Reason: Copper has very low electrical resistance.",
+      "ms": "Pernyataan: Kuprum digunakan untuk pendawaian rumah. Sebab: Kuprum mempunyai rintangan elektrik yang sangat rendah."
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the assertion & reason concept.",
+      "ms": "Pilihan A menerangkan konsep pernyataan & sebab dengan tepat."
+    },
+    "canonicalTypeId": "assertion_reason",
+    "questionText": {
+      "en": "Assertion: Copper is used for house wiring. Reason: Copper has very low electrical resistance.",
+      "ms": "Pernyataan: Kuprum digunakan untuk pendawaian rumah. Sebab: Kuprum mempunyai rintangan elektrik yang sangat rendah."
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_matching",
+    "question": "Match each electrical quantity with its correct SI unit:",
+    "type": "matching",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {
+      "Voltage": "Volt (V)",
+      "Current": "Ampere (A)",
+      "Resistance": "Ohm (Ω)",
+      "Power": "Watt (W)"
+    },
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+      "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+    },
+    "canonicalTypeId": "matching",
+    "questionText": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    }
+  },
+  {
+    "id": "demo_drag_to_match",
+    "question": "Match each electrical quantity with its correct SI unit:",
+    "type": "drag_to_match",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {
+      "Voltage": "Volt (V)",
+      "Current": "Ampere (A)",
+      "Resistance": "Ohm (Ω)",
+      "Power": "Watt (W)"
+    },
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+      "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+    },
+    "canonicalTypeId": "drag_to_match",
+    "questionText": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    }
+  },
+  {
+    "id": "demo_sentence_ordering",
+    "question": "Arrange the segments to form a complete technical sentence:",
+    "type": "sentence_ordering",
+    "options": [
+      "Electric current",
+      "is the rate of flow",
+      "of electric charge",
+      "through a conductor."
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the segments to form a complete technical sentence:",
+      "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+    },
+    "explanationLocalized": {
+      "en": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+      "ms": "Urutan logik yang jelas bermula daripada input/definisi, memproses nilai, dan memaparkan hasil."
+    },
+    "canonicalTypeId": "sentence_ordering",
+    "questionText": {
+      "en": "Arrange the segments to form a complete technical sentence:",
+      "ms": "Susun bahagian ayat berikut menjadi ayat teknikal yang lengkap:"
+    }
+  },
+  {
+    "id": "demo_paragraph_ordering",
+    "question": "Arrange the steps in the correct logical execution order:",
+    "type": "paragraph_ordering",
+    "options": [
+      "START",
+      "INPUT radius",
+      "SET area = 3.14 * radius * radius",
+      "OUTPUT area",
+      "END"
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+      "ms": "Urutan logik yang jelas bermula daripada input/definisi, memproses nilai, dan memaparkan hasil."
+    },
+    "canonicalTypeId": "paragraph_ordering",
+    "questionText": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    }
+  },
+  {
+    "id": "demo_process_sequencing",
+    "question": "Arrange the steps in the correct logical execution order:",
+    "type": "process_sequencing",
+    "options": [
+      "START",
+      "INPUT radius",
+      "SET area = 3.14 * radius * radius",
+      "OUTPUT area",
+      "END"
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+      "ms": "Urutan logik yang jelas bermula daripada input/definisi, memproses nilai, dan memaparkan hasil."
+    },
+    "canonicalTypeId": "process_sequencing",
+    "questionText": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    }
+  },
+  {
+    "id": "demo_ranking",
+    "question": "Arrange the steps in the correct logical execution order:",
+    "type": "ranking",
+    "options": [
+      "START",
+      "INPUT radius",
+      "SET area = 3.14 * radius * radius",
+      "OUTPUT area",
+      "END"
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "A clear logical sequence starts from definition/input, processes the value, and outputs the result.",
+      "ms": "Urutan logik yang jelas bermula daripada input/definisi, memproses nilai, dan memaparkan hasil."
+    },
+    "canonicalTypeId": "ranking",
+    "questionText": {
+      "en": "Arrange the steps in the correct logical execution order:",
+      "ms": "Susun langkah berikut mengikut turutan pelaksanaan yang betul:"
+    }
+  },
+  {
+    "id": "demo_categorization",
+    "question": "Match each electrical quantity with its correct SI unit:",
+    "type": "categorization",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {
+      "Voltage": "Volt (V)",
+      "Current": "Ampere (A)",
+      "Resistance": "Ohm (Ω)",
+      "Power": "Watt (W)"
+    },
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    },
+    "explanationLocalized": {
+      "en": "V is measured in Volts, I in Amperes, R in Ohms, and P in Watts.",
+      "ms": "V diukur dalam Volt, I dalam Ampere, R dalam Ohm, dan P dalam Watt."
+    },
+    "canonicalTypeId": "categorization",
+    "questionText": {
+      "en": "Match each electrical quantity with its correct SI unit:",
+      "ms": "Padankan setiap kuantiti elektrik dengan unit SI yang betul:"
+    }
+  },
+  {
+    "id": "demo_fill_in_blank",
+    "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+    "type": "fill_in_blank",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "ohm",
+    "acceptableAnswers": [
+      "ohm",
+      "ohms",
+      "Ω"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "fill_in_blank",
+    "questionText": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "correctAnswer": "ohm"
+  },
+  {
+    "id": "demo_cloze_passage",
+    "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+    "type": "cloze_passage",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "ohm",
+    "acceptableAnswers": [
+      "ohm",
+      "ohms",
+      "Ω"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "cloze_passage",
+    "questionText": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "correctAnswer": "ohm"
+  },
+  {
+    "id": "demo_sentence_completion",
+    "question": "Complete the sentence: Resistance is measured in ___ (unit name).",
+    "type": "sentence_completion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "ohm",
+    "acceptableAnswers": [
+      "ohm",
+      "ohms",
+      "Ω"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "sentence_completion",
+    "questionText": {
+      "en": "Complete the sentence: Resistance is measured in ___ (unit name).",
+      "ms": "Lengkapkan ayat: Rintangan diukur dalam unit ___."
+    },
+    "correctAnswer": "ohm"
+  },
+  {
+    "id": "demo_equation_completion",
+    "question": "Complete Ohm's Law:  V = I × ___",
+    "type": "equation_completion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "R",
+    "acceptableAnswers": [
+      "R",
+      "r",
+      "resistance"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Complete Ohm's Law:  V = I × ___",
+      "ms": "Lengkapkan Hukum Ohm:  V = I × ___"
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "equation_completion",
+    "questionText": {
+      "en": "Complete Ohm's Law:  V = I × ___",
+      "ms": "Lengkapkan Hukum Ohm:  V = I × ___"
+    },
+    "correctAnswer": "R"
+  },
+  {
+    "id": "demo_code_completion",
+    "question": "Complete the Python output statement:  ___(\"CloudeX\")",
+    "type": "code_completion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "print",
+    "acceptableAnswers": [
+      "print"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+      "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "code_completion",
+    "questionText": {
+      "en": "Complete the Python output statement:  ___(\"CloudeX\")",
+      "ms": "Lengkapkan pernyataan output Python:  ___(\"CloudeX\")"
+    },
+    "correctAnswer": "print"
+  },
+  {
+    "id": "demo_diagram_labelling",
+    "question": "Tap the hotspot representing the Output stage in the diagram:",
+    "type": "diagram_completion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "h_out",
+    "acceptableAnswers": [],
+    "explanation": "A system flows from Input -> Process -> Output.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [
+      {
+        "id": "h_in",
+        "label": "Input",
+        "normalizedX": 0.2,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_proc",
+        "label": "Process",
+        "normalizedX": 0.5,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_out",
+        "label": "Output",
+        "normalizedX": 0.8,
+        "normalizedY": 0.5,
+        "description": ""
+      }
+    ],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    },
+    "explanationLocalized": {
+      "en": "A system flows from Input -> Process -> Output.",
+      "ms": "Aliran sistem bergerak dari Input -> Proses -> Output."
+    },
+    "canonicalTypeId": "diagram_completion",
+    "questionText": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    }
+  },
+  {
+    "id": "demo_image_identification",
+    "question": "Identify the visual asset bundled in this offline demo package:",
+    "type": "image_identification",
+    "options": [
+      "CloudeX App Icon",
+      "Oscilloscope Sine Wave",
+      "Logic AND Gate",
+      "Hydraulic Piston"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+    "imageUrl": "assets/icon/app_icon.png",
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "explanationLocalized": {
+      "en": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+      "ms": "Aset tempatan sebenar assets/icon/app_icon.png dimuatkan terus daripada pakej aplikasi."
+    },
+    "canonicalTypeId": "image_identification",
+    "questionText": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_image_selection",
+    "question": "Identify the visual asset bundled in this offline demo package:",
+    "type": "image_selection",
+    "options": [
+      "CloudeX App Icon",
+      "Oscilloscope Sine Wave",
+      "Logic AND Gate",
+      "Hydraulic Piston"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+    "imageUrl": "assets/icon/app_icon.png",
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "explanationLocalized": {
+      "en": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+      "ms": "Aset tempatan sebenar assets/icon/app_icon.png dimuatkan terus daripada pakej aplikasi."
+    },
+    "canonicalTypeId": "image_selection",
+    "questionText": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_diagram_labelling",
+    "question": "Tap the hotspot representing the Output stage in the diagram:",
+    "type": "image_labelling",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "h_out",
+    "acceptableAnswers": [],
+    "explanation": "A system flows from Input -> Process -> Output.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [
+      {
+        "id": "h_in",
+        "label": "Input",
+        "normalizedX": 0.2,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_proc",
+        "label": "Process",
+        "normalizedX": 0.5,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_out",
+        "label": "Output",
+        "normalizedX": 0.8,
+        "normalizedY": 0.5,
+        "description": ""
+      }
+    ],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    },
+    "explanationLocalized": {
+      "en": "A system flows from Input -> Process -> Output.",
+      "ms": "Aliran sistem bergerak dari Input -> Proses -> Output."
+    },
+    "canonicalTypeId": "image_labelling",
+    "questionText": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    }
+  },
+  {
+    "id": "demo_diagram_labelling",
+    "question": "Tap the hotspot representing the Output stage in the diagram:",
+    "type": "hotspot_identification",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "h_out",
+    "acceptableAnswers": [],
+    "explanation": "A system flows from Input -> Process -> Output.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [
+      {
+        "id": "h_in",
+        "label": "Input",
+        "normalizedX": 0.2,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_proc",
+        "label": "Process",
+        "normalizedX": 0.5,
+        "normalizedY": 0.5,
+        "description": ""
+      },
+      {
+        "id": "h_out",
+        "label": "Output",
+        "normalizedX": 0.8,
+        "normalizedY": 0.5,
+        "description": ""
+      }
+    ],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    },
+    "explanationLocalized": {
+      "en": "A system flows from Input -> Process -> Output.",
+      "ms": "Aliran sistem bergerak dari Input -> Proses -> Output."
+    },
+    "canonicalTypeId": "hotspot_identification",
+    "questionText": {
+      "en": "Tap the hotspot representing the Output stage in the diagram:",
+      "ms": "Ketik titik panas yang mewakili peringkat Output dalam rajah:"
+    }
+  },
+  {
+    "id": "demo_find_difference",
+    "question": "Select the most accurate technical option:",
+    "type": "find_difference",
+    "options": [
+      "Correct technical answer (Option A)",
+      "Plausible distractor B",
+      "Plausible distractor C",
+      "Plausible distractor D"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the find the difference concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Select the most accurate technical option:",
+      "ms": "Pilih pilihan teknikal yang paling tepat:"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the find the difference concept.",
+      "ms": "Pilihan A menerangkan konsep cari perbezaan dengan tepat."
+    },
+    "canonicalTypeId": "find_difference",
+    "questionText": {
+      "en": "Select the most accurate technical option:",
+      "ms": "Pilih pilihan teknikal yang paling tepat:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_graph_interpretation",
+    "question": "Based on the CloudeX visual badge, which shape represents the Cloud symbol?",
+    "type": "graph_interpretation",
+    "options": [
+      "CloudeX App Icon",
+      "Oscilloscope Sine Wave",
+      "Logic AND Gate",
+      "Hydraulic Piston"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+    "imageUrl": "assets/icon/app_icon.png",
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "explanationLocalized": {
+      "en": "Real local asset assets/icon/app_icon.png was loaded directly from the app bundle.",
+      "ms": "Aset tempatan sebenar assets/icon/app_icon.png dimuatkan terus daripada pakej aplikasi."
+    },
+    "canonicalTypeId": "graph_interpretation",
+    "questionText": {
+      "en": "Identify the visual asset bundled in this offline demo package:",
+      "ms": "Kenal pasti aset visual yang disertakan dalam pakej demo luar talian ini:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_diagram_comparison",
+    "question": "Select the most accurate technical option:",
+    "type": "diagram_comparison",
+    "options": [
+      "Correct technical answer (Option A)",
+      "Plausible distractor B",
+      "Plausible distractor C",
+      "Plausible distractor D"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the diagram comparison concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Select the most accurate technical option:",
+      "ms": "Pilih pilihan teknikal yang paling tepat:"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the diagram comparison concept.",
+      "ms": "Pilihan A menerangkan konsep perbandingan rajah dengan tepat."
+    },
+    "canonicalTypeId": "diagram_comparison",
+    "questionText": {
+      "en": "Select the most accurate technical option:",
+      "ms": "Pilih pilihan teknikal yang paling tepat:"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_numerical",
+    "question": "Use the scientific calculator to calculate: (sin 60° + cos 30°) / √3",
+    "type": "numerical",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "1",
+    "acceptableAnswers": [],
+    "explanation": "sin 60° = √3/2 ≈ 0.8660 and cos 30° = √3/2 ≈ 0.8660. Their sum is √3, so √3 / √3 = 1.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Use the scientific calculator to calculate: (sin 60° + cos 30°) / √3",
+      "ms": "Gunakan kalkulator saintifik untuk mengira: (sin 60° + cos 30°) / √3"
+    },
+    "explanationLocalized": {
+      "en": "sin 60° = √3/2 ≈ 0.8660 and cos 30° = √3/2 ≈ 0.8660. Their sum is √3, so √3 / √3 = 1.",
+      "ms": "sin 60° = √3/2 ≈ 0.8660 dan cos 30° = √3/2 ≈ 0.8660. Hasil tambahnya ialah √3, maka √3 / √3 = 1."
+    },
+    "numericTolerance": 0.005,
+    "canonicalTypeId": "numerical",
+    "interactionData": {
+      "calculatorPermission": "allowed"
+    },
+    "questionText": {
+      "en": "Use the scientific calculator to calculate: (sin 60° + cos 30°) / √3",
+      "ms": "Gunakan kalkulator saintifik untuk mengira: (sin 60° + cos 30°) / √3"
+    }
+  },
+  {
+    "id": "demo_show_your_working",
+    "question": "(Show Your Working) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "show_your_working",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Show Your Working) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Tunjukkan Jalan Kerja) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "show_your_working",
+    "questionText": {
+      "en": "(Show Your Working) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Tunjukkan Jalan Kerja) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_formula_selection",
+    "question": "Which formula calculates electrical power using voltage and current?",
+    "type": "formula_selection",
+    "options": [
+      "P = V × I",
+      "P = V / I",
+      "P = I / R",
+      "P = V + I"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the formula selection concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Which formula calculates electrical power using voltage and current?",
+      "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the formula selection concept.",
+      "ms": "Pilihan A menerangkan konsep pemilihan formula dengan tepat."
+    },
+    "canonicalTypeId": "formula_selection",
+    "questionText": {
+      "en": "Which formula calculates electrical power using voltage and current?",
+      "ms": "Formula manakah mengira kuasa elektrik menggunakan voltan dan arus?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_unit_conversion",
+    "question": "Convert 2.5 kilowatts (kW) into watts (W).",
+    "type": "unit_conversion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "2500",
+    "acceptableAnswers": [],
+    "explanation": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+      "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+    },
+    "explanationLocalized": {
+      "en": "1 kW = 1000 W, so 2.5 × 1000 = 2500 W.",
+      "ms": "1 kW = 1000 W, maka 2.5 × 1000 = 2500 W."
+    },
+    "numericTolerance": 0.05,
+    "unit": "W",
+    "canonicalTypeId": "unit_conversion",
+    "questionText": {
+      "en": "Convert 2.5 kilowatts (kW) into watts (W).",
+      "ms": "Tukarkan 2.5 kilowatt (kW) kepada watt (W)."
+    }
+  },
+  {
+    "id": "demo_equation_balancing",
+    "question": "Balance the coefficient:  ___ H2 + O2 -> 2 H2O",
+    "type": "equation_balancing",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "2",
+    "acceptableAnswers": [
+      "2"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Balance the coefficient:  ___ H2 + O2 -> 2 H2O",
+      "ms": "Imbangkan pekali persamaan:  ___ H2 + O2 -> 2 H2O"
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "equation_balancing",
+    "questionText": {
+      "en": "Balance the coefficient:  ___ H2 + O2 -> 2 H2O",
+      "ms": "Imbangkan pekali persamaan:  ___ H2 + O2 -> 2 H2O"
+    },
+    "correctAnswer": "2"
+  },
+  {
+    "id": "demo_fault_diagnosis",
+    "question": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+    "type": "fault_diagnosis",
+    "options": [
+      "Short circuit causing excessive current",
+      "Open switch in parallel branch",
+      "Clean battery terminals",
+      "Low room temperature"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the fault diagnosis concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+      "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the fault diagnosis concept.",
+      "ms": "Pilihan A menerangkan konsep diagnosis kerosakan dengan tepat."
+    },
+    "canonicalTypeId": "fault_diagnosis",
+    "questionText": {
+      "en": "A lamp does not light up and the fuse is blown. What is the most likely fault?",
+      "ms": "Lampu tidak menyala dan fius didapati putus. Apakah punca kerosakan paling mungkin?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_simulation_based",
+    "question": "(Simulation Based) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "simulation_based",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Simulation Based) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Berasaskan Simulasi) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "simulation_based",
+    "interactionData": {
+      "targetOutputs": {
+        "current": 2.0
+      }
+    },
+    "questionText": {
+      "en": "(Simulation Based) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Berasaskan Simulasi) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_predict_output",
+    "question": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+    "type": "predict_output",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "11",
+    "acceptableAnswers": [
+      "11"
+    ],
+    "explanation": "Check the exact formula, syntax, or SI unit name.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+      "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+    },
+    "explanationLocalized": {
+      "en": "Check the exact formula, syntax, or SI unit name.",
+      "ms": "Semak formula, sintaks, atau nama unit SI yang tepat."
+    },
+    "canonicalTypeId": "predict_output",
+    "questionText": {
+      "en": "Predict the output of:  x = 4; y = 3; print(x * 2 + y)",
+      "ms": "Ramalkan output bagi:  x = 4; y = 3; print(x * 2 + y)"
+    },
+    "correctAnswer": "11"
+  },
+  {
+    "id": "demo_find_bug",
+    "question": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+    "type": "find_bug",
+    "options": [
+      "Line 3 multiplies by i instead of adding i (0 * i stays 0)",
+      "range(1, 5) is invalid Python syntax",
+      "print(total) must be inside the loop",
+      "total cannot start at 0"
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Option A correctly addresses the find the bug concept.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": "total = 0\nfor i in range(1, 5):\n  total = total * i  # Bug: should add i\nprint(total)",
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+      "ms": "Apakah ralat yang menyebabkan gelung di bawah menghasilkan 0 dan bukannya jumlah 1+2+3+4?"
+    },
+    "explanationLocalized": {
+      "en": "Option A correctly addresses the find the bug concept.",
+      "ms": "Pilihan A menerangkan konsep cari ralat (bug) dengan tepat."
+    },
+    "canonicalTypeId": "find_bug",
+    "questionText": {
+      "en": "Which issue causes the loop below to compute 0 instead of the sum 1+2+3+4?",
+      "ms": "Apakah ralat yang menyebabkan gelung di bawah menghasilkan 0 dan bukannya jumlah 1+2+3+4?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_code_ordering",
+    "question": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+    "type": "code_ordering",
+    "options": [
+      "    print(i)",
+      "for i in range(1, 6):",
+      "# print numbers 1 to 5"
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [
+      2,
+      1,
+      0
+    ],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+      "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+    },
+    "explanationLocalized": {
+      "en": "Start with the comment, then the for-loop header, and finally the indented print(i) statement inside the loop.",
+      "ms": "Mulakan dengan komen, diikuti gelung for, dan akhir sekali pernyataan print(i) yang diinden di dalam gelung."
+    },
+    "canonicalTypeId": "code_ordering",
+    "questionText": {
+      "en": "Arrange the code blocks to form a program that prints the numbers from 1 to 5:",
+      "ms": "Susun blok kod berikut untuk membentuk atur cara yang mencetak nombor 1 hingga 5:"
+    },
+    "correctAnswer": [
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "demo_code_tracing",
+    "question": "Trace the variable values for: SET x = 2; SET y = x + 3; SET x = y * 2",
+    "type": "code_tracing",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {
+      "Step 1 (x)": "2",
+      "Step 2 (y)": "5",
+      "Step 3 (x)": "10"
+    },
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Trace the variable values for: SET x = 2; SET y = x + 3; SET x = y * 2",
+      "ms": "Jejak nilai pemboleh ubah bagi: SET x = 2; SET y = x + 3; SET x = y * 2"
+    },
+    "explanationLocalized": {
+      "en": "x starts at 2, y becomes 2 + 3 = 5, and then x updates to 5 * 2 = 10.",
+      "ms": "x bermula dengan 2, y menjadi 2 + 3 = 5, dan x dikemas kini kepada 5 * 2 = 10."
+    },
+    "canonicalTypeId": "code_tracing",
+    "questionText": {
+      "en": "Trace the variable values for: SET x = 2; SET y = x + 3; SET x = y * 2",
+      "ms": "Jejak nilai pemboleh ubah bagi: SET x = 2; SET y = x + 3; SET x = y * 2"
+    }
+  },
+  {
+    "id": "demo_pseudocode",
+    "question": "Write structured pseudocode to read a user's name and output a greeting.",
+    "type": "pseudocode_completion",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Write structured pseudocode to read a user's name and output a greeting.",
+      "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+    },
+    "explanationLocalized": {
+      "en": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+      "ms": "Setiap pseudokod lengkap bermula dengan START, membaca INPUT, memaparkan OUTPUT, dan tamat dengan END."
+    },
+    "expectedPseudocode": [
+      "START",
+      "INPUT name",
+      "OUTPUT \"Hello\", name",
+      "END"
+    ],
+    "starterPseudocode": [
+      "START",
+      "  INPUT name",
+      "END"
+    ],
+    "canonicalTypeId": "pseudocode_completion",
+    "questionText": {
+      "en": "Write structured pseudocode to read a user's name and output a greeting.",
+      "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+    }
+  },
+  {
+    "id": "demo_flowchart_builder",
+    "question": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+    "type": "flowchart_builder",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    },
+    "explanationLocalized": {
+      "en": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+      "ms": "Sambungkan Input ke Tamat (atau melalui Keputusan/Output) supaya aliran carta alir lengkap."
+    },
+    "flowchartMode": "pseudocodeToFlowchart",
+    "expectedFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        },
+        {
+          "id": "e2",
+          "fromId": "n2",
+          "toId": "n3",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "starterFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "canonicalTypeId": "flowchart_builder",
+    "questionText": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    }
+  },
+  {
+    "id": "demo_code_to_flowchart",
+    "question": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+    "type": "code_to_flowchart",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    },
+    "explanationLocalized": {
+      "en": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+      "ms": "Sambungkan Input ke Tamat (atau melalui Keputusan/Output) supaya aliran carta alir lengkap."
+    },
+    "flowchartMode": "pseudocodeToFlowchart",
+    "expectedFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        },
+        {
+          "id": "e2",
+          "fromId": "n2",
+          "toId": "n3",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "starterFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "canonicalTypeId": "code_to_flowchart",
+    "questionText": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    }
+  },
+  {
+    "id": "demo_pseudocode",
+    "question": "Write structured pseudocode to read a user's name and output a greeting.",
+    "type": "flowchart_to_pseudocode",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Write structured pseudocode to read a user's name and output a greeting.",
+      "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+    },
+    "explanationLocalized": {
+      "en": "Every complete pseudocode begins with START, reads INPUT, prints OUTPUT, and closes with END.",
+      "ms": "Setiap pseudokod lengkap bermula dengan START, membaca INPUT, memaparkan OUTPUT, dan tamat dengan END."
+    },
+    "expectedPseudocode": [
+      "START",
+      "INPUT name",
+      "OUTPUT \"Hello\", name",
+      "END"
+    ],
+    "starterPseudocode": [
+      "START",
+      "  INPUT name",
+      "END"
+    ],
+    "canonicalTypeId": "flowchart_to_pseudocode",
+    "questionText": {
+      "en": "Write structured pseudocode to read a user's name and output a greeting.",
+      "ms": "Tulis pseudokod berstruktur untuk membaca nama pengguna dan memaparkan ucapan."
+    }
+  },
+  {
+    "id": "demo_pseudocode_to_flowchart",
+    "question": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+    "type": "pseudocode_to_flowchart",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    },
+    "explanationLocalized": {
+      "en": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+      "ms": "Sambungkan Input ke Tamat (atau melalui Keputusan/Output) supaya aliran carta alir lengkap."
+    },
+    "flowchartMode": "pseudocodeToFlowchart",
+    "expectedFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        },
+        {
+          "id": "e2",
+          "fromId": "n2",
+          "toId": "n3",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "starterFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "canonicalTypeId": "pseudocode_to_flowchart",
+    "questionText": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    }
+  },
+  {
+    "id": "demo_flowchart_error_correction",
+    "question": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+    "type": "flowchart_error_correction",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    },
+    "explanationLocalized": {
+      "en": "Connect Input directly to End (or through Decision/Output) so flowlines form a valid path.",
+      "ms": "Sambungkan Input ke Tamat (atau melalui Keputusan/Output) supaya aliran carta alir lengkap."
+    },
+    "flowchartMode": "pseudocodeToFlowchart",
+    "expectedFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        },
+        {
+          "id": "e2",
+          "fromId": "n2",
+          "toId": "n3",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "starterFlowchart": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "label": "Start",
+          "x": 180.0,
+          "y": 20.0
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "label": "Input number",
+          "x": 174.0,
+          "y": 110.0
+        },
+        {
+          "id": "n3",
+          "type": "end",
+          "label": "End",
+          "x": 180.0,
+          "y": 220.0
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromId": "n1",
+          "toId": "n2",
+          "fromPort": "bottom",
+          "toPort": "top",
+          "edgeType": "sequence"
+        }
+      ]
+    },
+    "canonicalTypeId": "flowchart_error_correction",
+    "questionText": {
+      "en": "Connect Start -> Input number -> Decision (number >= 0?) -> Output -> End using 4-direction connectors.",
+      "ms": "Sambungkan Mula -> Input nombor -> Keputusan (nombor >= 0?) -> Output -> Tamat menggunakan penyambung 4 arah."
+    }
+  },
+  {
+    "id": "demo_block_based_programming",
+    "question": "Arrange the code blocks in the correct order to calculate the sum of two numbers:",
+    "type": "block_based_programming",
+    "options": [
+      "sum = a + b",
+      "start",
+      "print(sum)",
+      "a = input()",
+      "end",
+      "b = input()"
+    ],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [
+      1,
+      3,
+      5,
+      0,
+      2,
+      4
+    ],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "A program starts with start, reads both inputs (a and b), computes sum = a + b, prints the sum, and ends.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "Arrange the code blocks in the correct order to calculate the sum of two numbers:",
+      "ms": "Susun blok kod mengikut urutan yang betul untuk mengira jumlah dua nombor:"
+    },
+    "explanationLocalized": {
+      "en": "A program starts with start, reads both inputs (a and b), computes sum = a + b, prints the sum, and ends.",
+      "ms": "Atur cara bermula dengan start, membaca kedua-dua input (a dan b), mengira sum = a + b, mencetak sum, dan tamat dengan end."
+    },
+    "canonicalTypeId": "block_based_programming",
+    "questionText": {
+      "en": "Arrange the code blocks in the correct order to calculate the sum of two numbers:",
+      "ms": "Susun blok kod mengikut urutan yang betul untuk mengira jumlah dua nombor:"
+    },
+    "correctAnswer": [
+      1,
+      3,
+      5,
+      0,
+      2,
+      4
+    ]
+  },
+  {
+    "id": "demo_audio_listening",
+    "question": "(Audio Listening) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "audio_listening",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Audio Listening) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Pendengaran Audio) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "audio_listening",
+    "questionText": {
+      "en": "(Audio Listening) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Pendengaran Audio) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_video_comprehension",
+    "question": "(Video Comprehension) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "video_comprehension",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Video Comprehension) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Pemahaman Video) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "video_comprehension",
+    "questionText": {
+      "en": "(Video Comprehension) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Pemahaman Video) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_speech_pronunciation",
+    "question": "(Speech Pronunciation) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "speech_pronunciation",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Speech Pronunciation) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Sebutan Pertuturan) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "speech_pronunciation",
+    "questionText": {
+      "en": "(Speech Pronunciation) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Sebutan Pertuturan) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_transcription",
+    "question": "(Audio Transcription) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "transcription",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Audio Transcription) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Transkripsi Audio) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "transcription",
+    "questionText": {
+      "en": "(Audio Transcription) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Transkripsi Audio) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_video_timestamp_identification",
+    "question": "(Video Timestamp Identification) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "video_timestamp_identification",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Video Timestamp Identification) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Kenal Pasti Masa Video) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "video_timestamp_identification",
+    "questionText": {
+      "en": "(Video Timestamp Identification) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Kenal Pasti Masa Video) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_short_answer",
+    "question": "(Short Answer) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "short_answer",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Short Answer) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Jawapan Pendek) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "short_answer",
+    "questionText": {
+      "en": "(Short Answer) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Jawapan Pendek) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_long_answer",
+    "question": "(Long Answer / Essay) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "long_answer",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Long Answer / Essay) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Jawapan Panjang / Esei) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "long_answer",
+    "questionText": {
+      "en": "(Long Answer / Essay) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Jawapan Panjang / Esei) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_explain_why",
+    "question": "(Explain Why) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "explain_why",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Explain Why) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Terangkan Mengapa) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "explain_why",
+    "questionText": {
+      "en": "(Explain Why) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Terangkan Mengapa) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_compare_contrast",
+    "question": "(Compare & Contrast) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "compare_contrast",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Compare & Contrast) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Banding & Beza) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "compare_contrast",
+    "questionText": {
+      "en": "(Compare & Contrast) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Banding & Beza) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_case_study",
+    "question": "(Case Study) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "case_study",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Case Study) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Kajian Kes) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "case_study",
+    "questionText": {
+      "en": "(Case Study) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Kajian Kes) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_problem_solving",
+    "question": "(Problem Solving) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "problem_solving",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Problem Solving) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penyelesaian Masalah) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "problem_solving",
+    "questionText": {
+      "en": "(Problem Solving) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penyelesaian Masalah) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_reflection",
+    "question": "(Learning Reflection) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "reflection",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Learning Reflection) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Refleksi Pembelajaran) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "reflection",
+    "questionText": {
+      "en": "(Learning Reflection) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Refleksi Pembelajaran) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_confidence_check",
+    "question": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+    "type": "confidence_check",
+    "options": [
+      {
+        "en": "Very confident — I can solve and explain it",
+        "ms": "Sangat yakin — saya boleh selesai dan terangkan"
+      },
+      {
+        "en": "Confident — I can solve standard problems",
+        "ms": "Yakin — saya boleh selesaikan soalan biasa"
+      },
+      {
+        "en": "Somewhat sure — I need a quick formula reminder",
+        "ms": "Agak pasti — perlukan peringatan formula ringkas"
+      },
+      {
+        "en": "Not confident yet — I need beginner notes first",
+        "ms": "Belum yakin — perlukan nota asas dahulu"
+      }
+    ],
+    "correctOptionIndex": 0,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "",
+    "acceptableAnswers": [],
+    "explanation": "Confidence checks help CloudeX recommend targeted beginner revision.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+      "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+    },
+    "optionsLocalized": [
+      {
+        "en": "Very confident — I can solve and explain it",
+        "ms": "Sangat yakin — saya boleh selesai dan terangkan"
+      },
+      {
+        "en": "Confident — I can solve standard problems",
+        "ms": "Yakin — saya boleh selesaikan soalan biasa"
+      },
+      {
+        "en": "Somewhat sure — I need a quick formula reminder",
+        "ms": "Agak pasti — perlukan peringatan formula ringkas"
+      },
+      {
+        "en": "Not confident yet — I need beginner notes first",
+        "ms": "Belum yakin — perlukan nota asas dahulu"
+      }
+    ],
+    "explanationLocalized": {
+      "en": "Confidence checks help CloudeX recommend targeted beginner revision.",
+      "ms": "Semakan keyakinan membantu CloudeX mencadangkan ulang kaji asas."
+    },
+    "canonicalTypeId": "confidence_check",
+    "questionText": {
+      "en": "How confident are you in applying Ohm's Law (V = I × R) to a series circuit?",
+      "ms": "Sejauh manakah keyakinan anda menggunakan Hukum Ohm (V = I × R) pada litar siri?"
+    },
+    "correctAnswer": 0
+  },
+  {
+    "id": "demo_self_assessment",
+    "question": "(Self Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "self_assessment",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Self Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penilaian Kendiri) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "self_assessment",
+    "questionText": {
+      "en": "(Self Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penilaian Kendiri) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  },
+  {
+    "id": "demo_peer_assessment",
+    "question": "(Peer Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+    "type": "peer_assessment",
+    "options": [],
+    "correctOptionIndex": -1,
+    "correctOptionIndices": [],
+    "matchingPairs": {},
+    "isSubjective": false,
+    "sampleAnswer": "Ohm's Law (R = V / I) helps calculate the exact resistance needed to limit current and protect the LED from burning out.",
+    "acceptableAnswers": [
+      "current",
+      "limit",
+      "resistance",
+      "protect",
+      "led"
+    ],
+    "explanation": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+    "imageUrl": null,
+    "diagramType": null,
+    "diagramHotspots": [],
+    "targetHotspotId": null,
+    "videoUrl": null,
+    "audioUrl": null,
+    "audioTranscript": null,
+    "maxAudioReplays": null,
+    "codeSnippet": null,
+    "contentBlocks": [],
+    "optionImages": [],
+    "difficulty": "Medium",
+    "hint": null,
+    "points": 10,
+    "questionLocalized": {
+      "en": "(Peer Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penilaian Rakan Sebaya) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "explanationLocalized": {
+      "en": "Without a current-limiting resistor calculated via Ohm's Law, excess current can damage the LED.",
+      "ms": "Tanpa perintang pengehad arus yang dikira menggunakan Hukum Ohm, arus berlebihan boleh merosakkan LED."
+    },
+    "canonicalTypeId": "peer_assessment",
+    "questionText": {
+      "en": "(Peer Assessment) Explain briefly why Ohm's Law is useful when choosing a resistor for an LED.",
+      "ms": "(Penilaian Rakan Sebaya) Terangkan secara ringkas mengapa Hukum Ohm berguna semasa memilih perintang untuk LED."
+    },
+    "correctAnswer": "current"
+  }
+]
