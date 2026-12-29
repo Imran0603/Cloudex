@@ -1,25 +1,9 @@
 {
-  "version": "1.0.120",
-  "versionCode": 186,
-  "releaseDate": "2026-12-30T02:11:55.425392",
-  "releaseNotes": "• Official Android Package ID Migration (com.bytex.cloudex): Migrated full Android & Flutter channels cleanly to com.bytex.cloudex (Firebase cloudex-bytex native match)\n• Includes 100% Hugging Face Self-Contained Virtual Catalog, Adaptive Hardware & Live FPS Performance Engine (RAM + CPU + GPU), and CloudeX Chat Notification Suppression & Unread Stacking",
+  "version": "1.0.121",
+  "versionCode": 187,
+  "releaseDate": "2026-12-29T19:26:30.643803",
+  "releaseNotes": "• Bound Account HF API Key Auto-Restore Fix: Fixes encrypted .pc_vault key derivation on Cloudflare Worker (HF_BYTEX_TOKEN fallback) so your Hugging Face API key is reliably bound once to your CloudeX account and automatically restored on app reinstall or new-device login\n• Full Multi-Alias Recovery (UID, CloudeX ID, Email, Google Email & Phone): Sends all bound account aliases during /pc/fetch-key lookup and enables full HF key + 3-dataset restoration on Phone + Password sign-in\n• Proactive Vault Backfill: Automatically backs up already-configured local HF API keys to your bound encrypted vault once per session so existing users never have to re-enter their key after reinstalling",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "147.4 MB",
-  "apkSha256": "a950287c659d1e63a30e0300bf6b06ed1a13477367b7d7837d4d0e0fcc94c972",
-  "deltas": [
-    {
-      "fromVersionCode": 185,
-      "fromSha256": "82ab73603e31840bd316a2dc8520e724f9f2f9342b07674e108367b98268a8ce",
-      "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v185_to_v186.cdxpatch",
-      "patchSizeBytes": 32236522,
-      "patchSize": "30.7 MB"
-    },
-    {
-      "fromVersionCode": 184,
-      "fromSha256": "ab96331c302fb012cb61783e03833a4ff72c1324ca7bdb6704778d7687c651cf",
-      "patchUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/deltas/v184_to_v186.cdxpatch",
-      "patchSizeBytes": 32236412,
-      "patchSize": "30.7 MB"
-    }
-  ]
+  "fileSize": "146.6 MB",
+  "apkSha256": "d0ab63d13c7409aea472379d68cae5aa347bec39c207e80fba53c983d6498458"
 }
