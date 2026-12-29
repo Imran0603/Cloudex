@@ -22,8 +22,9 @@ Before modifying any feature in this repository, read [`docs/CLOUDEX_ECOSYSTEM_W
 - **Settings, AI Core & Task:** Centralized multi-provider AI Core, CloudeX Task, Account/Telegram session settings.
 - **CI/CD & OTA Releases:** Bump `pubspec.yaml`, `lib/services/ota_update_service.dart`, and `tool/publish_ota.dart`; GitHub Actions workflow `.github/workflows/build_and_publish_android_ota.yml` builds `com.bytex.cloudex` APK and publishes OTA via `${{ secrets.HF_TOKEN }}`.
 
-### Mandatory Post-Edit Repo Update Rule (For All Cloud AI Agents)
+### Mandatory Post-Edit Repo Update & Cloud VM OTA Rule (For All Cloud AI Agents)
 After making any code change, feature addition, or bug fix in `Imran0603/Cloudex`:
 1. **Always update `docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md`** (and this `AGENTS.md` summary if top-level architecture changes) to reflect all newly added, modified, or removed files and workflows so the repository documentation never goes stale.
-2. **Always commit and push the updated files back to `Imran0603/Cloudex` (`main`)** cleanly (after passing `dart analyze` and relevant `flutter test` checks) so the repository always holds the newest working state.
-3. **Never commit secrets or large binaries** (`.gitignore` blocks `hf_token.txt`, `.env`, `*.jks`, `*.apk`, `*.cdxpatch`). For OTA releases, bump the 3 version files and push a `vX.Y.Z` tag (or trigger `.github/workflows/build_and_publish_android_ota.yml`).
+2. **APK Signing Keystore Consistency (`~/.android/debug.keystore`):** When building on a Cloud VM, restore the shared `debug.keystore` from `ANDROID_DEBUG_KEYSTORE_B64` into `~/.android/debug.keystore` BEFORE `flutter build apk --release` so OTA updates install cleanly over existing `com.bytex.cloudex` installs without Android signature conflicts.
+3. **Cloud VM Build & OTA Publish:** Bump the 3 version files (`pubspec.yaml`, `lib/services/ota_update_service.dart`, `tool/publish_ota.dart`), run `dart analyze` + `flutter test`, build `flutter build apk --release`, run `dart run tool/publish_ota.dart` (uses `HF_TOKEN` from VM env), and verify `https://cloudex.bytex.work/api/ota/version`.
+4. **Always commit and push the updated files back to `Imran0603/Cloudex` (`main`)** cleanly (including updated `version.json`, `versions_history.json`, and docs) so the repository always holds the newest working state. Never commit secrets (`hf_token.txt`, `.env`, `*.keystore`, `*.jks`) or large binaries (`*.apk`, `*.cdxpatch`).

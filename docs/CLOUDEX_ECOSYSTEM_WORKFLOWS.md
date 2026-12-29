@@ -116,12 +116,30 @@ flutter test test/device_performance_service_test.dart test/hf_virtual_catalog_t
 flutter build apk --release
 ```
 
-### Automated Cloud Build & OTA Publish (`.github/workflows/build_and_publish_android_ota.yml`)
+### Automated Cloud Build & OTA Publish (Cloud VM & GitHub Actions)
+
+#### A. Cloud VM Environment (Primary AI Cloud Build & OTA Execution)
+When a Cloud AI runs inside the user's Cloud VM with `HF_TOKEN` and Cloudflare credentials configured:
+1. **APK Signing Keystore Consistency (`~/.android/debug.keystore`):**
+   - `android/app/build.gradle.kts` signs release APKs with `signingConfigs.getByName("debug")` (`~/.android/debug.keystore`).
+   - Android **rejects OTA upgrades** if the new APK's signing certificate differs from the installed `com.bytex.cloudex` APK.
+   - Before running `flutter build apk --release` on a fresh Cloud VM, verify `~/.android/debug.keystore` matches the project's shared signing keystore (restore it from `ANDROID_DEBUG_KEYSTORE_B64` if provided in the VM environment: `mkdir -p ~/.android && printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore`). Never commit any `.keystore` or `.jks` file to git.
+2. **Direct Cloud VM Build & OTA Publish Commands:**
+   ```bash
+   flutter pub get
+   dart analyze --no-fatal-warnings lib/
+   flutter test test/device_performance_service_test.dart test/hf_virtual_catalog_test.dart
+   flutter build apk --release
+   dart run tool/publish_ota.dart
+   ```
+   - `tool/publish_ota.dart` automatically reads `HF_TOKEN` from the VM environment (`Platform.environment['HF_TOKEN']`), computes SHA-256, generates Smart Delta `.cdxpatch` files, uploads `CloudeX.apk` + deltas + `version.json` + `versions_history.json` to `6002-30-90/8472916304`, and triggers the FCM Push OTA notification.
+   - After publishing, verify live OTA metadata at `https://cloudex.bytex.work/api/ota/version`.
+3. **Mandatory Post-Edit Repo Sync (Always Keep `Imran0603/Cloudex` Updated):**
+   - Update `docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md` (and `AGENTS.md` if top-level architecture changed) with any new/modified/removed files or workflows.
+   - Stage, commit, and push all updated source files, `version.json`, and `versions_history.json` back to `Imran0603/Cloudex` (`main` branch) cleanly (never commit secrets or binaries).
+
+#### B. GitHub Actions Fallback (`.github/workflows/build_and_publish_android_ota.yml`)
 - **Required GitHub Repository Secrets** (`Settings -> Secrets and variables -> Actions`):
   - `HF_TOKEN`: Hugging Face write token for OTA dataset `6002-30-90/8472916304`.
-  - `ANDROID_DEBUG_KEYSTORE_B64` (optional, recommended): Base64 of `~/.android/debug.keystore` so cloud-built APKs match local signing signatures for seamless OTA upgrades.
-- **How a Cloud AI Releases an Update:**
-  1. Edit code, run `dart analyze` and `flutter test`, and update this document (`docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md`) + `AGENTS.md` with any new/changed files or workflows.
-  2. Bump the 3 version files above (`pubspec.yaml`, `lib/services/ota_update_service.dart`, `tool/publish_ota.dart`) when releasing a new build.
-  3. Commit and push all updated files directly to `Imran0603/Cloudex` (`main` branch) so the repository always stays synchronized with the latest code and workflows.
-  4. Push a git tag like `v1.0.121` (or trigger **Actions -> Build Android APK & Publish OTA -> Run workflow**) so GitHub Actions automatically compiles `CloudeX.apk`, attaches it as a downloadable Artifact, uploads `CloudeX.apk` + Smart Delta patches + `version.json` to Hugging Face, and sends the FCM Push OTA notification to all devices.
+  - `ANDROID_DEBUG_KEYSTORE_B64`: Base64 of the shared `debug.keystore` so GitHub-built APKs match local/Cloud-VM signing signatures for seamless OTA upgrades.
+- Triggered automatically on pushing a git tag `v*` (e.g. `v1.0.121`) or manually via **Actions -> Build Android APK & Publish OTA -> Run workflow**.
