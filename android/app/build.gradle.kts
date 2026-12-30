@@ -32,6 +32,13 @@ android {
 
     signingConfigs {
         getByName("debug") {
+            val customKeystorePath = System.getenv("CLOUDEX_DEBUG_KEYSTORE")
+            if (!customKeystorePath.isNullOrBlank() && file(customKeystorePath).exists()) {
+                storeFile = file(customKeystorePath)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true

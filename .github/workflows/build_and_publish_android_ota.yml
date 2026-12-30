@@ -55,9 +55,17 @@ jobs:
         run: |
           if [ -n "$ANDROID_DEBUG_KEYSTORE_B64" ]; then
             mkdir -p "$HOME/.android"
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$HOME/.android/debug.keystore"
-            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey > /dev/null
-            echo "✓ Android debug keystore restored and verified."
+            KEYSTORE_PATH="$HOME/.android/debug.keystore"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_PATH"
+            EXPECTED_SHA256=$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey | awk '/SHA256:/ {print $2; exit}')
+            if [ -z "$EXPECTED_SHA256" ]; then
+              echo "::error::Failed to read SHA256 fingerprint from restored debug.keystore."
+              exit 1
+            fi
+            echo "CLOUDEX_DEBUG_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+            echo "EXPECTED_KEYSTORE_SHA256=$EXPECTED_SHA256" >> "$GITHUB_ENV"
+            echo "✓ Android debug keystore restored and verified (SHA256: $EXPECTED_SHA256)."
           else
             echo "::warning::ANDROID_DEBUG_KEYSTORE_B64 secret is not set; using generated debug keystore."
           fi
@@ -77,6 +85,20 @@ jobs:
 
       - name: Build Android Release APK (com.bytex.cloudex)
         run: flutter build apk --release
+
+      - name: Verify APK signature matches restored keystore
+        shell: bash
+        run: |
+          if [ -n "${EXPECTED_KEYSTORE_SHA256:-}" ]; then
+            APK_SHA256=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | awk '/SHA256:/ {print $2; exit}')
+            echo "Expected keystore SHA256: $EXPECTED_KEYSTORE_SHA256"
+            echo "Built APK SHA256:         $APK_SHA256"
+            if [ "$APK_SHA256" != "$EXPECTED_KEYSTORE_SHA256" ]; then
+              echo "::error::APK signature mismatch! Refusing to publish OTA."
+              exit 1
+            fi
+            echo "✓ Built APK signature matches restored keystore 100%."
+          fi
 
       - name: Upload CloudeX APK as GitHub Artifact
         uses: actions/upload-artifact@v4

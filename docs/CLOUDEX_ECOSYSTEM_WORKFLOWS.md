@@ -129,7 +129,7 @@ Cloud AI VMs do **not** need local access to these secrets. Instead:
 1. Edit code, run `dart analyze --no-fatal-warnings` and `flutter test`, and update `docs/CLOUDEX_ECOSYSTEM_WORKFLOWS.md` (and `AGENTS.md` if top-level architecture changed).
 2. **For Flutter / Android App Updates:** Bump the 3 version files (`pubspec.yaml`, `lib/services/ota_update_service.dart`, `tool/publish_ota.dart`) and `git push origin main`.
    - Pushing a changed `pubspec.yaml` to `main` (or a `v*` tag) **automatically triggers** `.github/workflows/build_and_publish_android_ota.yml`:
-     - Restores `ANDROID_DEBUG_KEYSTORE_B64` -> `~/.android/debug.keystore`.
+     - Restores `ANDROID_DEBUG_KEYSTORE_B64` -> `~/.android/debug.keystore`, exports `CLOUDEX_DEBUG_KEYSTORE` (wired explicitly into `android/app/build.gradle.kts`), and verifies the built APK's SHA-256 certificate matches the restored keystore before publishing OTA.
      - Compiles `flutter build apk --release` (`com.bytex.cloudex`) and uploads `CloudeX.apk` as a GitHub Artifact.
      - Runs `HF_TOKEN=${{ secrets.HF_TOKEN }} dart run tool/publish_ota.dart` to publish `CloudeX.apk`, Smart Delta `.cdxpatch`, `version.json`, `versions_history.json`, and send the FCM Push OTA notification.
      - Automatically commits and pushes the updated `version.json` and `versions_history.json` back to `main` (`[skip ci]`).
