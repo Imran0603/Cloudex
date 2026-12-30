@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../models/cloud_file.dart';
 import '../models/lyric_model.dart';
 import '../services/bytex_audio_playback_service.dart';
+import '../services/device_performance_service.dart';
 import '../services/lyrics_service.dart';
 import '../services/lyric_romanizer.dart';
 import '../services/lyrics_style_service.dart';
@@ -882,15 +883,19 @@ class _AppleMusicLyricsViewState extends State<AppleMusicLyricsView>
                                 onTap: _returnToActiveLyric,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(999),
-                                  child: BackdropFilter(
-                                    filter: ImageFilter.blur(
-                                        sigmaX: 24, sigmaY: 24),
-                                    child: Container(
+                                  child: () {
+                                    final tier = DevicePerformanceService
+                                        .instance.renderTier;
+                                    final pill = Container(
                                       padding: const EdgeInsets.fromLTRB(
                                           9, 7, 16, 7),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF141418)
-                                            .withValues(alpha: 0.72),
+                                            .withValues(
+                                                alpha: tier ==
+                                                        DeviceRenderTier.lite
+                                                    ? 0.90
+                                                    : 0.72),
                                         borderRadius:
                                             BorderRadius.circular(999),
                                         border: Border.all(
@@ -938,8 +943,20 @@ class _AppleMusicLyricsViewState extends State<AppleMusicLyricsView>
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                    if (tier == DeviceRenderTier.lite) {
+                                      return pill;
+                                    }
+                                    final sigma =
+                                        tier == DeviceRenderTier.balanced
+                                            ? 10.0
+                                            : 24.0;
+                                    return BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: sigma, sigmaY: sigma),
+                                      child: pill,
+                                    );
+                                  }(),
                                 ),
                               ),
                             ),

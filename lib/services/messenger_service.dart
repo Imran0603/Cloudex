@@ -464,6 +464,8 @@ class MessengerService extends ChangeNotifier {
     }
   }
 
+  String? get activeOpenThreadId => _activeOpenThreadId;
+
   void setActiveOpenThread(String? threadId) {
     _activeOpenThreadId = threadId;
     if (!kIsWeb && Platform.isAndroid) {

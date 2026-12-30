@@ -394,10 +394,17 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
           args['number']?.toString() ?? '',
           isVideo: args['isVideo'] == true,
         ));
-      } else if (call.method == 'onOpenChatThread' &&
-          call.arguments is String &&
-          mounted) {
-        unawaited(_openNotifiedChatThread(call.arguments as String));
+      } else if (call.method == 'onOpenChatThread' && mounted) {
+        if (call.arguments is Map) {
+          final m = Map<String, dynamic>.from(call.arguments as Map);
+          unawaited(_openNotifiedChatThread(
+            m['threadId']?.toString() ?? '',
+            senderNameHint: m['senderName']?.toString() ?? '',
+            senderAvatarHint: m['senderAvatarUrl']?.toString() ?? '',
+          ));
+        } else if (call.arguments is String) {
+          unawaited(_openNotifiedChatThread(call.arguments as String));
+        }
       } else if (call.method == 'onIncomingCallAction' &&
           call.arguments is Map &&
           mounted) {
@@ -460,7 +467,20 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
           ));
           return;
         }
+        final chatMeta = launch['chatMeta'];
         final tid = launch['threadId']?.toString() ?? '';
+        if (chatMeta is Map) {
+          final m = Map<String, dynamic>.from(chatMeta);
+          final metaTid = (m['threadId']?.toString() ?? '').trim();
+          if (metaTid.isNotEmpty) {
+            unawaited(_openNotifiedChatThread(
+              metaTid,
+              senderNameHint: m['senderName']?.toString() ?? '',
+              senderAvatarHint: m['senderAvatarUrl']?.toString() ?? '',
+            ));
+            return;
+          }
+        }
         if (tid.isNotEmpty) {
           unawaited(_openNotifiedChatThread(tid));
         }
@@ -499,50 +519,83 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
     });
   }
 
-  Future<void> _openNotifiedChatThread(String threadId) async {
+  Future<void> _openNotifiedChatThread(
+    String threadId, {
+    String senderNameHint = '',
+    String senderAvatarHint = '',
+  }) async {
     final cleanTid = threadId.trim();
     if (cleanTid.isEmpty || !mounted) return;
+
+    if (AccountService.instance.account.cloudexId.isEmpty) {
+      try {
+        await AccountService.instance.ensureInitialized();
+      } catch (_) {}
+    }
     await MessengerService.instance.initializeForCurrentAccount();
     if (!mounted) return;
 
-    final thread = MessengerService.instance.threadById(cleanTid);
-    if (thread != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ChatConversationScreen(
-            peer: thread.peer,
-            threadIdOverride: thread.threadId,
-          ),
-        ),
-      );
+    // Already viewing this exact conversation — do not push a duplicate screen.
+    if (MessengerService.instance.activeOpenThreadId == cleanTid) {
       return;
     }
 
-    if (cleanTid.startsWith('saved__')) {
-      final savedPeer = MessengerService.instance.savedMessagesPeerForCurrentUser();
-      Navigator.of(context).push(
+    final nav = rootNavigatorKey.currentState ?? Navigator.of(context);
+    void openConversation(ChatPeer peer, String tid) {
+      nav.push(
         MaterialPageRoute(
           builder: (_) => ChatConversationScreen(
-            peer: savedPeer,
-            threadIdOverride: cleanTid,
+            peer: peer,
+            threadIdOverride: tid,
           ),
         ),
       );
+    }
+
+    ChatThreadSummary? thread = MessengerService.instance.threadById(cleanTid);
+    if (thread == null) {
+      // Try matching by peer cloudexId in case threadId is a direct peer ID
+      for (final t in MessengerService.instance.threads) {
+        if (t.peer.cloudexId == cleanTid) {
+          thread = t;
+          break;
+        }
+      }
+    }
+    if (thread == null) {
+      // Quick bootstrap attempt on cold start so real peer profile loads when online
+      try {
+        await MessengerService.instance
+            .bootstrap(quiet: true)
+            .timeout(const Duration(milliseconds: 1800));
+      } catch (_) {}
+      if (!mounted) return;
+      thread = MessengerService.instance.threadById(cleanTid);
+    }
+
+    if (thread != null) {
+      openConversation(thread.peer, thread.threadId);
+      return;
+    }
+
+    final cleanHintName = senderNameHint.trim();
+    final cleanHintAvatar = senderAvatarHint.trim();
+
+    if (cleanTid.startsWith('saved__')) {
+      final savedPeer = MessengerService.instance.savedMessagesPeerForCurrentUser();
+      openConversation(savedPeer, cleanTid);
       return;
     }
 
     if (cleanTid.startsWith('grp_')) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ChatConversationScreen(
-            peer: ChatPeer(
-              cloudexId: cleanTid,
-              username: cleanTid,
-              displayName: 'Group Chat',
-            ),
-            threadIdOverride: cleanTid,
-          ),
+      openConversation(
+        ChatPeer(
+          cloudexId: cleanTid,
+          username: cleanTid,
+          displayName: cleanHintName.isNotEmpty ? cleanHintName : 'Group Chat',
+          avatarUrl: cleanHintAvatar,
         ),
+        cleanTid,
       );
       return;
     }
@@ -555,24 +608,28 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
         orElse: () => parts.isNotEmpty ? parts.first : '',
       );
       if (peerId.isNotEmpty) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ChatConversationScreen(
-              peer: ChatPeer(
-                cloudexId: peerId,
-                username: peerId.toLowerCase(),
-                displayName: peerId,
-              ),
-              threadIdOverride: cleanTid,
-            ),
+        openConversation(
+          ChatPeer(
+            cloudexId: peerId,
+            username: peerId.toLowerCase(),
+            displayName: cleanHintName.isNotEmpty ? cleanHintName : peerId,
+            avatarUrl: cleanHintAvatar,
           ),
+          cleanTid,
         );
         return;
       }
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const FriendsSharingScreen()),
+    // Direct peerId fallback (never dump user onto generic Friends list when a specific thread/peer was tapped)
+    openConversation(
+      ChatPeer(
+        cloudexId: cleanTid,
+        username: cleanTid.toLowerCase(),
+        displayName: cleanHintName.isNotEmpty ? cleanHintName : cleanTid,
+        avatarUrl: cleanHintAvatar,
+      ),
+      cleanTid,
     );
   }
 

@@ -133,6 +133,33 @@ class BytexMediaSessionService : MediaSessionService() {
         pendingIncomingPlayer = null
     }
 
+    private val isLowSpecDevice: Boolean by lazy {
+        try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val memInfo = android.app.ActivityManager.MemoryInfo()
+            am?.getMemoryInfo(memInfo)
+            val totalRamMb = (memInfo.totalMem / (1024L * 1024L)).toInt()
+            (am?.isLowRamDevice == true) || (totalRamMb in 1..4608)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private val isHyperOsDevice: Boolean by lazy {
+        if (isLowSpecDevice || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            false
+        } else {
+            val mfr = Build.MANUFACTURER.lowercase()
+            val brand = Build.BRAND.lowercase()
+            mfr.contains("xiaomi") || mfr.contains("redmi") || mfr.contains("poco") ||
+                brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco")
+        }
+    }
+
+    private var lastNotificationPostMs: Long = 0L
+    private var lastNotificationForeground: Boolean? = null
+    private var pendingNotifRefresh: Runnable? = null
+
     private val positionPollRunnable = object : Runnable {
         override fun run() {
             player?.let { p ->
@@ -140,8 +167,9 @@ class BytexMediaSessionService : MediaSessionService() {
                 val dur = if (p.duration > 0) p.duration else 0L
                 eventListener?.onPositionUpdate(pos, dur)
                 if (p.isPlaying) {
-                    // 80ms interval allows smooth, millisecond-accurate word-by-word lyric highlighting
-                    handler.postDelayed(this, 80)
+                    // 80ms on mid/high devices; 200ms on low-spec devices to keep UI & Binder calm
+                    val delayMs = if (isLowSpecDevice) 200L else 80L
+                    handler.postDelayed(this, delayMs)
                 } else {
                     isPositionPolling = false
                 }
@@ -567,21 +595,45 @@ class BytexMediaSessionService : MediaSessionService() {
         return null
     }
 
-    fun refreshNotification() {
+    fun refreshNotification(immediate: Boolean = false) {
+        val isActivePlayback = player?.isPlaying == true ||
+            (player?.playWhenReady == true &&
+                player?.playbackState == Player.STATE_BUFFERING)
+        val wantsForeground = isActivePlayback && !hasPlaybackError
+        val now = SystemClock.elapsedRealtime()
+        val stateChanged = lastNotificationForeground != wantsForeground
+        val minGapMs = if (isLowSpecDevice) 320L else 140L
+
+        if (!immediate && !stateChanged && (now - lastNotificationPostMs) < minGapMs) {
+            if (pendingNotifRefresh == null) {
+                val runnable = Runnable {
+                    pendingNotifRefresh = null
+                    refreshNotification(immediate = true)
+                }
+                pendingNotifRefresh = runnable
+                handler.postDelayed(runnable, minGapMs)
+            }
+            return
+        }
+
+        pendingNotifRefresh?.let(handler::removeCallbacks)
+        pendingNotifRefresh = null
+        lastNotificationPostMs = now
+        lastNotificationForeground = wantsForeground
+
         try {
             val notification = buildMediaNotification(currentTitle, currentArtist)
             val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val isActivePlayback = player?.isPlaying == true ||
-                (player?.playWhenReady == true &&
-                    player?.playbackState == Player.STATE_BUFFERING)
-            if (isActivePlayback && !hasPlaybackError) {
+            if (wantsForeground) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 } else {
                     startForeground(NOTIFICATION_ID, notification)
                 }
-                // Double post so HyperOS Focus Notification controller captures the island update
-                notificationManager.notify(NOTIFICATION_ID, notification)
+                // Double post ONLY on HyperOS so Focus Notification captures the island update
+                if (isHyperOsDevice) {
+                    notificationManager.notify(NOTIFICATION_ID, notification)
+                }
             } else {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     stopForeground(STOP_FOREGROUND_DETACH)
@@ -671,37 +723,38 @@ class BytexMediaSessionService : MediaSessionService() {
             nextPendingIntent
         )
 
-        // Attach artwork bitmap if available locally or from URL cache
+        // Attach artwork bitmap asynchronously (NEVER block main thread with disk I/O or BitmapFactory)
         if (!currentArtworkPath.isNullOrEmpty()) {
             if (currentArtworkPath != cachedArtworkSource) {
                 cachedArtworkSource = currentArtworkPath
                 cachedArtworkBitmap = null
                 val artSrc = currentArtworkPath!!
-                if (artSrc.startsWith("/")) {
-                    try {
-                        val file = java.io.File(artSrc)
-                        if (file.exists()) {
-                            cachedArtworkBitmap = decodeScaledBitmapFromBytes(file.readBytes(), 256)
-                        }
-                    } catch (_: Exception) {}
-                } else if (artSrc.startsWith("http://") || artSrc.startsWith("https://")) {
-                    val cacheDir = java.io.File(cacheDir, "hyperisland_covers").apply { mkdirs() }
-                    val cacheKey = artSrc.hashCode().toUInt().toString(16)
-                    val diskCache = java.io.File(cacheDir, "art_$cacheKey.img")
-                    if (diskCache.exists() && diskCache.length() > 64) {
+                val artHeaders = currentArtworkHeaders ?: currentHeaders
+                val maxArtDim = if (isLowSpecDevice) 128 else 256
+                artworkExecutor.execute {
+                    var bm: android.graphics.Bitmap? = null
+                    if (artSrc.startsWith("/")) {
                         try {
-                            cachedArtworkBitmap = decodeScaledBitmapFromBytes(diskCache.readBytes(), 256)
+                            val file = java.io.File(artSrc)
+                            if (file.exists()) {
+                                bm = decodeScaledBitmapFromBytes(file.readBytes(), maxArtDim)
+                            }
                         } catch (_: Exception) {}
-                    }
-                    if (cachedArtworkBitmap == null) {
-                        val artHeaders = currentArtworkHeaders ?: currentHeaders
-                        artworkExecutor.execute {
-                            var bm: android.graphics.Bitmap? = null
+                    } else if (artSrc.startsWith("http://") || artSrc.startsWith("https://")) {
+                        val cacheDir = java.io.File(cacheDir, "hyperisland_covers").apply { mkdirs() }
+                        val cacheKey = artSrc.hashCode().toUInt().toString(16)
+                        val diskCache = java.io.File(cacheDir, "art_$cacheKey.img")
+                        if (diskCache.exists() && diskCache.length() > 64) {
+                            try {
+                                bm = decodeScaledBitmapFromBytes(diskCache.readBytes(), maxArtDim)
+                            } catch (_: Exception) {}
+                        }
+                        if (bm == null) {
                             for (attempt in 0 until 2) {
                                 try {
                                     val bytes = fetchArtworkBytesFollowingRedirects(artSrc, artHeaders)
                                     if (bytes != null && bytes.size > 64) {
-                                        bm = decodeScaledBitmapFromBytes(bytes, 256)
+                                        bm = decodeScaledBitmapFromBytes(bytes, maxArtDim)
                                         if (bm != null) {
                                             try { diskCache.writeBytes(bytes) } catch (_: Exception) {}
                                             break
@@ -712,11 +765,11 @@ class BytexMediaSessionService : MediaSessionService() {
                                     try { Thread.sleep(600) } catch (_: Exception) {}
                                 }
                             }
-                            if (bm != null && cachedArtworkSource == artSrc) {
-                                cachedArtworkBitmap = bm
-                                handler.post { refreshNotification() }
-                            }
                         }
+                    }
+                    if (bm != null && cachedArtworkSource == artSrc) {
+                        cachedArtworkBitmap = bm
+                        handler.post { refreshNotification() }
                     }
                 }
             }
@@ -736,9 +789,11 @@ class BytexMediaSessionService : MediaSessionService() {
             )
         }
 
-        val islandExtras = Bundle()
-        applyHyperOsIslandExtras(islandExtras, title, subtitle, showInIsland)
-        builder.addExtras(islandExtras)
+        if (isHyperOsDevice) {
+            val islandExtras = Bundle()
+            applyHyperOsIslandExtras(islandExtras, title, subtitle, showInIsland)
+            builder.addExtras(islandExtras)
+        }
 
         val notification = builder.build()
         if (isPlaying && !hasPlaybackError) {
@@ -1218,8 +1273,8 @@ class BytexMediaSessionService : MediaSessionService() {
         cancelCrossfade()
         val generation = crossfadeGeneration
 
-        // True Dual-Deck Overlapping Equal-Power Crossfade (isolated AudioProcessor per deck!)
-        if (crossfade && currentDeck.isPlaying && crossfadeDurationMs >= 300L) {
+        // True Dual-Deck Overlapping Equal-Power Crossfade (skip on low-spec/low-RAM devices)
+        if (!isLowSpecDevice && crossfade && currentDeck.isPlaying && crossfadeDurationMs >= 300L) {
             try {
                 val (incomingDeck, incomingDsp) = buildFreshDeck(handleAudioFocus = false)
                 pendingIncomingPlayer = incomingDeck
@@ -1604,6 +1659,8 @@ class BytexMediaSessionService : MediaSessionService() {
 
     @OptIn(UnstableApi::class)
     override fun onDestroy() {
+        pendingNotifRefresh?.let(handler::removeCallbacks)
+        pendingNotifRefresh = null
         cancelCrossfade()
         stopPositionPolling()
         subwooferDsp.beatSyncEnabled = false

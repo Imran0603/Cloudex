@@ -509,27 +509,33 @@ object CloudexCallAndChatNotifier {
             ?: return
 
         val notifId = notificationIdForThread(safeThreadId.ifEmpty { "chat" })
+        val safeTitle = senderName.ifBlank { "CloudeX Message" }
         val openIntent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
+            if (safeThreadId.isNotEmpty() && safeThreadId != "social_event") {
+                data = android.net.Uri.parse("cloudex://chat/${android.net.Uri.encode(safeThreadId)}")
+                putExtra(EXTRA_THREAD_ID, safeThreadId)
+                putExtra("threadId", safeThreadId)
+                putExtra("extra_open_sender_name", safeTitle)
+                if (senderAvatarUrl.isNotBlank()) {
+                    putExtra("extra_open_sender_avatar", senderAvatarUrl.trim())
+                }
+            }
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP
             )
-            if (safeThreadId.isNotEmpty() && safeThreadId != "social_event") {
-                putExtra(EXTRA_THREAD_ID, safeThreadId)
-            }
         }
         val immutableFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val pending = PendingIntent.getActivity(
             context,
-            safeThreadId.hashCode(),
+            notifId,
             openIntent,
             immutableFlags
         )
 
         val preview = formatMessagePreview(messageBody)
-        val safeTitle = senderName.ifBlank { "CloudeX Message" }
         val channelId = if (silent) QUIET_CHAT_CHANNEL_ID else CHAT_CHANNEL_ID
         val isStackableThread = safeThreadId.isNotEmpty() &&
             safeThreadId != "social_event" &&

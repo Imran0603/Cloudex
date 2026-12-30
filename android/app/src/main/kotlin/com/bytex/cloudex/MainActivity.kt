@@ -57,6 +57,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
     private var pendingOpenMusicPlayer: Boolean = false
     private var pendingVirtualCallDial: Map<String, Any>? = null
     private var pendingOpenThreadId: String? = null
+    private var pendingOpenChatMeta: Map<String, String>? = null
     private var pendingCallAction: Map<String, Any>? = null
     private var pendingPermissionResult: MethodChannel.Result? = null
     private val CALL_PERMS_REQUEST_CODE = 9002
@@ -258,11 +259,14 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     result.success(dial)
                 } else if (call.method == "getInitialMessengerLaunch") {
                     val tid = pendingOpenThreadId
+                    val chatMeta = pendingOpenChatMeta
                     val callAct = pendingCallAction
                     pendingOpenThreadId = null
+                    pendingOpenChatMeta = null
                     pendingCallAction = null
                     result.success(mapOf(
                         "threadId" to tid,
+                        "chatMeta" to chatMeta,
                         "callAction" to callAct
                     ))
                 } else {
@@ -3304,18 +3308,41 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
 
     private fun handleIncomingMessengerIntent(intent: Intent?, notifyFlutter: Boolean) {
         if (intent == null) return
+        val uriThreadId = if (intent.data?.scheme == "cloudex" && intent.data?.host == "chat") {
+            intent.data?.lastPathSegment?.trim().orEmpty()
+        } else {
+            ""
+        }
         val rawThreadId = (intent.getStringExtra("extra_open_thread_id")
-            ?: intent.getStringExtra("threadId"))?.trim().orEmpty()
+            ?: intent.getStringExtra("threadId")
+            ?: uriThreadId).trim()
         if (rawThreadId.isNotEmpty() && rawThreadId != "social_event") {
+            val senderName = (intent.getStringExtra("extra_open_sender_name")
+                ?: intent.getStringExtra("senderName")
+                ?: "").trim()
+            val senderAvatar = (intent.getStringExtra("extra_open_sender_avatar")
+                ?: intent.getStringExtra("senderAvatarUrl")
+                ?: "").trim()
             intent.removeExtra("extra_open_thread_id")
             intent.removeExtra("threadId")
+            intent.removeExtra("extra_open_sender_name")
+            intent.removeExtra("extra_open_sender_avatar")
+            if (uriThreadId.isNotEmpty()) {
+                intent.data = null
+            }
             CloudexCallAndChatNotifier.clearUnreadForThread(applicationContext, rawThreadId)
+            val payload = mapOf(
+                "threadId" to rawThreadId,
+                "senderName" to senderName,
+                "senderAvatarUrl" to senderAvatar
+            )
             if (notifyFlutter && btxChannel != null) {
                 mainHandler.post {
-                    btxChannel?.invokeMethod("onOpenChatThread", rawThreadId)
+                    btxChannel?.invokeMethod("onOpenChatThread", payload)
                 }
             } else {
                 pendingOpenThreadId = rawThreadId
+                pendingOpenChatMeta = payload
             }
         }
         val callId = (intent.getStringExtra(CloudexCallAndChatNotifier.EXTRA_CALL_ID)

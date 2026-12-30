@@ -15,6 +15,7 @@ import '../models/song_profile.dart';
 import '../services/ai_enhanced_lrc_service.dart';
 import '../services/bytex_audio_playback_service.dart';
 import '../services/cloud_state.dart';
+import '../services/device_performance_service.dart';
 import '../services/music_catalog_sync_service.dart';
 import '../services/worldwide_music_service.dart';
 import '../services/social_media_download_service.dart';
@@ -129,11 +130,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   CloudFile? _currentFile;
   String? _lastPlayedId;
   bool _isPlaying = false;
-  Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _isLoadingAudio = false;
 
-  StreamSubscription? _posSub;
   StreamSubscription? _durSub;
   StreamSubscription? _stateSub;
   StreamSubscription? _trackSub;
@@ -151,7 +150,6 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     _currentFile = _playback.currentTrack;
     _lastPlayedId = _playback.currentTrack?.id;
     _isPlaying = _playback.isPlaying;
-    _position = _playback.position;
     _duration = _playback.duration;
     if (!_isOledLibraryMode) {
       unawaited(WorldwideMusicService.instance.warmEngine());
@@ -1031,7 +1029,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         durationSec: track.durationSec,
         headers: resolved.headers,
         worldwideQueue: queueSnapshot,
-        crossfadeDurationMs: _playback.isPlaying ? 2400 : 0,
+        crossfadeDurationMs: (_playback.isPlaying &&
+                DevicePerformanceService.instance.renderTier !=
+                    DeviceRenderTier.lite)
+            ? 2400
+            : 0,
       );
       if (mounted && playReqToken == _worldwidePlayRequestSeq) {
         setState(() => _isLoadingAudio = false);
@@ -1212,13 +1214,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
 
   void _initAudioListeners() {
     _stateSub = _playback.onPlayerStateChanged.listen((playing) {
-      if (mounted) setState(() => _isPlaying = playing);
-    });
-    _posSub = _playback.onPositionChanged.listen((pos) {
-      if (mounted) setState(() => _position = pos);
+      if (mounted && _isPlaying != playing) {
+        setState(() => _isPlaying = playing);
+      }
     });
     _durSub = _playback.onDurationChanged.listen((dur) {
-      if (mounted) setState(() => _duration = dur);
+      if (mounted && _duration.inSeconds != dur.inSeconds) {
+        setState(() => _duration = dur);
+      }
     });
     _trackSub = _playback.onTrackChanged.listen((track) {
       if (mounted && track != null) {
@@ -1314,7 +1317,6 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     _discoverSearchCtrl.dispose();
     _musicScrollCtrl.dispose();
     _playerAnim.dispose();
-    _posSub?.cancel();
     _durSub?.cancel();
     _stateSub?.cancel();
     _trackSub?.cancel();
@@ -1432,7 +1434,6 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     setState(() {
       _currentFile = file;
       _isLoadingAudio = true;
-      _position = Duration.zero;
       _duration = Duration.zero;
     });
 
@@ -2362,21 +2363,34 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               SliverToBoxAdapter(
                 child: Stack(
                   children: [
-                    // Blurred atmospheric backdrop from real artwork
+                    // Blurred atmospheric backdrop from real artwork (tier-adaptive)
                     if (detail.artworkUrl.isNotEmpty)
                       Positioned.fill(
                         child: ClipRect(
-                          child: ImageFiltered(
-                            imageFilter: ImageFilter.blur(sigmaX: 38, sigmaY: 38),
-                            child: Opacity(
-                              opacity: isDark ? 0.42 : 0.25,
+                          child: () {
+                            final tier =
+                                DevicePerformanceService.instance.renderTier;
+                            final art = Opacity(
+                              opacity: isDark
+                                  ? (tier == DeviceRenderTier.lite ? 0.28 : 0.42)
+                                  : (tier == DeviceRenderTier.lite ? 0.16 : 0.25),
                               child: CachedNetworkImage(
                                 imageUrl: detail.artworkUrl,
                                 fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                                memCacheWidth: 256,
+                                errorWidget: (_, __, ___) =>
+                                    const SizedBox.shrink(),
                               ),
-                            ),
-                          ),
+                            );
+                            if (tier == DeviceRenderTier.lite) return art;
+                            final sigma =
+                                tier == DeviceRenderTier.balanced ? 12.0 : 32.0;
+                            return ImageFiltered(
+                              imageFilter:
+                                  ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                              child: art,
+                            );
+                          }(),
                         ),
                       ),
                     Positioned.fill(

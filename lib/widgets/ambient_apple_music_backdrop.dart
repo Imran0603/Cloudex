@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/song_profile.dart';
+import '../services/device_performance_service.dart';
 
 /// Authentic Real-Cover Low-Resolution Fluid Blur Backdrop (Apple Music Style).
 ///
@@ -179,22 +180,38 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
   double _accumulatedMs = 0.0;
   bool _appInForeground = true;
 
-  // ~24 FPS throttled slow drift on a 72x128 micro-buffer
-  static const double _frameIntervalMs = 41.6;
+  // ~24 FPS on high tier, ~12 FPS on balanced, 0 FPS on lite
+  static const double _frameIntervalHighMs = 41.6;
+  static const double _frameIntervalBalancedMs = 83.3;
   static const double _microBufferWidth = 72.0;
   static const double _microBufferHeight = 128.0;
+
+  DeviceRenderTier _renderTier = DevicePerformanceService.instance.renderTier;
+
+  void _onPerfTierChanged() {
+    final next = DevicePerformanceService.instance.renderTier;
+    if (next == _renderTier) return;
+    _renderTier = next;
+    _syncTickerState();
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    DevicePerformanceService.instance.addListener(_onPerfTierChanged);
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
       value: 1.0,
     );
     _driftTicker = createTicker(_onTick);
-    _loadRealCoverImage();
+    if (_renderTier != DeviceRenderTier.lite) {
+      _loadRealCoverImage();
+    }
     _syncTickerState();
   }
 
@@ -205,7 +222,9 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
   }
 
   void _syncTickerState() {
-    final shouldRun = widget.isPlaying && _appInForeground;
+    final shouldRun = widget.isPlaying &&
+        _appInForeground &&
+        _renderTier != DeviceRenderTier.lite;
     if (shouldRun && !_driftTicker.isActive) {
       _lastTick = Duration.zero;
       _accumulatedMs = 0.0;
@@ -223,7 +242,10 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
     final dtMs = (elapsed - _lastTick).inMicroseconds / 1000.0;
     _lastTick = elapsed;
     _accumulatedMs += dtMs.clamp(0.0, 200.0);
-    if (_accumulatedMs >= _frameIntervalMs) {
+    final intervalMs = _renderTier == DeviceRenderTier.balanced
+        ? _frameIntervalBalancedMs
+        : _frameIntervalHighMs;
+    if (_accumulatedMs >= intervalMs) {
       final stepSec = _accumulatedMs / 1000.0;
       _accumulatedMs = 0.0;
       // Calm, slow, smooth Apple Music-style fluid drift
@@ -317,6 +339,7 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    DevicePerformanceService.instance.removeListener(_onPerfTierChanged);
     _driftTicker.dispose();
     _fadeController.dispose();
     _phaseNotifier.dispose();
@@ -329,6 +352,43 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
   Widget build(BuildContext context) {
     final fallbackA = widget.profile?.primaryColor ?? const Color(0xFF23293F);
     final fallbackB = widget.profile?.secondaryColor ?? const Color(0xFF131622);
+
+    // Low-spec / lite tier: zero GPU offscreen blur, zero per-frame ticker.
+    // Uses a rich multi-stop cover-tinted gradient so low-RAM GPUs never stall.
+    if (_renderTier == DeviceRenderTier.lite) {
+      final deepBase = Color.lerp(fallbackB, Colors.black, 0.52) ?? Colors.black;
+      final midTone = Color.lerp(fallbackA, fallbackB, 0.45) ?? fallbackA;
+      return RepaintBoundary(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.lerp(fallbackA, Colors.black, 0.18) ?? fallbackA,
+                midTone,
+                deepBase,
+              ],
+              stops: const [0.0, 0.48, 1.0],
+            ),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.0, -0.35),
+                radius: 1.05,
+                colors: [
+                  fallbackA.withValues(alpha: 0.36),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final blurSigma = _renderTier == DeviceRenderTier.balanced ? 6.5 : 10.5;
 
     return RepaintBoundary(
       child: Stack(
@@ -344,8 +404,8 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
               height: _microBufferHeight,
               child: ImageFiltered(
                 imageFilter: ui.ImageFilter.blur(
-                  sigmaX: 10.5,
-                  sigmaY: 10.5,
+                  sigmaX: blurSigma,
+                  sigmaY: blurSigma,
                   tileMode: TileMode.mirror,
                 ),
                 child: AnimatedBuilder(

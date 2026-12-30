@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Instant Incoming Call Answer/Decline Screen (Even When App Is Closed): Fixes system CallStyle Answer button (direct PendingIntent.getActivity so Android 10-17 never blocks launching from closed state) and immediately renders the full IncomingCallOverlay with Answer/Decline buttons when tapping an incoming call notification instead of landing on the Home screen\n'
-    '• Includes Real Android SMS OTP via native Firebase Phone Auth, consistent Liquid Glass across Android 12/Redmi Note 11 & all devices, Apple iOS Emojis in chat bubbles & reactions, per-message HH:mm timestamps, and Android 14-17 Screen Share fix';
+    '• Low-Spec Music Studio Freeze & Force-Close Fix: Eliminates the 12.5 FPS full-screen rebuild storm in MusicStudioScreen and NowPlayingSheet (isolated ValueNotifier scrubber), switches AmbientAppleMusicBackdrop to zero-blur 0-FPS gradient on lite devices, gates heavy blurs by DeviceRenderTier, moves notification artwork decode off the main thread, debounces MediaSession notification posts, and disables HyperIsland/dual-deck crossfade overhead on low-spec devices\n'
+    '• Direct Chat Notification Deep-Link: Tapping any user chat notification now jumps straight into that user\'s ChatConversationScreen with unique cloudex://chat URI routing, cold-start AccountService/peer resolution, real sender name & avatar hints, and duplicate-screen prevention\n'
+    '• Includes Instant Incoming Call Answer/Decline Screen (even when app is closed), Real Android SMS OTP, consistent Liquid Glass, Apple iOS Emojis, and Android 14-17 Screen Share fix';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

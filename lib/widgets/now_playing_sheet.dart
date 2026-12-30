@@ -15,6 +15,7 @@ import '../models/cloud_file.dart';
 import '../models/lyric_model.dart';
 import '../models/song_profile.dart';
 import '../services/cloud_state.dart';
+import '../services/device_performance_service.dart';
 import '../services/lyrics_service.dart';
 import '../services/song_profile_service.dart';
 import '../services/music_catalog_sync_service.dart';
@@ -68,8 +69,16 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
   final LyricsService _lyricsService = LyricsService();
 
   bool _isPlaying = true;
-  Duration _position = Duration.zero;
+  final ValueNotifier<Duration> _positionNotifier =
+      ValueNotifier<Duration>(Duration.zero);
   Duration _duration = Duration.zero;
+
+  Duration get _position => _positionNotifier.value;
+  set _position(Duration value) {
+    if (_positionNotifier.value != value) {
+      _positionNotifier.value = value;
+    }
+  }
 
   static const String _showLyricsPrefKey = 'music_player_show_lyrics_v1';
   static bool _lastShowLyricsPref = false;
@@ -105,7 +114,7 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
     _playback = widget.playbackService ?? BytexAudioPlaybackService.instance;
     _currentFile = _playback.currentTrack ?? widget.initialFile;
     _isPlaying = _playback.isPlaying;
-    _position = _playback.position;
+    _positionNotifier.value = _playback.position;
     _duration = _playback.duration;
 
     _initListeners();
@@ -169,38 +178,40 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
 
   void _initListeners() {
     _posSub = _playback.onPositionChanged.listen((pos) {
-      if (mounted) {
-        setState(() => _position = pos);
-        if (_videoCtrl != null && _videoCtrl!.value.isInitialized) {
-          if (_isPlaying && !_videoCtrl!.value.isPlaying) {
-            _videoCtrl!.play();
-          }
-          final now = DateTime.now();
-          if (_lastVideoSeek == null ||
-              now.difference(_lastVideoSeek!).inSeconds >= 3) {
-            final diff = (_videoCtrl!.value.position - pos).inSeconds.abs();
-            if (diff > 3) {
-              _lastVideoSeek = now;
-              _videoCtrl!.seekTo(pos);
-            }
+      if (!mounted) return;
+      _positionNotifier.value = pos;
+      if (_videoCtrl != null && _videoCtrl!.value.isInitialized) {
+        if (_isPlaying && !_videoCtrl!.value.isPlaying) {
+          _videoCtrl!.play();
+        }
+        final now = DateTime.now();
+        if (_lastVideoSeek == null ||
+            now.difference(_lastVideoSeek!).inSeconds >= 3) {
+          final diff = (_videoCtrl!.value.position - pos).inSeconds.abs();
+          if (diff > 3) {
+            _lastVideoSeek = now;
+            _videoCtrl!.seekTo(pos);
           }
         }
       }
     });
 
     _durSub = _playback.onDurationChanged.listen((dur) {
-      if (mounted) setState(() => _duration = dur);
+      if (mounted && _duration.inSeconds != dur.inSeconds) {
+        setState(() => _duration = dur);
+      }
     });
 
     _stateSub = _playback.onPlayerStateChanged.listen((playing) {
-      if (mounted) {
+      if (!mounted) return;
+      if (_isPlaying != playing) {
         setState(() => _isPlaying = playing);
-        if (_videoCtrl != null && _videoCtrl!.value.isInitialized) {
-          if (playing) {
-            _videoCtrl!.play();
-          } else {
-            _videoCtrl!.pause();
-          }
+      }
+      if (_videoCtrl != null && _videoCtrl!.value.isInitialized) {
+        if (playing) {
+          _videoCtrl!.play();
+        } else {
+          _videoCtrl!.pause();
         }
       }
     });
@@ -673,6 +684,7 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
     _stateSub?.cancel();
     _trackSub?.cancel();
     _lyricsSub?.cancel();
+    _positionNotifier.dispose();
     _disposeVideoPlayer();
     super.dispose();
   }
@@ -981,12 +993,6 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
     final hasNext = _playback.hasNextTrack;
     final hasPrev = _playback.hasPreviousTrack;
 
-    final effectivePosition = _dragPosition ?? _position;
-    final progress = _duration.inMilliseconds > 0
-        ? (effectivePosition.inMilliseconds / _duration.inMilliseconds)
-            .clamp(0.0, 1.0)
-        : 0.0;
-
     final hasVideoReady = _videoCtrl != null && _videoCtrl!.value.isInitialized;
     final showVideoBg = _showVideo && hasVideoReady && !_showQueue;
     final showLyricsOverlay = _showLyrics && !_showQueue;
@@ -1285,31 +1291,36 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                             behavior: HitTestBehavior.translucent,
                             onTap: _revealLyricsControls,
                             child: ClipRect(
-                              child: AppleMusicLyricsView(
-                                key: ValueKey('lyrics_${_currentFile.id}'),
-                                file: _currentFile,
-                                currentPosition: effectivePosition,
-                                totalDuration: _duration,
-                                onSeek: (pos) {
-                                  _playback.seek(pos);
-                                  _revealLyricsControls();
-                                },
-                                onOpenSettings: _openLyricsSettings,
-                                onUserScrollChange: (hideControls) {
-                                  if (!mounted) return;
-                                  if (hideControls) {
-                                    _lyricsControlsTimer?.cancel();
-                                    setState(() {
-                                      _isLyricsScrolled = true;
-                                      _hideLyricsControls = true;
-                                    });
-                                  } else {
-                                    setState(() {
-                                      _isLyricsScrolled = false;
-                                      _hideLyricsControls = false;
-                                    });
-                                    _scheduleLyricsControlsAutoHide();
-                                  }
+                              child: ValueListenableBuilder<Duration>(
+                                valueListenable: _positionNotifier,
+                                builder: (context, livePos, _) {
+                                  return AppleMusicLyricsView(
+                                    key: ValueKey('lyrics_${_currentFile.id}'),
+                                    file: _currentFile,
+                                    currentPosition: _dragPosition ?? livePos,
+                                    totalDuration: _duration,
+                                    onSeek: (pos) {
+                                      _playback.seek(pos);
+                                      _revealLyricsControls();
+                                    },
+                                    onOpenSettings: _openLyricsSettings,
+                                    onUserScrollChange: (hideControls) {
+                                      if (!mounted) return;
+                                      if (hideControls) {
+                                        _lyricsControlsTimer?.cancel();
+                                        setState(() {
+                                          _isLyricsScrolled = true;
+                                          _hideLyricsControls = true;
+                                        });
+                                      } else {
+                                        setState(() {
+                                          _isLyricsScrolled = false;
+                                          _hideLyricsControls = false;
+                                        });
+                                        _scheduleLyricsControlsAutoHide();
+                                      }
+                                    },
+                                  );
                                 },
                               ),
                             ),
@@ -1563,60 +1574,82 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                           ),
                         ),
                       ] else ...[
-                        _GlowingPillScrubber(
-                          progress: progress,
-                          onChanged: (val) {
-                            if (_duration.inMilliseconds > 0) {
-                              setState(() {
-                                _dragPosition = Duration(
-                                  milliseconds:
-                                      (val * _duration.inMilliseconds).round(),
-                                );
-                              });
-                            }
-                          },
-                          onChangeEnd: (val) {
-                            if (_duration.inMilliseconds > 0) {
-                              final target = Duration(
-                                milliseconds:
-                                    (val * _duration.inMilliseconds).round(),
-                              );
-                              _playback.seek(target);
-                              setState(() {
-                                _position = target;
-                                _dragPosition = null;
-                              });
-                            }
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatDuration(effectivePosition),
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.72),
-                                  fontFamily: 'monospace',
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
+                        ValueListenableBuilder<Duration>(
+                          valueListenable: _positionNotifier,
+                          builder: (context, livePos, _) {
+                            final pos = _dragPosition ?? livePos;
+                            final liveProgress = _duration.inMilliseconds > 0
+                                ? (pos.inMilliseconds /
+                                        _duration.inMilliseconds)
+                                    .clamp(0.0, 1.0)
+                                : 0.0;
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _GlowingPillScrubber(
+                                  progress: liveProgress,
+                                  onChanged: (val) {
+                                    if (_duration.inMilliseconds > 0) {
+                                      setState(() {
+                                        _dragPosition = Duration(
+                                          milliseconds: (val *
+                                                  _duration.inMilliseconds)
+                                              .round(),
+                                        );
+                                      });
+                                    }
+                                  },
+                                  onChangeEnd: (val) {
+                                    if (_duration.inMilliseconds > 0) {
+                                      final target = Duration(
+                                        milliseconds:
+                                            (val * _duration.inMilliseconds)
+                                                .round(),
+                                      );
+                                      _playback.seek(target);
+                                      _position = target;
+                                      setState(() {
+                                        _dragPosition = null;
+                                      });
+                                    }
+                                  },
                                 ),
-                              ),
-                              Text(
-                                _duration.inMilliseconds > 0
-                                    ? _formatDuration(_duration)
-                                    : '--:--',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.72),
-                                  fontFamily: 'monospace',
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
+                                const SizedBox(height: 8),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        _formatDuration(pos),
+                                        style: TextStyle(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.72),
+                                          fontFamily: 'monospace',
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Text(
+                                        _duration.inMilliseconds > 0
+                                            ? _formatDuration(_duration)
+                                            : '--:--',
+                                        style: TextStyle(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.72),
+                                          fontFamily: 'monospace',
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                       SizedBox(height: showFullBleedArt ? 20 : 12),
@@ -1629,17 +1662,18 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                               minimumSize: const Size(46, 48),
                               onPressed: () {
                                 HapticFeedback.selectionClick();
+                                final curPos =
+                                    _dragPosition ?? _positionNotifier.value;
                                 final targetMs =
-                                    (effectivePosition.inMilliseconds - 10000)
-                                        .clamp(
+                                    (curPos.inMilliseconds - 10000).clamp(
                                   0,
                                   _duration.inMilliseconds > 0
                                       ? _duration.inMilliseconds
-                                      : effectivePosition.inMilliseconds,
+                                      : curPos.inMilliseconds,
                                 );
                                 final target = Duration(milliseconds: targetMs);
                                 _playback.seek(target);
-                                setState(() => _position = target);
+                                _position = target;
                               },
                               child: Icon(
                                 CupertinoIcons.gobackward_10,
@@ -1702,15 +1736,17 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                               minimumSize: const Size(46, 48),
                               onPressed: () {
                                 HapticFeedback.selectionClick();
+                                final curPos =
+                                    _dragPosition ?? _positionNotifier.value;
                                 final maxMs = _duration.inMilliseconds > 0
                                     ? _duration.inMilliseconds
-                                    : effectivePosition.inMilliseconds + 10000;
+                                    : curPos.inMilliseconds + 10000;
                                 final targetMs =
-                                    (effectivePosition.inMilliseconds + 10000)
+                                    (curPos.inMilliseconds + 10000)
                                         .clamp(0, maxMs);
                                 final target = Duration(milliseconds: targetMs);
                                 _playback.seek(target);
-                                setState(() => _position = target);
+                                _position = target;
                               },
                               child: Icon(
                                 CupertinoIcons.goforward_10,
@@ -2116,23 +2152,29 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
     );
 
     if (isLyricsMode) {
+      final tier = DevicePerformanceService.instance.renderTier;
+      final gradientOverlay = Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.black.withValues(alpha: tier == DeviceRenderTier.lite ? 0.52 : 0.15),
+              Colors.black.withValues(alpha: tier == DeviceRenderTier.lite ? 0.78 : 0.60),
+              Colors.black.withValues(alpha: 0.90),
+            ],
+          ),
+        ),
+        child: footerContent,
+      );
+      if (tier == DeviceRenderTier.lite) {
+        return ClipRect(child: gradientOverlay);
+      }
+      final sigma = tier == DeviceRenderTier.balanced ? 10.0 : 25.0;
       return ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.15),
-                  Colors.black.withValues(alpha: 0.60),
-                  Colors.black.withValues(alpha: 0.88),
-                ],
-              ),
-            ),
-            child: footerContent,
-          ),
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: gradientOverlay,
         ),
       );
     }
@@ -2435,15 +2477,27 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                   alignment: Alignment.center,
                   clipBehavior: Clip.none,
                   children: [
-                    // Dynamic ambient video glow if video is playing
-                    if (hasVideo)
+                    // Dynamic ambient video glow if video is playing (tier-adaptive)
+                    if (hasVideo &&
+                        DevicePerformanceService.instance.renderTier !=
+                            DeviceRenderTier.lite)
                       Positioned(
                         child: SizedBox(
                           width: boxSize * 1.12,
                           height: boxSize * 1.12,
                           child: ImageFiltered(
-                            imageFilter:
-                                ImageFilter.blur(sigmaX: 42, sigmaY: 42),
+                            imageFilter: ImageFilter.blur(
+                              sigmaX: DevicePerformanceService
+                                          .instance.renderTier ==
+                                      DeviceRenderTier.balanced
+                                  ? 12
+                                  : 32,
+                              sigmaY: DevicePerformanceService
+                                          .instance.renderTier ==
+                                      DeviceRenderTier.balanced
+                                  ? 12
+                                  : 32,
+                            ),
                             child: Opacity(
                               opacity: 0.65,
                               child: FittedBox(
@@ -3009,21 +3063,19 @@ class _ArtistDiscographySheetState extends State<_ArtistDiscographySheet> {
   @override
   Widget build(BuildContext context) {
     final screenH = MediaQuery.of(context).size.height;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-        child: Container(
-          height: screenH * 0.82,
-          decoration: BoxDecoration(
-            color: const Color(0xFF121216).withValues(alpha: 0.94),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
+    final tier = DevicePerformanceService.instance.renderTier;
+    final sheetBody = Container(
+      height: screenH * 0.82,
+      decoration: BoxDecoration(
+        color: const Color(0xFF121216)
+            .withValues(alpha: tier == DeviceRenderTier.lite ? 0.97 : 0.94),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
               children: [
                 const SizedBox(height: 10),
                 Container(
@@ -3108,8 +3160,18 @@ class _ArtistDiscographySheetState extends State<_ArtistDiscographySheet> {
               ],
             ),
           ),
-        ),
-      ),
+        );
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      child: tier == DeviceRenderTier.lite
+          ? sheetBody
+          : BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: tier == DeviceRenderTier.balanced ? 10 : 28,
+                sigmaY: tier == DeviceRenderTier.balanced ? 10 : 28,
+              ),
+              child: sheetBody,
+            ),
     );
   }
 

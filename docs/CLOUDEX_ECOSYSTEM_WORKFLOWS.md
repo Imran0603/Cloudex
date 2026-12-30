@@ -57,7 +57,7 @@ This document is the authoritative architectural and workflow map for the entire
   - `lib/services/webrtc_call_service.dart`, `lib/screens/webrtc_call_screen.dart`, `CloudexTelecomConnectionService.kt`, `CloudexScreenShareService.kt`: Voice & video WebRTC calls (STUN + TURN relays, caller/callee ICE polling, mid-call SDP renegotiation), Android 14+ `mediaProjection` foreground service for crash-free screen sharing, 2-row non-scrolling Liquid Glass call dock (centered End Call), and native Android incoming call UI (`NotificationCompat.CallStyle.forIncomingCall`).
 - **Native Android Notification Engine (`CloudexFcmService.kt` + `CloudexCallAndChatNotifier.kt` + `MainActivity.kt`):**
   - **Active-Thread Suppression:** `MainActivity.onResume()` / `onPause()` updates `@Volatile appInForeground`, and `MessengerService.setActiveOpenThread(threadId)` updates `@Volatile activeOpenThreadId`. Incoming FCM or local notifications for the currently viewed thread are suppressed while the app is in foreground, and resume normally when the app is minimized.
-  - **Unread Message Stacking & Conversation Avatars (`NotificationCompat.MessagingStyle` + `ShortcutInfoCompat`):** Stores up to 12 unread messages per thread in `cloudex_chat_notif_state_v1` SharedPreferences (with 4-second duplicate-burst protection), downloads & caches circular sender profile avatars (with colored initial fallback), publishes dynamic Conversation Shortcuts (`ShortcutManagerCompat.pushDynamicShortcut`) for Android 11+/HyperOS profile-photo notifications, and formats `callEvent` JSON cleanly. Cleared automatically when opening the thread, tapping **Mark as Read**, or sending an **Inline Reply**.
+  - **Unread Message Stacking, Direct Deep-Link & Conversation Avatars (`NotificationCompat.MessagingStyle` + `ShortcutInfoCompat`):** Stores up to 12 unread messages per thread in `cloudex_chat_notif_state_v1` SharedPreferences (with 4-second duplicate-burst protection), downloads & caches circular sender profile avatars (with colored initial fallback), publishes dynamic Conversation Shortcuts (`ShortcutManagerCompat.pushDynamicShortcut`) for Android 11+/HyperOS profile-photo notifications, and formats `callEvent` JSON cleanly. Each chat notification carries a unique `cloudex://chat/<threadId>` URI plus `extra_open_sender_name`/`extra_open_sender_avatar` hints so tapping it always opens that exact user's `ChatConversationScreen` (avoiding duplicate pushes). Incoming call `CallStyle` Answer uses direct `PendingIntent.getActivity` to bypass Android 10–17 background launch restrictions, and tapping the incoming call notification immediately renders `IncomingCallOverlay`. Cleared automatically when opening the thread, tapping **Mark as Read**, or sending an **Inline Reply**.
 
 ---
 
@@ -79,12 +79,16 @@ This document is the authoritative architectural and workflow map for the entire
 - **Core Files:**
   - `lib/screens/music_studio_screen.dart`, `lib/widgets/now_playing_sheet.dart`, `lib/services/bytex_audio_playback_service.dart`, `BytexMediaSessionService.kt`, `SubwooferAudioProcessor.kt`, `AiVocalPreProcessor.kt`, `MusicBeatSyncController.kt`.
 - **Playback & System Integration:**
-  - Uses native ExoPlayer (`Media3`) with MediaSession & HyperOS Super Island support.
+  - Uses native ExoPlayer (`Media3`) with MediaSession & HyperOS Super Island support (HyperIsland extras and double-posting are gated to Android 13+ Xiaomi/Redmi/POCO non-low-spec devices).
+  - `BytexMediaSessionService.kt` decodes all local/cached/remote cover art asynchronously on `artworkExecutor`, debounces `refreshNotification()`, throttles position polling (`200ms` on low-spec devices vs `80ms` on mid/high), and skips dual-deck overlapping crossfade on low-RAM/lite devices.
+  - `MusicStudioScreen` never rebuilds on playback position ticks, and `NowPlayingSheet` isolates playback position updates inside `ValueNotifier<Duration>` (`ValueListenableBuilder`) so only the scrubber/time labels and lyrics view update without rebuilding full-bleed artwork or blurs.
   - Tapping the media notification opens the active music player sheet directly without duplicating routes.
   - Swiping away the mini floating capsule stops playback across the entire system including Super Island.
   - Supports DJ crossfade mixing, unlimited radio streaming, favorites toggle (white star), previous/next, and +/-10s skip controls.
-- **Thermal-Safe Authentic Real-Cover Fluid Backdrop:**
-  - Extracts a cached `64x64` `ui.Image` from the real album cover and renders slow, smooth, cloud-like motion on a low-resolution `72x128` offscreen backdrop to preserve authentic cover colors without overheating the GPU.
+- **Thermal-Safe & Low-Spec Adaptive Real-Cover Fluid Backdrop (`AmbientAppleMusicBackdrop`):**
+  - On `high` tier: extracts a cached `64x64` `ui.Image` from the real album cover and renders ~24 FPS slow motion on a `72x128` offscreen backdrop (`sigma: 10.5`).
+  - On `balanced` tier: throttles to ~12 FPS with capped blur (`sigma: 6.5`).
+  - On `lite` / low-spec devices: 0 FPS (ticker stopped) and zero GPU offscreen blur — renders a smooth multi-stop cover-tinted ambient gradient so low-spec GPUs never freeze or force-close.
 - **Synced Lyrics Engine:**
   - Smooth active-line transitions, `(...)` instrumental countdown (for gaps >= 11s, fading dot-by-dot in the last 3s, hidden when paused), auto-hiding player controls when scrolling lyrics (reappearing smoothly on scroll), and accurate "Back to current lyrics" indicator.
 
