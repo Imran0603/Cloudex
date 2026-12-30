@@ -1,9 +1,9 @@
 {
-  "version": "1.0.122",
-  "versionCode": 188,
-  "releaseDate": "2026-12-30T00:13:32.224958",
-  "releaseNotes": "• Bound Account HF API Key Auto-Restore Fix: Fixes encrypted .pc_vault key derivation on Cloudflare Worker (HF_BYTEX_TOKEN fallback) so your Hugging Face API key is reliably bound once to your CloudeX account and automatically restored on app reinstall or new-device login\n• Full Multi-Alias Recovery (UID, CloudeX ID, Email, Google Email & Phone): Sends all bound account aliases during /pc/fetch-key lookup and enables full HF key + 3-dataset restoration on Phone + Password sign-in\n• Proactive Vault Backfill: Automatically backs up already-configured local HF API keys to your bound encrypted vault once per session so existing users never have to re-enter their key after reinstalling",
+  "version": "1.0.123",
+  "versionCode": 189,
+  "releaseDate": "2026-12-30T01:01:04.926978",
+  "releaseNotes": "• Voice & Video Call Reliability Fix: Fixes callee ICE candidate polling bug and adds TURN relay servers so voice and video calls connect reliably across 4G/5G mobile networks\n• Android 14+ Screen Share Fix: Adds native CloudexScreenShareService (mediaProjection foreground service) and mid-call SDP renegotiation so Share Screen never crashes the app and streams cleanly even from Voice Calls\n• Redesigned Video Call Control Dock: Clean 2-row non-scrolling Liquid Glass dock with centered End Call pill (never hidden off-screen) and top-right Add Participant button\n• Chat System Notifications with Sender Profile Avatar: Displays sender circular profile photo via Android Conversation Shortcuts (ShortcutInfoCompat + Person icon + LargeIcon) and formats call-log notifications cleanly (no raw JSON)",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "146.6 MB",
-  "apkSha256": "a9ae5e50a4513609a5cf02f0a5f74aa1cf199544343730658150737028ea8637"
+  "fileSize": "146.7 MB",
+  "apkSha256": "96db9deec6404ebd37acbeeeaa99335821df4b5c09816d9c609b83712f9dd07e"
 }
