@@ -86,13 +86,15 @@ class CloudexFcmService : FirebaseMessagingService() {
                 threadId.isNotEmpty() &&
                 threadId != "social_event"
 
+            val senderAvatarUrl = data["senderAvatarUrl"]?.trim().orEmpty()
             CloudexCallAndChatNotifier.showChatNotification(
                 context = applicationContext,
                 senderName = senderName,
                 messageBody = body,
                 threadId = threadId.ifEmpty { "social_event" },
                 silent = silent,
-                allowInlineReply = allowInlineActions
+                allowInlineReply = allowInlineActions,
+                senderAvatarUrl = senderAvatarUrl
             )
         } finally {
             try {

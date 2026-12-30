@@ -425,10 +425,30 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
                   ),
                 ),
 
+              // 2b-right. Compact Add Participant button (top-right, keeps bottom dock uncluttered)
+              Positioned(
+                top: 0,
+                right: 16,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _callActionBtn(
+                      icon: CupertinoIcons.person_badge_plus_fill,
+                      active: _callService.isGroupCall,
+                      tooltip: 'Add Participant',
+                      size: 42,
+                      iconSize: 19,
+                      onTap: _openAddParticipantSheet,
+                    ),
+                  ),
+                ),
+              ),
+
               // 2c. Active Screen Share Banner
               if (_callService.isScreenSharing)
                 Positioned(
-                  bottom: 106,
+                  bottom: 176,
                   left: 20,
                   right: 20,
                   child: Center(
@@ -463,7 +483,7 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
               if (hasLocalVideo)
                 Positioned(
                   right: _pipOffset.dx.clamp(12, screenSize.width - 122),
-                  top: _pipOffset.dy.clamp(56, screenSize.height - 260),
+                  top: _pipOffset.dy.clamp(64, screenSize.height - 280),
                   child: GestureDetector(
                     onPanUpdate: (details) {
                       setState(() {
@@ -471,7 +491,7 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
                           (_pipOffset.dx - details.delta.dx)
                               .clamp(12, screenSize.width - 122),
                           (_pipOffset.dy + details.delta.dy)
-                              .clamp(56, screenSize.height - 260),
+                              .clamp(64, screenSize.height - 280),
                         );
                       });
                     },
@@ -497,16 +517,22 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
                         child: RTCVideoView(
                           _callService.localRenderer,
                           key: const ValueKey('local_video_view'),
-                          mirror: _callService.isFrontCamera,
-                          objectFit:
-                              RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                          mirror: _callService.isFrontCamera &&
+                              !_callService.isScreenSharing,
+                          objectFit: _callService.isScreenSharing
+                              ? RTCVideoViewObjectFit
+                                  .RTCVideoViewObjectFitContain
+                              : RTCVideoViewObjectFit
+                                  .RTCVideoViewObjectFitCover,
                         ),
                       ),
                     ),
                   ),
                 ),
 
-              // 4. Compact Centered Floating Liquid Glass Control Capsule
+              // 4. Two-Row Non-Scrolling Floating Liquid Glass Control Dock
+              // Row 1: Evenly spaced call controls (max 5 buttons, fits 360px cleanly)
+              // Row 2: Dedicated centered End Call pill (always visible, never overflows)
               Positioned(
                 left: 16,
                 right: 16,
@@ -514,79 +540,73 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
                 child: SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 22),
+                    padding: const EdgeInsets.only(bottom: 18),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
+                        constraints: const BoxConstraints(maxWidth: 380),
                         child: LiquidGlass(
                           materialLevel: 3,
                           blur: 24,
                           refractStrength: 10.0,
                           chromaticStrength: 0.5,
                           enableJellyFeedback: false,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(28),
                           tintColor:
-                              const Color(0xFF1A1D26).withValues(alpha: 0.72),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Row(
+                              const Color(0xFF161922).withValues(alpha: 0.78),
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                          child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              _callActionBtn(
-                                icon: _callService.isMuted
-                                    ? CupertinoIcons.mic_slash_fill
-                                    : CupertinoIcons.mic_fill,
-                                active: _callService.isMuted,
-                                tooltip: _callService.isMuted ? 'Unmute' : 'Mute',
-                                onTap: _callService.toggleMute,
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  _callActionBtn(
+                                    icon: _callService.isMuted
+                                        ? CupertinoIcons.mic_slash_fill
+                                        : CupertinoIcons.mic_fill,
+                                    active: _callService.isMuted,
+                                    tooltip: _callService.isMuted
+                                        ? 'Unmute'
+                                        : 'Mute',
+                                    onTap: _callService.toggleMute,
+                                  ),
+                                  _callActionBtn(
+                                    icon: _callService.isSpeakerOn
+                                        ? CupertinoIcons.speaker_3_fill
+                                        : CupertinoIcons.speaker_1_fill,
+                                    active: _callService.isSpeakerOn,
+                                    tooltip: 'Speaker',
+                                    onTap: _callService.toggleSpeaker,
+                                  ),
+                                  if (isVideo) ...[
+                                    _callActionBtn(
+                                      icon: _callService.isCameraOff
+                                          ? CupertinoIcons.video_camera
+                                          : CupertinoIcons.videocam_fill,
+                                      active: _callService.isCameraOff,
+                                      tooltip: 'Camera',
+                                      onTap: _callService.toggleCamera,
+                                    ),
+                                    _callActionBtn(
+                                      icon: CupertinoIcons.switch_camera,
+                                      active: false,
+                                      tooltip: 'Flip Camera',
+                                      onTap: _callService.switchCamera,
+                                    ),
+                                  ],
+                                  _callActionBtn(
+                                    icon: CupertinoIcons
+                                        .rectangle_on_rectangle_angled,
+                                    active: _callService.isScreenSharing,
+                                    tooltip: _callService.isScreenSharing
+                                        ? 'Stop Share'
+                                        : 'Share Screen',
+                                    onTap: _callService.toggleScreenShare,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              _callActionBtn(
-                                icon: _callService.isSpeakerOn
-                                    ? CupertinoIcons.speaker_3_fill
-                                    : CupertinoIcons.speaker_1_fill,
-                                active: _callService.isSpeakerOn,
-                                tooltip: 'Speaker',
-                                onTap: _callService.toggleSpeaker,
-                              ),
-                              if (isVideo) ...[
-                                const SizedBox(width: 8),
-                                _callActionBtn(
-                                  icon: _callService.isCameraOff
-                                      ? CupertinoIcons.video_camera
-                                      : CupertinoIcons.videocam_fill,
-                                  active: _callService.isCameraOff,
-                                  tooltip: 'Camera',
-                                  onTap: _callService.toggleCamera,
-                                ),
-                                const SizedBox(width: 8),
-                                _callActionBtn(
-                                  icon: CupertinoIcons.switch_camera,
-                                  active: false,
-                                  tooltip: 'Flip Camera',
-                                  onTap: _callService.switchCamera,
-                                ),
-                              ],
-                              const SizedBox(width: 8),
-                              _callActionBtn(
-                                icon: CupertinoIcons.rectangle_on_rectangle_angled,
-                                active: _callService.isScreenSharing,
-                                tooltip: _callService.isScreenSharing
-                                    ? 'Stop Share'
-                                    : 'Share Screen',
-                                onTap: _callService.toggleScreenShare,
-                              ),
-                              const SizedBox(width: 8),
-                              _callActionBtn(
-                                icon: CupertinoIcons.person_badge_plus_fill,
-                                active: _callService.isGroupCall,
-                                tooltip: 'Add Participant',
-                                onTap: _openAddParticipantSheet,
-                              ),
-                              const SizedBox(width: 10),
+                              const SizedBox(height: 12),
                               _endCallBtn(
                                 onTap: () => _callService.endCall(),
                               ),
@@ -610,6 +630,8 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
     required bool active,
     required String tooltip,
     required VoidCallback onTap,
+    double size = 46,
+    double iconSize = 20,
   }) {
     return Tooltip(
       message: tooltip,
@@ -619,8 +641,8 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
           onTap();
         },
         child: Container(
-          width: 48,
-          height: 48,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             color: active
                 ? Colors.white
@@ -630,7 +652,7 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
           child: Icon(
             icon,
             color: active ? const Color(0xFF111318) : Colors.white,
-            size: 21,
+            size: iconSize,
           ),
         ),
       ),
@@ -646,20 +668,34 @@ class _WebRtcCallScreenState extends State<WebRtcCallScreen>
           onTap();
         },
         child: Container(
-          width: 52,
+          width: 156,
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFF991B1B),
+            color: const Color(0xFFDC2626),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Colors.white.withValues(alpha: 0.18),
               width: 0.8,
             ),
           ),
-          child: const Icon(
-            CupertinoIcons.phone_down_fill,
-            color: Colors.white,
-            size: 22,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.phone_down_fill,
+                color: Colors.white,
+                size: 20,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'End Call',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ),

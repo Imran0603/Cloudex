@@ -1990,6 +1990,7 @@ export class MessengerHubDO extends DurableObject {
             threadId: thread.thread_id,
             senderId,
             senderName: pushTitle,
+            senderAvatarUrl: String(senderProf.avatarUrl || ''),
             body: bodyPreview.slice(0, 180),
             silent: silent ? 'true' : 'false',
           })
@@ -4251,6 +4252,16 @@ export class MessengerHubDO extends DurableObject {
         callId: data.callId,
         fromId: userId,
         candidate: data.candidate,
+      });
+      return;
+    }
+
+    if (data.type === 'call_renegotiate' && data.callId && data.toId && data.sdp) {
+      this._sendToUser(String(data.toId), {
+        type: 'call_renegotiate',
+        callId: data.callId,
+        fromId: userId,
+        sdp: data.sdp,
       });
     }
   }

@@ -789,6 +789,7 @@ class MessengerService extends ChangeNotifier {
           break;
         case 'call_answered':
         case 'call_ice':
+        case 'call_renegotiate':
         case 'call_ended':
           if (type == 'call_ended') {
             final cid = data['callId']?.toString() ?? '';
@@ -834,10 +835,48 @@ class MessengerService extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<bool> startScreenShareService() async {
+    if (kIsWeb || !Platform.isAndroid) return true;
+    try {
+      final ok =
+          await _nativeChannel.invokeMethod<bool>('startScreenShareService');
+      return ok == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> stopScreenShareService() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _nativeChannel.invokeMethod('stopScreenShareService');
+    } catch (_) {}
+  }
+
+  void sendCallRenegotiate({
+    required String callId,
+    required String toId,
+    required Map<String, dynamic> sdp,
+  }) {
+    if (_wsConnected && _wsChannel != null) {
+      try {
+        _wsChannel!.sink.add(
+          jsonEncode({
+            'type': 'call_renegotiate',
+            'callId': callId,
+            'toId': toId,
+            'sdp': sdp,
+          }),
+        );
+      } catch (_) {}
+    }
+  }
+
   Future<void> showNativeChatNotification({
     required String senderName,
     required String body,
     required String threadId,
+    String senderAvatarUrl = '',
   }) async {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
@@ -845,6 +884,7 @@ class MessengerService extends ChangeNotifier {
         'senderName': senderName,
         'body': body,
         'threadId': threadId,
+        'senderAvatarUrl': senderAvatarUrl,
       });
     } catch (_) {}
   }
@@ -937,27 +977,51 @@ class MessengerService extends ChangeNotifier {
             : (thread?.peer.displayName.isNotEmpty == true
                 ? thread!.peer.displayName
                 : 'CloudeX Message');
+    final senderAvatarUrl = thread?.peer.avatarUrl ?? '';
+
+    String formatCallEventPreview(String rawBody) {
+      try {
+        final decoded = jsonDecode(rawBody);
+        if (decoded is Map) {
+          final isVid = decoded['callType']?.toString() == 'video';
+          final status = decoded['status']?.toString() ?? 'ended';
+          final dur = (decoded['durationSec'] as num?)?.toInt() ?? 0;
+          final label = isVid ? 'Video call' : 'Voice call';
+          if (status == 'missed') return 'Missed $label';
+          if (status == 'declined') return 'Declined $label';
+          if (dur > 0) {
+            final m = (dur ~/ 60).toString().padLeft(2, '0');
+            final s = (dur % 60).toString().padLeft(2, '0');
+            return '$label · $m:$s';
+          }
+          return label;
+        }
+      } catch (_) {}
+      return 'Call ended';
+    }
 
     final preview = msg.viewOnce
         ? 'Sent a View Once media'
-        : (msg.body.trim().isNotEmpty
-            ? msg.body.trim()
-            : switch (msg.msgType) {
-                ChatMessageType.image => 'Sent a photo',
-                ChatMessageType.video => 'Sent a video',
-                ChatMessageType.audio ||
-                ChatMessageType.voiceNote =>
-                  'Sent a voice message',
-                ChatMessageType.file => 'Sent a file',
-                ChatMessageType.cloudFile => 'Shared from CloudeX Cloud',
-                ChatMessageType.callEvent => 'Call update',
-                _ => 'New message',
-              });
+        : msg.msgType == ChatMessageType.callEvent
+            ? formatCallEventPreview(msg.body)
+            : (msg.body.trim().isNotEmpty
+                ? msg.body.trim()
+                : switch (msg.msgType) {
+                    ChatMessageType.image => 'Sent a photo',
+                    ChatMessageType.video => 'Sent a video',
+                    ChatMessageType.audio ||
+                    ChatMessageType.voiceNote =>
+                      'Sent a voice message',
+                    ChatMessageType.file => 'Sent a file',
+                    ChatMessageType.cloudFile => 'Shared from CloudeX Cloud',
+                    _ => 'New message',
+                  });
 
     await showNativeChatNotification(
       senderName: senderName,
       body: preview,
       threadId: threadId,
+      senderAvatarUrl: senderAvatarUrl,
     );
   }
 

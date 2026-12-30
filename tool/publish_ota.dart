@@ -7,9 +7,10 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Bound Account HF API Key Auto-Restore Fix: Fixes encrypted .pc_vault key derivation on Cloudflare Worker (HF_BYTEX_TOKEN fallback) so your Hugging Face API key is reliably bound once to your CloudeX account and automatically restored on app reinstall or new-device login\n'
-    '• Full Multi-Alias Recovery (UID, CloudeX ID, Email, Google Email & Phone): Sends all bound account aliases during /pc/fetch-key lookup and enables full HF key + 3-dataset restoration on Phone + Password sign-in\n'
-    '• Proactive Vault Backfill: Automatically backs up already-configured local HF API keys to your bound encrypted vault once per session so existing users never have to re-enter their key after reinstalling';
+    '• Voice & Video Call Reliability Fix: Fixes callee ICE candidate polling bug and adds TURN relay servers so voice and video calls connect reliably across 4G/5G mobile networks\n'
+    '• Android 14+ Screen Share Fix: Adds native CloudexScreenShareService (mediaProjection foreground service) and mid-call SDP renegotiation so Share Screen never crashes the app and streams cleanly even from Voice Calls\n'
+    '• Redesigned Video Call Control Dock: Clean 2-row non-scrolling Liquid Glass dock with centered End Call pill (never hidden off-screen) and top-right Add Participant button\n'
+    '• Chat System Notifications with Sender Profile Avatar: Displays sender circular profile photo via Android Conversation Shortcuts (ShortcutInfoCompat + Person icon + LargeIcon) and formats call-log notifications cleanly (no raw JSON)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

@@ -9,6 +9,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
@@ -17,10 +26,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.Executors
 
 /**
  * Fires Android System Incoming Call UI (NotificationCompat.CallStyle.forIncomingCall
@@ -320,23 +334,166 @@ object CloudexCallAndChatNotifier {
         return 9850 + (threadId.hashCode() and 0x3FF)
     }
 
+    private val avatarExecutor = Executors.newCachedThreadPool()
+
+    private fun formatMessagePreview(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.startsWith("[CDX_STICKER]")) return "Sent a sticker"
+        if (trimmed.startsWith("[CDX_LIVE_PHOTO]")) return "Sent a Live Photo"
+        if (trimmed.startsWith("{") && trimmed.contains("\"callId\"")) {
+            try {
+                val obj = JSONObject(trimmed)
+                val isVid = obj.optString("callType", "audio") == "video"
+                val status = obj.optString("status", "ended")
+                val dur = obj.optInt("durationSec", 0)
+                val label = if (isVid) "Video call" else "Voice call"
+                return when {
+                    status == "missed" -> "Missed $label"
+                    status == "declined" -> "Declined $label"
+                    dur > 0 -> {
+                        val m = (dur / 60).toString().padLeftZero(2)
+                        val s = (dur % 60).toString().padLeftZero(2)
+                        "$label · $m:$s"
+                    }
+                    else -> label
+                }
+            } catch (_: Exception) {}
+        }
+        return trimmed.ifEmpty { "New message" }
+    }
+
+    private fun String.padLeftZero(len: Int): String = padStart(len, '0')
+
+    private fun cropToCircleBitmap(src: Bitmap, sizePx: Int = 128): Bitmap {
+        val scaled = Bitmap.createScaledBitmap(src, sizePx, sizePx, true)
+        val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = Rect(0, 0, sizePx, sizePx)
+        canvas.drawARGB(0, 0, 0, 0)
+        canvas.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(scaled, rect, rect, paint)
+        if (scaled !== src) scaled.recycle()
+        return out
+    }
+
+    private fun createInitialAvatarBitmap(name: String, sizePx: Int = 128): Bitmap {
+        val palette = intArrayOf(
+            Color.parseColor("#0A6CFF"),
+            Color.parseColor("#0D9488"),
+            Color.parseColor("#EA580C"),
+            Color.parseColor("#7C3AED"),
+            Color.parseColor("#DB2777"),
+            Color.parseColor("#16A34A")
+        )
+        val bgColor = palette[kotlin.math.abs(name.hashCode()) % palette.size]
+        val initial = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "C"
+
+        val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bgColor }
+        canvas.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, bgPaint)
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = sizePx * 0.46f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val bounds = Rect()
+        textPaint.getTextBounds(initial, 0, initial.length, bounds)
+        val y = (sizePx / 2f) - bounds.exactCenterY()
+        canvas.drawText(initial, sizePx / 2f, y, textPaint)
+        return out
+    }
+
+    private fun loadSenderAvatarBitmap(
+        context: Context,
+        avatarUrl: String,
+        senderName: String
+    ): Bitmap {
+        val cleanUrl = avatarUrl.trim()
+        if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
+            val cacheDir = File(context.applicationContext.cacheDir, "notif_avatars")
+            if (!cacheDir.exists()) cacheDir.mkdirs()
+            val cacheFile = File(cacheDir, "av_${cleanUrl.hashCode().toUInt()}.png")
+            try {
+                if (cacheFile.exists() && (System.currentTimeMillis() - cacheFile.lastModified()) < 24 * 60 * 60 * 1000L) {
+                    BitmapFactory.decodeFile(cacheFile.absolutePath)?.let { return it }
+                }
+                val conn = (URL(cleanUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 3000
+                    readTimeout = 3000
+                    instanceFollowRedirects = true
+                }
+                try {
+                    if (conn.responseCode in 200..299) {
+                        val raw = conn.inputStream.use { BitmapFactory.decodeStream(it) }
+                        if (raw != null) {
+                            val circle = cropToCircleBitmap(raw, 128)
+                            raw.recycle()
+                            try {
+                                cacheFile.outputStream().use {
+                                    circle.compress(Bitmap.CompressFormat.PNG, 92, it)
+                                }
+                            } catch (_: Exception) {}
+                            return circle
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            } catch (_: Exception) {}
+        }
+        return createInitialAvatarBitmap(senderName, 128)
+    }
+
     fun showChatNotification(
         context: Context,
         senderName: String,
         messageBody: String,
         threadId: String,
         silent: Boolean = false,
-        allowInlineReply: Boolean = true
+        allowInlineReply: Boolean = true,
+        senderAvatarUrl: String = ""
     ) {
         if (!hasNotifyPermission(context)) return
         ensureChannels(context)
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            ?: return
-
         val safeThreadId = threadId.trim()
         if (isThreadActivelyViewed(context, safeThreadId)) {
             return
         }
+        val appCtx = context.applicationContext
+        avatarExecutor.execute {
+            try {
+                showChatNotificationInternal(
+                    context = appCtx,
+                    senderName = senderName,
+                    messageBody = messageBody,
+                    safeThreadId = safeThreadId,
+                    silent = silent,
+                    allowInlineReply = allowInlineReply,
+                    senderAvatarUrl = senderAvatarUrl
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "showChatNotification failed: ${e.message}")
+            }
+        }
+    }
+
+    private fun showChatNotificationInternal(
+        context: Context,
+        senderName: String,
+        messageBody: String,
+        safeThreadId: String,
+        silent: Boolean,
+        allowInlineReply: Boolean,
+        senderAvatarUrl: String
+    ) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+
         val notifId = notificationIdForThread(safeThreadId.ifEmpty { "chat" })
         val openIntent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
@@ -357,12 +514,7 @@ object CloudexCallAndChatNotifier {
             immutableFlags
         )
 
-        val preview = when {
-            messageBody.startsWith("[CDX_STICKER]") -> "Sent a sticker"
-            messageBody.startsWith("[CDX_LIVE_PHOTO]") -> "Sent a Live Photo"
-            else -> messageBody
-        }
-
+        val preview = formatMessagePreview(messageBody)
         val safeTitle = senderName.ifBlank { "CloudeX Message" }
         val channelId = if (silent) QUIET_CHAT_CHANNEL_ID else CHAT_CHANNEL_ID
         val isStackableThread = safeThreadId.isNotEmpty() &&
@@ -370,8 +522,18 @@ object CloudexCallAndChatNotifier {
             safeThreadId != "fcm_chat" &&
             safeThreadId != "chat"
 
+        val avatarBitmap = loadSenderAvatarBitmap(context, senderAvatarUrl, safeTitle)
+        val avatarIcon = IconCompat.createWithBitmap(avatarBitmap)
+        val primaryPerson = Person.Builder()
+            .setKey(safeThreadId.ifEmpty { safeTitle })
+            .setName(safeTitle)
+            .setIcon(avatarIcon)
+            .setImportant(true)
+            .build()
+
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_cloudex)
+            .setLargeIcon(avatarBitmap)
             .setContentTitle(safeTitle)
             .setContentText(preview)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -383,6 +545,19 @@ object CloudexCallAndChatNotifier {
             .setContentIntent(pending)
 
         if (isStackableThread) {
+            val shortcutId = "chat_${safeThreadId.hashCode().toUInt()}"
+            try {
+                val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)
+                    .setShortLabel(safeTitle)
+                    .setLongLived(true)
+                    .setPerson(primaryPerson)
+                    .setIcon(avatarIcon)
+                    .setIntent(openIntent)
+                    .build()
+                ShortcutManagerCompat.pushDynamicShortcut(context, shortcut)
+                builder.setShortcutId(shortcutId)
+            } catch (_: Exception) {}
+
             val unreadStack = appendUnreadMessage(context, safeThreadId, safeTitle, preview)
             val mePerson = Person.Builder().setName("You").build()
             val messagingStyle = NotificationCompat.MessagingStyle(mePerson)
@@ -391,7 +566,14 @@ object CloudexCallAndChatNotifier {
                 messagingStyle.conversationTitle = safeTitle
             }
             for ((sender, text, ts) in unreadStack) {
-                val senderPerson = Person.Builder().setName(sender).build()
+                val senderPerson = if (sender == safeTitle) {
+                    primaryPerson
+                } else {
+                    Person.Builder()
+                        .setName(sender)
+                        .setIcon(IconCompat.createWithBitmap(createInitialAvatarBitmap(sender, 128)))
+                        .build()
+                }
                 messagingStyle.addMessage(text, ts, senderPerson)
             }
             builder.setStyle(messagingStyle)
@@ -404,12 +586,7 @@ object CloudexCallAndChatNotifier {
             builder.setDefaults(NotificationCompat.DEFAULT_ALL)
         }
 
-        if (allowInlineReply &&
-            safeThreadId.isNotEmpty() &&
-            safeThreadId != "social_event" &&
-            safeThreadId != "fcm_chat" &&
-            safeThreadId != "chat"
-        ) {
+        if (allowInlineReply && isStackableThread) {
             val mutableFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else {

@@ -40,6 +40,7 @@ class WebRtcCallService extends ChangeNotifier {
   Timer? _ringTimeoutTimer;
 
   WebRtcCallState _state = WebRtcCallState.idle;
+  bool _isCaller = false;
   String? _activeCallId;
   ChatPeer? _peer;
   final List<ChatPeer> _groupParticipants = [];
@@ -86,6 +87,27 @@ class WebRtcCallService extends ChangeNotifier {
         {'urls': 'stun:stun.l.google.com:19302'},
         {'urls': 'stun:stun1.l.google.com:19302'},
         {'urls': 'stun:stun.cloudflare.com:3478'},
+        {'urls': 'stun:stun.relay.metered.ca:80'},
+        {
+          'urls': 'turn:global.relay.metered.ca:80',
+          'username': 'e8dd65b92f6dde43c01e6b6b',
+          'credential': 'uWdWNmkhvyqTWjsm',
+        },
+        {
+          'urls': 'turn:global.relay.metered.ca:80?transport=tcp',
+          'username': 'e8dd65b92f6dde43c01e6b6b',
+          'credential': 'uWdWNmkhvyqTWjsm',
+        },
+        {
+          'urls': 'turn:global.relay.metered.ca:443',
+          'username': 'e8dd65b92f6dde43c01e6b6b',
+          'credential': 'uWdWNmkhvyqTWjsm',
+        },
+        {
+          'urls': 'turns:global.relay.metered.ca:443?transport=tcp',
+          'username': 'e8dd65b92f6dde43c01e6b6b',
+          'credential': 'uWdWNmkhvyqTWjsm',
+        },
       ],
       'sdpSemantics': 'unified-plan',
       'bundlePolicy': 'max-bundle',
@@ -218,6 +240,7 @@ class WebRtcCallService extends ChangeNotifier {
     if (myId.isEmpty) return false;
 
     final callId = 'call_${DateTime.now().millisecondsSinceEpoch}';
+    _isCaller = true;
     _activeCallId = callId;
     _peer = peer;
     _groupParticipants
@@ -288,6 +311,7 @@ class WebRtcCallService extends ChangeNotifier {
 
     MessengerService.instance.clearIncomingCall(signal.callId);
 
+    _isCaller = false;
     _activeCallId = signal.callId;
     _peer = ChatPeer(
       cloudexId: signal.callerId,
@@ -438,13 +462,32 @@ class WebRtcCallService extends ChangeNotifier {
       return;
     }
     try {
-      final displayStream = await navigator.mediaDevices.getDisplayMedia(<String, dynamic>{
-        'video': true,
-        'audio': true,
+      await _ensureRenderers();
+      // Android 14+ (API 34+) requires a mediaProjection foreground service
+      // to be running BEFORE getDisplayMedia() or the OS throws SecurityException.
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final started = await MessengerService.instance.startScreenShareService();
+        if (!started) {
+          _statusLabel = 'Screen share service unavailable';
+          notifyListeners();
+          return;
+        }
+        await Future.delayed(const Duration(milliseconds: 250));
+      }
+
+      final displayStream =
+          await navigator.mediaDevices.getDisplayMedia(<String, dynamic>{
+        'video': {
+          'frameRate': {'ideal': 20, 'max': 30},
+        },
+        // Keep audio:false on Android since call mic is already active and
+        // flutter_webrtc Android getDisplayMedia rejects audio capture on many OEMs.
+        'audio': kIsWeb,
       });
       final screenTracks = displayStream.getVideoTracks();
       if (screenTracks.isEmpty) {
         await displayStream.dispose();
+        unawaited(MessengerService.instance.stopScreenShareService());
         return;
       }
       _screenStream = displayStream;
@@ -455,6 +498,7 @@ class WebRtcCallService extends ChangeNotifier {
         }
       };
 
+      bool needsRenegotiation = false;
       if (_pc != null) {
         final senders = await _pc!.getSenders();
         bool replaced = false;
@@ -462,19 +506,42 @@ class WebRtcCallService extends ChangeNotifier {
           if (s.track?.kind == 'video') {
             await s.replaceTrack(screenTrack);
             replaced = true;
+            break;
           }
         }
         if (!replaced) {
           await _pc!.addTrack(screenTrack, displayStream);
+          needsRenegotiation = true;
         }
       }
+
       localRenderer.srcObject = displayStream;
       _isScreenSharing = true;
       _isVideo = true;
+      _isCameraOff = false;
       _statusLabel = 'Sharing screen';
       notifyListeners();
+
+      if (needsRenegotiation &&
+          _pc != null &&
+          _activeCallId != null &&
+          _peer != null) {
+        try {
+          final offer = await _pc!.createOffer({
+            'offerToReceiveAudio': true,
+            'offerToReceiveVideo': true,
+          });
+          await _pc!.setLocalDescription(offer);
+          MessengerService.instance.sendCallRenegotiate(
+            callId: _activeCallId!,
+            toId: _peer!.cloudexId,
+            sdp: {'sdp': offer.sdp, 'type': offer.type},
+          );
+        } catch (_) {}
+      }
     } catch (_) {
       _isScreenSharing = false;
+      unawaited(MessengerService.instance.stopScreenShareService());
       notifyListeners();
     }
   }
@@ -488,6 +555,7 @@ class WebRtcCallService extends ChangeNotifier {
     } catch (_) {}
     _screenStream = null;
     _isScreenSharing = false;
+    unawaited(MessengerService.instance.stopScreenShareService());
 
     final camTracks = _localStream?.getVideoTracks() ?? const [];
     if (_pc != null && camTracks.isNotEmpty) {
@@ -552,16 +620,17 @@ class WebRtcCallService extends ChangeNotifier {
         );
         return;
       }
-      if (_state == WebRtcCallState.outgoing && stateData['answer'] is Map) {
+      if (_isCaller &&
+          !_remoteDescriptionSet &&
+          stateData['answer'] is Map) {
         await _applyRemoteAnswer(
           Map<String, dynamic>.from(stateData['answer'] as Map),
           (stateData['calleeIce'] as List<dynamic>? ?? const []),
         );
       }
-      final peerIceList = (_state == WebRtcCallState.outgoing ||
-              _peer?.cloudexId != null)
+      final peerIceList = _isCaller
           ? (stateData['calleeIce'] as List<dynamic>? ?? const [])
-          : const [];
+          : (stateData['callerIce'] as List<dynamic>? ?? const []);
       if (_remoteDescriptionSet) {
         for (final item in peerIceList) {
           if (item is Map) {
@@ -616,12 +685,45 @@ class WebRtcCallService extends ChangeNotifier {
       if (cand is Map && fromId != myId) {
         _addRemoteCandidateMap(Map<String, dynamic>.from(cand));
       }
+    } else if (type == 'call_renegotiate' && cid == _activeCallId) {
+      final sdpMap = data['sdp'];
+      final fromId = data['fromId']?.toString() ?? '';
+      final myId = AccountService.instance.account.cloudexId;
+      if (sdpMap is Map && fromId != myId && _pc != null) {
+        unawaited(_handleRenegotiate(Map<String, dynamic>.from(sdpMap), fromId));
+      }
     } else if (type == 'call_ended' && cid == _activeCallId) {
       final reason = data['reason']?.toString() ?? 'ended';
       _cleanupCall(
         endedLabel: reason == 'declined' ? 'Call declined' : 'Call ended',
       );
     }
+  }
+
+  Future<void> _handleRenegotiate(
+    Map<String, dynamic> sdpMap,
+    String fromId,
+  ) async {
+    if (_pc == null || _activeCallId == null) return;
+    final sdpType = sdpMap['type']?.toString() ?? '';
+    final sdpStr = sdpMap['sdp']?.toString() ?? '';
+    if (sdpStr.isEmpty) return;
+    try {
+      await _pc!.setRemoteDescription(RTCSessionDescription(sdpStr, sdpType));
+      if (sdpType == 'offer') {
+        final answer = await _pc!.createAnswer();
+        await _pc!.setLocalDescription(answer);
+        MessengerService.instance.sendCallRenegotiate(
+          callId: _activeCallId!,
+          toId: fromId,
+          sdp: {'sdp': answer.sdp, 'type': answer.type},
+        );
+        if (!_isVideo) {
+          _isVideo = true;
+          notifyListeners();
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _addRemoteCandidateMap(Map<String, dynamic> raw) async {
@@ -661,6 +763,7 @@ class WebRtcCallService extends ChangeNotifier {
     _remoteDescriptionSet = false;
     _pendingRemoteIce.clear();
     _appliedIceKeys.clear();
+    unawaited(MessengerService.instance.stopScreenShareService());
 
     try {
       for (final track in _localStream?.getTracks() ?? const []) {

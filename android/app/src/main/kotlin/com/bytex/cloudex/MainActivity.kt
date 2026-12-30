@@ -810,12 +810,28 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     val senderName = call.argument<String>("senderName") ?: "CloudeX"
                     val body = call.argument<String>("body") ?: ""
                     val threadId = call.argument<String>("threadId") ?: "chat"
+                    val senderAvatarUrl = call.argument<String>("senderAvatarUrl") ?: ""
                     CloudexCallAndChatNotifier.showChatNotification(
                         context = applicationContext,
                         senderName = senderName,
                         messageBody = body,
-                        threadId = threadId
+                        threadId = threadId,
+                        senderAvatarUrl = senderAvatarUrl
                     )
+                    result.success(true)
+                }
+                "startScreenShareService" -> {
+                    try {
+                        CloudexScreenShareService.start(applicationContext)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+                "stopScreenShareService" -> {
+                    try {
+                        CloudexScreenShareService.stop(applicationContext)
+                    } catch (_: Exception) {}
                     result.success(true)
                 }
                 "captureMediaWithCamera" -> {
