@@ -807,6 +807,13 @@ class MessengerService extends ChangeNotifier {
     } catch (_) {}
   }
 
+  void presentIncomingCall(IncomingCallSignal sig) {
+    if (sig.callId.trim().isEmpty) return;
+    _dismissedCallIds.remove(sig.callId);
+    _incomingCall = sig;
+    notifyListeners();
+  }
+
   void clearIncomingCall([String? callId]) {
     if (callId != null && callId.isNotEmpty) {
       _dismissedCallIds.add(callId);

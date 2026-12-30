@@ -593,6 +593,7 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
     if (autoAnswer) {
+      MessengerService.instance.clearIncomingCall(callId);
       final ok = await WebRtcCallService.instance.acceptIncomingCall(sig);
       if (ok && mounted) {
         Navigator.of(context).push(
@@ -600,9 +601,10 @@ class _RootNavigationContainerState extends State<RootNavigationContainer> {
         );
       }
     } else {
-      MessengerService.instance.clearIncomingCall();
-      // Let IncomingCallOverlay render ring UI if user tapped notification body.
-      await MessengerService.instance.bootstrap(quiet: true);
+      // Immediately render the full Answer/Decline incoming call overlay
+      // even on cold start before network bootstrap finishes.
+      MessengerService.instance.presentIncomingCall(sig);
+      unawaited(MessengerService.instance.bootstrap(quiet: true));
     }
   }
 

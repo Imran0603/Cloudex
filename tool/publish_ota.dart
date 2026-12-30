@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Real Android SMS OTP via Native Firebase Phone Auth: Integrates com.google.firebase:firebase-auth directly in MainActivity so phone verification sends real carrier SMS OTP codes (no fake in-app codes)\n'
-    '• Consistent Liquid Glass Across All Devices (including Android 12 / Redmi Note 11): Upgrades balanced & lite Liquid Glass tiers with frosted specular glass sheen gradients, tunes Adreno 610 to stay in balanced blur (sigma <= 12), and adds an 18s cold-start warmup grace period before any FPS downgrade\n'
-    '• Includes Apple iOS Emojis in chat bubbles & tapback reactions, per-message HH:mm timestamps, Android 14-17 Screen Share fix, and full bound account vault sync';
+    '• Instant Incoming Call Answer/Decline Screen (Even When App Is Closed): Fixes system CallStyle Answer button (direct PendingIntent.getActivity so Android 10-17 never blocks launching from closed state) and immediately renders the full IncomingCallOverlay with Answer/Decline buttons when tapping an incoming call notification instead of landing on the Home screen\n'
+    '• Includes Real Android SMS OTP via native Firebase Phone Auth, consistent Liquid Glass across Android 12/Redmi Note 11 & all devices, Apple iOS Emojis in chat bubbles & reactions, per-message HH:mm timestamps, and Android 14-17 Screen Share fix';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

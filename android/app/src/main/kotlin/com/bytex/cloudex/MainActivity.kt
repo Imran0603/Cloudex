@@ -3326,6 +3326,10 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
             } else {
                 intent.getStringExtra("callType") == "video"
             }
+            val autoAnswer = intent.getBooleanExtra("extra_auto_answer", false)
+            if (autoAnswer) {
+                CloudexCallAndChatNotifier.dismissSystemIncomingCall(applicationContext)
+            }
             val payload = mapOf<String, Any>(
                 "callId" to callId,
                 "callerId" to (intent.getStringExtra(CloudexCallAndChatNotifier.EXTRA_CALLER_ID)
@@ -3333,7 +3337,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                 "callerName" to (intent.getStringExtra(CloudexCallAndChatNotifier.EXTRA_CALLER_NAME)
                     ?: intent.getStringExtra("callerName") ?: "CloudeX Caller"),
                 "isVideo" to isVideo,
-                "autoAnswer" to intent.getBooleanExtra("extra_auto_answer", false)
+                "autoAnswer" to autoAnswer
             )
             intent.removeExtra(CloudexCallAndChatNotifier.EXTRA_CALL_ID)
             intent.removeExtra("callId")

@@ -284,14 +284,22 @@ object CloudexCallAndChatNotifier {
         }
         val fullScreenPending = PendingIntent.getActivity(context, 9802, fullScreenIntent, flags)
 
-        val answerIntent = Intent(context, CloudexCallActionReceiver::class.java).apply {
+        // Use PendingIntent.getActivity directly for Answer so Android 10-17/HyperOS
+        // never blocks launching MainActivity when CloudeX is closed or on lock screen.
+        val answerActivityIntent = Intent(context, MainActivity::class.java).apply {
             action = ACTION_ANSWER_CALL
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            )
             putExtra(EXTRA_CALL_ID, callId)
             putExtra(EXTRA_CALLER_ID, callerId)
             putExtra(EXTRA_CALLER_NAME, safeName)
             putExtra(EXTRA_IS_VIDEO, isVideo)
+            putExtra("extra_auto_answer", true)
         }
-        val answerPending = PendingIntent.getBroadcast(context, 9803, answerIntent, flags)
+        val answerPending = PendingIntent.getActivity(context, 9803, answerActivityIntent, flags)
 
         val declineIntent = Intent(context, CloudexCallActionReceiver::class.java).apply {
             action = ACTION_DECLINE_CALL
