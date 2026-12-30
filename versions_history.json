@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.121",
-  "latestCode": 187,
+  "latest": "1.0.122",
+  "latestCode": 188,
   "versions": [
+    {
+      "version": "1.0.122",
+      "versionCode": 188,
+      "releaseDate": "2026-12-30",
+      "releaseNotes": "• Bound Account HF API Key Auto-Restore Fix: Fixes encrypted .pc_vault key derivation on Cloudflare Worker (HF_BYTEX_TOKEN fallback) so your Hugging Face API key is reliably bound once to your CloudeX account and automatically restored on app reinstall or new-device login\n• Full Multi-Alias Recovery (UID, CloudeX ID, Email, Google Email & Phone): Sends all bound account aliases during /pc/fetch-key lookup and enables full HF key + 3-dataset restoration on Phone + Password sign-in\n• Proactive Vault Backfill: Automatically backs up already-configured local HF API keys to your bound encrypted vault once per session so existing users never have to re-enter their key after reinstalling",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "146.6 MB",
+      "apkSha256": "a9ae5e50a4513609a5cf02f0a5f74aa1cf199544343730658150737028ea8637"
+    },
     {
       "version": "1.0.121",
       "versionCode": 187,
