@@ -834,6 +834,125 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     } catch (_: Exception) {}
                     result.success(true)
                 }
+                "sendFirebasePhoneOtp" -> {
+                    val rawPhone = call.argument<String>("phoneNumber")?.trim().orEmpty()
+                    if (rawPhone.length < 8) {
+                        result.success(mapOf("ok" to false, "error" to "Enter a valid phone number with country code (e.g. +60123456789)."))
+                        return
+                    }
+                    try {
+                        if (com.google.firebase.FirebaseApp.getApps(applicationContext).isEmpty()) {
+                            com.google.firebase.FirebaseApp.initializeApp(applicationContext)
+                        }
+                        val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+                        var replied = false
+                        val callbacks = object : com.google.firebase.auth.PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+                            override fun onVerificationCompleted(credential: com.google.firebase.auth.PhoneAuthCredential) {
+                                auth.signInWithCredential(credential).addOnCompleteListener { task ->
+                                    if (!replied) {
+                                        replied = true
+                                        if (task.isSuccessful) {
+                                            val user = task.result?.user
+                                            user?.getIdToken(false)?.addOnCompleteListener { tokTask ->
+                                                val idTok = if (tokTask.isSuccessful) tokTask.result?.token ?: "" else ""
+                                                result.success(mapOf(
+                                                    "ok" to true,
+                                                    "autoVerified" to true,
+                                                    "delivery" to "firebase_sms",
+                                                    "idToken" to idTok,
+                                                    "uid" to (user.uid),
+                                                    "phoneNumber" to (user.phoneNumber ?: rawPhone),
+                                                    "message" to "Phone number verified automatically via SMS."
+                                                ))
+                                            } ?: result.success(mapOf(
+                                                "ok" to true,
+                                                "autoVerified" to true,
+                                                "delivery" to "firebase_sms",
+                                                "phoneNumber" to rawPhone,
+                                                "message" to "Phone number verified automatically via SMS."
+                                            ))
+                                        } else {
+                                            result.success(mapOf(
+                                                "ok" to false,
+                                                "error" to (task.exception?.localizedMessage ?: "Auto verification failed.")
+                                            ))
+                                        }
+                                    }
+                                }
+                            }
+
+                            override fun onVerificationFailed(e: com.google.firebase.FirebaseException) {
+                                if (!replied) {
+                                    replied = true
+                                    result.success(mapOf(
+                                        "ok" to false,
+                                        "error" to (e.localizedMessage ?: "Firebase SMS OTP failed. Make sure Phone Sign-In is enabled in Firebase Console.")
+                                    ))
+                                }
+                            }
+
+                            override fun onCodeSent(
+                                verificationId: String,
+                                token: com.google.firebase.auth.PhoneAuthProvider.ForceResendingToken
+                            ) {
+                                lastFirebasePhoneVerificationId = verificationId
+                                if (!replied) {
+                                    replied = true
+                                    result.success(mapOf(
+                                        "ok" to true,
+                                        "delivery" to "firebase_sms",
+                                        "verificationId" to verificationId,
+                                        "expiresInSeconds" to 60,
+                                        "message" to "Real SMS verification code sent to $rawPhone"
+                                    ))
+                                }
+                            }
+                        }
+                        val options = com.google.firebase.auth.PhoneAuthOptions.newBuilder(auth)
+                            .setPhoneNumber(rawPhone)
+                            .setTimeout(60L, java.util.concurrent.TimeUnit.SECONDS)
+                            .setActivity(this)
+                            .setCallbacks(callbacks)
+                            .build()
+                        com.google.firebase.auth.PhoneAuthProvider.verifyPhoneNumber(options)
+                    } catch (e: Exception) {
+                        result.success(mapOf("ok" to false, "error" to (e.localizedMessage ?: "Could not start Firebase Phone Auth.")))
+                    }
+                }
+                "verifyFirebasePhoneOtp" -> {
+                    val smsCode = call.argument<String>("otpCode")?.trim().orEmpty()
+                    val vid = call.argument<String>("verificationId")?.trim().orEmpty()
+                        .ifEmpty { lastFirebasePhoneVerificationId }
+                    if (vid.isEmpty() || smsCode.length != 6) {
+                        result.success(mapOf("ok" to false, "error" to "Please request a new 6-digit SMS code first."))
+                        return
+                    }
+                    try {
+                        val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+                        val credential = com.google.firebase.auth.PhoneAuthProvider.getCredential(vid, smsCode)
+                        auth.signInWithCredential(credential).addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                val user = task.result?.user
+                                user?.getIdToken(false)?.addOnCompleteListener { tokTask ->
+                                    val idTok = if (tokTask.isSuccessful) tokTask.result?.token ?: "" else ""
+                                    result.success(mapOf(
+                                        "ok" to true,
+                                        "idToken" to idTok,
+                                        "uid" to (user.uid),
+                                        "phoneNumber" to (user.phoneNumber ?: "")
+                                    ))
+                                } ?: result.success(mapOf("ok" to true, "uid" to (user?.uid ?: "")))
+                            } else {
+                                result.success(mapOf(
+                                    "ok" to false,
+                                    "error" to (task.exception?.localizedMessage ?: "Invalid 6-digit SMS verification code.")
+                                ))
+                            }
+                        }
+                    } catch (e: Exception) {
+                        result.success(mapOf("ok" to false, "error" to (e.localizedMessage ?: "Verification failed.")))
+                    }
+                }
                 "captureMediaWithCamera" -> {
                     val mode = call.argument<String>("mode") ?: "photo" // photo | video | video_note
                     try {
@@ -1917,6 +2036,9 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
 
     @Volatile
     private var pendingScreenShareFgs: Boolean = false
+
+    @Volatile
+    private var lastFirebasePhoneVerificationId: String = ""
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (pendingScreenShareFgs) {

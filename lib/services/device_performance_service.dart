@@ -210,7 +210,7 @@ class DevicePerformanceService extends ChangeNotifier
         if (num >= 700) return 96; // Adreno 7xx/8xx flagship
         if (num >= 640) return 88; // Adreno 640/650/660 flagship
         if (num >= 618) return 72; // Adreno 618/619/620/630 upper-mid
-        if (num >= 610) return 44; // Adreno 610/612 entry-mid
+        if (num >= 610) return 52; // Adreno 610/612 midrange (keeps balanced blur)
         if (num >= 530) return 60; // Older flagship (SD820/835)
         return 30; // Adreno 3xx/4xx/505/506/508/512
       }
@@ -315,6 +315,7 @@ class DevicePerformanceService extends ChangeNotifier
     _imageCacheMaxBytes = eval.imageCacheMaxBytes;
     _maxConcurrentThumbnails = eval.maxConcurrentThumbnails;
     _renderTier = _applyPreference(eval.initialRenderTier);
+    _lastTierChangeAt = DateTime.now();
 
     _applyImageCacheLimits();
 

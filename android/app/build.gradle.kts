@@ -68,6 +68,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("io.github.d4viddf:hyperisland_kit:0.4.5")
     implementation("com.google.firebase:firebase-messaging:24.1.0")
+    implementation("com.google.firebase:firebase-auth:23.1.0")
 }
 
 kotlin {

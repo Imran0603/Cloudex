@@ -329,13 +329,26 @@ class _OpticalGlassBackdropState extends State<OpticalGlassBackdrop> {
   Widget build(BuildContext context) {
     final tier = LiquidGlassShader.renderTier;
     // Tier 0 (lite): bypass GPU BackdropFilter & GLSL offscreen blur passes
-    // completely to keep smooth 60fps and prevent OOM force-close on weak GPUs.
+    // to keep smooth 60fps on weak GPUs, while rendering a polished frosted-glass
+    // specular gradient so pill capsules never look like flat grey boxes.
     if (tier == DeviceRenderTier.lite) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: widget.isDark
-              ? const Color(0xFF161A24).withValues(alpha: 0.78)
-              : Colors.white.withValues(alpha: 0.84),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: widget.isDark
+                ? [
+                    const Color(0xFF282E3D).withValues(alpha: 0.82),
+                    const Color(0xFF171B26).withValues(alpha: 0.86),
+                    const Color(0xFF1F2533).withValues(alpha: 0.80),
+                  ]
+                : [
+                    Colors.white.withValues(alpha: 0.90),
+                    const Color(0xFFF1F5FA).withValues(alpha: 0.84),
+                    Colors.white.withValues(alpha: 0.88),
+                  ],
+          ),
         ),
         child: widget.child,
       );
@@ -347,22 +360,35 @@ class _OpticalGlassBackdropState extends State<OpticalGlassBackdrop> {
     if (!widget.opticalMode ||
         !LiquidGlassShader.isShaderActive ||
         pauseForSlide) {
-      final double maxSigma = tier == DeviceRenderTier.balanced ? 10.0 : 42.0;
+      final double maxSigma = tier == DeviceRenderTier.balanced ? 12.0 : 42.0;
       final double rawSigma = pauseForSlide
           ? math.min(widget.blur, 4.0)
           : math.min(widget.blur, maxSigma);
-      // In Light Mode, preserve the shader's bright white Fresnel luminance
-      // during page slides so glass never dims slightly while sliding.
-      final Widget slideChild = (pauseForSlide && !widget.isDark)
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.24),
-              ),
-              child: widget.child,
-            )
-          : widget.child;
+      // Add a subtle specular frosted sheen when running without the Vulkan GLSL
+      // refraction shader (e.g. Android 12 OpenGL ES / balanced tier) so pills
+      // preserve bright Liquid Glass depth instead of flat grey tint.
+      final Widget glassSheenChild = DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: widget.isDark
+                ? [
+                    Colors.white.withValues(alpha: pauseForSlide ? 0.08 : 0.12),
+                    Colors.white.withValues(alpha: 0.03),
+                    Colors.black.withValues(alpha: 0.10),
+                  ]
+                : [
+                    Colors.white.withValues(alpha: pauseForSlide ? 0.34 : 0.42),
+                    Colors.white.withValues(alpha: 0.18),
+                    Colors.white.withValues(alpha: 0.28),
+                  ],
+          ),
+        ),
+        child: widget.child,
+      );
       if (rawSigma <= 0.05) {
-        return slideChild;
+        return glassSheenChild;
       }
       final safeSigma = rawSigma.clamp(0.5, 42.0);
       return BackdropFilter(
@@ -371,7 +397,7 @@ class _OpticalGlassBackdropState extends State<OpticalGlassBackdrop> {
           sigmaY: safeSigma,
           tileMode: ui.TileMode.clamp,
         ),
-        child: slideChild,
+        child: glassSheenChild,
       );
     }
 

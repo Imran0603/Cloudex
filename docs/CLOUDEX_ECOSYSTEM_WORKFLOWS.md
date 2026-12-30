@@ -18,8 +18,8 @@ This document is the authoritative architectural and workflow map for the entire
     - **GPU Render Tier** (`DeviceRenderTier.high` / `balanced` / `lite`) is governed by GPU + CPU score + live `SchedulerBinding.addTimingsCallback` frame-time telemetry.
   - **Liquid Glass Integration (`lib/widgets/liquid_glass.dart`):**
     - `high`: Full Impeller GLSL optical refraction shader (`shaders/liquid_glass.frag`) + blur.
-    - `balanced`: Single-pass `BackdropFilter` blur capped at `sigma <= 10.0` (skips GLSL shader pass).
-    - `lite`: Zero `BackdropFilter` / zero GLSL offscreen blur passes (renders crisp translucent frosted `DecoratedBox` for 60fps on weak GPUs and zero OOM force-close).
+    - `balanced`: Single-pass `BackdropFilter` blur capped at `sigma <= 12.0` + frosted specular glass sheen gradient (keeps Adreno 610 / Android 12 midrange phones looking luminous without GLSL shader overhead; 18s cold-start warmup grace prevents premature FPS downgrade).
+    - `lite`: Zero `BackdropFilter` / zero GLSL offscreen blur passes, rendering a polished multi-stop frosted glass gradient (never flat grey) for 60fps on weak GPUs and zero OOM force-close.
 
 ---
 

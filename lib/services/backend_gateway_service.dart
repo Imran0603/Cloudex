@@ -971,6 +971,37 @@ class BackendGatewayService extends ChangeNotifier {
       return await triggerWebSendPhoneOtp(cleanPhone);
     }
 
+    // Native Android: send a real carrier SMS via Firebase Phone Auth SDK
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final raw = await _nativeChannel.invokeMethod<dynamic>(
+          'sendFirebasePhoneOtp',
+          {'phoneNumber': cleanPhone},
+        );
+        if (raw is Map) {
+          final map = Map<String, dynamic>.from(raw);
+          if (map['ok'] == true) {
+            final idTok = (map['idToken'] ?? '').toString().trim();
+            if (idTok.isNotEmpty) {
+              await _persistAuthTokens(idTok, _firebaseRefreshToken);
+            }
+            return map;
+          }
+          // Return the real Firebase error instead of showing a fake OTP code
+          return {
+            'ok': false,
+            'error': map['error']?.toString() ??
+                'Could not send real SMS OTP. Check Firebase Phone Auth settings.',
+          };
+        }
+      } catch (e) {
+        return {
+          'ok': false,
+          'error': 'Firebase SMS OTP error: $e',
+        };
+      }
+    }
+
     try {
       final res = await http
           .post(
@@ -990,8 +1021,8 @@ class BackendGatewayService extends ChangeNotifier {
     }
   }
 
-  /// Verifies a 6-digit OTP code against `https://cloudex.bytex.work/auth/phone/verify-otp`
-  /// and also syncs the verified phone identity into Firebase (`cloudex-bytex`).
+  /// Verifies a 6-digit SMS OTP code via native Firebase Phone Auth on Android,
+  /// Firebase Web SDK on Web, or Cloudflare Worker on desktop.
   Future<GatewayAuthResult> verifyPhoneOtp({
     required String phoneNumber,
     required String otpCode,
@@ -1039,6 +1070,56 @@ class BackendGatewayService extends ChangeNotifier {
         displayName: dname,
         email: verifiedPhone,
       );
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final raw = await _nativeChannel.invokeMethod<dynamic>(
+          'verifyFirebasePhoneOtp',
+          {'otpCode': cleanCode},
+        );
+        if (raw is Map) {
+          final map = Map<String, dynamic>.from(raw);
+          if (map['ok'] != true) {
+            return GatewayAuthResult(
+              success: false,
+              errorMessage: map['error']?.toString() ??
+                  'Invalid 6-digit SMS verification code.',
+            );
+          }
+          final idTok = (map['idToken'] ?? '').toString().trim();
+          if (idTok.isNotEmpty) {
+            await _persistAuthTokens(idTok, _firebaseRefreshToken);
+          }
+          final verifiedPhone =
+              (map['phoneNumber']?.toString().trim().isNotEmpty ?? false)
+                  ? map['phoneNumber'].toString().trim()
+                  : cleanPhone;
+          final digitsOnly = verifiedPhone.replaceAll(RegExp(r'[^0-9]'), '');
+          final suffix = digitsOnly.length >= 5
+              ? digitsOnly.substring(digitsOnly.length - 5)
+              : digitsOnly.padLeft(5, '0');
+          final cid = 'BYTEX-$suffix';
+          final uname = (username != null && username.trim().isNotEmpty)
+              ? username.trim()
+              : 'phone_$suffix';
+          final dname = (displayName != null && displayName.trim().isNotEmpty)
+              ? displayName.trim()
+              : verifiedPhone;
+          return GatewayAuthResult(
+            success: true,
+            cloudexId: cid,
+            username: uname,
+            displayName: dname,
+            email: verifiedPhone,
+          );
+        }
+      } catch (e) {
+        return GatewayAuthResult(
+          success: false,
+          errorMessage: 'Firebase SMS verification failed: $e',
+        );
+      }
     }
 
     try {

@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Authentic Apple iOS Emojis in Chat Bubbles & Reactions: Renders all emojis inside chat messages (including jumbo emoji-only messages) and tapback reactions with cached Apple iOS Emoji PNGs matching the emoji keyboard\n'
-    '• Per-Message Timestamps (HH:mm): Displays a crisp tabular HH:mm timestamp inside every chat message bubble\n'
-    '• Includes Android 14-17 Screen Share fix, WakelockPlus & ICE restart call stability, clean notification channels & unread stacking, full bound account vault sync (Profile Photo + HF Key + AI Core Tokens), Twilio/Webhook SMS OTP support, and AI Core retry resilience';
+    '• Real Android SMS OTP via Native Firebase Phone Auth: Integrates com.google.firebase:firebase-auth directly in MainActivity so phone verification sends real carrier SMS OTP codes (no fake in-app codes)\n'
+    '• Consistent Liquid Glass Across All Devices (including Android 12 / Redmi Note 11): Upgrades balanced & lite Liquid Glass tiers with frosted specular glass sheen gradients, tunes Adreno 610 to stay in balanced blur (sigma <= 12), and adds an 18s cold-start warmup grace period before any FPS downgrade\n'
+    '• Includes Apple iOS Emojis in chat bubbles & tapback reactions, per-message HH:mm timestamps, Android 14-17 Screen Share fix, and full bound account vault sync';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
