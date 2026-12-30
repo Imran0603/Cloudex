@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.123",
-  "latestCode": 189,
+  "latest": "1.0.124",
+  "latestCode": 190,
   "versions": [
+    {
+      "version": "1.0.124",
+      "versionCode": 190,
+      "releaseDate": "2026-12-30",
+      "releaseNotes": "• Android 14-17 Screen Share & Call Stability Fix: Defers mediaProjection Foreground Service until AFTER Android screen-capture approval (fixes Android 17 force-close), restores native \"Share single app / Share entire screen\" picker, enables WakelockPlus, and adds 10s ICE restart recovery so calls stay connected during long screen shares\n• Cleaner System Notifications & True Unread Stacking: Removes legacy Antigravity Studio channel, serializes unread message stacking with synchronous commit so all unread messages appear together in one pill, and passes sender avatars in background sync\n• Full Bound Account Sync (Profile Photo + HF Key + AI Core Tokens): Encodes profile photo as portable 256px data URI and backs up AI Core provider tokens into your AES-256-GCM encrypted account vault so reinstalls restore everything automatically\n• Real SMS OTP Gateway & AI Core Resilience: Adds Twilio + Webhook real SMS OTP support on Cloudflare Worker and upgrades AI Core with transient retry backoff and 6-step automatic provider fallback",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "146.7 MB",
+      "apkSha256": "8252b28f1400e759da067195e5b800fcb248563424c54bf234715fea9d58085e"
+    },
     {
       "version": "1.0.123",
       "versionCode": 189,
