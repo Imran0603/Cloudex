@@ -21,6 +21,7 @@ import '../services/live_photo_service.dart';
 import '../services/messenger_service.dart';
 import '../services/sticker_pack_service.dart';
 import '../services/webrtc_call_service.dart';
+import '../widgets/apple_emoji_text.dart';
 import '../widgets/ash_smoke_disintegrate.dart';
 import '../widgets/chat_modern_cards.dart';
 import '../widgets/chat_rich_embeds.dart';
@@ -3590,24 +3591,39 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                 ),
                               _buildBubbleBody(
                                   msg, isMe, myId, textColor, subtleColor),
-                              if (msg.expiresAtMs != null &&
-                                  !msg.deletedForEveryone) ...[
-                                const SizedBox(height: 4),
+                              if (!msg.deletedForEveryone) ...[
+                                const SizedBox(height: 3),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      CupertinoIcons.timer,
-                                      color: subtleColor,
-                                      size: 11,
-                                    ),
-                                    const SizedBox(width: 3),
+                                    if (msg.expiresAtMs != null) ...[
+                                      Icon(
+                                        CupertinoIcons.timer,
+                                        color: subtleColor,
+                                        size: 10.5,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        _formatRemainingExpiry(
+                                            msg.expiresAtMs!),
+                                        style: TextStyle(
+                                          color: subtleColor,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
                                     Text(
-                                      _formatRemainingExpiry(msg.expiresAtMs!),
+                                      DateFormat('HH:mm')
+                                          .format(msg.createdAt.toLocal()),
                                       style: TextStyle(
                                         color: subtleColor,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w500,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -3642,7 +3658,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                               return Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 2),
-                                child: Text(
+                                child: AppleEmojiText(
                                   e.value.length > 1
                                       ? '${e.key}${e.value.length}'
                                       : e.key,
@@ -3887,8 +3903,9 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       case ChatMessageType.callEvent:
         final scale = _messenger.preferences.fontScaleFactor;
         final extractedUrl = extractFirstUrl(msg.body);
-        final textWidget = Text(
+        final textWidget = AppleEmojiText(
           msg.body,
+          enlargeEmojiOnly: true,
           style: TextStyle(
             color: textColor,
             fontSize: 15.5 * scale,

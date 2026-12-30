@@ -7,10 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Android 14-17 Screen Share & Call Stability Fix: Defers mediaProjection Foreground Service until AFTER Android screen-capture approval (fixes Android 17 force-close), restores native "Share single app / Share entire screen" picker, enables WakelockPlus, and adds 10s ICE restart recovery so calls stay connected during long screen shares\n'
-    '• Cleaner System Notifications & True Unread Stacking: Removes legacy Antigravity Studio channel, serializes unread message stacking with synchronous commit so all unread messages appear together in one pill, and passes sender avatars in background sync\n'
-    '• Full Bound Account Sync (Profile Photo + HF Key + AI Core Tokens): Encodes profile photo as portable 256px data URI and backs up AI Core provider tokens into your AES-256-GCM encrypted account vault so reinstalls restore everything automatically\n'
-    '• Real SMS OTP Gateway & AI Core Resilience: Adds Twilio + Webhook real SMS OTP support on Cloudflare Worker and upgrades AI Core with transient retry backoff and 6-step automatic provider fallback';
+    '• Authentic Apple iOS Emojis in Chat Bubbles & Reactions: Renders all emojis inside chat messages (including jumbo emoji-only messages) and tapback reactions with cached Apple iOS Emoji PNGs matching the emoji keyboard\n'
+    '• Per-Message Timestamps (HH:mm): Displays a crisp tabular HH:mm timestamp inside every chat message bubble\n'
+    '• Includes Android 14-17 Screen Share fix, WakelockPlus & ICE restart call stability, clean notification channels & unread stacking, full bound account vault sync (Profile Photo + HF Key + AI Core Tokens), Twilio/Webhook SMS OTP support, and AI Core retry resilience';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
