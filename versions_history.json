@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.124",
-  "latestCode": 190,
+  "latest": "1.0.125",
+  "latestCode": 191,
   "versions": [
+    {
+      "version": "1.0.125",
+      "versionCode": 191,
+      "releaseDate": "2026-12-30",
+      "releaseNotes": "• Authentic Apple iOS Emojis in Chat Bubbles & Reactions: Renders all emojis inside chat messages (including jumbo emoji-only messages) and tapback reactions with cached Apple iOS Emoji PNGs matching the emoji keyboard\n• Per-Message Timestamps (HH:mm): Displays a crisp tabular HH:mm timestamp inside every chat message bubble\n• Includes Android 14-17 Screen Share fix, WakelockPlus & ICE restart call stability, clean notification channels & unread stacking, full bound account vault sync (Profile Photo + HF Key + AI Core Tokens), Twilio/Webhook SMS OTP support, and AI Core retry resilience",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "146.7 MB",
+      "apkSha256": "b9f4314047b036db0e753bf7ec3764cf468deb3785d96109913cb3bc5f070f30"
+    },
     {
       "version": "1.0.124",
       "versionCode": 190,
