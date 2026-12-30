@@ -1,9 +1,7 @@
-/* ============================================================================
-   CloudeX Ecosystem Design Tokens — 1:1 Extracted from Flutter Source:
+/* CloudeX Ecosystem Design Tokens (1:1 Extracted from Flutter Source):
    - lib/theme/app_tokens.dart (CloudeX)
-   - lib/screens/friends_sharing_screen.dart (_IMessagePalette — Cloudhat)
-   - lib/theme/learn_design_system.dart (LearnColors & LearnCategories — Cloudearn)
-   ============================================================================ */
+   - lib/screens/friends_sharing_screen.dart (_IMessagePalette: Cloudhat)
+   - lib/theme/learn_design_system.dart (LearnColors & LearnCategories: Cloudearn) */
 
 @font-face {
   font-family: 'CupertinoIcons';
@@ -68,7 +66,7 @@
   --ch-online: #34C759;
   --ch-danger: #FF453A;
 
-  /* Cloudearn eLearning Dark (LearnColors.dark) */
+  /* Cloudearn eLearning Dark (LearnColors.dark: WCAG AA verified >= 4.5:1 text, >= 3:1 control border) */
   --ce-bg: #0F1217;
   --ce-bg-2: #151921;
   --ce-surface: #1C212B;
@@ -78,13 +76,17 @@
   --ce-primary: #D62839;
   --ce-primary-pressed: #A81C2A;
   --ce-primary-soft: #2B1419;
-  --ce-blue: #3898EC;
+  --ce-primary-ink: #FF8590;
+  --ce-blue: #58A9F2;
   --ce-text: #F3F5F8;
   --ce-text-2: #A2AAB8;
-  --ce-muted: #757E8F;
+  --ce-muted: #8E98AA;
   --ce-border: #2D3543;
+  --ce-control-border: #61708A;
   --ce-success: #27B86A;
-  --ce-warning: #EAB328;
+  --ce-success-soft: #132A1E;
+  --ce-warning: #F5C438;
+  --ce-warning-soft: #1D1910;
   --ce-streak: #FF7849;
 
   /* Cloudearn Controlled Category Solids (LearnCategories) */
@@ -133,10 +135,21 @@
   --ce-surface-2: #F0F3F8;
   --ce-elevated: #E5E9F1;
   --ce-input: #E3E7EF;
-  --ce-text: #0F172A;
-  --ce-text-2: #475569;
-  --ce-muted: #64748B;
-  --ce-border: #D5DCE6;
+  --ce-primary: #B91C2E;
+  --ce-primary-pressed: #8F1422;
+  --ce-primary-soft: #FDECEF;
+  --ce-primary-ink: #9F1224;
+  --ce-blue: #1D64A6;
+  --ce-text: #161A22;
+  --ce-text-2: #545D6D;
+  --ce-muted: #5C6678;
+  --ce-border: #D1D7E2;
+  --ce-control-border: #78849B;
+  --ce-success: #137A42;
+  --ce-success-soft: #E4F7ED;
+  --ce-warning: #8A5D00;
+  --ce-warning-soft: #FFF5D9;
+  --ce-streak: #C24519;
 }
 
 *, *::before, *::after {
@@ -359,7 +372,7 @@ html, body {
   color: #000000;
 }
 
-/* ── IMMERSIVE FLUID SQUISHY & OPTICAL LIQUID GLASS ENGINE ── */
+/* Immersive fluid squishy & optical liquid glass engine */
 .cdx-fluid-on .liquid-glass,
 .cdx-fluid-on .glass-circle-btn,
 .cdx-fluid-on .cx-quick-tile,
@@ -455,7 +468,7 @@ html, body {
   }
 }
 
-/* Light Mode crisp optical glass — zero muddy dark ring */
+/* Light Mode crisp optical glass (zero muddy dark ring) */
 [data-theme="light"] .glass-circle-btn,
 [data-theme="light"] .liquid-glass {
   box-shadow: 0 4px 16px rgba(100, 116, 139, 0.08),

@@ -133,17 +133,20 @@ Cloud AI VMs do **not** need local access to these secrets. Instead:
      - Compiles `flutter build apk --release` (`com.bytex.cloudex`) and uploads `CloudeX.apk` as a GitHub Artifact.
      - Runs `HF_TOKEN=${{ secrets.HF_TOKEN }} dart run tool/publish_ota.dart` to publish `CloudeX.apk`, Smart Delta `.cdxpatch`, `version.json`, `versions_history.json`, and send the FCM Push OTA notification.
      - Automatically commits and pushes the updated `version.json` and `versions_history.json` back to `main` (`[skip ci]`).
-3. **For Cloudflare Worker & Web Assets Updates (`cloudflare-worker/**`):** Commit and push to `main`.
-   - Pushing changes under `cloudflare-worker/**` **automatically triggers** `.github/workflows/deploy_cloudflare_worker.yml`, which deploys directly to `https://cloudex.bytex.work` (including static assets in `cloudflare-worker/public/`) using `CF_TOKEN`.
+3. **For Cloudflare Worker & Standalone Web Updates (`cloudflare-worker/**` or `web-apps/**`):** Commit and push to `main`.
+   - Pushing changes under `cloudflare-worker/**` or `web-apps/**` **automatically triggers** `.github/workflows/deploy_cloudflare_worker.yml`, which syncs `web-apps/*` into `cloudflare-worker/public/web-apps/` and deploys directly to `https://cloudex.bytex.work` and `https://cloudearn.bytex.work` using `CF_TOKEN`.
 
 ---
 
 ## 8. Web Apps (`web-apps/` & `web/`) and Cloudflare Worker Gateway (`cloudflare-worker/`)
 
 - **Cloudflare Worker Gateway (`cloudflare-worker/src/index.js` + `cloudflare-worker/wrangler.toml`):**
-  - Hosts `https://cloudex.bytex.work` with Durable Objects (`MessengerHubDO`, `CrpCoordinatorDO`, `PlayArenaDO`), Workers AI (`AI`), Static Assets (`[assets] directory = "./public"`), OTA gateway (`/api/ota/version`), FCM push relay, and Messenger APIs.
-  - Auto-deployed on every push to `main` touching `cloudflare-worker/**` via `.github/workflows/deploy_cloudflare_worker.yml` using GitHub Secret `CF_TOKEN`.
-- **Standalone Web Apps (`web-apps/`):**
-  - `web-apps/cloudex/` (CloudeX Web), `web-apps/cloudearn/` (Cloudearn Web), `web-apps/cloudhat/` (Cloudhat Web), `web-apps/shared/` (shared API client, icons, design tokens), `web-apps/index.html`, and `web-apps/sw.js`.
-  - When updating web apps to be served live via `cloudex.bytex.work` Workers Static Assets, sync built/updated static files into `cloudflare-worker/public/` (or deploy via Cloudflare Pages if requested) and push to `main` so `.github/workflows/deploy_cloudflare_worker.yml` deploys automatically.
+  - Hosts custom domains `https://cloudex.bytex.work` and `https://cloudearn.bytex.work` (`run_worker_first = true` on `[assets]`) with Durable Objects (`MessengerHubDO`, `CrpCoordinatorDO`, `PlayArenaDO`), Workers AI (`AI`, including `POST /api/learn/ai-teacher` bilingual KaTeX academic tutor), Static Assets (`[assets] directory = "./public"`), OTA gateway (`/api/ota/version`), FCM push relay, and Messenger APIs.
+  - Auto-deployed on every push to `main` touching `cloudflare-worker/**` or `web-apps/**` via `.github/workflows/deploy_cloudflare_worker.yml` using GitHub Secret `CF_TOKEN`.
+- **Standalone Cloudearn Web (`https://cloudearn.bytex.work` -> `web-apps/cloudearn/`):**
+  - 1:1 standalone web counterpart to CloudeX Learn (`web-apps/cloudearn/index.html`, `cloudearn.css`, `cloudearn-app.js`, `manifest.webmanifest`, `opensearch.xml`, `sw.js`, `btx_creator_latest.txt`, `assets/subjects/*.jpg`).
+  - Features Winding Snake Road + 5-segment SVG rings + 5-round independent mastery (`Pass >= 70%`), bilingual EN / Malaysian Academic BM / Bilingual EN+MS study notes with KaTeX math and Web Speech read-aloud, multi-type quiz engine with interrupted session resume, 7 Math Labs + 4 Physics/Logic Simulators + 4 CodeLab/CLI tools + SM-2 flashcards + Mistake Clinic, BTX v1.0 `.btx`/`.zip`/`.json` auto-heal importer/exporter + Official BTX Creator Prompt `v7.3.3`, CloudeX Firebase account sync (`/api/learn/mastery/sync`), Study Groups, Leaderboard, Chrome OpenSearch (`opensearch.xml`), Schema.org `WebSite` + `SearchAction` JSON-LD, and dynamic `/sitemap.xml` on `cloudearn.bytex.work`.
+- **Other Standalone Web Apps (`web-apps/`):**
+  - `web-apps/cloudex/` (CloudeX Web), `web-apps/cloudhat/` (Cloudhat Web), `web-apps/shared/` (`cloudex-tokens.css`, `cloudex-api.js`, `cloudex-immersive.js`, app icons), `web-apps/index.html`, and `web-apps/sw.js`.
+  - `.github/workflows/deploy_cloudflare_worker.yml` automatically copies `web-apps/*` into `cloudflare-worker/public/web-apps/` on deploy (keep `cloudflare-worker/public/web-apps/` synced in git as well).
 - **Flutter Web (`web/`):** Standard Flutter web entrypoint and manifest.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Cloudearn</ShortName>
+  <Description>Search Cloudearn subjects, chapters, BTX quizzes, and study notes on cloudearn.bytex.work</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="64" height="64" type="image/png">https://cloudearn.bytex.work/shared/cloudearn_icon.png</Image>
+  <Url type="text/html" method="get" template="https://cloudearn.bytex.work/?q={searchTerms}" />
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://cloudearn.bytex.work/opensearch.xml" />
+</OpenSearchDescription>

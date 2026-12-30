@@ -4,7 +4,8 @@ compatibility_date = "2025-05-01"
 workers_dev = true
 
 routes = [
-  { pattern = "cloudex.bytex.work", custom_domain = true }
+  { pattern = "cloudex.bytex.work", custom_domain = true },
+  { pattern = "cloudearn.bytex.work", custom_domain = true }
 ]
 
 [vars]
@@ -18,6 +19,7 @@ FIREBASE_WEB_API_KEY = "AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+run_worker_first = true
 
 [ai]
 binding = "AI"

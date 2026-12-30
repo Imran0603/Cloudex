@@ -429,8 +429,34 @@ window.CloudeXApi = (() => {
     return ws;
   }
 
-  // ---- Cloudearn Live Courses from Hugging Face Dataset ----
+  // ---- Cloudearn Live Courses & Mastery Sync (Worker Edge Cache + HF Fallback) ----
+  function learnAuthHeaders(session) {
+    const s = session || getSession();
+    const h = { 'Content-Type': 'application/json' };
+    if (s?.cloudexId || s?.uid) h['X-CloudeX-Id'] = s.cloudexId || s.uid;
+    if (s?.idToken) h['Authorization'] = `Bearer ${s.idToken}`;
+    return h;
+  }
+
   async function listLearnCourses() {
+    // 1. Try fast Worker edge-cached index (/api/learn/courses) first
+    try {
+      const wRes = await fetch(`${WORKER_URL}/api/learn/courses`);
+      if (wRes.ok) {
+        const wData = await wRes.json();
+        if (wData?.ok && Array.isArray(wData.courses) && wData.courses.length > 0) {
+          return wData.courses.map((c) => ({
+            id: c.id || c.courseCode || c.code,
+            summary: c,
+            name: c.id || c.courseCode || 'course',
+            url: `${WORKER_URL}/api/learn/course?id=${encodeURIComponent(c.id || c.courseCode || '')}`,
+            fromWorker: true,
+          }));
+        }
+      }
+    } catch (_) {}
+
+    // 2. Fallback directly to Hugging Face dataset tree
     const res = await fetch(
       `https://huggingface.co/api/datasets/${LEARN_REPO}/tree/main?recursive=true`
     );
@@ -441,15 +467,108 @@ window.CloudeXApi = (() => {
     );
     return jsonFiles.map((f) => ({
       path: f.path,
+      id: f.path.split('/').pop().replace('.json', ''),
       name: f.path.split('/').pop().replace('.json', ''),
       url: `https://huggingface.co/datasets/${LEARN_REPO}/resolve/main/${encodeURI(f.path)}`,
+      fromWorker: false,
     }));
   }
 
-  async function fetchLearnCourseJson(url) {
+  async function fetchLearnCourseJson(urlOrDescriptor) {
+    const url = typeof urlOrDescriptor === 'string' ? urlOrDescriptor : urlOrDescriptor.url;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Could not load course (${res.status})`);
-    return res.json();
+    const data = await res.json();
+    return data?.ok && data?.course ? data.course : data;
+  }
+
+  async function fetchSharedLearnQuiz(codeOrUrl) {
+    const raw = String(codeOrUrl || '').trim();
+    if (!raw) throw new Error('Enter a quiz code or link.');
+    const m = raw.match(/\/quiz\/([A-Za-z0-9_-]+)/);
+    const code = m ? m[1] : raw.replace(/[^A-Za-z0-9_-]/g, '');
+    const res = await fetch(`${WORKER_URL}/api/learn/share-quiz?code=${encodeURIComponent(code)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `Quiz "${code}" not found.`);
+    }
+    return data;
+  }
+
+  async function publishSharedLearnQuiz(payload, session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/share-quiz`, {
+      method: 'POST',
+      headers: learnAuthHeaders(session),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Could not share quiz.');
+    return data;
+  }
+
+  async function syncLearnMastery(payload, session) {
+    const s = session || getSession();
+    if (!s?.idToken && !s?.cloudexId) return null;
+    const method = payload ? 'POST' : 'GET';
+    const res = await fetch(`${WORKER_URL}/api/learn/mastery/sync`, {
+      method,
+      headers: learnAuthHeaders(s),
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return data?.ok ? data.mastery : null;
+  }
+
+  async function askLearnAiTeacher({ courseTitle, chapterTitle, subtopicTitle, sourceContext, question, lang }, session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/ai-teacher`, {
+      method: 'POST',
+      headers: learnAuthHeaders(session),
+      body: JSON.stringify({
+        courseTitle,
+        chapterTitle,
+        subtopicTitle,
+        sourceContext,
+        question,
+        lang,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `AI Teacher unavailable (${res.status})`);
+    }
+    return data.answer || '';
+  }
+
+  async function listLearnStudyGroups(session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/study-groups`, {
+      headers: learnAuthHeaders(session),
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => ({}));
+    return Array.isArray(data.groups) ? data.groups : [];
+  }
+
+  async function createLearnStudyGroup({ name, subjectTitle, description }, session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/study-groups/create`, {
+      method: 'POST',
+      headers: learnAuthHeaders(session),
+      body: JSON.stringify({ name, subjectTitle, description }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Sign in with CloudeX Account to create a study group.');
+    return data.group;
+  }
+
+  async function joinLearnStudyGroup(joinCode, session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/study-groups/join`, {
+      method: 'POST',
+      headers: learnAuthHeaders(session),
+      body: JSON.stringify({ joinCode }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Could not join study group.');
+    return data.group;
   }
 
   const WEB_PUSH_VAPID_PUBLIC_KEY =
@@ -531,5 +650,12 @@ window.CloudeXApi = (() => {
     openMessengerSocket,
     listLearnCourses,
     fetchLearnCourseJson,
+    fetchSharedLearnQuiz,
+    publishSharedLearnQuiz,
+    syncLearnMastery,
+    askLearnAiTeacher,
+    listLearnStudyGroups,
+    createLearnStudyGroup,
+    joinLearnStudyGroup,
   };
 })();

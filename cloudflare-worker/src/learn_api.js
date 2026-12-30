@@ -21,6 +21,7 @@ function computeShard2(uid) {
 export async function handleLearnApiRequest({
   request,
   url,
+  env,
   repoId,
   token,
   caller,
@@ -2161,6 +2162,68 @@ export async function handleLearnApiRequest({
     group.memberNames = group.members.map((m) => m.displayName);
     await saveGroupDoc(group);
     return jsonResponse({ ok: true });
+  }
+
+  if (url.pathname === '/api/learn/ai-teacher' && request.method === 'POST') {
+    const body = await request.json().catch(() => null);
+    const question = String(body?.question || '').trim().slice(0, 1200);
+    if (!question) {
+      return jsonResponse({ ok: false, error: 'Please enter a question for AI Teacher.' }, 400);
+    }
+    if (!env || !env.AI || typeof env.AI.run !== 'function') {
+      return jsonResponse({ ok: false, error: 'Edge AI Teacher binding is unavailable on this gateway.' }, 503);
+    }
+    const lang = body?.lang === 'ms' ? 'ms' : 'en';
+    const courseTitle = String(body?.courseTitle || 'CloudeX Learn').trim().slice(0, 140);
+    const chapterTitle = String(body?.chapterTitle || '').trim().slice(0, 140);
+    const subtopicTitle = String(body?.subtopicTitle || '').trim().slice(0, 140);
+    const sourceContext = String(body?.sourceContext || '').trim().slice(0, 2200);
+
+    const systemPrompt =
+      lang === 'ms'
+        ? [
+            'Anda ialah Cikgu Pakar CloudeX Learn (Cloudearn) untuk pelajar kolej dan universiti Malaysia.',
+            'Gunakan Bahasa Melayu akademik Malaysia yang semula jadi (kekalkan istilah teknikal bahasa Inggeris yang lazim seperti voltage, current, resistance, derivative, integration, loop, function). Elakkan kosa kata Indonesia.',
+            'Formatkan semua ungkapan matematik menggunakan KaTeX dalam tanda $...$ atau $$...$$.',
+            'Terangkan langkah demi langkah: konsep utama, pemilihan formula, penggantian nilai, pengiraan, dan kesilapan lazim peperiksaan. Jangan gunakan tanda sengkang panjang (em dash).',
+          ].join(' ')
+        : [
+            'You are the CloudeX Learn (Cloudearn) Academic AI Teacher for college and university engineering, math, and science students.',
+            'Write clear, accurate, step-by-step explanations.',
+            'Format all mathematical equations using KaTeX delimiters $...$ or $$...$$.',
+            'Structure worked solutions clearly: concept, formula selection, substitution, step-by-step calculation, units, and common exam mistakes. Do not use em dashes.',
+          ].join(' ');
+
+    const contextLines = [
+      `Course: ${courseTitle}`,
+      chapterTitle ? `Chapter: ${chapterTitle}` : '',
+      subtopicTitle ? `Subtopic: ${subtopicTitle}` : '',
+      sourceContext ? `Reference Context:\n${sourceContext}` : '',
+      `Student Question: ${question}`,
+    ].filter(Boolean);
+
+    try {
+      const aiRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: contextLines.join('\n\n') },
+        ],
+        max_tokens: 700,
+        temperature: 0.25,
+      });
+      const answer = String(aiRes?.response || aiRes?.result?.response || '')
+        .replace(/\u2014/g, ' - ')
+        .trim();
+      if (!answer) {
+        return jsonResponse({ ok: false, error: 'AI Teacher returned an empty response. Please try again.' }, 502);
+      }
+      return jsonResponse({ ok: true, answer });
+    } catch (err) {
+      return jsonResponse(
+        { ok: false, error: `AI Teacher request failed: ${String(err?.message || err).slice(0, 180)}` },
+        502
+      );
+    }
   }
 
   return jsonResponse({ ok: false, error: 'Learn route not found' }, 404);

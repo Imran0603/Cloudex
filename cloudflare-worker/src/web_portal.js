@@ -106,6 +106,7 @@ export function renderWebPortalHtml({ origin, firebaseApiKey, firebaseProjectId 
       <button class="nav-btn" title="Courses" data-tab="courses" onclick="nav('courses')">${ICONS.book}<span>Courses</span></button>
       <button class="nav-btn auth-only hidden" title="My Quizzes" data-tab="my-quizzes" onclick="nav('my-quizzes')">${ICONS.edit}<span>My Quizzes</span></button>
       <button class="nav-btn" title="Quiz Templates" data-tab="test-sandbox" onclick="nav('test-sandbox')">${ICONS.flask}<span>Quiz Templates</span></button>
+      <a class="nav-btn" href="https://cloudearn.bytex.work/" title="Open Cloudearn Standalone Web App" style="text-decoration:none;color:inherit">${ICONS.link}<span>Cloudearn Web</span></a>
       <button class="nav-btn auth-only hidden" title="Practice" data-tab="play" onclick="nav('play')">${ICONS.play}<span>Practice</span></button>
 
       <details class="nav-more auth-only hidden">

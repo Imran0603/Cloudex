@@ -1,0 +1,485 @@
+/* CloudeX Ecosystem Design Tokens (1:1 Extracted from Flutter Source):
+   - lib/theme/app_tokens.dart (CloudeX)
+   - lib/screens/friends_sharing_screen.dart (_IMessagePalette: Cloudhat)
+   - lib/theme/learn_design_system.dart (LearnColors & LearnCategories: Cloudearn) */
+
+@font-face {
+  font-family: 'CupertinoIcons';
+  src: url('./CupertinoIcons.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ci {
+  font-family: 'CupertinoIcons';
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  /* Core CloudeX OLED Dark (AppPalette.dark) */
+  --cx-bg: #000000;
+  --cx-surface: #141416;
+  --cx-surface-2: #1C1C1E;
+  --cx-elevated: #242428;
+  --cx-text: #F7F8FA;
+  --cx-text-2: #A0A5B0;
+  --cx-muted: #707784;
+  --cx-border: #26262A;
+  --cx-accent: #A1A1AA;
+  --cx-accent-container: #27272A;
+  --cx-glass-tint: rgba(20, 20, 22, 0.72);
+  --cx-glass-border: rgba(255, 255, 255, 0.14);
+  --cx-glass-rim-top: rgba(255, 255, 255, 0.34);
+
+  /* Semantic Colors (AppSemanticColors) */
+  --cx-success: #22C55E;
+  --cx-warning: #F59E0B;
+  --cx-error: #EF4444;
+  --cx-info: #3B82F6;
+  --cx-hyper-blue: #0A84FF;
+
+  /* Radii (AppRadius) */
+  --r-sm: 11px;
+  --r-btn: 16px;
+  --r-card: 20px;
+  --r-sheet: 28px;
+  --r-pill: 999px;
+
+  /* Cloudhat Messenger Dark (_IMessagePalette.dark) */
+  --ch-bg: #000000;
+  --ch-surface: #1C1C1E;
+  --ch-divider: #2C2C2E;
+  --ch-text: #FFFFFF;
+  --ch-text-2: #98989F;
+  --ch-bubble-me: #3A3A3C;
+  --ch-bubble-other: #1C1C1E;
+  --ch-online: #34C759;
+  --ch-danger: #FF453A;
+
+  /* Cloudearn eLearning Dark (LearnColors.dark: WCAG AA verified >= 4.5:1 text, >= 3:1 control border) */
+  --ce-bg: #0F1217;
+  --ce-bg-2: #151921;
+  --ce-surface: #1C212B;
+  --ce-surface-2: #161A22;
+  --ce-elevated: #252C38;
+  --ce-input: #141820;
+  --ce-primary: #D62839;
+  --ce-primary-pressed: #A81C2A;
+  --ce-primary-soft: #2B1419;
+  --ce-primary-ink: #FF8590;
+  --ce-blue: #58A9F2;
+  --ce-text: #F3F5F8;
+  --ce-text-2: #A2AAB8;
+  --ce-muted: #8E98AA;
+  --ce-border: #2D3543;
+  --ce-control-border: #61708A;
+  --ce-success: #27B86A;
+  --ce-success-soft: #132A1E;
+  --ce-warning: #F5C438;
+  --ce-warning-soft: #1D1910;
+  --ce-streak: #FF7849;
+
+  /* Cloudearn Controlled Category Solids (LearnCategories) */
+  --cat-quiz: #7057C8;
+  --cat-notes: #278C89;
+  --cat-formula: #C58A35;
+  --cat-video: #477DB8;
+  --cat-flashcards: #B85F82;
+  --cat-progress: #38876B;
+  --cat-daily: #C66A3D;
+  --cat-code: #625FA8;
+  --cat-saved: #348B78;
+  --cat-profile: #526986;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+}
+
+[data-theme="light"] {
+  --cx-bg: #F0F0F5;
+  --cx-surface: #FFFFFF;
+  --cx-surface-2: #E4E4EA;
+  --cx-elevated: #FFFFFF;
+  --cx-text: #09090B;
+  --cx-text-2: #4B505B;
+  --cx-muted: #6B7280;
+  --cx-border: #D4D4DC;
+  --cx-accent: #18181B;
+  --cx-accent-container: #E4E4E7;
+  --cx-glass-tint: rgba(255, 255, 255, 0.78);
+  --cx-glass-border: rgba(23, 26, 33, 0.10);
+  --cx-glass-rim-top: rgba(255, 255, 255, 0.92);
+
+  --ch-bg: #FFFFFF;
+  --ch-surface: #F2F2F7;
+  --ch-divider: #E5E5EA;
+  --ch-text: #000000;
+  --ch-text-2: #636366;
+  --ch-bubble-me: #27272A;
+  --ch-bubble-other: #F2F2F7;
+  --ch-online: #248A3D;
+  --ch-danger: #D70015;
+
+  --ce-bg: #ECEFF4;
+  --ce-bg-2: #E2E6EE;
+  --ce-surface: #FAFBFD;
+  --ce-surface-2: #F0F3F8;
+  --ce-elevated: #E5E9F1;
+  --ce-input: #E3E7EF;
+  --ce-primary: #B91C2E;
+  --ce-primary-pressed: #8F1422;
+  --ce-primary-soft: #FDECEF;
+  --ce-primary-ink: #9F1224;
+  --ce-blue: #1D64A6;
+  --ce-text: #161A22;
+  --ce-text-2: #545D6D;
+  --ce-muted: #5C6678;
+  --ce-border: #D1D7E2;
+  --ce-control-border: #78849B;
+  --ce-success: #137A42;
+  --ce-success-soft: #E4F7ED;
+  --ce-warning: #8A5D00;
+  --ce-warning-soft: #FFF5D9;
+  --ce-streak: #C24519;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100%;
+}
+
+/* Liquid Glass surface matching lib/widgets/liquid_glass.dart & AppTheme.floatingGlassDecoration */
+.liquid-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(20, 20, 22, 0.76) 45%, rgba(14, 15, 19, 0.86) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 26px -4px rgba(0, 0, 0, 0.42);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+}
+[data-theme="light"] .liquid-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(245, 246, 250, 0.82) 100%);
+  border-color: rgba(23, 26, 33, 0.10);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 8px 24px -6px rgba(15, 23, 42, 0.10);
+}
+
+.liquid-glass.pressable:active {
+  transform: scale(0.96);
+}
+
+/* Circular Glass Action Button (LiquidGlassCircleButton) */
+.glass-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 31, 46, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.28);
+  color: var(--cx-text);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+[data-theme="light"] .glass-circle-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+.glass-circle-btn:active { transform: scale(0.91); }
+
+/* Floating Compact System Notice Pill (bottom-center, matches SystemNoticeService) */
+.cdx-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%) translateY(16px);
+  background: #0E1016;
+  color: #F7F8FA;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cdx-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.cdx-toast .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--cx-success);
+}
+.cdx-toast.error .dot { background: var(--cx-error); }
+.cdx-toast.info .dot { background: var(--cx-hyper-blue); }
+
+/* Shared Auth Modal (matches CloudeX LoginScreen) */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9000;
+}
+.auth-overlay.hidden { display: none; }
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #141416;
+  border: 1px solid #26262A;
+  border-radius: 24px;
+  padding: 24px;
+  color: #F7F8FA;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.auth-card h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.auth-card p.sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #A0A5B0;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #1C1C1E;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.auth-tab {
+  border: 0;
+  background: transparent;
+  color: #A0A5B0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.auth-tab.active {
+  background: #2C2C30;
+  color: #FFFFFF;
+}
+.auth-field {
+  width: 100%;
+  background: #1C1C1E;
+  border: 1px solid #2C2C30;
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: #F7F8FA;
+  font-size: 14px;
+  margin-bottom: 10px;
+  outline: none;
+}
+.auth-field:focus { border-color: #0A84FF; }
+.auth-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 13px;
+  font-size: 14.5px;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #000000;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.auth-btn.secondary {
+  background: #242428;
+  color: #F7F8FA;
+  margin-top: 8px;
+}
+.auth-err {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #FCA5A5;
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  margin-bottom: 10px;
+  display: none;
+}
+.auth-err.show { display: block; }
+
+/* Ecosystem Cross-App Switcher Pill */
+.eco-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(28, 28, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 3px;
+}
+.eco-switcher a {
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: #98989F;
+  transition: background 0.15s, color 0.15s;
+}
+.eco-switcher a.active {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+/* Immersive fluid squishy & optical liquid glass engine */
+.cdx-fluid-on .liquid-glass,
+.cdx-fluid-on .glass-circle-btn,
+.cdx-fluid-on .cx-quick-tile,
+.cdx-fluid-on .cx-dock-tab,
+.cdx-fluid-on .ce-mode-card,
+.cdx-fluid-on .ce-dock-btn,
+.cdx-fluid-on .ch-circle-ico {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.24s ease;
+}
+
+/* Smooth pointer-tracking glow + concave fingertip indentation BEHIND text/icons */
+.cdx-fluid-on .cdx-fluid-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      140px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(56, 189, 248, 0.08) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      44px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+      rgba(0, 0, 0, 0.14) 0%,
+      transparent 75%
+    );
+  transition: opacity 0.22s ease;
+}
+[data-theme="light"] .cdx-fluid-on .cdx-fluid-hover::before {
+  background:
+    radial-gradient(
+      130px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+      rgba(10, 132, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.42) 40%,
+      transparent 74%
+    ),
+    radial-gradient(
+      40px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+      rgba(15, 23, 42, 0.06) 0%,
+      transparent 75%
+    );
+}
+
+.cdx-fluid-on .cdx-fluid-pressed {
+  transform: scale(0.972);
+}
+
+/* Slow, smooth water-wave ripple radiating from exact touch/click point */
+.cdx-fluid-wave {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  transform: translate(-50%, -50%) scale(0.05);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(56, 189, 248, 0.18) 34%,
+    rgba(255, 255, 255, 0.06) 62%,
+    transparent 74%
+  );
+  animation: cdxWaterRipple 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+[data-theme="light"] .cdx-fluid-wave {
+  background: radial-gradient(
+    circle,
+    rgba(10, 132, 255, 0.20) 0%,
+    rgba(56, 189, 248, 0.11) 38%,
+    transparent 72%
+  );
+}
+
+@keyframes cdxWaterRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.06);
+    opacity: 0.92;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Light Mode crisp optical glass (zero muddy dark ring) */
+[data-theme="light"] .glass-circle-btn,
+[data-theme="light"] .liquid-glass {
+  box-shadow: 0 4px 16px rgba(100, 116, 139, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+/* Reduce Motion override */
+.cdx-reduce-motion *,
+.cdx-reduce-motion *::before,
+.cdx-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

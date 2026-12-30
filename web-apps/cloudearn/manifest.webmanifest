@@ -1,0 +1,48 @@
+{
+  "id": "https://cloudearn.bytex.work/",
+  "name": "Cloudearn - CloudeX Learn Interactive Study & BTX Quizzes",
+  "short_name": "Cloudearn",
+  "description": "Cloudearn (cloudearn.bytex.work) is the standalone CloudeX Learn web app featuring Winding Snake Road 5-round mastery quizzes, bilingual EN/BM study notes with KaTeX math, interactive engineering simulators, and BTX Studio.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F1217",
+  "theme_color": "#0F1217",
+  "categories": ["education", "productivity", "books"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "../shared/cloudearn_icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../shared/cloudearn_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Subjects & Snake Road",
+      "short_name": "Subjects",
+      "url": "/?tab=subject",
+      "icons": [{ "src": "../shared/cloudearn_icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Play Arena & Simulators",
+      "short_name": "Play",
+      "url": "/?tab=play",
+      "icons": [{ "src": "../shared/cloudearn_icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "BTX Studio",
+      "short_name": "BTX Studio",
+      "url": "/?tab=btx",
+      "icons": [{ "src": "../shared/cloudearn_icon.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1596,6 +1596,10 @@ export default {
       return jsonResponse({ ok: true, uninstalled: true });
     }
 
+    const hostLower = url.hostname.toLowerCase();
+    const isCloudearnHost =
+      hostLower === 'cloudearn.bytex.work' || hostLower.startsWith('cloudearn.');
+
     if (request.method === 'GET' && url.pathname === '/robots.txt') {
       const robots = [
         'User-agent: *',
@@ -1611,15 +1615,40 @@ export default {
 
     if (request.method === 'GET' && url.pathname === '/sitemap.xml') {
       const today = new Date().toISOString().slice(0, 10);
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${url.origin}/</loc>
+      const xmlEscape = (s) =>
+        String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      const urls = [`${url.origin}/`];
+      if (isCloudearnHost) {
+        urls.push(
+          `${url.origin}/?tab=subject`,
+          `${url.origin}/?tab=play`,
+          `${url.origin}/?tab=btx`
+        );
+        try {
+          const idx = await hfReadJson(learnRepoId, token, 'learn/index.json');
+          const courseList = Array.isArray(idx?.courses) ? idx.courses : [];
+          for (const c of courseList.slice(0, 60)) {
+            if (c?.id && c.status !== 'archived') {
+              urls.push(`${url.origin}/?course=${encodeURIComponent(String(c.id))}`);
+            }
+          }
+        } catch (_) {}
+      }
+      const entries = urls
+        .map(
+          (loc, i) => `  <url>
+    <loc>${xmlEscape(loc)}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>`;
+    <changefreq>${i === 0 ? 'daily' : 'weekly'}</changefreq>
+    <priority>${i === 0 ? '1.0' : i < 4 ? '0.9' : '0.8'}</priority>
+  </url>`
+        )
+        .join('\n');
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>`;
       return new Response(xml, {
         status: 200,
         headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
@@ -1918,6 +1947,60 @@ export default {
         corsHeaders: CORS_HEADERS,
       });
       if (crpResponse) return crpResponse;
+    }
+
+    // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
+    if (
+      isCloudearnHost &&
+      env.ASSETS &&
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/pc') &&
+      !url.pathname.startsWith('/users/') &&
+      !url.pathname.startsWith('/shares/') &&
+      !url.pathname.startsWith('/friend_requests/') &&
+      !url.pathname.startsWith('/ws') &&
+      !url.pathname.startsWith('/call/')
+    ) {
+      let assetPath = '';
+      if (
+        url.pathname === '/' ||
+        url.pathname === '/index.html' ||
+        /^\/quiz\/[a-zA-Z0-9_-]+$/.test(url.pathname) ||
+        /^\/course\/[a-zA-Z0-9_-]+$/.test(url.pathname)
+      ) {
+        assetPath = '/web-apps/cloudearn/index.html';
+      } else if (url.pathname === '/favicon.ico') {
+        assetPath = '/web-apps/shared/cloudearn_icon.png';
+      } else if (url.pathname.startsWith('/shared/')) {
+        assetPath = `/web-apps${url.pathname}`;
+      } else if (url.pathname.startsWith('/web-apps/')) {
+        assetPath = url.pathname;
+      } else if (url.pathname.startsWith('/assets/subjects/')) {
+        assetPath = `/web-apps/cloudearn${url.pathname}`;
+      } else if (url.pathname.startsWith('/assets/')) {
+        assetPath = url.pathname;
+      } else {
+        assetPath = `/web-apps/cloudearn${url.pathname}`;
+      }
+
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = assetPath;
+      const assetRes = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      if (assetRes.status !== 404) {
+        const headers = new Headers(assetRes.headers);
+        if (assetPath.endsWith('.webmanifest')) {
+          headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+        } else if (assetPath.endsWith('opensearch.xml')) {
+          headers.set('Content-Type', 'application/opensearchdescription+xml; charset=utf-8');
+        } else if (assetPath.endsWith('/index.html')) {
+          headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        }
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          headers,
+        });
+      }
     }
 
     if (
@@ -3522,6 +3605,7 @@ export default {
     const learnResponse = await handleLearnApiRequest({
       request,
       url,
+      env,
       repoId: learnRepoId,
       token,
       caller,
@@ -3543,7 +3627,15 @@ export default {
     });
     if (musicLyricsAiResponse) return musicLyricsAiResponse;
 
-    if (env.ASSETS && url.pathname.startsWith('/assets/')) {
+    if (
+      env.ASSETS &&
+      (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/web-apps/'))
+    ) {
+      if (url.pathname === '/web-apps/cloudearn' || url.pathname === '/web-apps/cloudearn/') {
+        const idxUrl = new URL(request.url);
+        idxUrl.pathname = '/web-apps/cloudearn/index.html';
+        return env.ASSETS.fetch(new Request(idxUrl.toString(), request));
+      }
       return env.ASSETS.fetch(request);
     }
 
