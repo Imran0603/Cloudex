@@ -92,14 +92,14 @@ This document is the authoritative architectural and workflow map for the entire
 
 ## 6. CloudeX Settings, AI Core & Task Workflow
 
-- **CloudeX AI Core (`packages/` & `lib/services/`):**
+- **CloudeX AI Core (`packages/cloudex_ai_core` & `lib/services/cloudex_ai_hub.dart`):**
   - Centralized multi-provider AI infrastructure (Google Gemini, OpenAI, Anthropic, Groq, OpenRouter, Ollama, custom OpenAI-compatible endpoints) shared across Cloud, Learn, Chat, and Task.
-  - Includes encrypted credential vault, provider/model capability registry, intelligent model router, automatic fallback, and token/cost usage dashboard.
+  - Includes encrypted credential vault (auto-synced into the user's AES-256-GCM bound `.pc_vault` alongside HF API key and portable 256px profile photo so reinstalls restore everything automatically), provider/model capability registry, intelligent model router, transient retry with backoff, 6-step automatic fallback, and token/cost usage dashboard.
   - Legacy standalone AI Vision settings were consolidated into AI Core.
 - **CloudeX Task & Home Screen Layout (`lib/screens/home_screen.dart`):**
   - Home screen replaces Docs with PC button and places **Tasks** in the former PC slot.
 - **Settings & Account (`lib/screens/profile_screen.dart`, `lib/screens/version_history_screen.dart`):**
-  - Account management, Telegram login/logout, Appearance (Light/Dark), AI Core provider settings, Performance tier telemetry, and OTA Updates / Version History.
+  - Account management (portable data-URI profile photo, full bound account restore on reinstall), real SMS OTP gateway support on Cloudflare Worker (`TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN`/`TWILIO_FROM_NUMBER` or `SMS_WEBHOOK_URL`), Telegram login/logout, Appearance (Light/Dark), AI Core provider settings, Performance tier telemetry, and OTA Updates / Version History. Obsolete `Antigravity Studio` notification channels are automatically removed on startup.
 
 ---
 

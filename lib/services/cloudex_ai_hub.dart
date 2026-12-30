@@ -5,6 +5,8 @@ import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'account_service.dart';
+import 'backend_gateway_service.dart';
 import 'hf_service.dart';
 
 /// App-level singleton host for the independent [CloudexAiCore] library.
@@ -86,11 +88,12 @@ class CloudexAiHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> persistLocal() async {
+  Future<void> persistLocal({bool syncCloud = true}) async {
     try {
+      final plainJson = jsonEncode(core.vault.toPlainMap());
       await _secure.write(
         key: _secureVaultKey,
-        value: jsonEncode(core.vault.toPlainMap()),
+        value: plainJson,
       );
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -101,10 +104,35 @@ class CloudexAiHub extends ChangeNotifier {
         _quotasPrefsKey,
         jsonEncode(core.usageTracker.quotasToJsonMap()),
       );
+      if (syncCloud &&
+          AccountService.instance.account.isSignedIn &&
+          core.vault.allCredentials.isNotEmpty) {
+        unawaited(BackendGatewayService.instance
+            .syncPcVaultKey(aiVaultJson: plainJson));
+      }
     } catch (e) {
       debugPrint('CloudexAiHub persistLocal error: $e');
     }
     notifyListeners();
+  }
+
+  /// Restores AI Core provider API keys & settings recovered from the user's
+  /// bound encrypted `.pc_vault` after login or app reinstall.
+  Future<bool> restoreFromBoundAccountJson(String rawJson) async {
+    final trimmed = rawJson.trim();
+    if (trimmed.isEmpty) return false;
+    await ensureInitialized();
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map<String, dynamic>) {
+        core.vault.loadFromPlainMap(decoded);
+        await persistLocal(syncCloud: false);
+        return true;
+      }
+    } catch (e) {
+      debugPrint('CloudexAiHub restoreFromBoundAccountJson skipped: $e');
+    }
+    return false;
   }
 
   Future<AiProviderCredential> addProviderKey({

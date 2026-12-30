@@ -750,21 +750,33 @@ class BackendGatewayService extends ChangeNotifier {
     }
   }
 
-  /// Syncs the user's HF API key and 3 dataset IDs to the authenticated PC Vault
-  /// across Firebase UID, CloudeX ID, Email, Google Email, and Phone aliases.
+  /// Syncs the user's HF API key, AI Core Vault, profile avatar, and 3 dataset IDs
+  /// to the authenticated encrypted `.pc_vault` across UID, CloudeX ID, Email, Google Email, and Phone aliases.
   Future<bool> syncPcVaultKey({
-    required String hfToken,
+    String hfToken = '',
     String phoneRepoId = '',
     String pcRepoId = '',
     String vaultRepoId = '',
     String cloudexId = '',
+    String aiVaultJson = '',
+    String avatarPath = '',
   }) async {
     await ensureInitialized();
     final bearer = ((await ensureFreshIdToken()) ?? '').trim();
-    if (bearer.isEmpty || hfToken.trim().isEmpty || !isCloudflareConfigured) {
+    final acct = AccountService.instance.account;
+    final resolvedAvatar = avatarPath.trim().isNotEmpty
+        ? avatarPath.trim()
+        : ((acct.avatarPath ?? '').startsWith('data:image/') ||
+                (acct.avatarPath ?? '').startsWith('http')
+            ? (acct.avatarPath ?? '').trim()
+            : '');
+    if (bearer.isEmpty ||
+        !isCloudflareConfigured ||
+        (hfToken.trim().isEmpty &&
+            aiVaultJson.trim().isEmpty &&
+            resolvedAvatar.isEmpty)) {
       return false;
     }
-    final acct = AccountService.instance.account;
     final cid = cloudexId.trim().isNotEmpty ? cloudexId.trim() : acct.cloudexId;
     try {
       final res = await http
@@ -785,6 +797,9 @@ class BackendGatewayService extends ChangeNotifier {
               'phoneRepoId': phoneRepoId.trim(),
               'pcRepoId': pcRepoId.trim(),
               'vaultRepoId': vaultRepoId.trim(),
+              if (aiVaultJson.trim().isNotEmpty)
+                'aiVaultJson': aiVaultJson.trim(),
+              if (resolvedAvatar.isNotEmpty) 'avatarPath': resolvedAvatar,
             }),
           )
           .timeout(const Duration(seconds: 10));
@@ -929,6 +944,8 @@ class BackendGatewayService extends ChangeNotifier {
             'phoneRepoId': (decoded['phoneRepoId'] ?? '').toString().trim(),
             'pcRepoId': (decoded['pcRepoId'] ?? '').toString().trim(),
             'vaultRepoId': (decoded['vaultRepoId'] ?? '').toString().trim(),
+            'aiVaultJson': (decoded['aiVaultJson'] ?? '').toString().trim(),
+            'avatarPath': (decoded['avatarPath'] ?? '').toString().trim(),
           };
         }
       }

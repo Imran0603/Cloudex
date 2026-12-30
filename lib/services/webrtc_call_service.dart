@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../models/messenger_models.dart';
 import 'account_service.dart';
 import 'messenger_service.dart';
@@ -38,6 +39,7 @@ class WebRtcCallService extends ChangeNotifier {
   Timer? _durationTimer;
   Timer? _statePollTimer;
   Timer? _ringTimeoutTimer;
+  Timer? _disconnectGraceTimer;
 
   WebRtcCallState _state = WebRtcCallState.idle;
   bool _isCaller = false;
@@ -144,9 +146,16 @@ class WebRtcCallService extends ChangeNotifier {
 
     pc.onConnectionState = (RTCPeerConnectionState s) {
       if (s == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        _disconnectGraceTimer?.cancel();
+        _disconnectGraceTimer = null;
         _markConnected();
-      } else if (s == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
-          s == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
+      } else if (s == RTCPeerConnectionState.RTCPeerConnectionStateDisconnected ||
+          s == RTCPeerConnectionState.RTCPeerConnectionStateFailed) {
+        if (_state == WebRtcCallState.connected ||
+            _state == WebRtcCallState.connecting) {
+          _scheduleDisconnectRecovery();
+        }
+      } else if (s == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
         if (_state == WebRtcCallState.connected ||
             _state == WebRtcCallState.connecting) {
           endCall(reason: 'ended');
@@ -157,7 +166,15 @@ class WebRtcCallService extends ChangeNotifier {
     pc.onIceConnectionState = (RTCIceConnectionState s) {
       if (s == RTCIceConnectionState.RTCIceConnectionStateConnected ||
           s == RTCIceConnectionState.RTCIceConnectionStateCompleted) {
+        _disconnectGraceTimer?.cancel();
+        _disconnectGraceTimer = null;
         _markConnected();
+      } else if (s == RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
+          s == RTCIceConnectionState.RTCIceConnectionStateFailed) {
+        if (_state == WebRtcCallState.connected ||
+            _state == WebRtcCallState.connecting) {
+          _scheduleDisconnectRecovery();
+        }
       }
     };
 
@@ -463,25 +480,18 @@ class WebRtcCallService extends ChangeNotifier {
     }
     try {
       await _ensureRenderers();
-      // Android 14+ (API 34+) requires a mediaProjection foreground service
-      // to be running BEFORE getDisplayMedia() or the OS throws SecurityException.
+      // Arm MainActivity so CloudexScreenShareService (mediaProjection FGS)
+      // starts ONLY AFTER the user approves Android's screen-capture dialog
+      // (required by Android 14-17; starting it earlier throws SecurityException).
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-        final started = await MessengerService.instance.startScreenShareService();
-        if (!started) {
-          _statusLabel = 'Screen share service unavailable';
-          notifyListeners();
-          return;
-        }
-        await Future.delayed(const Duration(milliseconds: 250));
+        await MessengerService.instance.startScreenShareService();
       }
 
+      // Pass plain 'video': true so Android triggers its native
+      // "Share a single app / Share entire screen" MediaProjection picker.
       final displayStream =
           await navigator.mediaDevices.getDisplayMedia(<String, dynamic>{
-        'video': {
-          'frameRate': {'ideal': 20, 'max': 30},
-        },
-        // Keep audio:false on Android since call mic is already active and
-        // flutter_webrtc Android getDisplayMedia rejects audio capture on many OEMs.
+        'video': true,
         'audio': kIsWeb,
       });
       final screenTracks = displayStream.getVideoTracks();
@@ -587,9 +597,30 @@ class WebRtcCallService extends ChangeNotifier {
     } catch (_) {}
   }
 
+  void _scheduleDisconnectRecovery() {
+    if (_disconnectGraceTimer != null) return;
+    _statusLabel = 'Reconnecting...';
+    notifyListeners();
+    try {
+      _pc?.restartIce();
+    } catch (_) {}
+    _disconnectGraceTimer = Timer(const Duration(seconds: 10), () {
+      _disconnectGraceTimer = null;
+      if (_state == WebRtcCallState.connected ||
+          _state == WebRtcCallState.connecting) {
+        final s = _pc?.connectionState;
+        if (s != RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+          endCall(reason: 'ended');
+        }
+      }
+    });
+  }
+
   void _markConnected() {
     if (_state == WebRtcCallState.connected) return;
     _ringTimeoutTimer?.cancel();
+    _disconnectGraceTimer?.cancel();
+    _disconnectGraceTimer = null;
     _state = WebRtcCallState.connected;
     _statusLabel = 'Connected';
     _durationSec = 0;
@@ -600,6 +631,7 @@ class WebRtcCallService extends ChangeNotifier {
       _durationSec++;
       durationNotifier.value = _durationSec;
     });
+    unawaited(WakelockPlus.enable().catchError((_) {}));
     unawaited(NativeTelecomService.instance.markConnected());
     notifyListeners();
   }
@@ -760,9 +792,12 @@ class WebRtcCallService extends ChangeNotifier {
     _durationTimer?.cancel();
     _statePollTimer?.cancel();
     _ringTimeoutTimer?.cancel();
+    _disconnectGraceTimer?.cancel();
+    _disconnectGraceTimer = null;
     _remoteDescriptionSet = false;
     _pendingRemoteIce.clear();
     _appliedIceKeys.clear();
+    unawaited(WakelockPlus.disable().catchError((_) {}));
     unawaited(MessengerService.instance.stopScreenShareService());
 
     try {

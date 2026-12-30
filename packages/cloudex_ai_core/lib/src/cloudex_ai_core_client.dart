@@ -24,7 +24,7 @@ class CloudexAiCore {
     AiCredentialVault? vault,
     AiUsageTracker? usageTracker,
     http.Client? httpClient,
-    this.maxFallbackAttempts = 4,
+    this.maxFallbackAttempts = 6,
   })  : registry = registry ?? AiProviderRegistry(),
         vault = vault ?? AiCredentialVault(),
         usageTracker = usageTracker ?? AiUsageTracker(),
@@ -37,7 +37,8 @@ class CloudexAiCore {
   }
 
   /// Core execution pipeline with intelligent routing, key rotation,
-  /// authorized provider/model fallback, failure classification, and usage tracking.
+  /// transient retry with backoff, authorized provider/model fallback,
+  /// failure classification, and usage tracking.
   Future<AiResponse> execute(AiRequest request) async {
     final candidates = router.planRoutes(request);
     if (candidates.isEmpty) {
@@ -66,12 +67,30 @@ class CloudexAiCore {
 
       final sw = Stopwatch()..start();
       try {
-        final result = await adapter.execute(
-          request: request,
-          model: candidate.model,
-          credential: candidate.credential,
-          client: _httpClient,
-        );
+        final result = await () async {
+          try {
+            return await adapter.execute(
+              request: request,
+              model: candidate.model,
+              credential: candidate.credential,
+              client: _httpClient,
+            );
+          } catch (firstErr) {
+            final isTransient = firstErr is TimeoutException ||
+                (firstErr is AiCoreException &&
+                    (firstErr.kind == AiFailureKind.network ||
+                        firstErr.kind == AiFailureKind.timeout ||
+                        firstErr.kind == AiFailureKind.rateLimited));
+            if (!isTransient) rethrow;
+            await Future.delayed(const Duration(milliseconds: 700));
+            return await adapter.execute(
+              request: request,
+              model: candidate.model,
+              credential: candidate.credential,
+              client: _httpClient,
+            );
+          }
+        }();
         sw.stop();
 
         vault.markSuccess(candidate.credential.id);

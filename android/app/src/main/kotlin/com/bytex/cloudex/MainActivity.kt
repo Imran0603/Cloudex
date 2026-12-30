@@ -821,14 +821,14 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     result.success(true)
                 }
                 "startScreenShareService" -> {
-                    try {
-                        CloudexScreenShareService.start(applicationContext)
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.success(false)
-                    }
+                    // Android 14-17 forbids starting FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                    // before the user grants createScreenCaptureIntent(). We arm a flag here
+                    // and start the service in onActivityResult() RIGHT BEFORE super.onActivityResult().
+                    pendingScreenShareFgs = true
+                    result.success(true)
                 }
                 "stopScreenShareService" -> {
+                    pendingScreenShareFgs = false
                     try {
                         CloudexScreenShareService.stop(applicationContext)
                     } catch (_: Exception) {}
@@ -1915,7 +1915,18 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
         }
     }
 
+    @Volatile
+    private var pendingScreenShareFgs: Boolean = false
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (pendingScreenShareFgs) {
+            pendingScreenShareFgs = false
+            if (resultCode == android.app.Activity.RESULT_OK && data != null) {
+                try {
+                    CloudexScreenShareService.startAndAwait(applicationContext, 450L)
+                } catch (_: Exception) {}
+            }
+        }
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == GOOGLE_PICK_REQUEST_CODE) {
             val pending = pendingGooglePickResult

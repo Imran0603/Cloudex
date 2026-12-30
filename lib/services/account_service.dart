@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'backend_gateway_service.dart';
+import 'cloudex_ai_hub.dart';
 import 'hf_service.dart';
 import 'messenger_service.dart';
 
@@ -622,7 +623,8 @@ class AccountService extends ChangeNotifier {
       return fallback;
     }
 
-    // Restore HF config (API key + all 3 datasets) from Firestore, Worker PC Vault,
+    String cVaultAvatar = '';
+    // Restore HF config (API key + all 3 datasets + AI Core vault + avatar) from Firestore, Worker PC Vault,
     // and automatic HF API Key 3-Dataset Structural Discovery if dataset IDs were lost!
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -632,7 +634,8 @@ class AccountService extends ChangeNotifier {
       String cSharing = (cloud?['hfSharingRepoId'] as String? ?? '').trim();
       String cTok = (cloud?['hfToken'] as String? ?? '').trim();
 
-      if (cTok.isEmpty || cRepo.isEmpty || cVault.isEmpty || cPc.isEmpty) {
+      if (cTok.isEmpty || cRepo.isEmpty || cVault.isEmpty || cPc.isEmpty ||
+          (cloud?['avatarPath'] as String? ?? '').trim().isEmpty) {
         final lookupEmail = pick(
           cloud?['email'] as String?,
           cleanEmail,
@@ -660,6 +663,11 @@ class AccountService extends ChangeNotifier {
           if (cRepo.isEmpty) cRepo = workerVault['phoneRepoId'] ?? '';
           if (cPc.isEmpty) cPc = workerVault['pcRepoId'] ?? '';
           if (cVault.isEmpty) cVault = workerVault['vaultRepoId'] ?? '';
+          cVaultAvatar = (workerVault['avatarPath'] ?? '').trim();
+          final aiVaultJson = (workerVault['aiVaultJson'] ?? '').trim();
+          if (aiVaultJson.isNotEmpty) {
+            await CloudexAiHub.instance.restoreFromBoundAccountJson(aiVaultJson);
+          }
         }
       }
 
@@ -754,7 +762,9 @@ class AccountService extends ChangeNotifier {
       ),
       avatarPath: pick(
         cloud?['avatarPath'] as String?,
-        sameLocal ? _account.avatarPath : null,
+        cVaultAvatar.isNotEmpty
+            ? cVaultAvatar
+            : (sameLocal ? _account.avatarPath : null),
         '',
       ),
       courseCode: pick(

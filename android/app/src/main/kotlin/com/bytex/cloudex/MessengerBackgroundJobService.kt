@@ -142,6 +142,7 @@ class MessengerBackgroundJobService : JobService() {
                     val senderName = t.optString("name", "").ifBlank {
                         peer?.optString("displayName", "New Message") ?: "New Message"
                     }
+                    val senderAvatarUrl = peer?.optString("avatarUrl", "")?.trim().orEmpty()
                     val previewRaw = lastMsg.optString("body", "").trim()
                     val msgType = lastMsg.optString("msgType", "text")
                     val preview = when {
@@ -159,7 +160,8 @@ class MessengerBackgroundJobService : JobService() {
                         context = context,
                         senderName = senderName,
                         messageBody = preview,
-                        threadId = threadId
+                        threadId = threadId,
+                        senderAvatarUrl = senderAvatarUrl
                     )
                     if (createdAt > maxTs) maxTs = createdAt
                 }

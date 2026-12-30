@@ -41,11 +41,13 @@ class CloudexScreenShareService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         isRunning = true
+        readyLatch?.countDown()
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         isRunning = false
+        readyLatch?.countDown()
         super.onDestroy()
     }
 
@@ -94,10 +96,22 @@ class CloudexScreenShareService : Service() {
         var isRunning: Boolean = false
             private set
 
+        @Volatile
+        private var readyLatch: java.util.concurrent.CountDownLatch? = null
+
         fun start(context: Context) {
             val appCtx = context.applicationContext
             val intent = Intent(appCtx, CloudexScreenShareService::class.java)
             ContextCompat.startForegroundService(appCtx, intent)
+        }
+
+        fun startAndAwait(context: Context, timeoutMs: Long = 450L) {
+            val latch = java.util.concurrent.CountDownLatch(1)
+            readyLatch = latch
+            start(context)
+            try {
+                latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+            } catch (_: Exception) {}
         }
 
         fun stop(context: Context) {

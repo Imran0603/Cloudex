@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
@@ -2248,18 +2249,34 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     final path = picked.path;
     if (path == null) return;
     try {
-      final source = File(path);
-      final supportDir = await getApplicationSupportDirectory();
-      final avatarDir = Directory('${supportDir.path}/profile');
-      await avatarDir.create(recursive: true);
-      final ext = path.contains('.') ? path.split('.').last.toLowerCase() : 'jpg';
-      final safeExt =
-          const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext) ? ext : 'jpg';
-      final saved = await source.copy('${avatarDir.path}/avatar.$safeExt');
-      await accountService.updateProfile(avatarPath: saved.path);
+      final rawBytes = await File(path).readAsBytes();
+      String portableAvatar;
+      try {
+        final codec = await instantiateImageCodec(
+          rawBytes,
+          targetWidth: 256,
+        );
+        final frame = await codec.getNextFrame();
+        final byteData =
+            await frame.image.toByteData(format: ImageByteFormat.png);
+        frame.image.dispose();
+        codec.dispose();
+        if (byteData != null) {
+          final pngBytes = byteData.buffer.asUint8List();
+          portableAvatar = 'data:image/png;base64,${base64Encode(pngBytes)}';
+        } else {
+          portableAvatar = 'data:image/jpeg;base64,${base64Encode(rawBytes)}';
+        }
+      } catch (_) {
+        portableAvatar = 'data:image/jpeg;base64,${base64Encode(rawBytes)}';
+      }
+      await accountService.updateProfile(avatarPath: portableAvatar);
+      unawaited(BackendGatewayService.instance
+          .syncPcVaultKey(avatarPath: portableAvatar));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile photo updated.')),
+          const SnackBar(
+              content: Text('Profile photo saved & synced to your account.')),
         );
       }
     } catch (_) {

@@ -116,16 +116,10 @@ class OtaNotificationService {
             playSound: true,
           ),
         );
-        await androidImpl.createNotificationChannel(
-          const AndroidNotificationChannel(
-            _agentChannelId,
-            _agentChannelName,
-            description: _agentChannelDesc,
-            importance: Importance.max,
-            enableVibration: true,
-            playSound: true,
-          ),
-        );
+        try {
+          await androidImpl.deleteNotificationChannel(channelId: _agentChannelId);
+          await androidImpl.deleteNotificationChannel(channelId: 'cloudex_agent_bridge_v1');
+        } catch (_) {}
       }
       _isInitialized = true;
       try {

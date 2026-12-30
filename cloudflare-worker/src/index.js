@@ -949,7 +949,7 @@ export default {
         try {
           const dec = await decryptPcVault(rec, env, alias);
           const v = dec?.payload;
-          if (v && v.hfToken) {
+          if (v && (v.hfToken || v.aiVaultJson || v.avatarPath)) {
             if (dec.legacy) {
               const reEnc = await encryptPcVault({ ...v, uid: alias }, env);
               await hfCommitFile(
@@ -967,7 +967,7 @@ export default {
       return { found: false, alias: '', vault: null };
     };
 
-    // PC Cloud Disk: Save encrypted HF key linked across Firebase UID, CloudeX ID, Email, Google Email & Phone
+    // PC Cloud Disk & Account Vault: Save encrypted HF key + AI Core Vault + Profile Avatar across UID, CloudeX ID, Email, Google Email & Phone
     if (request.method === 'POST' && url.pathname === '/pc/save-key') {
       const apiKey = (env.FIREBASE_WEB_API_KEY || '').trim();
       const body = await request.json().catch(() => ({}));
@@ -976,8 +976,10 @@ export default {
         authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (body.idToken || '')
       ).trim();
       const hfToken = (body.hfToken || '').trim();
-      if (!idToken || !hfToken) {
-        return jsonResponse({ ok: false, error: 'Missing idToken or hfToken' }, 400);
+      const aiVaultJson = typeof body.aiVaultJson === 'string' ? body.aiVaultJson.trim() : '';
+      const avatarPath = typeof body.avatarPath === 'string' ? body.avatarPath.trim() : '';
+      if (!idToken || (!hfToken && !aiVaultJson && !avatarPath)) {
+        return jsonResponse({ ok: false, error: 'Missing idToken or vault payload' }, 400);
       }
       if (!token) {
         return jsonResponse({ ok: false, error: 'Gateway not configured' }, 500);
@@ -1010,16 +1012,6 @@ export default {
       const cloudexIdAlias = (body.cloudexId || caller.cloudexId || '').trim();
       const googleEmail = (body.googleEmail || '').trim().toLowerCase();
       const phone = (body.phone || '').trim();
-      const payload = {
-        uid,
-        cloudexId: cloudexIdAlias,
-        email: userEmail || googleEmail,
-        hfToken,
-        phoneRepoId: (body.phoneRepoId || '').trim(),
-        pcRepoId: (body.pcRepoId || '').trim(),
-        vaultRepoId: (body.vaultRepoId || '').trim(),
-        updatedAt: new Date().toISOString(),
-      };
       const aliases = [
         uid,
         cloudexIdAlias,
@@ -1027,11 +1019,26 @@ export default {
         pcEmailAliasKey(googleEmail),
         pcPhoneAliasKey(phone),
       ];
+      // Merge with existing vault so partial updates (e.g. saving AI keys before HF key) never wipe prior data
+      const existingHit = await readPcVaultByAliases(aliases);
+      const prev = existingHit.found && existingHit.vault ? existingHit.vault : {};
+      const payload = {
+        uid,
+        cloudexId: cloudexIdAlias || prev.cloudexId || '',
+        email: userEmail || googleEmail || prev.email || '',
+        hfToken: hfToken || prev.hfToken || '',
+        phoneRepoId: (body.phoneRepoId || '').trim() || prev.phoneRepoId || '',
+        pcRepoId: (body.pcRepoId || '').trim() || prev.pcRepoId || '',
+        vaultRepoId: (body.vaultRepoId || '').trim() || prev.vaultRepoId || '',
+        aiVaultJson: aiVaultJson || prev.aiVaultJson || '',
+        avatarPath: avatarPath || prev.avatarPath || '',
+        updatedAt: new Date().toISOString(),
+      };
       const ok = await writePcVaultAliases(payload, aliases);
       return jsonResponse({ ok, uid });
     }
 
-    // Mobile & PC Recovery: Fetch encrypted HF key + 3 dataset IDs using verified Firebase idToken or HMAC session
+    // Mobile & PC Recovery: Fetch encrypted HF key + AI Core Vault + 3 dataset IDs using verified Firebase idToken or HMAC session
     if (request.method === 'POST' && url.pathname === '/pc/fetch-key') {
       const apiKey = (env.FIREBASE_WEB_API_KEY || '').trim();
       const body = await request.json().catch(() => ({}));
@@ -1085,10 +1092,12 @@ export default {
           ok: true,
           found: true,
           uid: hit.alias,
-          hfToken: hit.vault.hfToken,
+          hfToken: hit.vault.hfToken || '',
           phoneRepoId: hit.vault.phoneRepoId || '',
           pcRepoId: hit.vault.pcRepoId || '',
           vaultRepoId: hit.vault.vaultRepoId || '',
+          aiVaultJson: hit.vault.aiVaultJson || '',
+          avatarPath: hit.vault.avatarPath || '',
         });
       }
       return jsonResponse({ ok: true, found: false, uid });
@@ -3099,23 +3108,56 @@ export default {
         ).catch(() => {});
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(persistOtp);
       }
-      if (env.SMS_WEBHOOK_URL) {
-        await fetch(env.SMS_WEBHOOK_URL, {
+      if (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER) {
+        const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`;
+        const form = new URLSearchParams({
+          To: phone,
+          From: env.TWILIO_FROM_NUMBER,
+          Body: `Your CloudeX verification code is ${otpCode}. Valid for 5 minutes.`,
+        });
+        const basicAuth = btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`);
+        const smsRes = await fetch(twilioUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, otpCode }),
-        }).catch(() => {});
+          headers: {
+            Authorization: `Basic ${basicAuth}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: form.toString(),
+        });
+        if (!smsRes.ok) {
+          const smsErr = await smsRes.text().catch(() => '');
+          return jsonResponse({ ok: false, error: `SMS delivery failed (${smsRes.status}): ${smsErr.slice(0, 120)}` }, 502);
+        }
         return jsonResponse({
           ok: true,
           phone,
+          delivery: 'sms_twilio',
           expiresInSeconds: 300,
-          message: `Verification code sent to ${phone}`,
+          message: `Verification SMS sent to ${phone}`,
+        });
+      }
+      if (env.SMS_WEBHOOK_URL) {
+        const whRes = await fetch(env.SMS_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otpCode }),
+        });
+        if (!whRes.ok) {
+          return jsonResponse({ ok: false, error: `SMS gateway error (${whRes.status})` }, 502);
+        }
+        return jsonResponse({
+          ok: true,
+          phone,
+          delivery: 'sms_webhook',
+          expiresInSeconds: 300,
+          message: `Verification SMS sent to ${phone}`,
         });
       }
       return jsonResponse({
         ok: true,
         phone,
         otpCode,
+        delivery: 'in_app_fallback',
         expiresInSeconds: 300,
         message: `Verification code generated for ${phone}`,
       });

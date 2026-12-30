@@ -159,7 +159,7 @@ object CloudexCallAndChatNotifier {
         for ((s, t, ts) in trimmed) {
             out.put(JSONObject().put("s", s).put("t", t).put("ts", ts))
         }
-        prefs.edit().putString(key, out.toString()).apply()
+        prefs.edit().putString(key, out.toString()).commit()
         return trimmed
     }
 
@@ -167,6 +167,12 @@ object CloudexCallAndChatNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
+
+        // Remove obsolete Antigravity Studio channels from system Notification settings
+        try {
+            nm.deleteNotificationChannel("cloudex_agent_bridge_v2")
+            nm.deleteNotificationChannel("cloudex_agent_bridge_v1")
+        } catch (_: Exception) {}
 
         // 1. Real System Incoming Call channel (Ringtone audio + high priority + lock screen)
         if (nm.getNotificationChannel(CALL_CHANNEL_ID) == null) {
@@ -334,7 +340,7 @@ object CloudexCallAndChatNotifier {
         return 9850 + (threadId.hashCode() and 0x3FF)
     }
 
-    private val avatarExecutor = Executors.newCachedThreadPool()
+    private val avatarExecutor = Executors.newSingleThreadExecutor()
 
     private fun formatMessagePreview(raw: String): String {
         val trimmed = raw.trim()
@@ -578,6 +584,10 @@ object CloudexCallAndChatNotifier {
             }
             builder.setStyle(messagingStyle)
             builder.setNumber(unreadStack.size)
+            if (unreadStack.size > 1) {
+                builder.setContentText("${unreadStack.size} unread messages · $preview")
+                builder.setSubText("${unreadStack.size} unread")
+            }
         } else {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(preview))
         }

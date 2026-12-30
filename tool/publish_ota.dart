@@ -7,10 +7,10 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Voice & Video Call Reliability Fix: Fixes callee ICE candidate polling bug and adds TURN relay servers so voice and video calls connect reliably across 4G/5G mobile networks\n'
-    '• Android 14+ Screen Share Fix: Adds native CloudexScreenShareService (mediaProjection foreground service) and mid-call SDP renegotiation so Share Screen never crashes the app and streams cleanly even from Voice Calls\n'
-    '• Redesigned Video Call Control Dock: Clean 2-row non-scrolling Liquid Glass dock with centered End Call pill (never hidden off-screen) and top-right Add Participant button\n'
-    '• Chat System Notifications with Sender Profile Avatar: Displays sender circular profile photo via Android Conversation Shortcuts (ShortcutInfoCompat + Person icon + LargeIcon) and formats call-log notifications cleanly (no raw JSON)';
+    '• Android 14-17 Screen Share & Call Stability Fix: Defers mediaProjection Foreground Service until AFTER Android screen-capture approval (fixes Android 17 force-close), restores native "Share single app / Share entire screen" picker, enables WakelockPlus, and adds 10s ICE restart recovery so calls stay connected during long screen shares\n'
+    '• Cleaner System Notifications & True Unread Stacking: Removes legacy Antigravity Studio channel, serializes unread message stacking with synchronous commit so all unread messages appear together in one pill, and passes sender avatars in background sync\n'
+    '• Full Bound Account Sync (Profile Photo + HF Key + AI Core Tokens): Encodes profile photo as portable 256px data URI and backs up AI Core provider tokens into your AES-256-GCM encrypted account vault so reinstalls restore everything automatically\n'
+    '• Real SMS OTP Gateway & AI Core Resilience: Adds Twilio + Webhook real SMS OTP support on Cloudflare Worker and upgrades AI Core with transient retry backoff and 6-step automatic provider fallback';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
