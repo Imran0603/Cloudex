@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.125",
-  "latestCode": 191,
+  "latest": "1.0.128",
+  "latestCode": 194,
   "versions": [
+    {
+      "version": "1.0.128",
+      "versionCode": 194,
+      "releaseDate": "2026-12-30",
+      "releaseNotes": "• Low-Spec Music Studio Freeze & Force-Close Fix: Eliminates the 12.5 FPS full-screen rebuild storm in MusicStudioScreen and NowPlayingSheet (isolated ValueNotifier scrubber), switches AmbientAppleMusicBackdrop to zero-blur 0-FPS gradient on lite devices, gates heavy blurs by DeviceRenderTier, moves notification artwork decode off the main thread, debounces MediaSession notification posts, and disables HyperIsland/dual-deck crossfade overhead on low-spec devices\n• Direct Chat Notification Deep-Link: Tapping any user chat notification now jumps straight into that user's ChatConversationScreen with unique cloudex://chat URI routing, cold-start AccountService/peer resolution, real sender name & avatar hints, and duplicate-screen prevention\n• Includes Instant Incoming Call Answer/Decline Screen (even when app is closed), Real Android SMS OTP, consistent Liquid Glass, Apple iOS Emojis, and Android 14-17 Screen Share fix",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "147.4 MB",
+      "apkSha256": "a311263d9fa522ff16e0424600f01c0d6795e45deaa4630dbd194596d8d100b2"
+    },
     {
       "version": "1.0.125",
       "versionCode": 191,

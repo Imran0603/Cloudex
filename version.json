@@ -1,9 +1,9 @@
 {
-  "version": "1.0.125",
-  "versionCode": 191,
-  "releaseDate": "2026-12-30T17:46:24.261685",
-  "releaseNotes": "• Authentic Apple iOS Emojis in Chat Bubbles & Reactions: Renders all emojis inside chat messages (including jumbo emoji-only messages) and tapback reactions with cached Apple iOS Emoji PNGs matching the emoji keyboard\n• Per-Message Timestamps (HH:mm): Displays a crisp tabular HH:mm timestamp inside every chat message bubble\n• Includes Android 14-17 Screen Share fix, WakelockPlus & ICE restart call stability, clean notification channels & unread stacking, full bound account vault sync (Profile Photo + HF Key + AI Core Tokens), Twilio/Webhook SMS OTP support, and AI Core retry resilience",
+  "version": "1.0.128",
+  "versionCode": 194,
+  "releaseDate": "2026-12-30T18:19:44.221713",
+  "releaseNotes": "• Low-Spec Music Studio Freeze & Force-Close Fix: Eliminates the 12.5 FPS full-screen rebuild storm in MusicStudioScreen and NowPlayingSheet (isolated ValueNotifier scrubber), switches AmbientAppleMusicBackdrop to zero-blur 0-FPS gradient on lite devices, gates heavy blurs by DeviceRenderTier, moves notification artwork decode off the main thread, debounces MediaSession notification posts, and disables HyperIsland/dual-deck crossfade overhead on low-spec devices\n• Direct Chat Notification Deep-Link: Tapping any user chat notification now jumps straight into that user's ChatConversationScreen with unique cloudex://chat URI routing, cold-start AccountService/peer resolution, real sender name & avatar hints, and duplicate-screen prevention\n• Includes Instant Incoming Call Answer/Decline Screen (even when app is closed), Real Android SMS OTP, consistent Liquid Glass, Apple iOS Emojis, and Android 14-17 Screen Share fix",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "146.7 MB",
-  "apkSha256": "b9f4314047b036db0e753bf7ec3764cf468deb3785d96109913cb3bc5f070f30"
+  "fileSize": "147.4 MB",
+  "apkSha256": "a311263d9fa522ff16e0424600f01c0d6795e45deaa4630dbd194596d8d100b2"
 }
