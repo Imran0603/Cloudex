@@ -18,10 +18,11 @@ import '../services/ai_mcp_client_service.dart';
 import '../services/ai_recursive_self_improvement_service.dart';
 import '../services/ai_tool_ecosystem_service.dart';
 import '../services/ai_apk_factory_service.dart';
-import '../services/ai_document_export_service.dart';
 import '../services/ai_web_builder_service.dart';
 import '../services/ai_web_search_service.dart';
 import '../services/cloud_state.dart';
+import '../services/malay_shortform_normalizer.dart';
+import 'ai_voice_live_screen.dart';
 import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
 import '../services/local_document_text_extractor.dart';
@@ -171,6 +172,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   _AiChatRouteMode _routeMode = _AiChatRouteMode.auto;
   AiWebSearchMode _webMode = AiWebSearchMode.auto;
   _PendingAttachment? _pendingAttachment;
+  String? _activeDocName;
+  String? _activeDocText;
   bool _sending = false;
   bool _listening = false;
   bool _voiceLiveMode = false;
@@ -296,28 +299,31 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   }
 
   Future<void> _toggleVoiceLiveMode() async {
-    if (_voiceLiveMode) {
-      await _stt.stop();
-      await _neuralTts.stop();
-      if (mounted) {
-        setState(() {
-          _voiceLiveMode = false;
-          _listening = false;
-          _speakingMsgId = null;
-        });
-      }
-      SystemNoticeService.instance.show(
-        'Mod Suara Live tamat',
-        type: SystemNoticeType.info,
-      );
-      return;
+    await _stt.stop();
+    await _neuralTts.stop();
+    if (mounted) {
+      setState(() {
+        _listening = false;
+        _speakingMsgId = null;
+        _voiceLiveMode = true;
+      });
     }
-    setState(() => _voiceLiveMode = true);
-    SystemNoticeService.instance.show(
-      'Mod Suara Live aktif',
-      type: SystemNoticeType.success,
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => AiVoiceLiveScreen(
+          activeModelLabel: '$_engineShortLabel · $_webShortLabel',
+          onSendVoiceTurn: (spokenText) => _sendMessage(spokenText),
+        ),
+      ),
     );
-    await _toggleVoiceInput();
+    if (mounted) {
+      setState(() {
+        _voiceLiveMode = false;
+        _listening = false;
+      });
+    }
   }
 
   Future<void> _toggleVoiceInput() async {
@@ -342,18 +348,38 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         },
       );
       if (!ok) {
-        if (_voiceLiveMode && mounted) {
-          setState(() => _voiceLiveMode = false);
-        }
         SystemNoticeService.instance.show(
           'Mikrofon tidak tersedia',
           type: SystemNoticeType.warning,
         );
         return;
       }
+      // Match an actually installed locale (prefer ms_MY / ms, else system default)
+      String? pickedLocale;
+      try {
+        final locales = await _stt.locales();
+        for (final loc in locales) {
+          final norm = loc.localeId.toLowerCase().replaceAll('_', '-');
+          if (norm == 'ms-my') {
+            pickedLocale = loc.localeId;
+            break;
+          }
+          if (pickedLocale == null && norm.startsWith('ms')) {
+            pickedLocale = loc.localeId;
+          }
+        }
+      } catch (_) {}
+
       if (mounted) setState(() => _listening = true);
       await _stt.listen(
-        localeId: 'ms_MY',
+        localeId: pickedLocale,
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+        listenOptions: SpeechListenOptions(
+          listenMode: ListenMode.dictation,
+          partialResults: true,
+          cancelOnError: false,
+        ),
         onResult: (res) {
           if (!mounted) return;
           _inputCtrl.value = TextEditingValue(
@@ -362,14 +388,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               offset: res.recognizedWords.length,
             ),
           );
-          if (_voiceLiveMode &&
-              res.finalResult &&
-              res.recognizedWords.trim().isNotEmpty &&
-              !_sending) {
-            unawaited(_stt.stop());
-            if (mounted) setState(() => _listening = false);
-            _sendMessage(res.recognizedWords.trim());
-          }
         },
       );
     } catch (_) {
@@ -596,11 +614,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     }
   }
 
-  Future<void> _sendMessage([String? presetText]) async {
-    if (_sending) return;
+  Future<String?> _sendMessage([String? presetText]) async {
+    if (_sending) return null;
     final rawText = (presetText ?? _inputCtrl.text).trim();
     final att = _pendingAttachment;
-    if (rawText.isEmpty && att == null) return;
+    if (rawText.isEmpty && att == null) return null;
 
     // Guard against accidentally sending an unfinished tool prefix like "Cari di internet tentang:"
     if (att == null &&
@@ -611,7 +629,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         type: SystemNoticeType.warning,
       );
       _inputFocusNode.requestFocus();
-      return;
+      return null;
     }
 
     // In Local-Only Offline mode:
@@ -629,7 +647,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             : 'PDF tiada teks. Guna Cloud AI',
         type: SystemNoticeType.warning,
       );
-      return;
+      return null;
     }
 
     _inputCtrl.clear();
@@ -670,30 +688,46 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final isLocalTarget =
           isLocalMode || (_routeMode == _AiChatRouteMode.auto && !hasCloudBackend);
 
-      String promptBody = userMsg.text;
-      final hasExtractedText =
+      final expandedUserText = isLocalTarget
+          ? MalayShortformNormalizer.expandForLocalAi(userMsg.text)
+          : userMsg.text;
+      String promptBody = expandedUserText;
+
+      final newlyExtracted =
           att != null && (att.textContent ?? '').trim().isNotEmpty;
+      if (newlyExtracted) {
+        _activeDocName = att.name;
+        _activeDocText = att.textContent!.trim();
+      }
+      final refersToActiveDoc = !newlyExtracted &&
+          _activeDocText != null &&
+          _activeDocText!.isNotEmpty &&
+          RegExp(
+            r'\b(pdf|fail|dokumen|ringkas|ringkasan|rumus|baca|isi|kandungan|bahagian|soalan|tajuk|maksud|terang|jelas|tadi|itu|ni|tu|file|summary|summarize|document)\b',
+            caseSensitive: false,
+          ).hasMatch(expandedUserText);
+
+      final hasExtractedText = newlyExtracted || refersToActiveDoc;
       if (hasExtractedText) {
-        final maxChars = isLocalTarget ? 1700 : 14000;
-        final rawDoc = att.textContent!.trim();
+        final maxChars = isLocalTarget ? 2400 : 14000;
+        final docName = newlyExtracted ? att.name : (_activeDocName ?? 'Dokumen');
+        final rawDoc = newlyExtracted ? att.textContent!.trim() : _activeDocText!;
         final snippet = rawDoc.length > maxChars
-            ? '${rawDoc.substring(0, maxChars)}\n...[truncated]'
+            ? '${rawDoc.substring(0, maxChars)}\n...[dipendekkan]'
             : rawDoc;
-        // Put extracted text FIRST so small local models read the content
-        // instead of triggering a canned "cannot read PDF" refusal.
+        // Put extracted text FIRST so small local models read the actual file content
         promptBody =
-            '[TEKS FAIL "${att.name}" SUDAH DIEKSTRAK UNTUK KAU BACA]\n$snippet\n[TAMAT TEKS FAIL]\n\nArahan pengguna (jawab terus berdasarkan teks fail di atas; JANGAN kata kau tidak boleh baca PDF atau fail): ${userMsg.text}';
+            '[ISI FAIL "$docName" YANG DILAMPIRKAN PENGGUNA]\n$snippet\n[TAMAT ISI FAIL]\n\nSoalan pengguna (jawab terus dan ringkas berdasarkan isi fail di atas sahaja; JANGAN kata tak boleh baca PDF): $expandedUserText';
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
-      // remember the conversation — filtering out errors, refusal loops, and
-      // skipping stale history on short standalone greetings like "yo" / "hai".
+      // remember the conversation continuously.
       final isShortGreeting = RegExp(
         r'^(yo|hai|hi|hello|helo|salam|assalamualaikum|bro|wey|oi|test|testing)[!?. ]*$',
         caseSensitive: false,
       ).hasMatch(userMsg.text.trim());
-      final maxTurns = isLocalTarget ? 4 : 8;
-      final maxTurnChars = isLocalTarget ? 180 : 600;
+      final maxTurns = isLocalTarget ? 6 : 8;
+      final maxTurnChars = isLocalTarget ? 360 : 600;
       final historyTurns = <Map<String, String>>[];
       if (_messages.length > 1 && !isShortGreeting) {
         final slice = _messages
@@ -763,34 +797,39 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           });
           _scrollToBottom();
           await _saveHistory();
-          return;
+          return null;
         }
         if (mounted) setState(() => _webSearchStatus = null);
       }
 
-      // Personal Cloud Storage RAG Knowledge Base (pinned public files only)
+      // Personal Cloud Storage RAG Knowledge Base (skip when user is querying an attached/active document)
       await AiAutonomousAgentService.instance.ensureLoaded();
-      final ragCtx = AiAutonomousAgentService.instance.buildPersonalRagContext(
-        userPrompt: userMsg.text,
-        cloudState: cloudState,
-        compact: isLocalTarget,
-      );
+      final ragCtx = hasExtractedText
+          ? ''
+          : AiAutonomousAgentService.instance.buildPersonalRagContext(
+              userPrompt: userMsg.text,
+              cloudState: cloudState,
+              compact: isLocalTarget,
+            );
       if (ragCtx.isNotEmpty) {
         promptBody = '$ragCtx\n\n$promptBody';
       }
 
       // 7-Language Hybrid Cloud + Offline Dictionary (BM, EN, ZH, KO, JA, TH, AR)
-      final dictCtx = await AiLanguageDictionaryService.instance
-          .buildDictionaryContextIfNeeded(userMsg.text);
+      final dictCtx = hasExtractedText
+          ? ''
+          : await AiLanguageDictionaryService.instance
+              .buildDictionaryContextIfNeeded(userMsg.text);
       if (dictCtx.isNotEmpty) {
         promptBody = '$dictCtx\n\n$promptBody';
       }
 
       final usedMediaCards = <AiRichMediaCard>[
-        ...CloudexAiAppAgent.instance.collectRichAppMediaCards(
-          userPrompt: userMsg.text,
-          cloudState: cloudState,
-        ),
+        if (!hasExtractedText)
+          ...CloudexAiAppAgent.instance.collectRichAppMediaCards(
+            userPrompt: userMsg.text,
+            cloudState: cloudState,
+          ),
       ];
       List<AiWebSource> usedWebSources = const [];
       String? usedToolBadge;
@@ -886,16 +925,14 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         setState(() => _webSearchStatus = null);
       }
 
-      // On Local AI, keep fresh focused context for new file, dictionary, tool, or web search turns
-      // so small models never echo an unrelated previous turn.
-      final effectiveHistory = (isLocalTarget &&
-              (hasExtractedText ||
-                  usedWebSources.isNotEmpty ||
-                  usedMediaCards.isNotEmpty ||
-                  toolResult != null ||
-                  dictCtx.isNotEmpty))
-          ? const <Map<String, String>>[]
-          : historyTurns;
+      // Always preserve conversation history so multi-turn chats stay connected
+      // (only clear when a brand-new unrelated web search needs clean focus).
+      final effectiveHistory =
+          (isLocalTarget && usedWebSources.isNotEmpty && !hasExtractedText)
+              ? historyTurns.length > 2
+                  ? historyTurns.sublist(historyTurns.length - 2)
+                  : historyTurns
+              : historyTurns;
 
       // For Cloud AI adapters that take a single prompt string, include compact transcript
       // (NEVER double-embed transcript when targeting Local AI, which uses native initialMessages!)
@@ -942,9 +979,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '5) Templat (Resume, Invois, Cadangan, Jadual, Laporan): guna blok ```template dengan JSON {"title":"...","category":"...","markdown":"..."}. '
           '6) Jana fail boleh muat turun (PDF, Word .docx, JSON, CSV, MD, HTML, kod): guna blok ```file:nama_fail.ext (cth ```file:laporan.pdf, ```file:surat.docx, ```file:data.json). Semua graf, carta alir, templat & mesej juga boleh dieksport terus ke PDF/Word/PNG.';
       const universalRichSkillsCompact =
-          'Boleh guna: jadual Markdown | a | b |; undian ```poll {"question":"...","options":["A","B"]}```; graf ```chart {"type":"bar","title":"...","labels":["A"],"values":[10]}```; carta alir ```flowchart A[Mula] --> B[Tamat]```; templat ```template ...```; fail muat turun ```file:nama.pdf/.docx/.json ...```.';
+          'Jika diminta jadual/undian/graf/carta alir/fail: guna Markdown table, ```poll, ```chart, ```flowchart, ```template, atau ```file:nama.pdf/.docx/.json.';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Fahami konteks soalan pengguna dengan tepat dan jawab terus tanpa mengulang jawapan lama. Jika teks fail/PDF, kamus, tool, atau hasil carian internet sudah diberi, jawab terus berdasarkannya.'
+          ? 'Kau ialah CloudeX AI, pembantu pintar yang sembang santai, jelas dan tepat dalam Bahasa Melayu Malaysia (guna "saya/aku, awak/kau, boleh, tak, nak, macam mana"; JANGAN guna perkataan Indonesia seperti "Anda, bisa, gimana, nggak"). Sambung konteks perbualan sebelumnya dengan baik. Jika teks fail/PDF diberi dalam [ISI FAIL], jawab dan ringkaskan terus daripada isi fail itu tanpa mereka-reka.'
           : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings), 120+ AI Tools, Cloud APK Factory, and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results, tool outputs, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].';
       final fullSystemPrompt = [
         baseSystemPrompt,
@@ -1000,7 +1037,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       );
 
       final res = await _hub.core.execute(req);
-      if (!mounted || reqGen != _conversationGen) return;
+      if (!mounted || reqGen != _conversationGen) return null;
 
       // Recursive Self-Improvement (RSI) Self-Critique & Bounded Refinement Pass
       String bestReplyRaw = res.text;
@@ -1120,10 +1157,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         });
         _scrollToBottom();
         await _saveHistory();
-        if (_voiceLiveMode) {
-          unawaited(_toggleSpeakMessage(aiMsg));
-        }
       }
+      return finalReplyText;
     } catch (e) {
       if (mounted) {
         final errMsg = _AiChatMessage(
@@ -1142,6 +1177,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         });
         _scrollToBottom();
       }
+      return null;
     }
   }
 
@@ -1727,41 +1763,41 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     ? const Color(0xFF1A1E28).withValues(alpha: 0.62)
                     : Colors.white.withValues(alpha: 0.78),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    IconButton(
-                      tooltip: 'Lampirkan fail & tindakan pantas',
-                      constraints: const BoxConstraints(
-                        minWidth: 38,
-                        minHeight: 38,
+                    SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: IconButton(
+                        tooltip: 'Lampirkan fail & tindakan pantas',
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          CupertinoIcons.add,
+                          color: palette.primaryText,
+                          size: 21,
+                        ),
+                        onPressed: _sending
+                            ? null
+                            : () => _showComposerToolsSheet(palette),
                       ),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        CupertinoIcons.add,
-                        color: palette.primaryText,
-                        size: 22,
-                      ),
-                      onPressed: _sending
-                          ? null
-                          : () => _showComposerToolsSheet(palette),
                     ),
-                    IconButton(
-                      tooltip: 'Tukar mod carian web ($_webShortLabel)',
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 38,
+                    SizedBox(
+                      width: 34,
+                      height: 36,
+                      child: IconButton(
+                        tooltip: 'Tukar mod carian web ($_webShortLabel)',
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          _webMode == AiWebSearchMode.deepResearch
+                              ? CupertinoIcons.search_circle_fill
+                              : CupertinoIcons.globe,
+                          color: _webMode == AiWebSearchMode.offline
+                              ? palette.mutedText.withValues(alpha: 0.55)
+                              : webActiveColor,
+                          size: 20,
+                        ),
+                        onPressed: _sending ? null : _cycleWebMode,
                       ),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        _webMode == AiWebSearchMode.deepResearch
-                            ? CupertinoIcons.search_circle_fill
-                            : CupertinoIcons.globe,
-                        color: _webMode == AiWebSearchMode.offline
-                            ? palette.mutedText.withValues(alpha: 0.55)
-                            : webActiveColor,
-                        size: 20,
-                      ),
-                      onPressed: _sending ? null : _cycleWebMode,
                     ),
                     Expanded(
                       child: TextField(
@@ -1769,6 +1805,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         focusNode: _inputFocusNode,
                         minLines: 1,
                         maxLines: 5,
+                        textAlignVertical: TextAlignVertical.center,
                         style: TextStyle(
                           color: palette.primaryText,
                           fontSize: 15.5,
@@ -1785,32 +1822,33 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                             fontSize: 15.5,
                           ),
                           isDense: true,
+                          isCollapsed: true,
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 9,
+                            vertical: 10,
                           ),
                         ),
                       ),
                     ),
                     if (!canSend) ...[
-                      IconButton(
-                        tooltip: _listening ? 'Henti suara' : 'Input suara',
-                        constraints: const BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 38,
+                      SizedBox(
+                        width: 36,
+                        height: 36,
+                        child: IconButton(
+                          tooltip: _listening ? 'Henti suara' : 'Input suara',
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            _listening
+                                ? CupertinoIcons.stop_circle_fill
+                                : CupertinoIcons.mic,
+                            color: _listening
+                                ? const Color(0xFFFF453A)
+                                : palette.secondaryText,
+                            size: 20,
+                          ),
+                          onPressed: _sending ? null : _toggleVoiceInput,
                         ),
-                        padding: EdgeInsets.zero,
-                        icon: Icon(
-                          _listening
-                              ? CupertinoIcons.stop_circle_fill
-                              : CupertinoIcons.mic,
-                          color: _listening
-                              ? const Color(0xFFFF453A)
-                              : palette.secondaryText,
-                          size: 20,
-                        ),
-                        onPressed: _sending ? null : _toggleVoiceInput,
                       ),
                       const SizedBox(width: 2),
                       GestureDetector(
@@ -1818,6 +1856,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         child: Container(
                           width: 36,
                           height: 36,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: _voiceLiveMode
                                 ? const Color(0xFF30D158)
@@ -1839,6 +1878,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         child: Container(
                           width: 36,
                           height: 36,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: highContrastBg,
                             shape: BoxShape.circle,
@@ -2325,11 +2365,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                   },
                 ),
                 _actionIcon(
-                  icon: CupertinoIcons.arrow_down_doc,
-                  color: palette.mutedText,
-                  onTap: () => _showExportMessageSheet(msg.text),
-                ),
-                _actionIcon(
                   icon: CupertinoIcons.doc_richtext,
                   color: palette.mutedText,
                   onTap: () => AiCanvasSheet.show(
@@ -2399,97 +2434,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Future<void> _showExportMessageSheet(String content) async {
-    final svc = AiDocumentExportService.instance;
-    final firstLine = content
-        .split('\n')
-        .map((l) => l.replaceAll(RegExp(r'^[#>*\s-]+'), '').trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => 'CloudeX_AI');
-    final title = firstLine.length > 42 ? firstLine.substring(0, 42) : firstLine;
-
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetCtx) => CupertinoActionSheet(
-        title: const Text('Eksport Jawapan AI'),
-        message: const Text('Pilih format fail untuk dimuat turun atau dikongsi.'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(sheetCtx);
-              final f = await svc.exportToPdf(
-                title: title,
-                markdownContent: content,
-              );
-              SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-              await svc.shareExportedFile(f);
-            },
-            child: const Text('Dokumen PDF (.pdf)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(sheetCtx);
-              final f = await svc.exportToWordDocx(
-                title: title,
-                markdownContent: content,
-              );
-              SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-              await svc.shareExportedFile(f);
-            },
-            child: const Text('Microsoft Word (.docx)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(sheetCtx);
-              final stem = AiDocumentExportService.sanitizeFileName(title);
-              final f = await svc.exportTextFile(
-                fileName: '$stem.json',
-                content: const JsonEncoder.withIndent('  ').convert({
-                  'title': title,
-                  'generatedAt': DateTime.now().toIso8601String(),
-                  'content': content,
-                }),
-              );
-              SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-              await svc.shareExportedFile(f);
-            },
-            child: const Text('Data JSON (.json)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(sheetCtx);
-              final stem = AiDocumentExportService.sanitizeFileName(title);
-              final f = await svc.exportTextFile(
-                fileName: '$stem.md',
-                content: content,
-              );
-              SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-              await svc.shareExportedFile(f);
-            },
-            child: const Text('Markdown (.md)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(sheetCtx);
-              final stem = AiDocumentExportService.sanitizeFileName(title);
-              final f = await svc.exportTextFile(
-                fileName: '$stem.txt',
-                content: content,
-              );
-              SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-              await svc.shareExportedFile(f);
-            },
-            child: const Text('Teks Biasa (.txt)'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(sheetCtx),
-          child: const Text('Batal'),
-        ),
       ),
     );
   }

@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• CloudeX Cloud APK Factory (Web-to-APK Fast Mode & Full Flutter APK): AI can now build real Android APKs in the cloud via Cloudflare Worker + GitHub Actions (Imran0603/cloudex-app-factory) with live build progress & 1-tap APK download\n'
-    '• Interactive Polls, Native Charts/Graphs, Flowcharts (Carta Alir) & Document Templates in AI Chat: Works across API-key, Cloud, and Local On-Device AI with 1-tap export to PNG, PDF, and Word (.docx)\n'
-    '• Universal File Generator & Export: Export any AI message, Markdown table, or generated file block directly to PDF (.pdf), Microsoft Word (.docx), Excel (.xlsx), CSV, JSON, Markdown, or code files';
+    '• Dedicated Full-Screen Voice Live Page (AiVoiceLiveScreen): Tap Voice Live to open an interactive hands-free voice room with reactive orb, safe device STT/TTS locale matching, and auto-listen loop\n'
+    '• Smarter Local On-Device AI: Added 100+ Malaysian Malay shortform normalizer, persistent multi-turn PDF/document memory (no more unrelated Cloud file hijacks), expanded native context window, and natural Malaysian Malay replies\n'
+    '• Fixed Neural Voice Download Progress Bar, Centered Typing Box, & On-Demand AI File Cards: Smooth percentage progress bar during neural voice downloads, vertically centered composer capsule, and clean on-demand downloadable file cards (PDF/Word with embedded charts, JSON, XLSX, etc.)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

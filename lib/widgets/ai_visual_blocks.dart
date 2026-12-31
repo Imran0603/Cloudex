@@ -1295,12 +1295,14 @@ class AiDownloadableFileCard extends StatefulWidget {
   final String fileName;
   final String content;
   final AppPalette palette;
+  final String? fullMessageText;
 
   const AiDownloadableFileCard({
     super.key,
     required this.fileName,
     required this.content,
     required this.palette,
+    this.fullMessageText,
   });
 
   @override
@@ -1309,6 +1311,7 @@ class AiDownloadableFileCard extends StatefulWidget {
 
 class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
   bool _expanded = false;
+  bool _downloading = false;
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
@@ -1316,28 +1319,118 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  Future<void> _download() async {
-    final lower = widget.fileName.toLowerCase();
-    final svc = AiDocumentExportService.instance;
-    late final AiExportedFile exported;
-    if (lower.endsWith('.pdf')) {
-      exported = await svc.exportToPdf(
-        title: widget.fileName.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
-        markdownContent: widget.content,
-      );
-    } else if (lower.endsWith('.docx')) {
-      exported = await svc.exportToWordDocx(
-        title: widget.fileName.replaceAll(RegExp(r'\.docx$', caseSensitive: false), ''),
-        markdownContent: widget.content,
-      );
-    } else {
-      exported = await svc.exportTextFile(
-        fileName: widget.fileName,
-        content: widget.content,
-      );
+  /// Renders any ```chart JSON block in the message onto an offscreen canvas PNG
+  /// so graphs can be embedded directly inside AI-generated PDF or Word (.docx) files.
+  Future<List<AiExportEmbeddedImage>> _renderEmbeddedChartsForDoc() async {
+    final source = '${widget.content}\n${widget.fullMessageText ?? ''}';
+    final matches = RegExp(
+      r'```(?:chart|graph)\s*\n([\s\S]*?)```',
+      caseSensitive: false,
+    ).allMatches(source);
+    final images = <AiExportEmbeddedImage>[];
+    for (final m in matches) {
+      try {
+        final decoded = jsonDecode((m.group(1) ?? '').trim());
+        if (decoded is! Map) continue;
+        final type = (decoded['type'] ?? 'bar').toString().toLowerCase().trim();
+        final title = (decoded['title'] ?? 'Graf Data').toString().trim();
+        final lbls = decoded['labels'];
+        final vals = decoded['values'] ?? decoded['data'];
+        if (lbls is! List || vals is! List) continue;
+        final count = math.min(lbls.length, vals.length);
+        if (count == 0) continue;
+        final labels = [for (int i = 0; i < count; i++) lbls[i].toString()];
+        final values = [
+          for (int i = 0; i < count; i++)
+            (vals[i] is num)
+                ? (vals[i] as num).toDouble()
+                : (double.tryParse(vals[i].toString()) ?? 0.0),
+        ];
+
+        const w = 900;
+        const h = 480;
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(
+          recorder,
+          Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+          Paint()..color = Colors.white,
+        );
+        final painter = _AiChartPainter(
+          type: type,
+          labels: labels,
+          values: values,
+          textColor: const Color(0xFF374151),
+          gridColor: const Color(0xFFE5E7EB),
+        );
+        canvas.save();
+        canvas.translate(24, 24);
+        painter.paint(canvas, const Size(852, 432));
+        canvas.restore();
+        final pic = recorder.endRecording();
+        final img = await pic.toImage(w, h);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        if (bd != null) {
+          images.add(AiExportEmbeddedImage(
+            caption: title,
+            pngBytes: bd.buffer.asUint8List(),
+            widthPx: w,
+            heightPx: h,
+          ));
+        }
+      } catch (_) {}
     }
-    SystemNoticeService.instance.show('Disimpan: ${exported.fileName}');
-    await svc.shareExportedFile(exported);
+    return images;
+  }
+
+  Future<void> _download() async {
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    try {
+      final lower = widget.fileName.toLowerCase();
+      final svc = AiDocumentExportService.instance;
+      late final AiExportedFile exported;
+      if (lower.endsWith('.pdf')) {
+        final embedded = await _renderEmbeddedChartsForDoc();
+        exported = await svc.exportToPdf(
+          title: widget.fileName
+              .replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
+          markdownContent: widget.content,
+          images: embedded,
+        );
+      } else if (lower.endsWith('.docx')) {
+        final embedded = await _renderEmbeddedChartsForDoc();
+        exported = await svc.exportToWordDocx(
+          title: widget.fileName
+              .replaceAll(RegExp(r'\.docx$', caseSensitive: false), ''),
+          markdownContent: widget.content,
+          images: embedded,
+        );
+      } else if (lower.endsWith('.xlsx')) {
+        final rows = widget.content
+            .split('\n')
+            .map((l) => l.trim())
+            .where((l) => l.isNotEmpty)
+            .map((l) => l.split(',').map((c) => c.trim()).toList())
+            .toList();
+        exported = await svc.exportTableToXlsx(
+          title: widget.fileName
+              .replaceAll(RegExp(r'\.xlsx$', caseSensitive: false), ''),
+          rows: rows,
+        );
+      } else {
+        exported = await svc.exportTextFile(
+          fileName: widget.fileName,
+          content: widget.content,
+        );
+      }
+      SystemNoticeService.instance.show('Disimpan: ${exported.fileName}');
+      await svc.shareExportedFile(exported);
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
   }
 
   @override
@@ -1360,12 +1453,12 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               children: [
-                Icon(CupertinoIcons.doc_on_clipboard,
-                    size: 18, color: widget.palette.primaryAccent),
-                const SizedBox(width: 10),
+                Icon(CupertinoIcons.doc_fill,
+                    size: 17, color: widget.palette.primaryAccent),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1375,7 +1468,7 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: widget.palette.primaryText,
                         ),
@@ -1402,31 +1495,29 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
                     color: widget.palette.mutedText,
                   ),
                 ),
-                GestureDetector(
-                  onTap: _download,
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _downloading ? null : _download,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: widget.palette.primaryAccent,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(CupertinoIcons.arrow_down_to_line,
-                            size: 12, color: Colors.white),
-                        SizedBox(width: 4),
-                        Text(
-                          'Muat Turun',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                    child: _downloading
+                        ? const Padding(
+                            padding: EdgeInsets.all(8),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(
+                            CupertinoIcons.arrow_down_to_line,
+                            size: 15,
                             color: Colors.white,
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ],

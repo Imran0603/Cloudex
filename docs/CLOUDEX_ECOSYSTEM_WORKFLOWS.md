@@ -180,3 +180,18 @@ Cloud AI VMs do **not** need local access to these secrets. Instead:
   - Markdown Tables upgraded with 1-tap **CSV**, **Excel (.xlsx)**, **PDF**, and **Word (.docx)** export toolbar.
 - **CloudeX Cloud APK Factory (`lib/services/ai_apk_factory_service.dart` + `cloudflare-worker/src/index.js` + `Imran0603/cloudex-app-factory`):**
   - Cloudflare Worker endpoints `POST /api/ai/apk-factory/build` and `GET /api/ai/apk-factory/status` commit project files to `Imran0603/cloudex-app-factory` (`projects/<slug>/`) and trigger either `build_web_apk.yml` (Fast Mode Web-to-APK) or `build_flutter_apk.yml` (Full Flutter APK Mode) on GitHub Actions, publishing downloadable `.apk` releases at `apk-<slug>`.
+
+---
+
+## 10. Dedicated Voice Live Screen, Smarter Local AI & On-Demand AI File Cards (`v1.0.167+233`)
+
+- **Dedicated Voice Live Conversation Screen (`lib/screens/ai_voice_live_screen.dart`):**
+  - Full-screen hands-free voice chat room with reactive sound-level Voice Orb, BM/EN/Auto language switcher, safe device STT locale matching (`_stt.locales()` fallback), and auto-listen → AI reply → Neural/System TTS speak → auto-listen loop.
+- **Local AI Comprehension & Memory Upgrades (`lib/services/malay_shortform_normalizer.dart`, `android/app/src/main/kotlin/com/bytex/cloudex/LocalOnDeviceLlmEngine.kt`, `lib/screens/cloudex_ai_chat_screen.dart`):**
+  - 100+ Malaysian Malay shortform normalizer (`xtau`, `dh`, `mcm`, `blh`, `skrg`, `knp`, `camne`, etc.) applied before Local AI inference.
+  - Persistent `_activeDocName` / `_activeDocText` across follow-up turns so uploaded PDFs/documents stay in memory without unrelated Cloud Storage RAG file hijacks.
+  - Expanded LiteRT-LM native context caps (`safeSys = 900`, `safeUser = 3600`, `history = 8 turns × 420 chars`).
+- **Neural Voice Download Progress & Centered Composer (`lib/services/local_neural_tts_service.dart`, `lib/widgets/local_neural_voice_sheet.dart`):**
+  - Smooth animated progress bar with `sizeLabel` byte-estimation fallback and 100ms throttled UI updates.
+  - Vertically centered composer typing capsule (`CrossAxisAlignment.center` + `TextAlignVertical.center`).
+  - Clean on-demand AI file generation (` ```file:nama.pdf/.docx/.json/... `) with compact download button and automatic offscreen chart rendering into PDF/Word documents.

@@ -144,13 +144,13 @@ object LocalOnDeviceLlmEngine {
                 val cleanPath = modelPath.trim()
                 val rawOutput = if (isLiteRtLmFile(cleanPath)) {
                     val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
-                    val safeSys = (systemPrompt ?: "").trim().take(480)
+                    val safeSys = (systemPrompt ?: "").trim().take(900)
                     val rawTrim = prompt.trim()
-                    // Preserve BOTH leading context AND trailing user question if > 2600 chars
-                    val safeUser = if (rawTrim.length <= 2600) {
+                    // Preserve BOTH leading context (extracted PDF/file text) AND trailing user question if > 3600 chars
+                    val safeUser = if (rawTrim.length <= 3600) {
                         rawTrim
                     } else {
-                        rawTrim.take(1950) + "\n...\n" + rawTrim.takeLast(600)
+                        rawTrim.take(2800) + "\n...\n" + rawTrim.takeLast(750)
                     }
                     val safeMaxOut = maxTokens.coerceIn(128, 1024)
                     val safeTemp = temperature.coerceIn(0.1, 1.2)
@@ -158,9 +158,9 @@ object LocalOnDeviceLlmEngine {
                     // Build real native multi-turn initialMessages (like ChatGPT/Gemini)
                     val initialMsgs = mutableListOf<Message>()
                     if (!history.isNullOrEmpty()) {
-                        for (turn in history.takeLast(6)) {
+                        for (turn in history.takeLast(8)) {
                             val role = (turn["role"] ?: "").toString().lowercase()
-                            val text = (turn["text"] ?: "").toString().trim().take(220)
+                            val text = (turn["text"] ?: "").toString().trim().take(420)
                             if (text.isEmpty()) continue
                             if (role == "user") {
                                 initialMsgs.add(Message.user(text))

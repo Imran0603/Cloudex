@@ -298,14 +298,35 @@ class _LocalNeuralVoiceSheetState extends State<LocalNeuralVoiceSheet> {
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
-                value: activeDl!.progress,
-                minHeight: 4,
+                value: activeDl!.progress > 0.01 ? activeDl.progress : null,
+                minHeight: 6,
+                backgroundColor: palette.mutedText.withValues(alpha: 0.22),
+                valueColor: AlwaysStoppedAnimation<Color>(palette.primaryAccent),
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              activeDl.status,
-              style: TextStyle(color: palette.mutedText, fontSize: 11.5),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    activeDl.status,
+                    style: TextStyle(
+                      color: palette.secondaryText,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (activeDl.progress > 0.01)
+                  Text(
+                    '${(activeDl.progress * 100).round()}%',
+                    style: TextStyle(
+                      color: palette.primaryAccent,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
             ),
           ],
         ],

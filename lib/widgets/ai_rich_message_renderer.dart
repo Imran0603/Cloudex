@@ -3,7 +3,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
-import '../services/ai_document_export_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import 'ai_visual_blocks.dart';
@@ -107,44 +106,6 @@ class AiRichMessageRenderer extends StatelessWidget {
                     const Spacer(),
                     InkWell(
                       borderRadius: BorderRadius.circular(6),
-                      onTap: () async {
-                        final ext = (block.lang ?? 'txt').isEmpty
-                            ? 'txt'
-                            : block.lang!.replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '');
-                        final f = await AiDocumentExportService.instance
-                            .exportTextFile(
-                          fileName: 'cloudex_snippet.$ext',
-                          content: block.content,
-                        );
-                        SystemNoticeService.instance
-                            .show('Disimpan: ${f.fileName}');
-                        await AiDocumentExportService.instance
-                            .shareExportedFile(f);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.arrow_down_to_line,
-                                size: 12, color: palette.mutedText),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Muat Turun',
-                              style: TextStyle(
-                                color: palette.mutedText,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(6),
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: block.content));
                         SystemNoticeService.instance.show(
@@ -226,6 +187,7 @@ class AiRichMessageRenderer extends StatelessWidget {
               : 'cloudex_file.txt',
           content: block.content,
           palette: palette,
+          fullMessageText: text,
         );
 
       case _BlockKind.displayMath:
@@ -258,103 +220,51 @@ class AiRichMessageRenderer extends StatelessWidget {
           0,
           (maxC, r) => r.length > maxC ? r.length : maxC,
         );
-        String tableAsMd() {
-          final buf = StringBuffer();
-          for (int r = 0; r < rows.length; r++) {
-            buf.writeln('| ${rows[r].join(' | ')} |');
-            if (r == 0) {
-              buf.writeln('| ${List.filled(colCount, '---').join(' | ')} |');
-            }
-          }
-          return buf.toString();
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: hairline),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Table(
-                  defaultColumnWidth: const IntrinsicColumnWidth(),
-                  border: TableBorder.symmetric(
-                    inside: BorderSide(color: hairline, width: 0.6),
-                  ),
-                  children: [
-                    for (int rIdx = 0; rIdx < rows.length; rIdx++)
-                      TableRow(
-                        decoration:
-                            rIdx == 0 ? BoxDecoration(color: codeBg) : null,
-                        children: [
-                          for (int cIdx = 0; cIdx < colCount; cIdx++)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              child: Text.rich(
-                                TextSpan(
-                                  children: _parseInlineSpans(
-                                    cIdx < rows[rIdx].length
-                                        ? rows[rIdx][cIdx]
-                                        : '',
-                                    baseStyle.copyWith(
-                                      fontSize: 13.5,
-                                      fontWeight: rIdx == 0
-                                          ? FontWeight.w700
-                                          : FontWeight.normal,
-                                    ),
-                                    codeBg,
-                                  ),
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Table(
+              defaultColumnWidth: const IntrinsicColumnWidth(),
+              border: TableBorder.symmetric(
+                inside: BorderSide(color: hairline, width: 0.6),
+              ),
+              children: [
+                for (int rIdx = 0; rIdx < rows.length; rIdx++)
+                  TableRow(
+                    decoration:
+                        rIdx == 0 ? BoxDecoration(color: codeBg) : null,
+                    children: [
+                      for (int cIdx = 0; cIdx < colCount; cIdx++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          child: Text.rich(
+                            TextSpan(
+                              children: _parseInlineSpans(
+                                cIdx < rows[rIdx].length
+                                    ? rows[rIdx][cIdx]
+                                    : '',
+                                baseStyle.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: rIdx == 0
+                                      ? FontWeight.w700
+                                      : FontWeight.normal,
                                 ),
+                                codeBg,
                               ),
                             ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                _tableExportChip('CSV', hairline, () async {
-                  final csv = AiDocumentExportService.tableRowsToCsv(rows);
-                  final f = await AiDocumentExportService.instance
-                      .exportTextFile(fileName: 'jadual_cloudex.csv', content: csv);
-                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-                  await AiDocumentExportService.instance.shareExportedFile(f);
-                }),
-                _tableExportChip('Excel (.xlsx)', hairline, () async {
-                  final f = await AiDocumentExportService.instance
-                      .exportTableToXlsx(title: 'Jadual_CloudeX', rows: rows);
-                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-                  await AiDocumentExportService.instance.shareExportedFile(f);
-                }),
-                _tableExportChip('PDF', hairline, () async {
-                  final f = await AiDocumentExportService.instance.exportToPdf(
-                    title: 'Jadual CloudeX',
-                    markdownContent: tableAsMd(),
-                  );
-                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-                  await AiDocumentExportService.instance.shareExportedFile(f);
-                }),
-                _tableExportChip('Word', hairline, () async {
-                  final f = await AiDocumentExportService.instance
-                      .exportToWordDocx(
-                    title: 'Jadual CloudeX',
-                    markdownContent: tableAsMd(),
-                  );
-                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
-                  await AiDocumentExportService.instance.shareExportedFile(f);
-                }),
+                          ),
+                        ),
+                    ],
+                  ),
               ],
             ),
-          ],
+          ),
         );
 
       case _BlockKind.blockquote:
@@ -442,28 +352,6 @@ class AiRichMessageRenderer extends StatelessWidget {
           textDirection: _directionFor(block.content),
         );
     }
-  }
-
-  Widget _tableExportChip(String label, Color hairline, VoidCallback onTap) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(7),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: hairline),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: palette.secondaryText,
-          ),
-        ),
-      ),
-    );
   }
 
   List<_MsgBlock> _parseBlocks(String raw) {

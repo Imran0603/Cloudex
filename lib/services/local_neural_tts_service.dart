@@ -266,23 +266,34 @@ class LocalNeuralTtsService extends ChangeNotifier {
         throw StateError('Gagal muat turun (HTTP ${res.statusCode})');
       }
 
-      final total = res.contentLength ?? 0;
+      final headerTotal = res.contentLength ?? 0;
+      final mbMatch = RegExp(r'(\d+(?:\.\d+)?)').firstMatch(spec.sizeLabel);
+      final estimatedTotal = mbMatch != null
+          ? ((double.tryParse(mbMatch.group(1)!) ?? 20.0) * 1024 * 1024).round()
+          : 20 * 1024 * 1024;
+      final total = headerTotal > 0 ? headerTotal : estimatedTotal;
       int received = 0;
+      int lastNotifyMs = 0;
       sink = partFile.openWrite();
 
       await for (final chunk in res.stream) {
         sink.add(chunk);
         received += chunk.length;
-        final ratio = total > 0 ? (received / total).clamp(0.0, 0.85) : 0.2;
-        final mb = (received / (1024 * 1024)).toStringAsFixed(1);
-        _activeDownload = NeuralVoiceDownloadProgress(
-          voiceId: spec.id,
-          progress: ratio,
-          status: total > 0
-              ? '$mb / ${(total / (1024 * 1024)).toStringAsFixed(1)} MB'
-              : '$mb MB',
-        );
-        notifyListeners();
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        if (nowMs - lastNotifyMs >= 100) {
+          lastNotifyMs = nowMs;
+          final rawFrac = total > 0 ? (received / total).clamp(0.02, 0.99) : 0.1;
+          final barProgress = (rawFrac * 0.85).clamp(0.02, 0.85);
+          final pct = (barProgress * 100).round();
+          final mb = (received / (1024 * 1024)).toStringAsFixed(1);
+          final totalMb = (total / (1024 * 1024)).toStringAsFixed(1);
+          _activeDownload = NeuralVoiceDownloadProgress(
+            voiceId: spec.id,
+            progress: barProgress,
+            status: '$pct% · $mb / $totalMb MB',
+          );
+          notifyListeners();
+        }
       }
       await sink.flush();
       await sink.close();
@@ -500,8 +511,34 @@ class LocalNeuralTtsService extends ChangeNotifier {
       _systemTts.setCompletionHandler(_finishSpeaking);
       _systemTts.setCancelHandler(_finishSpeaking);
       _systemTts.setErrorHandler((_) => _finishSpeaking());
-      await _systemTts.setLanguage(locale);
+      await _systemTts.setVolume(1.0);
+      await _systemTts.setPitch(1.0);
       await _systemTts.setSpeechRate(0.52);
+
+      // Match against actually installed system TTS locales so Android never silently drops speech
+      final dynamic rawLangs = await _systemTts.getLanguages;
+      final langs = rawLangs is Iterable
+          ? rawLangs.map((e) => e.toString()).toList()
+          : const <String>[];
+      final prefix = locale.toLowerCase().split(RegExp(r'[-_]')).first;
+      String? chosen;
+      for (final l in langs) {
+        final norm = l.toLowerCase().replaceAll('_', '-');
+        if (norm == locale.toLowerCase()) {
+          chosen = l;
+          break;
+        }
+        if (chosen == null && norm.startsWith(prefix)) {
+          chosen = l;
+        }
+      }
+      if (chosen != null) {
+        await _systemTts.setLanguage(chosen);
+      } else if (langs.isNotEmpty) {
+        await _systemTts.setLanguage(langs.first);
+      } else {
+        await _systemTts.setLanguage(locale);
+      }
       await _systemTts.speak(text);
     } catch (_) {
       _finishSpeaking();
