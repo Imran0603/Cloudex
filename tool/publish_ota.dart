@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Built-In CloudeX AI Chat (Pinned inside CloudeX Chat): Chat directly with Auto (Smart), 100% Offline Local AI, or Cloud AI — attach text/code files (readable offline & online) or images/PDFs (Cloud Vision), see live model & 0ms cache badges, and pin any answer straight to your Shared AI Brain memory\n'
-    '• Includes On-Device Local AI ssrfBlocked hotfix, Unified Shared AI Brain & Token-Saving Cache, Smart Task-Specialty Auto-Routing, 22-Model Offline Store + Shared HF Proxy, and CloudeX Task AI Assistant 2.1';
+    '• On-Device Local AI Stability Fix: Added proper native chat templates (ChatML for Qwen/DeepSeek/SmolLM/Phi, Gemma turn tags, Llama 3 headers) so offline models stop cleanly without runaway \\n\\n\\n loops, plus strict KV-cache input clamping to eliminate force-close crashes on multi-turn chats\n'
+    '• Includes Built-In CloudeX AI Chat, Unified Shared AI Brain & Token-Saving Cache, Smart Task-Specialty Auto-Routing, 22-Model Offline Store + Shared HF Proxy, and CloudeX Task AI Assistant 2.1';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

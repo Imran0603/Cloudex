@@ -290,18 +290,29 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     try {
       await _hub.ensureInitialized();
 
-      // Build compact recent conversation context (last 4 messages)
+      // Build compact recent conversation context (strictly capped for Local AI KV-cache safety)
+      final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
+      final maxTurns = isLocalMode ? 2 : 4;
+      final maxTurnChars = isLocalMode ? 180 : 600;
       final recent = _messages.length > 1
           ? _messages
-              .sublist((_messages.length - 5).clamp(0, _messages.length - 1),
-                  _messages.length - 1)
-              .map((m) => '${m.isUser ? "User" : "Assistant"}: ${m.text}')
+              .sublist(
+                (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1),
+                _messages.length - 1,
+              )
+              .where((m) => m.modelBadge != 'Error' && !m.text.contains(r'\n\n\n'))
+              .map((m) {
+                final clean = m.text.length > maxTurnChars
+                    ? '${m.text.substring(0, maxTurnChars)}...'
+                    : m.text;
+                return '${m.isUser ? "User" : "Assistant"}: $clean';
+              })
               .join('\n')
           : '';
 
       String promptBody = userMsg.text;
       if (att != null && att.kind == 'text_file' && att.textContent != null) {
-        final maxChars = _routeMode == _AiChatRouteMode.localOnly ? 3000 : 12000;
+        final maxChars = isLocalMode ? 1000 : 12000;
         final snippet = att.textContent!.length > maxChars
             ? '${att.textContent!.substring(0, maxChars)}\n...[truncated]'
             : att.textContent!;
