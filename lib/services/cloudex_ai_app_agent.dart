@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,7 @@ import 'cloud_state.dart';
 import 'cloudex_ai_hub.dart';
 import 'device_performance_service.dart';
 import 'learn_service.dart';
+import 'local_document_text_extractor.dart';
 import 'messenger_service.dart';
 
 /// Unified CloudeX Full-App AI Agent & `@CX-AI` Chat Mention Engine.
@@ -339,13 +339,14 @@ class CloudexAiAppAgent {
         }
       }
 
-      // If a readable text/code/markdown/json/csv file is cached locally, include a safe snippet
+      // If a readable text/code/PDF/DOCX/DOC/Office file is cached locally, include a safe snippet
       if (att != null &&
           fileSnippetsAdded < 2 &&
           att.mediaPath != null &&
           att.mediaPath!.trim().isNotEmpty) {
         final lowerName = att.filename.toLowerCase();
-        final isTextLike = att.mimeType.startsWith('text/') ||
+        final isReadable = att.mimeType.startsWith('text/') ||
+            LocalDocumentTextExtractor.isSupportedDocument(att.filename) ||
             lowerName.endsWith('.txt') ||
             lowerName.endsWith('.md') ||
             lowerName.endsWith('.json') ||
@@ -353,14 +354,21 @@ class CloudexAiAppAgent {
             lowerName.endsWith('.dart') ||
             lowerName.endsWith('.py') ||
             lowerName.endsWith('.js');
-        if (isTextLike) {
+        if (isReadable) {
           try {
             final f = File(att.mediaPath!);
-            if (await f.exists() && await f.length() < 256 * 1024) {
-              final raw = utf8.decode(await f.readAsBytes(), allowMalformed: true);
-              final snippet = raw.length > 1200 ? '${raw.substring(0, 1200)}...' : raw;
+            if (await f.exists() && await f.length() < 4 * 1024 * 1024) {
+              final rawBytes = await f.readAsBytes();
+              final extracted = LocalDocumentTextExtractor.extractText(
+                rawBytes,
+                att.filename,
+              );
+              final snippet = extracted.length > 1400
+                  ? '${extracted.substring(0, 1400)}...'
+                  : extracted;
               if (snippet.trim().isNotEmpty) {
-                chatBuf.writeln('--- Isi Fail ${att.filename} ---\n$snippet\n--- Tamat Fail ---');
+                chatBuf.writeln(
+                    '--- Isi Fail ${att.filename} ---\n$snippet\n--- Tamat Fail ---');
                 fileSnippetsAdded++;
               }
             }

@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Local AI Parrot-Loop & Robotic Reply Fix: Replaced overly strict negative system prompt with natural Malaysian Malay persona, added LiteRT-LM SamplerConfig (topK=40, topP=0.92, temp=0.72), deduplicated repeated assistant turns, and displayed the real active local model filename in chat badges\n'
-    '• Includes @CX-AI in-chat mention + Full-App CloudeX AI Agent (Cloud, Task, eLearning, Music Studio, Chat, Settings) & Native Multi-Turn Memory';
+    '• Offline PDF & DOCX/DOC Reading for Local AI (LocalDocumentTextExtractor): Local AI (and @CX-AI in chat) can now read text-based .pdf, .docx, .doc, .pptx, .xlsx, .odt, and .rtf documents 100% offline with zero internet required\n'
+    '• Includes Local AI Parrot-Loop Fix, @CX-AI in-chat mention + Full-App CloudeX AI Agent, Native Multi-Turn Memory & Adaptive Learning Brain';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

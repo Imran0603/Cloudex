@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
+import '../services/local_document_text_extractor.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import 'ai_core_settings_screen.dart';
@@ -234,14 +235,25 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         return;
       }
 
-      if (lower.endsWith('.pdf')) {
+      if (lower.endsWith('.pdf') ||
+          LocalDocumentTextExtractor.isSupportedDocument(name)) {
+        final extracted = LocalDocumentTextExtractor.extractText(bytes, name);
+        final isPdf = lower.endsWith('.pdf');
+        if (!isPdf && extracted.isEmpty) {
+          SystemNoticeService.instance.show(
+            'Teks dokumen tidak dapat dibaca',
+            type: SystemNoticeType.warning,
+          );
+          return;
+        }
         setState(() {
           _pendingAttachment = _PendingAttachment(
             name: name,
             path: path,
-            mimeType: 'application/pdf',
-            kind: 'document',
-            base64Data: base64Encode(bytes),
+            mimeType: isPdf ? 'application/pdf' : 'text/plain',
+            kind: isPdf ? 'document' : 'text_file',
+            base64Data: isPdf ? base64Encode(bytes) : null,
+            textContent: extracted.isNotEmpty ? extracted : null,
           );
         });
         return;
@@ -251,7 +263,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final text = utf8.decode(bytes, allowMalformed: true);
       if (text.trim().isEmpty) {
         SystemNoticeService.instance.show(
-          'Fail kosong atau format binari tidak disokong.',
+          'Fail kosong atau tak disokong',
           type: SystemNoticeType.warning,
         );
         return;
@@ -267,7 +279,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       });
     } catch (e) {
       SystemNoticeService.instance.show(
-        'Gagal lampirkan fail: $e',
+        'Gagal lampirkan fail',
         type: SystemNoticeType.error,
       );
     }
@@ -279,15 +291,24 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     final att = _pendingAttachment;
     if (rawText.isEmpty && att == null) return;
 
-    // Warn honestly if user tries to send an image/PDF in Local-Only Offline mode
-    if (_routeMode == _AiChatRouteMode.localOnly &&
-        att != null &&
-        (att.kind == 'image' || att.kind == 'document')) {
-      SystemNoticeService.instance.show(
-        'Local AI tak sokong gambar/PDF',
-        type: SystemNoticeType.warning,
-      );
-      return;
+    // In Local-Only Offline mode:
+    // - Text PDFs, DOCX, DOC, PPTX, XLSX, ODT, RTF, TXT, Code ALL work 100% offline!
+    // - Only images or scanned image-only PDFs (0 extracted text) need Cloud AI.
+    if (_routeMode == _AiChatRouteMode.localOnly && att != null) {
+      if (att.kind == 'image') {
+        SystemNoticeService.instance.show(
+          'Local AI tak sokong gambar',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      if (att.kind == 'document' && (att.textContent ?? '').trim().isEmpty) {
+        SystemNoticeService.instance.show(
+          'PDF imbasan. Guna Cloud AI',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
     }
 
     _inputCtrl.clear();
@@ -314,13 +335,16 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
 
       String promptBody = userMsg.text;
-      if (att != null && att.kind == 'text_file' && att.textContent != null) {
-        final maxChars = isLocalMode ? 1000 : 12000;
-        final snippet = att.textContent!.length > maxChars
-            ? '${att.textContent!.substring(0, maxChars)}\n...[truncated]'
-            : att.textContent!;
+      final hasExtractedText =
+          att != null && (att.textContent ?? '').trim().isNotEmpty;
+      if (hasExtractedText) {
+        final maxChars = isLocalMode ? 1800 : 14000;
+        final rawDoc = att.textContent!.trim();
+        final snippet = rawDoc.length > maxChars
+            ? '${rawDoc.substring(0, maxChars)}\n...[truncated]'
+            : rawDoc;
         promptBody =
-            '${userMsg.text}\n\n--- File: ${att.name} ---\n$snippet\n--- End of File ---';
+            '${userMsg.text}\n\n--- Fail: ${att.name} ---\n$snippet\n--- Tamat Fail ---';
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
@@ -382,8 +406,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         promptBody = '$liveAppCtx\n\n$promptBody';
       }
 
+      // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
+      final sendBinaryAttachment =
+          !isLocalMode && att != null && att.base64Data != null;
       final attachments = <AiAttachment>[
-        if (att != null && att.base64Data != null)
+        if (sendBinaryAttachment)
           AiAttachment(
             mimeType: att.mimeType,
             base64Data: att.base64Data!,
@@ -391,9 +418,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ),
       ];
 
-      final taskType = att?.kind == 'image'
+      final taskType = sendBinaryAttachment && att.kind == 'image'
           ? AiTaskType.analyzeImage
-          : (att?.kind == 'document'
+          : (sendBinaryAttachment && att.kind == 'document'
               ? AiTaskType.analyzeDocument
               : AiTaskType.generateText);
 
@@ -409,8 +436,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         attachments: attachments,
         requiredModalities: {
           AiModality.text,
-          if (att?.kind == 'image') AiModality.image,
-          if (att?.kind == 'document') AiModality.document,
+          if (sendBinaryAttachment && att.kind == 'image') AiModality.image,
+          if (sendBinaryAttachment && att.kind == 'document')
+            AiModality.document,
         },
         preferredProviderId:
             isLocalMode ? 'local_on_device' : null,
