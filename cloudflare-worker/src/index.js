@@ -1958,6 +1958,86 @@ export default {
       if (crpResponse) return crpResponse;
     }
 
+    // Shared On-Device Local AI Model Proxy (uses server-side env.HF_BYTEX_TOKEN
+    // so all CloudeX users can download LiteRT .task / .bin models without exposing
+    // the shared Hugging Face token in the APK).
+    if (
+      request.method === 'GET' &&
+      (url.pathname === '/api/ai/local-models/tree' ||
+        url.pathname === '/api/ai/local-models/download')
+    ) {
+      const repoId = (url.searchParams.get('repo') || '').trim();
+      if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoId)) {
+        return jsonResponse({ error: 'Invalid Hugging Face repo ID.' }, 400);
+      }
+      const hfToken = (env.HF_BYTEX_TOKEN || '').trim();
+      const upstreamHeaders = {
+        'User-Agent': 'CloudeX-LocalAI-Proxy/1.0',
+        ...(hfToken ? { Authorization: `Bearer ${hfToken}` } : {}),
+      };
+
+      if (url.pathname === '/api/ai/local-models/tree') {
+        const treeRes = await fetch(
+          `https://huggingface.co/api/models/${repoId}/tree/main`,
+          { headers: { ...upstreamHeaders, Accept: 'application/json' } }
+        );
+        const bodyText = await treeRes.text();
+        return new Response(bodyText, {
+          status: treeRes.status,
+          headers: {
+            ...CORS_HEADERS,
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=300',
+          },
+        });
+      }
+
+      const fileName = (url.searchParams.get('file') || '').trim();
+      if (
+        !fileName ||
+        fileName.includes('..') ||
+        !/^[a-zA-Z0-9._/-]+\.(task|bin)$/i.test(fileName)
+      ) {
+        return jsonResponse(
+          { error: 'Only .task and .bin model files are allowed.' },
+          400
+        );
+      }
+      const encodedFile = fileName
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+      const dlUrl = `https://huggingface.co/${repoId}/resolve/main/${encodedFile}?download=true`;
+      const dlRes = await fetch(dlUrl, {
+        headers: upstreamHeaders,
+        redirect: 'follow',
+      });
+      if (!dlRes.ok) {
+        return jsonResponse(
+          {
+            error: `Upstream Hugging Face returned HTTP ${dlRes.status}`,
+            status: dlRes.status,
+          },
+          dlRes.status
+        );
+      }
+      const outHeaders = new Headers(CORS_HEADERS);
+      outHeaders.set(
+        'Content-Type',
+        dlRes.headers.get('Content-Type') || 'application/octet-stream'
+      );
+      const contentLen = dlRes.headers.get('Content-Length');
+      if (contentLen) outHeaders.set('Content-Length', contentLen);
+      outHeaders.set(
+        'Content-Disposition',
+        `attachment; filename="${fileName.split('/').pop()}"`
+      );
+      return new Response(dlRes.body, {
+        status: 200,
+        headers: outHeaders,
+      });
+    }
+
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
       isCloudearnHost &&

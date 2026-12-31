@@ -8,8 +8,9 @@ import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 
 /// Categorized In-App On-Device AI Model Store.
-/// Lists lightweight open-source LLMs by category with intelligence rating,
-/// speed, RAM requirement, capabilities, and 1-tap streaming download.
+/// Lists 22+ lightweight open-source LLMs by category with search, intelligence
+/// rating, speed, RAM requirement, capabilities, 1-tap streaming download
+/// (powered by CloudeX Shared HF Proxy for gated models), and custom HF repo import.
 class LocalAiModelStoreSheet extends StatefulWidget {
   const LocalAiModelStoreSheet({super.key});
 
@@ -29,12 +30,20 @@ class LocalAiModelStoreSheet extends StatefulWidget {
 class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
   final LocalAiModelStore _store = LocalAiModelStore.instance;
   final CloudexAiHub _hub = CloudexAiHub.instance;
+  final TextEditingController _searchCtrl = TextEditingController();
   LocalAiModelCategory? _selectedCategory; // null = Semua
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
     _store.refreshDownloadedModels();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   String _activeLocalPath() {
@@ -43,6 +52,9 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
         .firstOrNull;
     return (cred?.customEndpoint ?? '').trim();
   }
+
+  bool get _queryLooksLikeHfRepo =>
+      RegExp(r'^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+$').hasMatch(_query.trim());
 
   Future<void> _downloadModel(LocalAiModelSpec spec) async {
     final hfToken = Provider.of<CloudState>(context, listen: false).hfToken;
@@ -56,17 +68,30 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
     } catch (e) {
       if (!mounted) return;
       final msg = e.toString().replaceFirst('Bad state: ', '');
-      if (msg.contains('dibatalkan')) {
-        SystemNoticeService.instance.show(
-          msg,
-          type: SystemNoticeType.info,
-        );
-      } else {
-        SystemNoticeService.instance.show(
-          msg,
-          type: SystemNoticeType.error,
-        );
-      }
+      SystemNoticeService.instance.show(
+        msg,
+        type: msg.contains('dibatalkan')
+            ? SystemNoticeType.info
+            : SystemNoticeType.error,
+      );
+    }
+  }
+
+  Future<void> _downloadCustomRepo(String repoId) async {
+    final hfToken = Provider.of<CloudState>(context, listen: false).hfToken;
+    try {
+      await _store.downloadCustomRepo(repoId, hfToken: hfToken);
+      if (!mounted) return;
+      SystemNoticeService.instance.show(
+        'Model $repoId siap dimuat turun & diaktifkan!',
+        type: SystemNoticeType.success,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      SystemNoticeService.instance.show(
+        e.toString().replaceFirst('Bad state: ', ''),
+        type: SystemNoticeType.error,
+      );
     }
   }
 
@@ -79,15 +104,22 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
       animation: Listenable.merge([_store, _hub]),
       builder: (context, _) {
         final activePath = _activeLocalPath();
-        final filtered = _selectedCategory == null
-            ? LocalAiModelStore.catalog
-            : LocalAiModelStore.catalog
-                .where((m) => m.category == _selectedCategory)
-                .toList();
+        final q = _query.trim().toLowerCase();
+        final filtered = LocalAiModelStore.catalog.where((m) {
+          if (_selectedCategory != null && m.category != _selectedCategory) {
+            return false;
+          }
+          if (q.isEmpty) return true;
+          return m.name.toLowerCase().contains(q) ||
+              m.publisher.toLowerCase().contains(q) ||
+              m.summary.toLowerCase().contains(q) ||
+              m.repoId.toLowerCase().contains(q) ||
+              m.capabilities.any((c) => c.toLowerCase().contains(q));
+        }).toList();
 
         return Container(
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.90,
+            maxHeight: MediaQuery.of(context).size.height * 0.92,
           ),
           decoration: BoxDecoration(
             color: palette.primarySurface,
@@ -107,7 +139,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 14, 8),
+                  padding: const EdgeInsets.fromLTRB(18, 12, 12, 8),
                   child: Row(
                     children: [
                       Container(
@@ -137,7 +169,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                               ),
                             ),
                             Text(
-                              '${LocalAiModelStore.catalog.length} model open-source offline · Pilih ikut RAM & kegunaan',
+                              '${LocalAiModelStore.catalog.length} model offline · Guna Shared Proxy CloudeX (tanpa perlu API key)',
                               style: TextStyle(
                                 color: palette.mutedText,
                                 fontSize: 11.5,
@@ -157,9 +189,53 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                     ],
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      prefixIcon: Icon(
+                        CupertinoIcons.search,
+                        size: 18,
+                        color: palette.mutedText,
+                      ),
+                      suffixIcon: _query.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(
+                                CupertinoIcons.clear_circled_solid,
+                                size: 18,
+                                color: palette.mutedText,
+                              ),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                setState(() => _query = '');
+                              },
+                            )
+                          : null,
+                      hintText:
+                          'Cari model (Gemma, Qwen, Coding, BM) atau paste repo owner/model...',
+                      hintStyle: TextStyle(
+                        color: palette.mutedText,
+                        fontSize: 12.5,
+                      ),
+                      filled: true,
+                      fillColor: palette.secondarySurface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: palette.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: palette.border),
+                      ),
+                    ),
+                  ),
+                ),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   child: Row(
                     children: [
                       _categoryChip(
@@ -173,7 +249,8 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                       for (final cat in LocalAiModelCategory.values) ...[
                         _categoryChip(
                           palette,
-                          label: LocalAiModelStore.categoryTitle(cat),
+                          label:
+                              '${LocalAiModelStore.categoryTitle(cat)} (${LocalAiModelStore.catalog.where((m) => m.category == cat).length})',
                           selected: _selectedCategory == cat,
                           color: localColor,
                           onTap: () => setState(() => _selectedCategory = cat),
@@ -185,20 +262,65 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                 ),
                 Divider(height: 1, color: palette.border),
                 Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (_, index) {
-                      final spec = filtered[index];
-                      return _buildModelCard(
-                        palette,
-                        spec,
-                        localColor: localColor,
-                        activePath: activePath,
-                      );
-                    },
-                  ),
+                  child: filtered.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.cube_box,
+                                  size: 38,
+                                  color: palette.mutedText,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _queryLooksLikeHfRepo
+                                      ? 'Muat turun terus dari Hugging Face?'
+                                      : 'Tiada model sepadan dengan "$_query".',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: palette.primaryText,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (_queryLooksLikeHfRepo) ...[
+                                  const SizedBox(height: 10),
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: localColor,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    onPressed: _store.isDownloading
+                                        ? null
+                                        : () => _downloadCustomRepo(_query),
+                                    icon: const Icon(
+                                      CupertinoIcons.arrow_down_circle_fill,
+                                      size: 16,
+                                    ),
+                                    label: Text('Download ${_query.trim()}'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (_, index) {
+                            final spec = filtered[index];
+                            return _buildModelCard(
+                              palette,
+                              spec,
+                              localColor: localColor,
+                              activePath: activePath,
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -322,7 +444,6 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
             ),
           ),
           const SizedBox(height: 10),
-          // Intelligence, Speed, RAM strip
           Row(
             children: [
               Text(
@@ -358,7 +479,6 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
             ],
           ),
           const SizedBox(height: 9),
-          // Capabilities chips
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -385,17 +505,6 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                 ),
             ],
           ),
-          if (spec.requiresHfLicense) ...[
-            const SizedBox(height: 7),
-            Text(
-              'Nota: Perlukan HF API Key di Settings + klik Agree lesen di Hugging Face.',
-              style: TextStyle(
-                color: AppSemanticColors.warning,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
           const SizedBox(height: 12),
           if (isDownloadingThis) ...[
             ClipRRect(

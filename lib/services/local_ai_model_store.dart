@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'backend_gateway_service.dart';
 import 'cloudex_ai_hub.dart';
 
 enum LocalAiModelCategory {
@@ -29,7 +30,7 @@ class LocalAiModelSpec {
   final String summary;
   final List<String> capabilities;
   final bool recommended;
-  final bool requiresHfLicense;
+  final bool usesSharedProxy;
 
   const LocalAiModelSpec({
     required this.id,
@@ -46,7 +47,7 @@ class LocalAiModelSpec {
     required this.summary,
     required this.capabilities,
     this.recommended = false,
-    this.requiresHfLicense = false,
+    this.usesSharedProxy = false,
   });
 
   String get huggingFacePageUrl => 'https://huggingface.co/$repoId';
@@ -71,12 +72,20 @@ class LocalAiDownloadProgress {
 
 /// Curated catalog & in-app downloader for On-Device Offline LLMs (.task / .bin)
 /// powered by Google MediaPipe Tasks GenAI (LiteRT).
+///
+/// Download routing:
+/// - Public repos download directly from Hugging Face (or via CloudeX Worker
+///   shared proxy `/api/ai/local-models/download` using server-side `HF_BYTEX_TOKEN`).
+/// - Gated repos automatically fall back to the CloudeX Worker shared proxy so
+///   every user can download without putting any secret token in the APK.
 class LocalAiModelStore extends ChangeNotifier {
   LocalAiModelStore._();
   static final LocalAiModelStore instance = LocalAiModelStore._();
 
   static const List<LocalAiModelSpec> catalog = [
-    // 1. ULTRA-RINGAN & LAJU
+    // =========================================================================
+    // 1. ULTRA-RINGAN & LAJU (3GB–4GB RAM)
+    // =========================================================================
     LocalAiModelSpec(
       id: 'smollm_135m',
       name: 'SmolLM 135M Instruct',
@@ -104,7 +113,21 @@ class LocalAiModelStore extends ChangeNotifier {
       summary:
           'Versi mikro Gemma 3 rasmi dari Google. Pantas untuk klasifikasi task, ringkasan pendek & jawapan segera.',
       capabilities: ['Ringkasan Pantas', 'Klasifikasi Task', 'Google Gemma', 'Jimat RAM'],
-      requiresHfLicense: true,
+      usesSharedProxy: true,
+    ),
+    LocalAiModelSpec(
+      id: 'smollm2_360m',
+      name: 'SmolLM2 360M Instruct',
+      publisher: 'HuggingFaceTB · LiteRT',
+      category: LocalAiModelCategory.ultraLight,
+      repoId: 'litert-community/SmolLM2-360M-Instruct',
+      approxSizeLabel: '~360 MB',
+      minRamLabel: '4GB+ RAM',
+      intelligenceScore: 3,
+      speedLabel: 'Sangat Laju',
+      summary:
+          'Generasi kedua SmolLM dengan kefahaman arahan jauh lebih stabil pada saiz bawah 400 MB.',
+      capabilities: ['Arahan Pantas', 'Ringkasan', 'Jimat Storage'],
     ),
     LocalAiModelSpec(
       id: 'qwen25_05b',
@@ -117,11 +140,27 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 3,
       speedLabel: 'Laju',
       summary:
-          'Ringan tetapi sudah faham Bahasa Melayu & Inggeris dengan baik. Terus download tanpa perlu lesen.',
-      capabilities: ['Chat Offline', 'BM & EN', 'Draf Task', 'Tanpa Lesen'],
+          'Ringan tetapi sudah faham Bahasa Melayu & Inggeris dengan baik. Sesuai untuk chat & draf task cepat.',
+      capabilities: ['Chat Offline', 'BM & EN', 'Draf Task'],
+    ),
+    LocalAiModelSpec(
+      id: 'falcon_h1_05b',
+      name: 'Falcon-H1 0.5B Instruct',
+      publisher: 'TII Falcon · LiteRT',
+      category: LocalAiModelCategory.ultraLight,
+      repoId: 'litert-community/Falcon-H1-0.5B-Instruct',
+      approxSizeLabel: '~520 MB',
+      minRamLabel: '4GB+ RAM',
+      intelligenceScore: 3,
+      speedLabel: 'Laju',
+      summary:
+          'Seni bina hibrid baharu yang sangat cekap memori untuk jawapan ringkas & penaakulan ringan.',
+      capabilities: ['Cekap RAM', 'Chat Pantas', 'Ringkasan'],
     ),
 
-    // 2. HARIAN & SERBA BOLEH (DISYORKAN)
+    // =========================================================================
+    // 2. HARIAN & SERBA BOLEH (6GB+ RAM)
+    // =========================================================================
     LocalAiModelSpec(
       id: 'gemma3_1b',
       name: 'Google Gemma 3 1B IT (INT4)',
@@ -135,7 +174,7 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 4,
       speedLabel: 'Laju & Seimbang',
       summary:
-          'Pilihan terbaik untuk kegunaan harian. Saiz kecil (~554 MB) tapi pintar untuk Chat, CloudeX Task & CloudeX Learn.',
+          'Pilihan #1 untuk kegunaan harian. Saiz kecil (~554 MB) tapi pintar untuk Chat, CloudeX Task & CloudeX Learn.',
       capabilities: ['Chat Harian', 'CloudeX Task', 'Ringkasan', 'CloudeX Learn', 'Google Gemma'],
       recommended: true,
     ),
@@ -151,7 +190,7 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Seimbang',
       summary:
           'Sangat kuat menghasilkan output JSON berstruktur (terbaik untuk AI Task Auto-Project & Subtask) dan faham BM/EN.',
-      capabilities: ['Task & JSON', 'BM & EN', 'Auto-Project', 'Matematik Asas', 'Tanpa Lesen'],
+      capabilities: ['Task & JSON', 'BM & EN', 'Auto-Project', 'Matematik Asas'],
       recommended: true,
     ),
     LocalAiModelSpec(
@@ -167,10 +206,69 @@ class LocalAiModelStore extends ChangeNotifier {
       summary:
           'Model mobile rasmi Meta. Gaya bahasa sangat natural untuk brainstorming idea, penulisan & ringkasan mesyuarat.',
       capabilities: ['Brainstorming', 'Penulisan Natural', 'Ringkasan Nota'],
-      requiresHfLicense: true,
+      usesSharedProxy: true,
+    ),
+    LocalAiModelSpec(
+      id: 'tinyllama_11b',
+      name: 'TinyLlama 1.1B Chat',
+      publisher: 'TinyLlama · LiteRT',
+      category: LocalAiModelCategory.dailyAllRounder,
+      repoId: 'litert-community/TinyLlama-1.1B-Chat-v1.0',
+      approxSizeLabel: '~1.1 GB',
+      minRamLabel: '4GB–6GB RAM',
+      intelligenceScore: 3,
+      speedLabel: 'Laju',
+      summary:
+          'Model open-source klasik 1.1B yang ringan, stabil di hampir semua phone Android untuk soal jawab harian.',
+      capabilities: ['Chat Offline', 'Stabil', 'Semua Phone'],
+    ),
+    LocalAiModelSpec(
+      id: 'olmo2_1b',
+      name: 'OLMo 2 1B Instruct',
+      publisher: 'AllenAI · LiteRT',
+      category: LocalAiModelCategory.dailyAllRounder,
+      repoId: 'litert-community/OLMo-2-1B-Instruct',
+      approxSizeLabel: '~1.1 GB',
+      minRamLabel: '6GB+ RAM',
+      intelligenceScore: 4,
+      speedLabel: 'Laju',
+      summary:
+          'Model 100% open-source dari AllenAI dengan latihan akademik moden — bagus untuk soalan pengetahuan am & nota.',
+      capabilities: ['Pengetahuan Am', 'Nota Belajar', '100% Open-Source'],
+    ),
+    LocalAiModelSpec(
+      id: 'smollm2_17b',
+      name: 'SmolLM2 1.7B Instruct',
+      publisher: 'HuggingFaceTB · LiteRT',
+      category: LocalAiModelCategory.dailyAllRounder,
+      repoId: 'litert-community/SmolLM2-1.7B-Instruct',
+      approxSizeLabel: '~1.7 GB',
+      minRamLabel: '6GB+ RAM',
+      intelligenceScore: 4,
+      speedLabel: 'Seimbang',
+      summary:
+          'Versi paling pintar keluarga SmolLM2. Hebat untuk meringkaskan artikel, tulis semula ayat & semak tatabahasa.',
+      capabilities: ['Tulis Semula', 'Ringkasan Artikel', 'Kreatif'],
+    ),
+    LocalAiModelSpec(
+      id: 'gemma2_2b',
+      name: 'Google Gemma 2 2B IT',
+      publisher: 'Google · LiteRT',
+      category: LocalAiModelCategory.dailyAllRounder,
+      repoId: 'litert-community/Gemma2-2B-IT',
+      approxSizeLabel: '~1.6 GB',
+      minRamLabel: '6GB–8GB RAM',
+      intelligenceScore: 4,
+      speedLabel: 'Seimbang',
+      summary:
+          'Model Google Gemma 2 2B yang sangat terbukti stabil di MediaPipe Android untuk penulisan, chat & CloudeX Learn.',
+      capabilities: ['Google Gemma', 'CloudeX Learn', 'Penulisan', 'Stabil'],
+      usesSharedProxy: true,
     ),
 
-    // 3. PENAAKULAN & PINTAR (FLAGSHIP)
+    // =========================================================================
+    // 3. PENAAKULAN & PINTAR (FLAGSHIP — 8GB+ RAM)
+    // =========================================================================
     LocalAiModelSpec(
       id: 'deepseek_r1_15b',
       name: 'DeepSeek-R1 Distill Qwen 1.5B',
@@ -182,8 +280,8 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 5,
       speedLabel: 'Sederhana',
       summary:
-          'Berfikir langkah demi langkah (Chain-of-Thought) sebelum menjawab. Hebat untuk soalan matematik, logik & analisis.',
-      capabilities: ['Reasoning (CoT)', 'Matematik', 'Analisis Masalah', 'Tanpa Lesen'],
+          'Berfikir langkah demi langkah (Chain-of-Thought) sebelum menjawab. Hebat untuk matematik, logik & analisis.',
+      capabilities: ['Reasoning (CoT)', 'Matematik', 'Analisis Masalah'],
     ),
     LocalAiModelSpec(
       id: 'gemma4_e2b',
@@ -200,6 +298,21 @@ class LocalAiModelStore extends ChangeNotifier {
       capabilities: ['Gemma Terbaru', 'Tutor Learn', 'Penulisan Pro', 'Analisis Mendalam'],
     ),
     LocalAiModelSpec(
+      id: 'gemma3n_e2b',
+      name: 'Google Gemma 3n E2B IT',
+      publisher: 'Google · LiteRT',
+      category: LocalAiModelCategory.smartReasoning,
+      repoId: 'litert-community/gemma-3n-E2B-it-litert-preview',
+      approxSizeLabel: '~2.1 GB',
+      minRamLabel: '8GB+ RAM',
+      intelligenceScore: 5,
+      speedLabel: 'Sederhana',
+      summary:
+          'Direka khas oleh Google untuk peranti mudah alih (MatFormer) — kualiti tinggi dengan penggunaan RAM dinamik.',
+      capabilities: ['Mobile-First', 'Google Gemma 3n', 'Pintar & Efisien'],
+      usesSharedProxy: true,
+    ),
+    LocalAiModelSpec(
       id: 'phi4_mini',
       name: 'Microsoft Phi-4 Mini Instruct',
       publisher: 'Microsoft · LiteRT',
@@ -210,8 +323,8 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 5,
       speedLabel: 'Sederhana',
       summary:
-          'Model padat berkuasa tinggi dari Microsoft. Cemerlang dalam logik, sains, matematik & perancangan kompleks.',
-      capabilities: ['Logik & Sains', 'Matematik', 'Perancangan Projek', 'Tanpa Lesen'],
+          'Model padat berkuasa tinggi dari Microsoft. Cemerlang dalam logik, sains, matematik & perancangan projek kompleks.',
+      capabilities: ['Logik & Sains', 'Matematik', 'Perancangan Projek'],
     ),
     LocalAiModelSpec(
       id: 'llama32_3b',
@@ -226,10 +339,26 @@ class LocalAiModelStore extends ChangeNotifier {
       summary:
           'Model 3B berprestasi tinggi untuk phone flagship. Hasil penulisan panjang & perbualan hampir setaraf AI cloud.',
       capabilities: ['Penulisan Panjang', 'Analisis Kerja', 'Chat Berkualiti Tinggi'],
-      requiresHfLicense: true,
+      usesSharedProxy: true,
+    ),
+    LocalAiModelSpec(
+      id: 'smollm3_3b',
+      name: 'SmolLM3 3B Instruct',
+      publisher: 'HuggingFaceTB · LiteRT',
+      category: LocalAiModelCategory.smartReasoning,
+      repoId: 'litert-community/SmolLM3-3B',
+      approxSizeLabel: '~2.2 GB',
+      minRamLabel: '8GB+ RAM',
+      intelligenceScore: 5,
+      speedLabel: 'Sederhana',
+      summary:
+          'Model 3B terbuka dengan mod berfikir mendalam & sokongan konteks panjang untuk analisis dokumen.',
+      capabilities: ['Konteks Panjang', 'Reasoning', 'Analisis Dokumen'],
     ),
 
+    // =========================================================================
     // 4. CODING & TEKNIKAL
+    // =========================================================================
     LocalAiModelSpec(
       id: 'qwen25_coder_15b',
       name: 'Qwen 2.5 Coder 1.5B Instruct',
@@ -242,10 +371,26 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Seimbang',
       summary:
           'Dikhaskan untuk pengaturcaraan: tulis kod Dart/Flutter, Python, JS, SQL, debug error & terangkan fungsi offline.',
-      capabilities: ['Coding (Dart/Py/JS)', 'Debug Error', 'SQL & Skrip', 'Tanpa Lesen'],
+      capabilities: ['Coding (Dart/Py/JS)', 'Debug Error', 'SQL & Skrip'],
+    ),
+    LocalAiModelSpec(
+      id: 'qwen25_coder_3b',
+      name: 'Qwen 2.5 Coder 3B Instruct',
+      publisher: 'Alibaba Qwen · LiteRT',
+      category: LocalAiModelCategory.codingTech,
+      repoId: 'litert-community/Qwen2.5-Coder-3B-Instruct',
+      approxSizeLabel: '~2.9 GB',
+      minRamLabel: '8GB–12GB RAM',
+      intelligenceScore: 5,
+      speedLabel: 'Sederhana',
+      summary:
+          'Versi 3B lebih mantap untuk refactor fungsi kompleks, tulis unit test & bina skrip penuh tanpa internet.',
+      capabilities: ['Coding Pro', 'Refactor & Test', 'Multi-Bahasa Kod'],
     ),
 
+    // =========================================================================
     // 5. BAHASA & TERJEMAHAN
+    // =========================================================================
     LocalAiModelSpec(
       id: 'qwen25_3b',
       name: 'Qwen 2.5 3B Instruct',
@@ -258,7 +403,22 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Sederhana',
       summary:
           'Sokong 29+ bahasa termasuk Bahasa Melayu, Inggeris, Arab & Cina. Terbaik untuk terjemahan, karangan & ringkasan.',
-      capabilities: ['29+ Bahasa', 'Terjemahan BM/EN', 'Karangan & Ringkasan', 'Tanpa Lesen'],
+      capabilities: ['29+ Bahasa', 'Terjemahan BM/EN', 'Karangan & Ringkasan'],
+    ),
+    LocalAiModelSpec(
+      id: 'translategemma_4b',
+      name: 'Google TranslateGemma 4B IT',
+      publisher: 'Google · LiteRT',
+      category: LocalAiModelCategory.multilingual,
+      repoId: 'litert-community/TranslateGemma-4B-IT',
+      approxSizeLabel: '~3.2 GB',
+      minRamLabel: '12GB+ RAM',
+      intelligenceScore: 5,
+      speedLabel: 'Flagship',
+      summary:
+          'Model terjemahan khusus dari Google Gemma untuk terjemahan tepat pelbagai bahasa dunia 100% offline.',
+      capabilities: ['Terjemahan Tepat', 'Google Gemma', 'Flagship 12GB'],
+      usesSharedProxy: true,
     ),
   ];
 
@@ -287,6 +447,10 @@ class LocalAiModelStore extends ChangeNotifier {
 
   String? downloadedPathFor(String modelId) => _downloadedPaths[modelId];
   bool isDownloaded(String modelId) => _downloadedPaths.containsKey(modelId);
+
+  String get _workerBaseUrl =>
+      BackendGatewayService.instance.cloudflareWorkerUrl
+          .replaceAll(RegExp(r'/+$'), '');
 
   Future<Directory> _modelsDir() async {
     final base = await getApplicationDocumentsDirectory();
@@ -340,29 +504,43 @@ class LocalAiModelStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<({String repoId, String filename, int? size})?> _resolveTaskFileInRepo(
+  Future<({String repoId, String filename, int? size, bool viaWorker})?>
+      _resolveTaskFileInRepo(
     String repoId, {
     String? preferredFilename,
     String? hfToken,
+    bool preferWorkerProxy = false,
   }) async {
-    final headers = <String, String>{
-      'Accept': 'application/json',
-      if (hfToken != null && hfToken.trim().isNotEmpty)
-        'Authorization': 'Bearer ${hfToken.trim()}',
-    };
-    final res = await http
-        .get(
-          Uri.parse('https://huggingface.co/api/models/$repoId/tree/main'),
-          headers: headers,
-        )
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) {
+    Future<List<Map>?> fetchTree({required bool viaWorker}) async {
+      final uri = viaWorker
+          ? Uri.parse(
+              '$_workerBaseUrl/api/ai/local-models/tree?repo=${Uri.encodeQueryComponent(repoId)}',
+            )
+          : Uri.parse('https://huggingface.co/api/models/$repoId/tree/main');
+      final headers = <String, String>{
+        'Accept': 'application/json',
+        if (!viaWorker && hfToken != null && hfToken.trim().isNotEmpty)
+          'Authorization': 'Bearer ${hfToken.trim()}',
+      };
+      try {
+        final res = await http
+            .get(uri, headers: headers)
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode != 200) return null;
+        final decoded = jsonDecode(res.body);
+        if (decoded is List) return decoded.whereType<Map>().toList();
+      } catch (_) {}
       return null;
     }
-    final decoded = jsonDecode(res.body);
-    if (decoded is! List) return null;
 
-    final entries = decoded.whereType<Map>().toList();
+    bool usedWorker = preferWorkerProxy;
+    var entries = await fetchTree(viaWorker: preferWorkerProxy);
+    if (entries == null) {
+      usedWorker = !preferWorkerProxy;
+      entries = await fetchTree(viaWorker: usedWorker);
+    }
+    if (entries == null || entries.isEmpty) return null;
+
     if (preferredFilename != null && preferredFilename.isNotEmpty) {
       for (final e in entries) {
         final p = (e['path'] ?? '').toString();
@@ -371,12 +549,12 @@ class LocalAiModelStore extends ChangeNotifier {
             repoId: repoId,
             filename: p,
             size: (e['size'] as num?)?.toInt(),
+            viaWorker: usedWorker,
           );
         }
       }
     }
 
-    // Prefer `.task` files (int4/q4/q8 mobile-friendly) over `.bin`
     final taskFiles = entries.where((e) {
       final p = (e['path'] ?? '').toString().toLowerCase();
       return p.endsWith('.task') || p.endsWith('.bin');
@@ -384,7 +562,6 @@ class LocalAiModelStore extends ChangeNotifier {
 
     if (taskFiles.isEmpty) return null;
 
-    // Sort: prefer `.task`, prefer int4/q4/q8, prefer smaller mobile-safe files
     taskFiles.sort((a, b) {
       final pa = (a['path'] ?? '').toString().toLowerCase();
       final pb = (b['path'] ?? '').toString().toLowerCase();
@@ -406,11 +583,13 @@ class LocalAiModelStore extends ChangeNotifier {
       repoId: repoId,
       filename: (chosen['path'] ?? '').toString(),
       size: (chosen['size'] as num?)?.toInt(),
+      viaWorker: usedWorker,
     );
   }
 
-  /// Downloads the model `.task` / `.bin` directly from Hugging Face into app
-  /// storage and auto-registers it in CloudeX AI Core (`local_on_device`).
+  /// Downloads any curated [LocalAiModelSpec] (automatically using CloudeX
+  /// Worker's shared `HF_BYTEX_TOKEN` proxy when needed so every user can
+  /// download without setting up personal Hugging Face credentials).
   Future<String> downloadAndActivate(
     LocalAiModelSpec spec, {
     String? hfToken,
@@ -423,46 +602,62 @@ class LocalAiModelStore extends ChangeNotifier {
       modelId: spec.id,
       receivedBytes: 0,
       totalBytes: 0,
-      statusText: 'Menyemak fail model di Hugging Face...',
+      statusText: 'Menyemak fail model...',
     );
     notifyListeners();
 
     File? partFile;
     try {
+      final hasUserToken = hfToken != null && hfToken.trim().isNotEmpty;
+      final preferWorker = spec.usesSharedProxy && !hasUserToken;
+
       var resolved = await _resolveTaskFileInRepo(
         spec.repoId,
         preferredFilename: spec.preferredFilename,
         hfToken: hfToken,
+        preferWorkerProxy: preferWorker,
       );
       if (resolved == null && spec.fallbackRepoId != null) {
         resolved = await _resolveTaskFileInRepo(
           spec.fallbackRepoId!,
           preferredFilename: spec.preferredFilename,
           hfToken: hfToken,
+          preferWorkerProxy: true,
         );
       }
       if (resolved == null) {
         throw StateError(
-          spec.requiresHfLicense
-              ? 'Fail .task tidak dapat diakses terus. Model ini perlukan HF Token di Settings (selepas klik Agree lesen di Hugging Face).'
-              : 'Fail .task tidak ditemui dalam repo ${spec.repoId}. Cuba model lain seperti Gemma 3 1B atau Qwen 2.5 1.5B.',
+          'Fail .task / .bin tidak ditemui dalam repo ${spec.repoId}. Sesetengah repo baharu hanya ada format .litertlm — cuba Gemma 3 1B atau Qwen 2.5 1.5B.',
         );
       }
 
-      final url =
+      final directUrl =
           'https://huggingface.co/${resolved.repoId}/resolve/main/${Uri.encodeComponent(resolved.filename)}?download=true';
+      final workerUrl =
+          '$_workerBaseUrl/api/ai/local-models/download?repo=${Uri.encodeQueryComponent(resolved.repoId)}&file=${Uri.encodeQueryComponent(resolved.filename)}';
+
       final client = http.Client();
       _activeClient = client;
 
-      final req = http.Request('GET', Uri.parse(url));
-      if (hfToken != null && hfToken.trim().isNotEmpty) {
-        req.headers['Authorization'] = 'Bearer ${hfToken.trim()}';
+      Future<http.StreamedResponse> openStream({required bool viaWorker}) async {
+        final req = http.Request('GET', Uri.parse(viaWorker ? workerUrl : directUrl));
+        if (!viaWorker && hasUserToken) {
+          req.headers['Authorization'] = 'Bearer ${hfToken.trim()}';
+        }
+        return client.send(req);
       }
 
-      final response = await client.send(req);
+      var response = await openStream(viaWorker: resolved.viaWorker);
+      if ((response.statusCode == 401 || response.statusCode == 403) &&
+          !resolved.viaWorker) {
+        // Automatic fallback to CloudeX Worker shared HF_BYTEX_TOKEN proxy
+        await response.stream.drain();
+        response = await openStream(viaWorker: true);
+      }
+
       if (response.statusCode == 401 || response.statusCode == 403) {
         throw StateError(
-          'Akses disekat (HTTP ${response.statusCode}). Pastikan HF API Key disimpan di Settings & lesen model sudah dipersetujui di Hugging Face.',
+          'Akses repo berlesen disekat (HTTP ${response.statusCode}). Pastikan lesen model sudah dipersetujui pada akaun Hugging Face.',
         );
       }
       if (response.statusCode != 200) {
@@ -471,8 +666,8 @@ class LocalAiModelStore extends ChangeNotifier {
 
       final total = response.contentLength ?? resolved.size ?? 0;
       final dir = await _modelsDir();
-      final safeBase = resolved.filename
-          .replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final safeBase =
+          resolved.filename.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
       final finalPath = '${dir.path}/${spec.id}__$safeBase';
       partFile = File('$finalPath.part');
       if (await partFile.exists()) {
@@ -541,6 +736,32 @@ class LocalAiModelStore extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  /// Downloads any arbitrary Hugging Face `owner/repo` containing a `.task` or `.bin` file.
+  Future<String> downloadCustomRepo(
+    String repoId, {
+    String? hfToken,
+  }) async {
+    final clean = repoId.trim();
+    if (!RegExp(r'^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+$').hasMatch(clean)) {
+      throw StateError('Format repo tidak sah. Contoh: litert-community/Gemma3-1B-IT');
+    }
+    final customSpec = LocalAiModelSpec(
+      id: 'custom_${clean.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}',
+      name: clean.split('/').last,
+      publisher: clean.split('/').first,
+      category: LocalAiModelCategory.dailyAllRounder,
+      repoId: clean,
+      approxSizeLabel: 'Custom',
+      minRamLabel: '6GB+ RAM',
+      intelligenceScore: 4,
+      speedLabel: 'Custom',
+      summary: 'Model tersuai dari Hugging Face ($clean).',
+      capabilities: const ['Custom Repo'],
+      usesSharedProxy: true,
+    );
+    return downloadAndActivate(customSpec, hfToken: hfToken);
   }
 
   Future<void> activateDownloaded(LocalAiModelSpec spec) async {

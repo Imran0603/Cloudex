@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• In-App On-Device AI Model Store: Download 12 curated open-source offline LLMs directly inside AI Core Settings — organized into 5 categories (Ultra-Ringan, Harian, Pintar & Logik, Coding, Bahasa) with intelligence rating, speed, minimum RAM, capability tags, live MB progress bar, and 1-tap activate/delete\n'
-    '• Includes On-Device Local AI (MediaPipe Tasks GenAI), Live Hosted & Self-Hosted AI Gateways, CloudeX Task AI Assistant 2.1 (Auto-Project, Plan My Day, Fix Overdue, 1-tap AI Breakdown), Inline Subtasks, Reminders & Chat-to-Task';
+    '• On-Device AI Model Store 2.0 (22+ Models & Shared Proxy): Expanded to 22 curated offline LLMs across 5 categories (Google Gemma 2/3/3n/4/TranslateGemma, Qwen 2.5 & Coder, Meta Llama 3.2, DeepSeek-R1, Microsoft Phi-4 Mini, SmolLM 1/2/3, Falcon-H1, TinyLlama, OLMo 2) with Search bar, custom Hugging Face owner/repo download, and automatic CloudeX Worker Shared HF Proxy so all users can download without needing personal HF API keys\n'
+    '• Includes Live Hosted & Self-Hosted AI Gateways, CloudeX Task AI Assistant 2.1 (Auto-Project, Plan My Day, Fix Overdue, 1-tap AI Breakdown), Inline Subtasks, Reminders & Chat-to-Task';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
