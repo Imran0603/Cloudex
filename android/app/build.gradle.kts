@@ -75,6 +75,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth:23.1.0")
     implementation("com.google.mediapipe:tasks-genai:0.10.27")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
 
 kotlin {

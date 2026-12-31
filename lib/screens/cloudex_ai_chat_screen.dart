@@ -6,8 +6,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
@@ -118,11 +120,24 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   final CloudexAiHub _hub = CloudexAiHub.instance;
   final TextEditingController _inputCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
+  final SpeechToText _stt = SpeechToText();
+  final FlutterTts _tts = FlutterTts();
 
   final List<_AiChatMessage> _messages = [];
   _AiChatRouteMode _routeMode = _AiChatRouteMode.auto;
   _PendingAttachment? _pendingAttachment;
   bool _sending = false;
+  bool _listening = false;
+  String? _speakingMsgId;
+
+  static const _quickTools = <({String label, String prefix})>[
+    (label: '📝 Ringkas', prefix: 'Ringkaskan teks/fail ini secara padat: '),
+    (label: '🌐 Terjemah', prefix: 'Terjemahkan ke Bahasa Melayu Malaysia yang natural: '),
+    (label: '✅ Jadi Task', prefix: 'Buat task daripada ini: '),
+    (label: '🎓 Buat Kuiz', prefix: 'Cipta 3 soalan kuiz ringkas beserta jawapan tentang: '),
+    (label: '💻 Semak Kod', prefix: 'Semak & baiki kod ini: '),
+    (label: '✉️ Draf', prefix: 'Tulis draf mesej sopan dalam BM Malaysia untuk: '),
+  ];
 
   static const _starterPrompts = [
     'Hai! Kenalkan diri kau dan model apa yang aktif sekarang.',
@@ -136,13 +151,77 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     super.initState();
     _hub.ensureInitialized();
     _loadHistory();
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _speakingMsgId = null);
+    });
   }
 
   @override
   void dispose() {
+    _stt.stop();
+    _tts.stop();
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleVoiceInput() async {
+    if (_listening) {
+      await _stt.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    try {
+      final ok = await _stt.initialize(
+        onStatus: (s) {
+          if ((s == 'done' || s == 'notListening') && mounted) {
+            setState(() => _listening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => _listening = false);
+        },
+      );
+      if (!ok) {
+        SystemNoticeService.instance.show(
+          'Mikrofon tidak tersedia',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      if (mounted) setState(() => _listening = true);
+      await _stt.listen(
+        localeId: 'ms_MY',
+        onResult: (res) {
+          if (!mounted) return;
+          _inputCtrl.value = TextEditingValue(
+            text: res.recognizedWords,
+            selection: TextSelection.collapsed(
+              offset: res.recognizedWords.length,
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (mounted) setState(() => _listening = false);
+    }
+  }
+
+  Future<void> _toggleSpeakMessage(_AiChatMessage msg) async {
+    if (_speakingMsgId == msg.id) {
+      await _tts.stop();
+      if (mounted) setState(() => _speakingMsgId = null);
+      return;
+    }
+    try {
+      await _tts.stop();
+      await _tts.setLanguage('ms-MY');
+      await _tts.setSpeechRate(0.52);
+      if (mounted) setState(() => _speakingMsgId = msg.id);
+      await _tts.speak(msg.text);
+    } catch (_) {
+      if (mounted) setState(() => _speakingMsgId = null);
+    }
   }
 
   Future<void> _loadHistory() async {
@@ -223,6 +302,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         final mime = lower.endsWith('.png')
             ? 'image/png'
             : (lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+        final ocrText = await _hub.ocrImageOffline(path);
         setState(() {
           _pendingAttachment = _PendingAttachment(
             name: name,
@@ -230,15 +310,30 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             mimeType: mime,
             kind: 'image',
             base64Data: base64Encode(bytes),
+            textContent: ocrText.isNotEmpty ? ocrText : null,
           );
         });
+        if (ocrText.isNotEmpty) {
+          SystemNoticeService.instance.show(
+            'Teks gambar diekstrak (OCR)',
+            type: SystemNoticeType.success,
+          );
+        }
         return;
       }
 
       if (lower.endsWith('.pdf') ||
           LocalDocumentTextExtractor.isSupportedDocument(name)) {
-        final extracted = LocalDocumentTextExtractor.extractText(bytes, name);
+        var extracted = LocalDocumentTextExtractor.extractText(bytes, name);
         final isPdf = lower.endsWith('.pdf');
+        // If PDF is a scanned image-only PDF (0 embedded text), run 100% offline Android OCR!
+        if (isPdf && extracted.isEmpty) {
+          SystemNoticeService.instance.show(
+            'Imbas teks PDF (OCR)...',
+            type: SystemNoticeType.info,
+          );
+          extracted = await _hub.ocrPdfOffline(path, maxPages: 3);
+        }
         if (!isPdf && extracted.isEmpty) {
           SystemNoticeService.instance.show(
             'Teks dokumen tidak dapat dibaca',
@@ -292,23 +387,18 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     if (rawText.isEmpty && att == null) return;
 
     // In Local-Only Offline mode:
-    // - Text PDFs, DOCX, DOC, PPTX, XLSX, ODT, RTF, TXT, Code ALL work 100% offline!
-    // - Only images or scanned image-only PDFs (0 extracted text) need Cloud AI.
-    if (_routeMode == _AiChatRouteMode.localOnly && att != null) {
-      if (att.kind == 'image') {
-        SystemNoticeService.instance.show(
-          'Local AI tak sokong gambar',
-          type: SystemNoticeType.warning,
-        );
-        return;
-      }
-      if (att.kind == 'document' && (att.textContent ?? '').trim().isEmpty) {
-        SystemNoticeService.instance.show(
-          'PDF imbasan. Guna Cloud AI',
-          type: SystemNoticeType.warning,
-        );
-        return;
-      }
+    // - Text PDFs, Scanned PDFs (OCR), Images with text (OCR), DOCX, DOC, PPTX, XLSX, ODT, RTF, TXT, Code ALL work 100% offline!
+    // - Only pure photos with ZERO detectable text need Cloud Vision.
+    if (_routeMode == _AiChatRouteMode.localOnly &&
+        att != null &&
+        (att.textContent ?? '').trim().isEmpty) {
+      SystemNoticeService.instance.show(
+        att.kind == 'image'
+            ? 'Tiada teks dalam gambar'
+            : 'PDF tiada teks. Guna Cloud AI',
+        type: SystemNoticeType.warning,
+      );
+      return;
     }
 
     _inputCtrl.clear();
@@ -718,6 +808,46 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 ],
               ),
             ),
+          // 1-Tap Offline & Cloud Super-Tools bar
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+              itemCount: _quickTools.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (_, idx) {
+                final tool = _quickTools[idx];
+                return ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: palette.secondarySurface,
+                  side: BorderSide(color: palette.border),
+                  label: Text(
+                    tool.label,
+                    style: TextStyle(
+                      color: palette.primaryText,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: _sending
+                      ? null
+                      : () {
+                          final cur = _inputCtrl.text.trim();
+                          final next = cur.isEmpty
+                              ? tool.prefix
+                              : '${tool.prefix}$cur';
+                          _inputCtrl.value = TextEditingValue(
+                            text: next,
+                            selection: TextSelection.collapsed(
+                              offset: next.length,
+                            ),
+                          );
+                        },
+                );
+              },
+            ),
+          ),
           SafeArea(
             top: false,
             child: Container(
@@ -730,10 +860,23 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   IconButton(
-                    tooltip: 'Lampirkan Fail Teks / Kod / Gambar / PDF',
+                    tooltip: 'Lampirkan PDF / Word / Gambar (OCR) / Kod',
                     icon: Icon(CupertinoIcons.plus_circle_fill,
                         color: accent, size: 28),
                     onPressed: _sending ? null : _pickAttachment,
+                  ),
+                  IconButton(
+                    tooltip: _listening ? 'Henti rakaman suara' : 'Cakap dengan AI (Suara)',
+                    icon: Icon(
+                      _listening
+                          ? CupertinoIcons.mic_circle_fill
+                          : CupertinoIcons.mic_fill,
+                      color: _listening
+                          ? const Color(0xFFEF4444)
+                          : palette.secondaryText,
+                      size: 24,
+                    ),
+                    onPressed: _sending ? null : _toggleVoiceInput,
                   ),
                   Expanded(
                     child: TextField(
@@ -743,9 +886,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
                       decoration: InputDecoration(
-                        hintText: _routeMode == _AiChatRouteMode.localOnly
-                            ? 'Tanya Local AI (100% offline)...'
-                            : 'Tanya CloudeX AI atau lampirkan fail/gambar...',
+                        hintText: _listening
+                            ? 'Sedang mendengar suara...'
+                            : (_routeMode == _AiChatRouteMode.localOnly
+                                ? 'Tanya Local AI (offline + OCR)...'
+                                : 'Tanya CloudeX AI atau lampirkan fail/gambar...'),
                         hintStyle: TextStyle(
                           color: palette.mutedText,
                           fontSize: 13.5,
@@ -975,6 +1120,21 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => _toggleSpeakMessage(msg),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: Icon(
+                        _speakingMsgId == msg.id
+                            ? CupertinoIcons.speaker_2_fill
+                            : CupertinoIcons.speaker_2,
+                        size: 14,
+                        color: _speakingMsgId == msg.id
+                            ? accent
+                            : palette.mutedText,
+                      ),
                     ),
                   ),
                   InkWell(

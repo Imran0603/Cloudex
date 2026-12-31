@@ -620,4 +620,35 @@ class CloudexAiHub extends ChangeNotifier {
     await persistLocal();
     return true;
   }
+
+  /// Extracts text from an image/screenshot 100% offline via Android ML Kit OCR.
+  Future<String> ocrImageOffline(String imagePath) async {
+    if (kIsWeb || !Platform.isAndroid || imagePath.trim().isEmpty) return '';
+    try {
+      final text = await _localLlmChannel.invokeMethod<String>(
+        'ocrImage',
+        {'imagePath': imagePath.trim()},
+      );
+      return (text ?? '').trim();
+    } catch (e) {
+      debugPrint('CloudexAiHub ocrImageOffline warning: $e');
+      return '';
+    }
+  }
+
+  /// Renders up to [maxPages] of a scanned image-only PDF and extracts text
+  /// 100% offline via Android PdfRenderer + ML Kit OCR.
+  Future<String> ocrPdfOffline(String pdfPath, {int maxPages = 3}) async {
+    if (kIsWeb || !Platform.isAndroid || pdfPath.trim().isEmpty) return '';
+    try {
+      final text = await _localLlmChannel.invokeMethod<String>(
+        'ocrPdf',
+        {'pdfPath': pdfPath.trim(), 'maxPages': maxPages},
+      );
+      return (text ?? '').trim();
+    } catch (e) {
+      debugPrint('CloudexAiHub ocrPdfOffline warning: $e');
+      return '';
+    }
+  }
 }

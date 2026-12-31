@@ -196,6 +196,15 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     "unload" -> {
                         LocalOnDeviceLlmEngine.unload(result)
                     }
+                    "ocrImage" -> {
+                        val imagePath = call.argument<String>("imagePath") ?: ""
+                        LocalOnDeviceOcrEngine.ocrImage(this, imagePath, result)
+                    }
+                    "ocrPdf" -> {
+                        val pdfPath = call.argument<String>("pdfPath") ?: ""
+                        val maxPages = call.argument<Int>("maxPages") ?: 3
+                        LocalOnDeviceOcrEngine.ocrPdf(this, pdfPath, maxPages, result)
+                    }
                     else -> result.notImplemented()
                 }
             }

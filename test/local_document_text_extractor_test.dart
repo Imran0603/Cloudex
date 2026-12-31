@@ -2,10 +2,30 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
+import 'package:cloudex/services/cloudex_ai_app_agent.dart';
 import 'package:cloudex/services/local_document_text_extractor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('offline math calculator & unit converter are exact', () {
+    expect(
+      CloudexAiAppAgent.tryEvaluateOfflineMath('berapa 1450 * 37?'),
+      contains('53650'),
+    );
+    expect(
+      CloudexAiAppAgent.tryEvaluateOfflineMath('kira 15% daripada 240'),
+      contains('36'),
+    );
+    expect(
+      CloudexAiAppAgent.tryEvaluateOfflineUnitOrTime('tukar 10 km ke miles'),
+      contains('6.21'),
+    );
+    expect(
+      CloudexAiAppAgent.tryEvaluateOfflineUnitOrTime('tukar 100 c ke f'),
+      contains('212'),
+    );
+  });
+
   test('extracts text from real .docx archive offline', () {
     const docXml = '''
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>

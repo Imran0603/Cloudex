@@ -75,6 +75,16 @@ class CloudexAiAppAgent {
       'CloudeX Live App Context (User: ${acct.displayName.isEmpty ? "User" : acct.displayName}, ID: ${acct.cloudexId.isEmpty ? "guest" : acct.cloudexId}):',
     );
 
+    // 0. Exact Offline Math / Unit Conversion / Live Date-Time Helper
+    final mathResult = tryEvaluateOfflineMath(userPrompt);
+    if (mathResult != null) {
+      buf.writeln('- Kalkulator Tepat (Offline): $mathResult');
+    }
+    final unitOrTime = tryEvaluateOfflineUnitOrTime(userPrompt);
+    if (unitOrTime != null) {
+      buf.writeln('- Info Tepat (Offline): $unitOrTime');
+    }
+
     // 1. CloudeX Task
     if (wantTask) {
       try {
@@ -100,6 +110,22 @@ class CloudexAiAppAgent {
       try {
         final pubFiles = cloudState.publicActiveFiles;
         final trashCount = cloudState.trashFiles.length;
+        final searchMatch = RegExp(
+          r'(?:cari|search|find)\s+(?:fail|file|dokumen)\s+([^\n?!.]{2,40})',
+          caseSensitive: false,
+        ).firstMatch(userPrompt);
+        if (searchMatch != null) {
+          final kw = searchMatch.group(1)!.trim().toLowerCase();
+          final hits = pubFiles
+              .where((f) => f.filename.toLowerCase().contains(kw))
+              .take(8)
+              .map((f) =>
+                  '${f.filename} (${(f.size / 1024).toStringAsFixed(1)} KB)')
+              .join(', ');
+          buf.writeln(
+            '- Carian Fail "$kw": ${hits.isEmpty ? "tiada fail dijumpai" : hits}.',
+          );
+        }
         final recentNames = pubFiles
             .take(compact ? 4 : 8)
             .map((f) => f.filename)
@@ -167,10 +193,108 @@ class CloudexAiAppAgent {
     final result = buf.toString().trim();
     // Only return if at least one live module line was added
     if (!result.contains('\n- ')) return '';
-    final maxChars = compact ? 340 : 1200;
+    final maxChars = compact ? 380 : 1200;
     return result.length > maxChars
         ? '${result.substring(0, maxChars)}...'
         : result;
+  }
+
+  /// Exact 100% offline math evaluator (handles +, -, *, ×, /, ÷, %, parentheses)
+  /// so even small 0.5B–1.5B Local AI models never get calculations wrong.
+  static String? tryEvaluateOfflineMath(String prompt) {
+    final pctMatch = RegExp(
+      r'(\d+(?:\.\d+)?)\s*%\s*(?:of|daripada|dari)\s*(\d+(?:\.\d+)?)',
+      caseSensitive: false,
+    ).firstMatch(prompt);
+    if (pctMatch != null) {
+      final p = double.tryParse(pctMatch.group(1)!);
+      final v = double.tryParse(pctMatch.group(2)!);
+      if (p != null && v != null) {
+        final ans = (p / 100.0) * v;
+        return '$p% daripada $v = ${_fmtNum(ans)}';
+      }
+    }
+
+    final exprMatch = RegExp(
+      r'(\(?\s*-?\d+(?:\.\d+)?\s*(?:[+\-*/×÷]\s*\(?\s*-?\d+(?:\.\d+)?\s*\)?)+\s*\)?)',
+    ).firstMatch(prompt);
+    if (exprMatch == null) return null;
+    final rawExpr = exprMatch.group(1)!.trim();
+    final norm = rawExpr.replaceAll('×', '*').replaceAll('÷', '/');
+    try {
+      final val = _MathExprParser(norm).parse();
+      if (val != null && val.isFinite) {
+        return '$rawExpr = ${_fmtNum(val)}';
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// Exact 100% offline live Date/Time (device local clock) & Unit Converter.
+  static String? tryEvaluateOfflineUnitOrTime(String prompt) {
+    final lower = prompt.toLowerCase();
+    if (RegExp(r'\b(pukul berapa|jam berapa|tarikh hari ini|hari apa|what time|what date|today date)\b')
+        .hasMatch(lower)) {
+      final now = DateTime.now();
+      const days = [
+        'Isnin',
+        'Selasa',
+        'Rabu',
+        'Khamis',
+        'Jumaat',
+        'Sabtu',
+        'Ahad',
+      ];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mac',
+        'Apr',
+        'Mei',
+        'Jun',
+        'Jul',
+        'Ogo',
+        'Sep',
+        'Okt',
+        'Nov',
+        'Dis',
+      ];
+      final hh = now.hour.toString().padLeft(2, '0');
+      final mm = now.minute.toString().padLeft(2, '0');
+      return 'Hari ini ${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]} ${now.year}, jam $hh:$mm.';
+    }
+
+    final unitMatch = RegExp(
+      r'(\d+(?:\.\d+)?)\s*(km|miles?|mi|kg|lbs?|cm|inch(?:es)?|in|c|°c|f|°f|mb|gb)\s*(?:to|ke|kepada|in|dalam)\s*(km|miles?|mi|kg|lbs?|cm|inch(?:es)?|in|c|°c|f|°f|mb|gb)\b',
+      caseSensitive: false,
+    ).firstMatch(lower);
+    if (unitMatch != null) {
+      final v = double.tryParse(unitMatch.group(1)!);
+      final from = unitMatch.group(2)!.replaceAll('°', '');
+      final to = unitMatch.group(3)!.replaceAll('°', '');
+      if (v != null) {
+        double? out;
+        if (from == 'km' && (to.startsWith('mi'))) out = v * 0.621371;
+        if (from.startsWith('mi') && to == 'km') out = v * 1.60934;
+        if (from == 'kg' && to.startsWith('lb')) out = v * 2.20462;
+        if (from.startsWith('lb') && to == 'kg') out = v * 0.453592;
+        if (from == 'cm' && to.startsWith('in')) out = v / 2.54;
+        if (from.startsWith('in') && to == 'cm') out = v * 2.54;
+        if (from == 'c' && to == 'f') out = (v * 9 / 5) + 32;
+        if (from == 'f' && to == 'c') out = (v - 32) * 5 / 9;
+        if (from == 'mb' && to == 'gb') out = v / 1024.0;
+        if (from == 'gb' && to == 'mb') out = v * 1024.0;
+        if (out != null) {
+          return '${_fmtNum(v)} $from = ${_fmtNum(out)} $to';
+        }
+      }
+    }
+    return null;
+  }
+
+  static String _fmtNum(double v) {
+    if (v == v.roundToDouble()) return v.round().toString();
+    return v.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
   }
 
   /// Executes real CloudeX app actions requested by the user or emitted by AI
@@ -218,19 +342,32 @@ class CloudexAiAppAgent {
         final note = await _runAction(action: 'music_prev', arg: '');
         if (note != null) executed.add(note);
       } else {
-        final taskMatch = RegExp(
-          r'(?:buat|tambah|create|add)\s+task\s*(?:baru)?\s*[:\-]?\s*(.+)',
+        final completeMatch = RegExp(
+          r'(?:siapkan|selesaikan|tanda siap|complete|finish)\s+task\s*[:\-]?\s*(.+)',
           caseSensitive: false,
         ).firstMatch(userPrompt);
-        final title = taskMatch?.group(1)?.trim() ?? '';
-        if (title.length >= 3) {
+        final completeTitle = completeMatch?.group(1)?.trim() ?? '';
+        if (completeTitle.length >= 2) {
           final note = await _runAction(
-            action: 'create_task',
-            arg: title,
-            threadId: threadId,
-            senderName: senderName,
+            action: 'complete_task',
+            arg: completeTitle,
           );
           if (note != null) executed.add(note);
+        } else {
+          final taskMatch = RegExp(
+            r'(?:buat|tambah|create|add)\s+task\s*(?:baru)?\s*[:\-]?\s*(.+)',
+            caseSensitive: false,
+          ).firstMatch(userPrompt);
+          final title = taskMatch?.group(1)?.trim() ?? '';
+          if (title.length >= 3) {
+            final note = await _runAction(
+              action: 'create_task',
+              arg: title,
+              threadId: threadId,
+              senderName: senderName,
+            );
+            if (note != null) executed.add(note);
+          }
         }
       }
     }
@@ -273,6 +410,17 @@ class CloudexAiAppAgent {
             ownerId: ownerId.isEmpty ? 'local_user' : ownerId,
           );
           return '✅ Task dicipta: "${item.title}"';
+        case 'complete_task':
+          if (arg.isEmpty) return null;
+          await CloudeXTaskStore.instance.ensureLoaded();
+          final kw = arg.toLowerCase();
+          final target = CloudeXTaskStore.instance.activeTasks
+              .where((t) =>
+                  !t.isCompleted && t.title.toLowerCase().contains(kw))
+              .firstOrNull;
+          if (target == null) return null;
+          await CloudeXTaskStore.instance.toggleTaskCompleted(target.id);
+          return '☑️ Task ditanda siap: "${target.title}"';
         default:
           return null;
       }
@@ -450,5 +598,90 @@ class CloudexAiAppAgent {
       botPeer: threadPeer,
       message: aiMessage,
     );
+  }
+}
+
+/// Lightweight, 100% offline recursive-descent arithmetic evaluator
+/// supporting +, -, *, /, unary minus, and parentheses.
+class _MathExprParser {
+  final String _s;
+  int _pos = 0;
+
+  _MathExprParser(this._s);
+
+  double? parse() {
+    final val = _parseExpr();
+    _skipWs();
+    if (_pos != _s.length) return null;
+    return val;
+  }
+
+  void _skipWs() {
+    while (_pos < _s.length && _s.codeUnitAt(_pos) <= 32) {
+      _pos++;
+    }
+  }
+
+  double _parseExpr() {
+    var left = _parseTerm();
+    while (true) {
+      _skipWs();
+      if (_pos < _s.length && _s[_pos] == '+') {
+        _pos++;
+        left += _parseTerm();
+      } else if (_pos < _s.length && _s[_pos] == '-') {
+        _pos++;
+        left -= _parseTerm();
+      } else {
+        break;
+      }
+    }
+    return left;
+  }
+
+  double _parseTerm() {
+    var left = _parseFactor();
+    while (true) {
+      _skipWs();
+      if (_pos < _s.length && _s[_pos] == '*') {
+        _pos++;
+        left *= _parseFactor();
+      } else if (_pos < _s.length && _s[_pos] == '/') {
+        _pos++;
+        final right = _parseFactor();
+        if (right == 0) throw StateError('Division by zero');
+        left /= right;
+      } else {
+        break;
+      }
+    }
+    return left;
+  }
+
+  double _parseFactor() {
+    _skipWs();
+    if (_pos < _s.length && _s[_pos] == '-') {
+      _pos++;
+      return -_parseFactor();
+    }
+    if (_pos < _s.length && _s[_pos] == '+') {
+      _pos++;
+      return _parseFactor();
+    }
+    if (_pos < _s.length && _s[_pos] == '(') {
+      _pos++;
+      final val = _parseExpr();
+      _skipWs();
+      if (_pos < _s.length && _s[_pos] == ')') _pos++;
+      return val;
+    }
+    final start = _pos;
+    while (_pos < _s.length &&
+        ((_s.codeUnitAt(_pos) >= 48 && _s.codeUnitAt(_pos) <= 57) ||
+            _s[_pos] == '.')) {
+      _pos++;
+    }
+    if (_pos == start) throw StateError('Unexpected token');
+    return double.parse(_s.substring(start, _pos));
   }
 }

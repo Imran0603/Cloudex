@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Offline PDF & DOCX/DOC Reading for Local AI (LocalDocumentTextExtractor): Local AI (and @CX-AI in chat) can now read text-based .pdf, .docx, .doc, .pptx, .xlsx, .odt, and .rtf documents 100% offline with zero internet required\n'
-    '• Includes Local AI Parrot-Loop Fix, @CX-AI in-chat mention + Full-App CloudeX AI Agent, Native Multi-Turn Memory & Adaptive Learning Brain';
+    '• Local AI Offline Super-Assistant (8 New Offline Capabilities): Added 100% offline Android ML Kit OCR for images/screenshots & scanned image-only PDFs (PdfRenderer + ML Kit), 🎙️ Voice Input (Speech-to-Text), 🔊 Read Aloud (TTS), 1-Tap Super-Tools bar (Ringkas, Terjemah, Jadi Task, Buat Kuiz, Semak Kod, Draf), Exact Offline Math Calculator, Live Date/Time & Unit Converter, Cloud File Search, and Complete Task actions\n'
+    '• Local AI can now handle images with text, scanned PDFs, text PDFs, DOCX/DOC/Office files, voice, math, and full-app controls 100% offline';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
