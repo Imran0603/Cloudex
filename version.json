@@ -1,9 +1,9 @@
 {
-  "version": "1.0.174",
-  "versionCode": 240,
-  "releaseDate": "2026-12-31T20:25:08.798492",
-  "releaseNotes": "• Live GitHub, Hugging Face & HTTP API Skills + CLI Command Mastery (140+ AI Tools): Both Cloud AI and Local AI can now query live GitHub repos/commits/search, search live Hugging Face models & datasets, ping live HTTP API endpoints, and generate exact CLI commands for gh, git, huggingface-cli, npx wrangler (Cloudflare Workers/D1/R2), firebase, flutter/adb/gradle, docker/linux/nginx, curl, and OWASP security audits\n• Advanced Creative 3D/2D, Game & Motion Video Studio: Three.js 3D/WebGL, 2D Canvas 60fps Physics Games, 2D/3D Motion Video (.webm export), GLSL Shaders, SVG Designer, Beatmaker & 16:9 Slides\n• Includes 14 Male/Female Offline Neural Voices, 3-Frame Video Vision, Stop/Edit/Regenerate Chat Controls, Max-Optimized Local AI & Dedicated Voice Live Screen",
+  "version": "1.0.177",
+  "versionCode": 243,
+  "releaseDate": "2026-12-31T20:53:18.787207",
+  "releaseNotes": "• Real-Data 14-Subsystem E2E Audit & Critical Fixes (24/24 Automated Tests Passing): Fixed PDF RAG snippet extraction (`extractRelevantSnippet`) so oversized Page-1 paragraphs never hide matching answers on Page 2+, fixed short technical keyword scoring (`bmi`, `uuid`, `hex`, `rgb`, `sql`, `adb`, `curl`, `kwsp`, `zakat`, `svg`, `glsl`) so 20+ offline/CLI tools trigger reliably, added Malay word-order SVG/logo triggers (`logo svg`, `reka logo`) to Creative Studio, and added the `Vision` capability badge to `LFM3-VL-2B` in Local AI Model Store\n• Includes Automatic Rolling Chat Context Compaction (Cloud & Local AI), User Hugging Face 8TB Custom Skill Backup & Auto-Restore (`CloudeX_AI/custom_skills.json`), 1-Paste GitHub/HF/npx/SKILL.md Installer, 140+ AI Tools, 14 Male/Female Offline Neural Voices & 3-Frame Video Vision",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "348.5 MB",
-  "apkSha256": "14765c974bfbb07124e6aa467cfb4e788ad7d26d820df2015fcaebb188e3b9d8"
+  "fileSize": "348.7 MB",
+  "apkSha256": "6bf6ffdf309cfcf297a1df802de434824d7dfc943f11e25050394214016a9cfe"
 }

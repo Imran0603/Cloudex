@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.174",
-  "latestCode": 240,
+  "latest": "1.0.177",
+  "latestCode": 243,
   "versions": [
+    {
+      "version": "1.0.177",
+      "versionCode": 243,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Real-Data 14-Subsystem E2E Audit & Critical Fixes (24/24 Automated Tests Passing): Fixed PDF RAG snippet extraction (`extractRelevantSnippet`) so oversized Page-1 paragraphs never hide matching answers on Page 2+, fixed short technical keyword scoring (`bmi`, `uuid`, `hex`, `rgb`, `sql`, `adb`, `curl`, `kwsp`, `zakat`, `svg`, `glsl`) so 20+ offline/CLI tools trigger reliably, added Malay word-order SVG/logo triggers (`logo svg`, `reka logo`) to Creative Studio, and added the `Vision` capability badge to `LFM3-VL-2B` in Local AI Model Store\n• Includes Automatic Rolling Chat Context Compaction (Cloud & Local AI), User Hugging Face 8TB Custom Skill Backup & Auto-Restore (`CloudeX_AI/custom_skills.json`), 1-Paste GitHub/HF/npx/SKILL.md Installer, 140+ AI Tools, 14 Male/Female Offline Neural Voices & 3-Frame Video Vision",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.7 MB",
+      "apkSha256": "6bf6ffdf309cfcf297a1df802de434824d7dfc943f11e25050394214016a9cfe"
+    },
     {
       "version": "1.0.174",
       "versionCode": 240,
