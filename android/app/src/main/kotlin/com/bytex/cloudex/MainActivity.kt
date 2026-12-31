@@ -161,6 +161,43 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                 }
             }
 
+        // On-Device Local AI (MediaPipe Tasks GenAI .task / .bin offline LLM)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/local_llm")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "validate" -> {
+                        val modelPath = call.argument<String>("modelPath") ?: ""
+                        result.success(LocalOnDeviceLlmEngine.isModelFileValid(modelPath))
+                    }
+                    "status" -> {
+                        result.success(LocalOnDeviceLlmEngine.getStatus())
+                    }
+                    "load" -> {
+                        val modelPath = call.argument<String>("modelPath") ?: ""
+                        val maxTokens = call.argument<Int>("maxTokens") ?: 1024
+                        LocalOnDeviceLlmEngine.loadModel(this, modelPath, maxTokens, result)
+                    }
+                    "generate" -> {
+                        val modelPath = call.argument<String>("modelPath") ?: ""
+                        val prompt = call.argument<String>("prompt") ?: ""
+                        val systemPrompt = call.argument<String>("systemPrompt")
+                        val maxTokens = call.argument<Int>("maxTokens") ?: 1024
+                        LocalOnDeviceLlmEngine.generate(
+                            this,
+                            modelPath,
+                            prompt,
+                            systemPrompt,
+                            maxTokens,
+                            result
+                        )
+                    }
+                    "unload" -> {
+                        LocalOnDeviceLlmEngine.unload(result)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/gpu_transcoder_events")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {

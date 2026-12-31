@@ -40,7 +40,92 @@ class CloudexAiCore {
   /// transient retry with backoff, authorized provider/model fallback,
   /// failure classification, and usage tracking.
   Future<AiResponse> execute(AiRequest request) async {
-    final candidates = router.planRoutes(request);
+    final config = vault.budgetConfig;
+    final localOnly = config.localOnlyPrivacy || request.localOnlyPrivacy;
+    final gatewayCandidates = <AiRouteCandidate>[];
+
+    if (!localOnly &&
+        config.connectionMode == AiConnectionMode.hostedGateway) {
+      final cfAdapter = registry.getAdapter('cloudflare_ai');
+      if (cfAdapter != null && cfAdapter.models.isNotEmpty) {
+        final selectedModel = cfAdapter.models.firstWhere(
+          (m) => m.modelId == request.preferredModelId,
+          orElse: () => cfAdapter.models.first,
+        );
+        gatewayCandidates.add(
+          AiRouteCandidate(
+            model: selectedModel,
+            credential: AiProviderCredential(
+              id: 'hosted_gateway_crp',
+              providerId: 'cloudflare_ai',
+              label: 'CloudeX Hosted AI Gateway',
+              apiKey: 'crp_pool:hosted_gateway',
+              isPrimary: true,
+              isEnabled: true,
+              status: AiCredentialStatus.valid,
+              createdAt: DateTime.now(),
+            ),
+            score: 999.0,
+            reason: 'Routed via CloudeX Hosted AI Gateway (CRP Workers AI Pool)',
+          ),
+        );
+      }
+    } else if (!localOnly &&
+        config.connectionMode == AiConnectionMode.selfHostedGateway) {
+      final gwUrl = (config.gatewayBaseUrl ?? '').trim();
+      if (gwUrl.isEmpty) {
+        throw const AiCoreException(
+          AiFailureKind.unauthorized,
+          'Self-Hosted AI Gateway URL is not configured. Open AI Core Settings -> Connection Mode to enter your gateway URL.',
+        );
+      }
+      final customAdapter = registry.getAdapter('custom_openai');
+      if (customAdapter != null && customAdapter.models.isNotEmpty) {
+        final gwModel = AiModelSpec(
+          modelId: request.preferredModelId?.trim().isNotEmpty == true
+              ? request.preferredModelId!.trim()
+              : 'gpt-4o-mini',
+          providerId: 'custom_openai',
+          displayName: 'Self-Hosted Gateway',
+          contextWindow: 128000,
+          maxOutputTokens: 4096,
+          supportedModalities: const {
+            AiModality.text,
+            AiModality.structuredJson,
+          },
+          supportsStructuredOutput: true,
+          qualityTier: AiQualityTier.balanced,
+          isFreeTier: true,
+        );
+        gatewayCandidates.add(
+          AiRouteCandidate(
+            model: gwModel,
+            credential: AiProviderCredential(
+              id: 'self_hosted_gateway',
+              providerId: 'custom_openai',
+              label: 'Self-Hosted AI Gateway',
+              apiKey: (config.gatewayAuthToken ?? '').trim().isNotEmpty
+                  ? config.gatewayAuthToken!.trim()
+                  : 'self-hosted',
+              customEndpoint: gwUrl,
+              isPrimary: true,
+              isEnabled: true,
+              status: AiCredentialStatus.valid,
+              createdAt: DateTime.now(),
+            ),
+            score: 999.0,
+            reason: 'Routed via Self-Hosted AI Gateway ($gwUrl)',
+          ),
+        );
+      }
+    }
+
+    final planned = router.planRoutes(request);
+    final candidates = <AiRouteCandidate>[
+      ...gatewayCandidates,
+      if (config.connectionMode != AiConnectionMode.selfHostedGateway) ...planned,
+    ];
+
     if (candidates.isEmpty) {
       final hasAnyCreds = vault.allCredentials.any((c) => c.isUsable);
       throw AiCoreException(

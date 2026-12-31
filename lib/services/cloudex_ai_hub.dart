@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'account_service.dart';
@@ -30,6 +31,8 @@ class CloudexAiHub extends ChangeNotifier {
   static const String cloudVaultPath = 'system/ai_vault_v1.enc.json';
 
   static const FlutterSecureStorage _secure = FlutterSecureStorage();
+  static const MethodChannel _localLlmChannel =
+      MethodChannel('com.bytex.cloudex/local_llm');
 
   final CloudexAiCore core = CloudexAiCore();
   bool _initialized = false;
@@ -55,6 +58,38 @@ class CloudexAiHub extends ChangeNotifier {
           'X-CRP-CF-Account-Id': cfAccountId.trim(),
       };
     };
+    if (!kIsWeb && Platform.isAndroid) {
+      LocalOnDeviceAiAdapter.localModelValidator = (modelPath) async {
+        try {
+          final ok = await _localLlmChannel.invokeMethod<bool>(
+            'validate',
+            {'modelPath': modelPath},
+          );
+          return ok == true;
+        } catch (_) {
+          return false;
+        }
+      };
+      LocalOnDeviceAiAdapter.localInferenceInvoker = ({
+        required String modelPath,
+        required String prompt,
+        String? systemPrompt,
+        double temperature = 0.3,
+        int maxTokens = 1024,
+      }) async {
+        final response = await _localLlmChannel.invokeMethod<String>(
+          'generate',
+          {
+            'modelPath': modelPath,
+            'prompt': prompt,
+            'systemPrompt': systemPrompt,
+            'temperature': temperature,
+            'maxTokens': maxTokens,
+          },
+        );
+        return response ?? '';
+      };
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       _deviceId = prefs.getString(_deviceIdKey) ?? '';
@@ -236,6 +271,78 @@ class CloudexAiHub extends ChangeNotifier {
         enabled: acc.enabled,
       );
     }
+  }
+
+  /// Registers a local open-source `.task` / `.bin` LLM file from phone storage
+  /// into CloudeX AI Core (`providerId = 'local_on_device'`) for 100% offline AI.
+  Future<AiProviderCredential> registerLocalLlmModel({
+    required String modelPath,
+    String? label,
+    bool makePrimary = false,
+  }) async {
+    await ensureInitialized();
+    final cleanPath = modelPath.trim();
+    final fileName = cleanPath.split('/').last;
+    final cleanLabel = (label ?? '').trim().isNotEmpty
+        ? label!.trim()
+        : 'Local AI · $fileName';
+
+    final existing = core.vault.allCredentials
+        .where((c) => c.providerId == 'local_on_device')
+        .firstOrNull;
+    if (existing != null) {
+      core.vault.deleteCredential(existing.id);
+    }
+
+    final cred = core.vault.addCredential(
+      providerId: 'local_on_device',
+      label: cleanLabel,
+      apiKey: 'local_file',
+      customEndpoint: cleanPath,
+      preferredModelId: 'local-on-device-llm',
+      makePrimary: makePrimary || core.vault.allCredentials.isEmpty,
+    );
+    final valid = await core.validateAndUpdateCredential(cred.id);
+    if (!valid) {
+      core.vault.markValidationResult(cred.id, false);
+    }
+    await persistLocal();
+    return cred;
+  }
+
+  Future<Map<String, dynamic>> getLocalLlmStatus() async {
+    if (kIsWeb || !Platform.isAndroid) {
+      return const {'loaded': false, 'modelPath': null, 'modelName': '', 'sizeMb': 0.0};
+    }
+    try {
+      final raw = await _localLlmChannel.invokeMethod<Map>('status');
+      if (raw != null) {
+        return raw.map((k, v) => MapEntry(k.toString(), v));
+      }
+    } catch (_) {}
+    return const {'loaded': false, 'modelPath': null, 'modelName': '', 'sizeMb': 0.0};
+  }
+
+  Future<bool> loadLocalLlmModel(String modelPath, {int maxTokens = 1024}) async {
+    if (kIsWeb || !Platform.isAndroid) return false;
+    try {
+      await _localLlmChannel.invokeMethod('load', {
+        'modelPath': modelPath,
+        'maxTokens': maxTokens,
+      });
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> unloadLocalLlm() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _localLlmChannel.invokeMethod('unload');
+    } catch (_) {}
+    notifyListeners();
   }
 
   Future<bool> validateKey(String credentialId) async {

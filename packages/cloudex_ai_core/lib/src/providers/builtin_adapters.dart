@@ -1192,3 +1192,142 @@ class CloudflareWorkersAiAdapter extends OpenAiCompatibleAdapter {
     }
   }
 }
+
+/// 9. On-Device Local AI Adapter (MediaPipe / LiteRT LLM Inference)
+/// Runs open-source `.task` / `.bin` models (Gemma 3 1B, Gemma 2 2B, Qwen 2.5,
+/// Phi-3) directly on the user's Android device with zero internet required.
+class LocalOnDeviceAiAdapter extends AiProviderAdapter {
+  /// Injected by the Flutter app host (`CloudexAiHub`) to call native Android
+  /// MediaPipe `LlmInference` via MethodChannel.
+  static Future<String> Function({
+    required String modelPath,
+    required String prompt,
+    String? systemPrompt,
+    double temperature,
+    int maxTokens,
+  })? localInferenceInvoker;
+
+  /// Optional native validator checking that the model file exists & is readable.
+  static Future<bool> Function(String modelPath)? localModelValidator;
+
+  @override
+  String get providerId => 'local_on_device';
+  @override
+  String get providerName => 'On-Device Local AI (Offline)';
+  @override
+  String get authMethod => 'local_none';
+  @override
+  bool get isLocalProvider => true;
+  @override
+  bool get requiresCustomEndpoint => true;
+  @override
+  String get defaultEndpoint => '';
+
+  @override
+  List<AiModelSpec> get models => const [
+        AiModelSpec(
+          modelId: 'local-on-device-llm',
+          providerId: 'local_on_device',
+          displayName: 'On-Device LLM (.task / .bin)',
+          contextWindow: 4096,
+          maxOutputTokens: 1024,
+          supportedModalities: {
+            AiModality.text,
+            AiModality.structuredJson,
+          },
+          supportsStructuredOutput: true,
+          supportsToolCalling: false,
+          supportsStreaming: false,
+          qualityTier: AiQualityTier.balanced,
+          isFreeTier: true,
+        ),
+      ];
+
+  String _resolveModelPath(AiProviderCredential credential) {
+    final ep = (credential.customEndpoint ?? '').trim();
+    if (ep.isNotEmpty) return ep;
+    return credential.apiKey.trim();
+  }
+
+  @override
+  Future<bool> validateCredential(
+    AiProviderCredential credential, {
+    http.Client? client,
+  }) async {
+    final path = _resolveModelPath(credential);
+    if (path.isEmpty) return false;
+    final validator = localModelValidator;
+    if (validator != null) {
+      return await validator(path);
+    }
+    return path.endsWith('.task') || path.endsWith('.bin');
+  }
+
+  @override
+  Future<AiQuotaSnapshot?> fetchQuota(
+    AiProviderCredential credential, {
+    http.Client? client,
+  }) async {
+    final ok = await validateCredential(credential, client: client);
+    if (!ok) return null;
+    final path = _resolveModelPath(credential);
+    final fileName = path.split('/').last;
+    return AiQuotaSnapshot(
+      providerId: providerId,
+      credentialId: credential.id,
+      modelInputTokenLimit: 4096,
+      modelOutputTokenLimit: 1024,
+      tierLabel: '100% Offline · Unlimited',
+      sourceLabel: 'On-Device ($fileName)',
+      fetchedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<AiAdapterCallResult> execute({
+    required AiRequest request,
+    required AiModelSpec model,
+    required AiProviderCredential credential,
+    required http.Client client,
+  }) async {
+    final invoker = localInferenceInvoker;
+    if (invoker == null) {
+      throw const AiCoreException(
+        AiFailureKind.providerError,
+        'On-Device Local AI runtime is only available on Android devices.',
+      );
+    }
+    final modelPath = _resolveModelPath(credential);
+    if (modelPath.isEmpty) {
+      throw const AiCoreException(
+        AiFailureKind.unauthorized,
+        'No local model file (.task / .bin) selected. Import a model file in AI Core Settings.',
+      );
+    }
+
+    final text = await invoker(
+      modelPath: modelPath,
+      prompt: request.prompt,
+      systemPrompt: request.systemPrompt,
+      temperature: request.temperature,
+      maxTokens: request.maxOutputTokens.clamp(128, 1024),
+    );
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      throw const AiCoreException(
+        AiFailureKind.invalidResponse,
+        'On-Device Local AI returned an empty response.',
+      );
+    }
+    final inTok = ((request.prompt.length + (request.systemPrompt?.length ?? 0)) / 4).ceil();
+    final outTok = (trimmed.length / 4).ceil();
+    return AiAdapterCallResult(
+      text: trimmed,
+      structuredData: request.requireStructuredOutput
+          ? _tryParseStructuredJson(trimmed)
+          : null,
+      inputTokens: inTok,
+      outputTokens: outTok,
+    );
+  }
+}

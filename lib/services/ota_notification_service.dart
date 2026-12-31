@@ -398,4 +398,41 @@ class OtaNotificationService {
       );
     } catch (_) {}
   }
+
+  /// Show a local heads-up reminder notification for a CloudeX Task.
+  static Future<void> showTaskReminderNotification({
+    required String taskId,
+    required String title,
+    required String body,
+  }) async {
+    await init();
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'cloudex_task_reminders_v1',
+      'CloudeX Task Reminders',
+      channelDescription: 'Due date alerts and reminders from CloudeX Task',
+      importance: Importance.high,
+      priority: Priority.high,
+      showWhen: true,
+      enableVibration: true,
+      playSound: true,
+    );
+
+    try {
+      await _notificationsPlugin.show(
+        id: 9996 + (taskId.hashCode.abs() % 200),
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: androidDetails,
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        payload: 'open_task:$taskId',
+      );
+    } catch (_) {}
+  }
 }

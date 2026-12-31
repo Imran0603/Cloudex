@@ -13,6 +13,7 @@ class AiProviderRegistry {
     if (registerBuiltins) {
       registerAdapter(GoogleGeminiAdapter());
       registerAdapter(CloudflareWorkersAiAdapter());
+      registerAdapter(LocalOnDeviceAiAdapter());
       registerAdapter(OpenAiAdapter());
       registerAdapter(AnthropicAdapter());
       registerAdapter(GroqAdapter());

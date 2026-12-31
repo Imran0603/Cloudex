@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• CloudeX Task 2.0 Overhaul: Streamlined from 12 cluttered tabs into 5 clear workspaces (Today, Tasks, Calendar, Projects, Focus) + AppBar Tools sheet (Inbox, Automation, Archive & Trash, Cloud Sync). Adds a real interactive Monthly Calendar grid with task dots & per-day scheduling, Eisenhower 2x2 Priority Matrix, 1-tap Starter Templates (Study Sprint, Daily Habit Routine, Project Launch), expandable Project workspaces with inline tasks, and a visual 7-Day Activity bar chart in Focus Studio\n'
-    '• Includes Real Liquid Glass Flagship/Flagship-Killer Fix (TRIM_MEMORY_UI_HIDDEN fix), Cloudflare Workers AI in AI Core (Auto-Synced with CRP), and Music Studio low-spec real cover colors';
+    '• On-Device Local AI (100% Offline): Import lightweight open-source .task / .bin models (Gemma 3 1B, Gemma 2 2B, Qwen 2.5) directly from phone storage inside AI Core Settings — powered by Google MediaPipe Tasks GenAI\n'
+    '• Live AI Connection Modes: Hosted AI Gateway (routes via CloudeX CRP Workers AI pool, works even without personal API keys) and Self-Hosted AI Gateway (custom URL + Bearer token for LiteLLM/OneAPI/vLLM/Ollama) are now 100% functional\n'
+    '• CloudeX Task & AI Assistant 2.1: Adds AI Auto-Project Builder, AI Plan My Day, AI Fix Overdue rescheduling, selectable draft checkboxes, 1-tap "Break Down with AI" on every task card, inline expandable subtask checklists, Due Reminder notifications, and 1-tap "Add to CloudeX Task" from any Chat message';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

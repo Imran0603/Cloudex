@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'ai_vision_admin_screen.dart';
 /// Centralized CloudeX AI Core Command Center:
 /// - Multi-provider API key management & live token/rate-limit quota inspection
 /// - Integrated AI Vision & OCR Engine management
+/// - On-Device Offline Local AI (.task / .bin MediaPipe LLM)
 /// - Intelligent Model Router & privacy/budget controls
 /// - Token usage analytics & zero-knowledge encrypted cross-device vault
 class AiCoreSettingsScreen extends StatefulWidget {
@@ -29,6 +31,8 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
   String? _validatingCredId;
   String? _refreshingQuotaId;
   bool _syncing = false;
+  bool _importingLocalModel = false;
+  bool _testingLocalModel = false;
 
   @override
   void initState() {
@@ -57,6 +61,8 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
         return CupertinoIcons.sparkles;
       case 'cloudflare_ai':
         return CupertinoIcons.cloud_bolt_fill;
+      case 'local_on_device':
+        return CupertinoIcons.device_phone_portrait;
       case 'openai':
         return CupertinoIcons.bolt_circle_fill;
       case 'anthropic':
@@ -78,6 +84,8 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
         return const Color(0xFF4285F4);
       case 'cloudflare_ai':
         return const Color(0xFFF38020);
+      case 'local_on_device':
+        return const Color(0xFF10B981);
       case 'openai':
         return const Color(0xFF10A37F);
       case 'anthropic':
@@ -346,6 +354,155 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
               }
             },
             child: Text(isRestore ? 'Restore' : 'Encrypt & Sync'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickAndImportLocalModel() async {
+    if (_importingLocalModel) return;
+    setState(() => _importingLocalModel = true);
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        allowMultiple: false,
+      );
+      final file = picked?.files.firstOrNull;
+      final path = file?.path?.trim() ?? '';
+      if (path.isEmpty) return;
+
+      final lower = path.toLowerCase();
+      if (!lower.endsWith('.task') && !lower.endsWith('.bin')) {
+        SystemNoticeService.instance.show(
+          'Pilih fail model MediaPipe / LiteRT (.task atau .bin), contohnya Gemma 3 1B atau Qwen 2.5 .task.',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+
+      await _hub.registerLocalLlmModel(
+        modelPath: path,
+        label: 'Local AI · ${file?.name ?? path.split('/').last}',
+        makePrimary: false,
+      );
+      SystemNoticeService.instance.show(
+        'Model Local AI berjaya diimport! Sedia digunakan 100% offline.',
+        type: SystemNoticeType.success,
+      );
+    } catch (e) {
+      SystemNoticeService.instance.show(
+        'Gagal import model local: $e',
+        type: SystemNoticeType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _importingLocalModel = false);
+    }
+  }
+
+  Future<void> _testLocalModel(AiProviderCredential cred) async {
+    if (_testingLocalModel) return;
+    setState(() => _testingLocalModel = true);
+    try {
+      final resp = await _hub.core.generateText(
+        productId: 'settings',
+        taskId: 'local_llm_test',
+        prompt: 'Reply in one short friendly sentence confirming you are running offline on this phone.',
+        preferredProviderId: 'local_on_device',
+        maxOutputTokens: 96,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('On-Device Local AI Ready'),
+          content: Text(
+            '${resp.text}\n\nLatency: ${resp.latencyMs} ms · 100% Offline',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Nice'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      SystemNoticeService.instance.show(
+        'Local AI test failed: $e',
+        type: SystemNoticeType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _testingLocalModel = false);
+    }
+  }
+
+  Future<void> _showSelfHostedGatewayDialog(AiBudgetConfig cfg) async {
+    final urlCtrl = TextEditingController(text: cfg.gatewayBaseUrl ?? '');
+    final tokenCtrl = TextEditingController(text: cfg.gatewayAuthToken ?? '');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Self-Hosted AI Gateway'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Enter your OpenAI-compatible gateway URL (LiteLLM, OneAPI, vLLM, Ollama proxy, or Cloudflare AI Gateway).',
+                style: TextStyle(fontSize: 12.5),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: urlCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Gateway Base URL',
+                  hintText: 'https://ai.yourdomain.com/v1',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: tokenCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Gateway Bearer Token (optional)',
+                  hintText: 'Leave empty if no auth required',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final url = urlCtrl.text.trim();
+              if (url.isEmpty ||
+                  (!url.startsWith('http://') && !url.startsWith('https://'))) {
+                SystemNoticeService.instance.show(
+                  'Enter a valid http:// or https:// gateway URL.',
+                  type: SystemNoticeType.warning,
+                );
+                return;
+              }
+              await _hub.updateBudgetConfig(
+                cfg.copyWith(
+                  connectionMode: AiConnectionMode.selfHostedGateway,
+                  gatewayBaseUrl: url,
+                  gatewayAuthToken: tokenCtrl.text.trim(),
+                ),
+              );
+              if (ctx.mounted) Navigator.pop(ctx);
+              SystemNoticeService.instance.show(
+                'Self-Hosted AI Gateway saved.',
+                type: SystemNoticeType.success,
+              );
+            },
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -627,6 +784,11 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 12),
+        _buildOnDeviceLocalAiCard(
+          palette,
+          creds.where((c) => c.providerId == 'local_on_device').firstOrNull,
         ),
         const SizedBox(height: 16),
         Text(
@@ -1122,6 +1284,193 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
     );
   }
 
+  Widget _buildOnDeviceLocalAiCard(
+    AppPalette palette,
+    AiProviderCredential? localCred,
+  ) {
+    const localColor = Color(0xFF10B981);
+    final modelPath = (localCred?.customEndpoint ?? '').trim();
+    final modelName =
+        modelPath.isNotEmpty ? modelPath.split('/').last : 'No model loaded';
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: palette.primarySurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: localCred != null
+              ? localColor.withValues(alpha: 0.45)
+              : palette.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: localColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  CupertinoIcons.device_phone_portrait,
+                  color: localColor,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'On-Device Local AI',
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: localColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            '100% OFFLINE',
+                            style: TextStyle(
+                              color: localColor,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      localCred != null
+                          ? 'Active file: $modelName'
+                          : 'Import open-source .task / .bin models (Gemma 3 1B, Qwen 2.5 1.5B) directly from phone storage.',
+                      style: TextStyle(
+                        color: palette.secondaryText,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: localColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
+                onPressed: _importingLocalModel ? null : _pickAndImportLocalModel,
+                icon: _importingLocalModel
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(CupertinoIcons.folder_badge_plus, size: 16),
+                label: Text(
+                  localCred != null ? 'Change Model File' : 'Import .task / .bin',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (localCred != null) ...[
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: palette.primaryText,
+                    side: BorderSide(color: palette.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 9,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                  ),
+                  onPressed: _testingLocalModel
+                      ? null
+                      : () => _testLocalModel(localCred),
+                  icon: _testingLocalModel
+                      ? const SizedBox(
+                          width: 13,
+                          height: 13,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(CupertinoIcons.play_fill, size: 14),
+                  label: const Text(
+                    'Test Offline',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: palette.secondaryText,
+                    side: BorderSide(color: palette.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 9,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                  ),
+                  onPressed: () async {
+                    await _hub.unloadLocalLlm();
+                    SystemNoticeService.instance.show(
+                      'Local AI model unloaded from RAM.',
+                      type: SystemNoticeType.info,
+                    );
+                  },
+                  icon: const Icon(CupertinoIcons.eject_fill, size: 14),
+                  label: const Text(
+                    'Free RAM',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildRoutingTab(
     AppPalette palette,
     Color accent,
@@ -1158,11 +1507,11 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                   subtitle: Text(
                     switch (mode) {
                       AiConnectionMode.clientSideByok =>
-                        'Device calls providers directly. Server never sees plaintext keys.',
+                        'Device calls your API keys directly (or local offline model). Server never sees plaintext keys.',
                       AiConnectionMode.hostedGateway =>
-                        'Routes via CloudeX backend with encrypted-at-rest credentials.',
+                        'Routes via CloudeX CRP Workers AI pool (cloudex.bytex.work) — works even without personal API keys.',
                       AiConnectionMode.selfHostedGateway =>
-                        'Routes through your own gateway so keys stay on your server.',
+                        'Routes through your own OpenAI-compatible gateway (LiteLLM, OneAPI, vLLM, Ollama proxy).',
                     },
                     style: TextStyle(color: palette.secondaryText, fontSize: 12),
                   ),
@@ -1172,6 +1521,106 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     }
                   },
                 ),
+              if (cfg.connectionMode == AiConnectionMode.hostedGateway) ...[
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.checkmark_shield_fill,
+                        color: Color(0xFF10B981),
+                        size: 16,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Active · Routing via cloudex.bytex.work/api/crp/ai/v1',
+                          style: TextStyle(
+                            color: Color(0xFF10B981),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (cfg.connectionMode == AiConnectionMode.selfHostedGateway) ...[
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: palette.elevatedSurface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              (cfg.gatewayBaseUrl ?? '').trim().isNotEmpty
+                                  ? cfg.gatewayBaseUrl!.trim()
+                                  : 'No gateway URL configured yet',
+                              style: TextStyle(
+                                color: (cfg.gatewayBaseUrl ?? '').trim().isNotEmpty
+                                    ? palette.primaryText
+                                    : palette.mutedText,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              (cfg.gatewayAuthToken ?? '').trim().isNotEmpty
+                                  ? 'Bearer token configured'
+                                  : 'No auth token (open gateway)',
+                              style: TextStyle(
+                                color: palette.secondaryText,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                        onPressed: () => _showSelfHostedGatewayDialog(cfg),
+                        child: const Text(
+                          'Configure',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

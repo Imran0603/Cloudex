@@ -20,7 +20,9 @@ import '../services/learn_social_service.dart';
 import '../services/live_photo_service.dart';
 import '../services/messenger_service.dart';
 import '../services/sticker_pack_service.dart';
+import '../services/system_notice_service.dart';
 import '../services/webrtc_call_service.dart';
+import '../task/services/task_store.dart';
 import '../widgets/apple_emoji_text.dart';
 import '../widgets/ash_smoke_disintegrate.dart';
 import '../widgets/chat_modern_cards.dart';
@@ -1563,6 +1565,32 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                         onTap: () {
                           Navigator.pop(ctx);
                           Clipboard.setData(ClipboardData(text: msg.body));
+                        },
+                      ),
+                    if (msg.body.trim().isNotEmpty)
+                      ListTile(
+                        leading: Icon(
+                          CupertinoIcons.checkmark_seal_fill,
+                          color: palette.primaryText,
+                        ),
+                        title: Text(
+                          'Add to CloudeX Task',
+                          style: TextStyle(color: palette.primaryText),
+                        ),
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          await CloudeXTaskStore.instance.ensureLoaded();
+                          await CloudeXTaskStore.instance
+                              .createTaskFromCloudhatMessage(
+                            messageText: msg.body.trim(),
+                            senderName: isMe ? 'You' : _livePeer().displayName,
+                            threadId: _threadId,
+                            ownerId: myId,
+                          );
+                          SystemNoticeService.instance.show(
+                            'Added message to CloudeX Task!',
+                            type: SystemNoticeType.success,
+                          );
                         },
                       ),
                     if (isMe && msg.msgType == ChatMessageType.text)

@@ -381,6 +381,7 @@ class AiBudgetConfig {
   final bool localOnlyPrivacy;
   final AiConnectionMode connectionMode;
   final String? gatewayBaseUrl;
+  final String? gatewayAuthToken;
   final String? defaultProviderId;
 
   const AiBudgetConfig({
@@ -390,6 +391,7 @@ class AiBudgetConfig {
     this.localOnlyPrivacy = false,
     this.connectionMode = AiConnectionMode.clientSideByok,
     this.gatewayBaseUrl,
+    this.gatewayAuthToken,
     this.defaultProviderId,
   });
 
@@ -400,6 +402,7 @@ class AiBudgetConfig {
     bool? localOnlyPrivacy,
     AiConnectionMode? connectionMode,
     String? gatewayBaseUrl,
+    String? gatewayAuthToken,
     String? defaultProviderId,
     bool clearDefaultProvider = false,
   }) {
@@ -411,6 +414,7 @@ class AiBudgetConfig {
       localOnlyPrivacy: localOnlyPrivacy ?? this.localOnlyPrivacy,
       connectionMode: connectionMode ?? this.connectionMode,
       gatewayBaseUrl: gatewayBaseUrl ?? this.gatewayBaseUrl,
+      gatewayAuthToken: gatewayAuthToken ?? this.gatewayAuthToken,
       defaultProviderId: clearDefaultProvider
           ? null
           : (defaultProviderId ?? this.defaultProviderId),
@@ -424,6 +428,7 @@ class AiBudgetConfig {
         'localOnlyPrivacy': localOnlyPrivacy,
         'connectionMode': connectionMode.name,
         if (gatewayBaseUrl != null) 'gatewayBaseUrl': gatewayBaseUrl,
+        if (gatewayAuthToken != null) 'gatewayAuthToken': gatewayAuthToken,
         if (defaultProviderId != null) 'defaultProviderId': defaultProviderId,
       };
 
@@ -439,6 +444,7 @@ class AiBudgetConfig {
           orElse: () => AiConnectionMode.clientSideByok,
         ),
         gatewayBaseUrl: j['gatewayBaseUrl']?.toString(),
+        gatewayAuthToken: j['gatewayAuthToken']?.toString(),
         defaultProviderId: j['defaultProviderId']?.toString(),
       );
 }

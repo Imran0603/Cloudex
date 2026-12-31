@@ -7,8 +7,10 @@ import 'package:provider/provider.dart';
 import '../../screens/ai_core_settings_screen.dart';
 import '../../services/account_service.dart';
 import '../../services/cloud_state.dart';
+import '../../services/ota_notification_service.dart';
 import '../../services/system_notice_service.dart';
 import '../../theme/app_tokens.dart';
+import '../engines/task_ai_assistant.dart';
 import '../engines/task_engines.dart';
 import '../models/task_models.dart';
 import '../services/task_store.dart';
@@ -75,6 +77,10 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
   // Unified Projects / Goals / Routines sub-tab & expanded project drill-down
   int _projectsSubTab = 0; // 0: Projects, 1: Goals, 2: Routines
   String? _expandedProjectId;
+
+  // Inline subtask expansion & 1-tap AI breakdown loading state
+  final Set<String> _expandedSubtaskTaskIds = {};
+  String? _breakingDownTaskId;
 
   // Focus / Pomodoro timer state
   Timer? _focusTimer;
@@ -3696,25 +3702,118 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                         ),
                         if (t.subtasks.isNotEmpty) ...[
                           const SizedBox(height: 7),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(
-                              value: doneSub / t.subtasks.length,
-                              minHeight: 3.5,
-                              backgroundColor: palette.border,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                doneSub == t.subtasks.length
-                                    ? const Color(0xFF10B981)
-                                    : accent,
+                          InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() {
+                                if (!_expandedSubtaskTaskIds.add(t.id)) {
+                                  _expandedSubtaskTaskIds.remove(t.id);
+                                }
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(99),
+                                      child: LinearProgressIndicator(
+                                        value: doneSub / t.subtasks.length,
+                                        minHeight: 4,
+                                        backgroundColor: palette.border,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          doneSub == t.subtasks.length
+                                              ? const Color(0xFF10B981)
+                                              : accent,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    _expandedSubtaskTaskIds.contains(t.id)
+                                        ? CupertinoIcons.chevron_up
+                                        : CupertinoIcons.chevron_down,
+                                    size: 12,
+                                    color: palette.mutedText,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
+                          if (_expandedSubtaskTaskIds.contains(t.id)) ...[
+                            const SizedBox(height: 6),
+                            for (final sub in t.subtasks)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () async {
+                                  HapticFeedback.selectionClick();
+                                  final updatedSubs = t.subtasks
+                                      .map((s) => s.id == sub.id
+                                          ? s.copyWith(completed: !s.completed)
+                                          : s)
+                                      .toList();
+                                  final doneCount = updatedSubs
+                                      .where((s) => s.completed)
+                                      .length;
+                                  final pct = updatedSubs.isEmpty
+                                      ? t.progressPercent
+                                      : ((doneCount / updatedSubs.length) * 100)
+                                          .round();
+                                  await _store.updateTask(t.copyWith(
+                                    subtasks: updatedSubs,
+                                    progressPercent: pct,
+                                    updatedAt: DateTime.now(),
+                                  ));
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 3.5,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        sub.completed
+                                            ? CupertinoIcons.checkmark_square_fill
+                                            : CupertinoIcons.square,
+                                        size: 15,
+                                        color: sub.completed
+                                            ? const Color(0xFF10B981)
+                                            : palette.mutedText,
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Expanded(
+                                        child: Text(
+                                          sub.title,
+                                          style: TextStyle(
+                                            color: sub.completed
+                                                ? palette.mutedText
+                                                : palette.secondaryText,
+                                            fontSize: 12,
+                                            decoration: sub.completed
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
                         ],
                       ],
                     ),
                   ),
                 ),
-                if (showQuickAdvance)
+                if (_breakingDownTaskId == t.id)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: CupertinoActivityIndicator(radius: 9),
+                  )
+                else if (showQuickAdvance)
                   IconButton(
                     tooltip: 'Advance Status',
                     icon: Icon(CupertinoIcons.arrow_right_circle_fill,
@@ -3741,6 +3840,25 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                     onSelected: (action) async {
                       HapticFeedback.selectionClick();
                       switch (action) {
+                        case 'ai_breakdown':
+                          await _breakDownTaskWithAi(t);
+                          break;
+                        case 'remind':
+                          final dueText = t.dueDate != null
+                              ? 'Due ${t.dueDate!.day}/${t.dueDate!.month}'
+                              : 'Active task';
+                          await OtaNotificationService
+                              .showTaskReminderNotification(
+                            taskId: t.id,
+                            title: 'Task Reminder: ${t.title}',
+                            body:
+                                '${t.priority.name.toUpperCase()} · $dueText · ${t.estimatedMinutes}m',
+                          );
+                          SystemNoticeService.instance.show(
+                            'Reminder sent to notification bar.',
+                            type: SystemNoticeType.success,
+                          );
+                          break;
                         case 'focus':
                           _startFocusForTask(t);
                           break;
@@ -3782,6 +3900,16 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                     itemBuilder: (_) => [
                       if (!t.isCompleted)
                         const PopupMenuItem(
+                          value: 'ai_breakdown',
+                          child: Text('✨ Break Down with AI'),
+                        ),
+                      if (!t.isCompleted)
+                        const PopupMenuItem(
+                          value: 'remind',
+                          child: Text('🔔 Send Reminder Alert'),
+                        ),
+                      if (!t.isCompleted)
+                        const PopupMenuItem(
                           value: 'focus',
                           child: Text('Start Focus Session'),
                         ),
@@ -3812,6 +3940,40 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _breakDownTaskWithAi(TaskItem task) async {
+    if (_breakingDownTaskId != null) return;
+    setState(() => _breakingDownTaskId = task.id);
+    try {
+      final generated =
+          await TaskAiAssistant().generateSubtasksForTask(task: task);
+      if (generated.isEmpty) {
+        SystemNoticeService.instance.show(
+          'AI could not generate subtasks for this task.',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      await _store.updateTask(task.copyWith(
+        subtasks: [...task.subtasks, ...generated],
+        updatedAt: DateTime.now(),
+      ));
+      if (mounted) {
+        setState(() => _expandedSubtaskTaskIds.add(task.id));
+      }
+      SystemNoticeService.instance.show(
+        'Added ${generated.length} AI subtasks to "${task.title}".',
+        type: SystemNoticeType.success,
+      );
+    } catch (e) {
+      SystemNoticeService.instance.show(
+        'AI Breakdown failed: $e',
+        type: SystemNoticeType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _breakingDownTaskId = null);
+    }
   }
 
   Widget _cardChip(Color color, String text) {
