@@ -1,9 +1,9 @@
 {
-  "version": "1.0.177",
-  "versionCode": 243,
-  "releaseDate": "2026-12-31T20:53:18.787207",
-  "releaseNotes": "• Real-Data 14-Subsystem E2E Audit & Critical Fixes (24/24 Automated Tests Passing): Fixed PDF RAG snippet extraction (`extractRelevantSnippet`) so oversized Page-1 paragraphs never hide matching answers on Page 2+, fixed short technical keyword scoring (`bmi`, `uuid`, `hex`, `rgb`, `sql`, `adb`, `curl`, `kwsp`, `zakat`, `svg`, `glsl`) so 20+ offline/CLI tools trigger reliably, added Malay word-order SVG/logo triggers (`logo svg`, `reka logo`) to Creative Studio, and added the `Vision` capability badge to `LFM3-VL-2B` in Local AI Model Store\n• Includes Automatic Rolling Chat Context Compaction (Cloud & Local AI), User Hugging Face 8TB Custom Skill Backup & Auto-Restore (`CloudeX_AI/custom_skills.json`), 1-Paste GitHub/HF/npx/SKILL.md Installer, 140+ AI Tools, 14 Male/Female Offline Neural Voices & 3-Frame Video Vision",
+  "version": "1.0.178",
+  "versionCode": 244,
+  "releaseDate": "2026-12-31T21:06:59.677199",
+  "releaseNotes": "• Autonomous AI Agent Background Timer & Auto Check-Back (All AI Modes): Set background timers via chat (\"set timer 30 saat untuk semak...\") or AI action tags; AI pauses, runs background verification when the timer finishes, and automatically posts the verified report back into chat\n• UI/UX Design Anti-Slop Skill, Kamus Dewan (DBP) Malay & Token-Smart Anti-Hallucination: Added `design_ui_antislop` + Studio Anti-Slop rules, upgraded voice language detection (short BM greetings, Manglish, Jawi vs Arabic, 7 languages), preserved standard English technical terms without forced translation (API, cloud, server, bug, deploy, cache, framework), and enforced zero-hallucination strict grounding without wasting API tokens",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
   "fileSize": "348.7 MB",
-  "apkSha256": "6bf6ffdf309cfcf297a1df802de434824d7dfc943f11e25050394214016a9cfe"
+  "apkSha256": "9878fd4baaa2ead46de149ccb5d257f652bb43ee713770707f1556af78c82c7f"
 }
