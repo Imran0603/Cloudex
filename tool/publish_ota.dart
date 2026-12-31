@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Human-Like Contextual Reasoning & Full Capability Self-Awareness: Both Cloud AI and Local On-Device AI now understand their complete upgraded CloudeX skillset, grasp tone/subtext/follow-up intent, and think step-by-step like a perceptive human instead of giving robotic textbook replies\n'
-    '• Dedicated Full-Screen Voice Live Page (AiVoiceLiveScreen): Interactive hands-free voice room with reactive orb, safe device STT/TTS locale matching, and auto-listen loop\n'
-    '• Smarter Local AI + UI Polish: 100+ Malaysian shortform normalizer, persistent multi-turn PDF/document memory (zero Cloud RAG hijacks), fixed Neural Voice download progress bar, centered typing box, and clean on-demand downloadable file cards (PDF/Word with embedded charts, JSON, XLSX)';
+    '• Full File Preview Before Download + "Minta AI Betulkan": Tap any AI-generated file card (PDF, Word, JSON, Excel, code) to inspect its full contents first, then either download or tap "Minta AI Betulkan" to tell AI exactly what to fix\n'
+    '• Smarter Poll Follow-Up + Human-Like Contextual Reasoning & Self-Awareness: Improved poll submission phrasing so Local AI continues meaningfully instead of echoing the option, plus full CloudeX capability awareness\n'
+    '• Dedicated Voice Live Screen, 100+ Malay Shortform Normalizer, Persistent PDF Memory, Fixed Neural Voice Progress Bar & Centered Typing Box';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

@@ -29,6 +29,8 @@ class AiRichMessageRenderer extends StatelessWidget {
   final AppPalette palette;
   final void Function(String url)? onOpenUrl;
   final void Function(String voteText)? onSubmitPoll;
+  final void Function(String fileName, String revisionNote)?
+      onRequestFileRevision;
 
   const AiRichMessageRenderer({
     super.key,
@@ -37,6 +39,7 @@ class AiRichMessageRenderer extends StatelessWidget {
     required this.palette,
     this.onOpenUrl,
     this.onSubmitPoll,
+    this.onRequestFileRevision,
   });
 
   static const MethodChannel _urlChannel =
@@ -188,6 +191,7 @@ class AiRichMessageRenderer extends StatelessWidget {
           content: block.content,
           palette: palette,
           fullMessageText: text,
+          onRequestRevision: onRequestFileRevision,
         );
 
       case _BlockKind.displayMath:

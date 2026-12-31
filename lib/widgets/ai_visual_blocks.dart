@@ -289,7 +289,7 @@ class _AiInteractivePollCardState extends State<AiInteractivePollCard> {
                           .join(', ');
                       setState(() => _submitted = true);
                       widget.onSubmitVote!(
-                        'Pilihan saya untuk "$_question": $chosen',
+                        'Saya pilih "$chosen" untuk soalan "$_question". Sila teruskan atau ulas pilihan saya.',
                       );
                     },
                     child: Container(
@@ -1296,6 +1296,7 @@ class AiDownloadableFileCard extends StatefulWidget {
   final String content;
   final AppPalette palette;
   final String? fullMessageText;
+  final void Function(String fileName, String revisionNote)? onRequestRevision;
 
   const AiDownloadableFileCard({
     super.key,
@@ -1303,6 +1304,7 @@ class AiDownloadableFileCard extends StatefulWidget {
     required this.content,
     required this.palette,
     this.fullMessageText,
+    this.onRequestRevision,
   });
 
   @override
@@ -1310,7 +1312,6 @@ class AiDownloadableFileCard extends StatefulWidget {
 }
 
 class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
-  bool _expanded = false;
   bool _downloading = false;
 
   String _formatBytes(int bytes) {
@@ -1433,6 +1434,182 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
     }
   }
 
+  Future<void> _openRevisionDialog() async {
+    if (widget.onRequestRevision == null) return;
+    final ctrl = TextEditingController();
+    final note = await showCupertinoDialog<String>(
+      context: context,
+      builder: (dCtx) => CupertinoAlertDialog(
+        title: Text('Betulkan ${widget.fileName}'),
+        content: Column(
+          children: [
+            const SizedBox(height: 6),
+            const Text(
+              'Beritahu AI bahagian mana yang salah atau perlu diubah:',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            const SizedBox(height: 10),
+            CupertinoTextField(
+              controller: ctrl,
+              placeholder: 'Cth: Tukar tajuk, betulkan ejaan, tambah jadual...',
+              maxLines: 3,
+              minLines: 2,
+            ),
+          ],
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(dCtx),
+            child: const Text('Batal'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(dCtx, ctrl.text.trim()),
+            child: const Text('Hantar ke AI'),
+          ),
+        ],
+      ),
+    );
+    if (note != null && note.isNotEmpty) {
+      widget.onRequestRevision!(widget.fileName, note);
+    }
+  }
+
+  Future<void> _openPreviewSheet() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF141519) : Colors.white;
+    final hairline = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.black.withValues(alpha: 0.08);
+    final isCode = RegExp(
+      r'\.(json|xml|yaml|yml|dart|py|js|ts|html|css|sql|sh)$',
+      caseSensitive: false,
+    ).hasMatch(widget.fileName);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sCtx) => DraggableScrollableSheet(
+        initialChildSize: 0.82,
+        minChildSize: 0.45,
+        maxChildSize: 0.95,
+        builder: (_, scrollCtrl) => Container(
+          decoration: BoxDecoration(
+            color: sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+                child: Row(
+                  children: [
+                    Icon(CupertinoIcons.doc_text_search,
+                        size: 18, color: widget.palette.primaryAccent),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.fileName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: widget.palette.primaryText,
+                            ),
+                          ),
+                          Text(
+                            'Pratonton sebelum muat turun',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: widget.palette.mutedText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.pop(sCtx),
+                      icon: Icon(CupertinoIcons.xmark,
+                          size: 18, color: widget.palette.mutedText),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(height: 1, color: hairline),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollCtrl,
+                  padding: const EdgeInsets.all(16),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1E24)
+                          : const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: hairline),
+                    ),
+                    child: SelectableText(
+                      widget.content,
+                      style: TextStyle(
+                        fontFamily: isCode ? 'monospace' : null,
+                        fontSize: isCode ? 12.5 : 14,
+                        height: 1.55,
+                        color: widget.palette.primaryText,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Divider(height: 1, color: hairline),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Row(
+                    children: [
+                      if (widget.onRequestRevision != null) ...[
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(sCtx);
+                              _openRevisionDialog();
+                            },
+                            icon: const Icon(CupertinoIcons.pencil, size: 15),
+                            label: const Text('Minta AI Betulkan'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(sCtx);
+                            _download();
+                          },
+                          icon: const Icon(CupertinoIcons.arrow_down_to_line,
+                              size: 15),
+                          label: const Text('Muat Turun'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1442,106 +1619,94 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
         : Colors.black.withValues(alpha: 0.08);
     final byteLen = utf8.encode(widget.content).length;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            child: Row(
-              children: [
-                Icon(CupertinoIcons.doc_fill,
-                    size: 17, color: widget.palette.primaryAccent),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.fileName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: widget.palette.primaryText,
-                        ),
-                      ),
-                      Text(
-                        _formatBytes(byteLen),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: widget.palette.mutedText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: _expanded ? 'Tutup pratonton' : 'Pratonton',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => setState(() => _expanded = !_expanded),
-                  icon: Icon(
-                    _expanded
-                        ? CupertinoIcons.chevron_up
-                        : CupertinoIcons.chevron_down,
-                    size: 15,
-                    color: widget.palette.mutedText,
-                  ),
-                ),
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: _downloading ? null : _download,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: widget.palette.primaryAccent,
-                      borderRadius: BorderRadius.circular(8),
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: _openPreviewSheet,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: hairline),
+        ),
+        child: Row(
+          children: [
+            Icon(CupertinoIcons.doc_fill,
+                size: 17, color: widget.palette.primaryAccent),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.fileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: widget.palette.primaryText,
                     ),
-                    child: _downloading
-                        ? const Padding(
-                            padding: EdgeInsets.all(8),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(
-                            CupertinoIcons.arrow_down_to_line,
-                            size: 15,
-                            color: Colors.white,
-                          ),
                   ),
-                ),
-              ],
+                  Text(
+                    '${_formatBytes(byteLen)} · Tekan untuk pratonton',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: widget.palette.mutedText,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (_expanded) ...[
-            Divider(height: 1, color: hairline),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: SelectableText(
-                  widget.content,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    height: 1.4,
-                    color: widget.palette.secondaryText,
-                  ),
+            IconButton(
+              tooltip: 'Lihat fail',
+              visualDensity: VisualDensity.compact,
+              onPressed: _openPreviewSheet,
+              icon: Icon(
+                CupertinoIcons.eye,
+                size: 16,
+                color: widget.palette.secondaryText,
+              ),
+            ),
+            if (widget.onRequestRevision != null)
+              IconButton(
+                tooltip: 'Minta AI betulkan',
+                visualDensity: VisualDensity.compact,
+                onPressed: _openRevisionDialog,
+                icon: Icon(
+                  CupertinoIcons.pencil,
+                  size: 15,
+                  color: widget.palette.secondaryText,
                 ),
+              ),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: _downloading ? null : _download,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: widget.palette.primaryAccent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: _downloading
+                    ? const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(
+                        CupertinoIcons.arrow_down_to_line,
+                        size: 15,
+                        color: Colors.white,
+                      ),
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

@@ -2156,6 +2156,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             palette: palette,
             onOpenUrl: _openExternalUrl,
             onSubmitPoll: (voteText) => _sendMessage(voteText),
+            onRequestFileRevision: (fileName, revisionNote) => _sendMessage(
+              'Tolong betulkan fail "$fileName": $revisionNote. Hasilkan semula fail yang sudah dibetulkan dalam blok ```file:$fileName.',
+            ),
             baseStyle: TextStyle(
               color: palette.primaryText,
               fontSize: 15.5,

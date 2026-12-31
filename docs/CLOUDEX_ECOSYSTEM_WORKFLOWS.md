@@ -196,3 +196,4 @@ Cloud AI VMs do **not** need local access to these secrets. Instead:
   - Vertically centered composer typing capsule (`CrossAxisAlignment.center` + `TextAlignVertical.center`).
   - Clean on-demand AI file generation (` ```file:nama.pdf/.docx/.json/... `) with compact download button and automatic offscreen chart rendering into PDF/Word documents.
   - **Self-Awareness & Human-Like Contextual Reasoning (`v1.0.168+234`):** Both Cloud AI and Local On-Device AI (`safeSys = 1400`) receive a complete CloudeX capability manifest and human-like intent/subtext/step-by-step problem-solving directive.
+  - **File Preview Before Download & AI Revision Loop (`v1.0.169+235`):** `AiDownloadableFileCard` opens a full-screen preview sheet before download with a **"Minta AI Betulkan"** dialog that sends targeted revision instructions back to CloudeX AI to regenerate the corrected file, plus improved interactive poll follow-up phrasing.
