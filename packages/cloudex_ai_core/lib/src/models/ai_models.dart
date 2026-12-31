@@ -265,6 +265,7 @@ class AiRequest {
   final AiTaskType taskType;
   final String prompt;
   final String? systemPrompt;
+  final List<Map<String, String>> conversationHistory;
   final List<AiAttachment> attachments;
   final Set<AiModality> requiredModalities;
   final bool requireStructuredOutput;
@@ -288,6 +289,7 @@ class AiRequest {
     required this.taskType,
     required this.prompt,
     this.systemPrompt,
+    this.conversationHistory = const [],
     this.attachments = const [],
     this.requiredModalities = const {AiModality.text},
     this.requireStructuredOutput = false,

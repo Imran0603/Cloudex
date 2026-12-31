@@ -85,6 +85,7 @@ class CloudexAiCore {
           taskType: request.taskType,
           prompt: request.prompt,
           systemPrompt: mergedSystem,
+          conversationHistory: request.conversationHistory,
           attachments: request.attachments,
           requiredModalities: request.requiredModalities,
           requireStructuredOutput: request.requireStructuredOutput,

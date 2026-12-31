@@ -181,12 +181,14 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                         val modelPath = call.argument<String>("modelPath") ?: ""
                         val prompt = call.argument<String>("prompt") ?: ""
                         val systemPrompt = call.argument<String>("systemPrompt")
+                        val rawHistory = call.argument<List<Map<String, Any?>>>("history")
                         val maxTokens = call.argument<Int>("maxTokens") ?: 1024
                         LocalOnDeviceLlmEngine.generate(
                             this,
                             modelPath,
                             prompt,
                             systemPrompt,
+                            rawHistory,
                             maxTokens,
                             result
                         )

@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Anti-Echo Hardening for Local AI & Few-Shot Training: Few-Shot examples are now strictly gated by real keyword overlap (never injected into unrelated questions), Local AI context is kept compact (<=220 chars), and exact user-taught corrections answer instantly at 0ms / 0 tokens\n'
-    '• Includes In-App "Ajar / Betulkan AI" Training, ChatML .jsonl Export, Adaptive Learning Brain + Encrypted .pc_vault Sync, and Natural Bahasa Melayu Malaysia Guardrail';
+    '• Native Multi-Turn Chat Memory (Like ChatGPT / Gemini / Claude): Both Cloud AI (up to 8 turns) and Local AI (LiteRT-LM native Message.user/Message.model turns + MediaPipe native role turns) now remember recent messages in every chat without echoing old replies\n'
+    '• Memory-Only "Ajar / Betulkan AI": Teaching/correcting a reply now saves quietly to Shared AI Memory & .jsonl training dataset without altering the original chat bubble, plus a clearer pencil icon\n'
+    '• Fixed GitHub Actions iOS Swift build & Android OTA concurrency so builds run cleanly without false failure emails';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

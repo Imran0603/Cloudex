@@ -1203,6 +1203,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
     required String modelPath,
     required String prompt,
     String? systemPrompt,
+    List<Map<String, String>> history,
     double temperature,
     int maxTokens,
   })? localInferenceInvoker;
@@ -1335,6 +1336,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
       modelPath: modelPath,
       prompt: request.prompt,
       systemPrompt: request.systemPrompt,
+      history: request.conversationHistory,
       temperature: request.temperature,
       maxTokens: request.maxOutputTokens.clamp(128, 1024),
     );

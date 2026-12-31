@@ -8,6 +8,7 @@ import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -109,6 +110,7 @@ object LocalOnDeviceLlmEngine {
         modelPath: String,
         prompt: String,
         systemPrompt: String?,
+        history: List<Map<String, Any?>>?,
         maxTokens: Int,
         result: MethodChannel.Result
     ) {
@@ -120,11 +122,26 @@ object LocalOnDeviceLlmEngine {
                     val safeSys = (systemPrompt ?: "").trim().take(480)
                     val safeUser = prompt.trim().take(2400)
                     val safeMaxOut = maxTokens.coerceIn(128, 512)
-                    val convConfig = if (safeSys.isNotEmpty()) {
-                        ConversationConfig(systemInstruction = Contents.of(safeSys))
-                    } else {
-                        ConversationConfig()
+
+                    // Build real native multi-turn initialMessages (like ChatGPT/Gemini)
+                    val initialMsgs = mutableListOf<Message>()
+                    if (!history.isNullOrEmpty()) {
+                        for (turn in history.takeLast(6)) {
+                            val role = (turn["role"] ?: "").toString().lowercase()
+                            val text = (turn["text"] ?: "").toString().trim().take(220)
+                            if (text.isEmpty()) continue
+                            if (role == "user") {
+                                initialMsgs.add(Message.user(text))
+                            } else {
+                                initialMsgs.add(Message.model(text))
+                            }
+                        }
                     }
+
+                    val convConfig = ConversationConfig(
+                        systemInstruction = if (safeSys.isNotEmpty()) Contents.of(safeSys) else null,
+                        initialMessages = initialMsgs
+                    )
                     engine.createConversation(convConfig).use { conv ->
                         // Disable hidden <think> monologue by default so replies take seconds instead of 60-90s
                         conv.sendMessage(
@@ -144,6 +161,7 @@ object LocalOnDeviceLlmEngine {
                     val formattedPrompt = formatPromptForModel(
                         modelPath = cleanPath,
                         systemPrompt = systemPrompt,
+                        history = history,
                         userPrompt = prompt
                     )
                     engine.generateResponse(formattedPrompt) ?: ""
@@ -163,28 +181,50 @@ object LocalOnDeviceLlmEngine {
     }
 
     /**
-     * Wraps user/system prompts in the exact chat template expected by each
-     * MediaPipe `.task`/`.bin` model family so EOS stop tokens trigger cleanly
-     * and clamps total input length to prevent native C++ KV-cache SIGABRT.
+     * Wraps system prompt, native multi-turn history, and current user prompt in
+     * the exact chat template expected by each MediaPipe `.task`/`.bin` model family
+     * so the model remembers recent turns cleanly without echoing or KV-cache overflow.
      */
     private fun formatPromptForModel(
         modelPath: String,
         systemPrompt: String?,
+        history: List<Map<String, Any?>>?,
         userPrompt: String
     ): String {
         val lower = modelPath.lowercase()
         val safeSys = (systemPrompt ?: "")
             .trim()
-            .take(360)
-        // Strict clamp (~350-450 tokens max input) so ekv1280 models never crash
+            .take(320)
+        // Strict clamp so ekv1280 models never crash
         val safeUser = userPrompt
             .trim()
-            .take(1400)
+            .take(1000)
+        val recentTurns = (history ?: emptyList()).takeLast(4)
 
         return when {
             lower.contains("gemma") -> buildString {
+                var sysInjected = false
+                for (turn in recentTurns) {
+                    val role = (turn["role"] ?: "").toString().lowercase()
+                    val text = (turn["text"] ?: "").toString().trim().take(160)
+                    if (text.isEmpty()) continue
+                    if (role == "user") {
+                        append("<start_of_turn>user\n")
+                        if (!sysInjected && safeSys.isNotEmpty()) {
+                            append(safeSys)
+                            append("\n\n")
+                            sysInjected = true
+                        }
+                        append(text)
+                        append("<end_of_turn>\n")
+                    } else {
+                        append("<start_of_turn>model\n")
+                        append(text)
+                        append("<end_of_turn>\n")
+                    }
+                }
                 append("<start_of_turn>user\n")
-                if (safeSys.isNotEmpty()) {
+                if (!sysInjected && safeSys.isNotEmpty()) {
                     append(safeSys)
                     append("\n\n")
                 }
@@ -197,6 +237,14 @@ object LocalOnDeviceLlmEngine {
                     append(safeSys)
                     append("<|eot_id|>")
                 }
+                for (turn in recentTurns) {
+                    val role = if ((turn["role"] ?: "").toString().lowercase() == "user") "user" else "assistant"
+                    val text = (turn["text"] ?: "").toString().trim().take(160)
+                    if (text.isEmpty()) continue
+                    append("<|start_header_id|>$role<|end_header_id|>\n\n")
+                    append(text)
+                    append("<|eot_id|>")
+                }
                 append("<|start_header_id|>user<|end_header_id|>\n\n")
                 append(safeUser)
                 append("<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n")
@@ -206,6 +254,14 @@ object LocalOnDeviceLlmEngine {
                 if (safeSys.isNotEmpty()) {
                     append("<|im_start|>system\n")
                     append(safeSys)
+                    append("<|im_end|>\n")
+                }
+                for (turn in recentTurns) {
+                    val role = if ((turn["role"] ?: "").toString().lowercase() == "user") "user" else "assistant"
+                    val text = (turn["text"] ?: "").toString().trim().take(160)
+                    if (text.isEmpty()) continue
+                    append("<|im_start|>$role\n")
+                    append(text)
                     append("<|im_end|>\n")
                 }
                 append("<|im_start|>user\n")

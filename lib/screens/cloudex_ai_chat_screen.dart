@@ -320,27 +320,40 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             '${userMsg.text}\n\n--- File: ${att.name} ---\n$snippet\n--- End of File ---';
       }
 
-      // Only inject multi-turn transcript for Cloud/Auto models.
-      // Small on-device Local LLMs get confused by inline "Assistant: ..." transcripts
-      // inside a single user turn and echo the previous answer instead of replying directly.
-      if (!isLocalMode && _messages.length > 1) {
-        final recent = _messages
+      // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
+      // remember the conversation (LiteRT-LM uses native Message.user/Message.model turns!)
+      final maxTurns = isLocalMode ? 6 : 8;
+      final maxTurnChars = isLocalMode ? 220 : 600;
+      final historyTurns = <Map<String, String>>[];
+      if (_messages.length > 1) {
+        final slice = _messages
             .sublist(
-              (_messages.length - 1 - 4).clamp(0, _messages.length - 1),
+              (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1),
               _messages.length - 1,
             )
-            .where((m) => m.modelBadge != 'Error' && !m.text.contains(r'\n\n\n'))
-            .map((m) {
-              final clean = m.text.length > 600
-                  ? '${m.text.substring(0, 600)}...'
-                  : m.text;
-              return '${m.isUser ? "User" : "Assistant"}: $clean';
-            })
-            .join('\n');
-        if (recent.isNotEmpty) {
-          promptBody =
-              'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
+            .where((m) =>
+                m.modelBadge != 'Error' &&
+                !m.text.contains(r'\n\n\n') &&
+                m.text.trim().isNotEmpty);
+        for (final m in slice) {
+          final clean = m.text.trim().length > maxTurnChars
+              ? '${m.text.trim().substring(0, maxTurnChars)}...'
+              : m.text.trim();
+          historyTurns.add({
+            'role': m.isUser ? 'user' : 'assistant',
+            'text': clean,
+          });
         }
+      }
+
+      // For Cloud AI adapters that take a single prompt string, include compact transcript
+      if (!isLocalMode && historyTurns.isNotEmpty) {
+        final recent = historyTurns
+            .map((t) =>
+                '${t['role'] == 'user' ? "User" : "Assistant"}: ${t['text']}')
+            .join('\n');
+        promptBody =
+            'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
       }
 
       final attachments = <AiAttachment>[
@@ -366,6 +379,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             ? 'Anda ialah CloudeX AI. Jawab terus dan ringkas. Jika user guna Bahasa Melayu, wajib guna Bahasa Melayu Malaysia yang natural (guna "boleh, tak, nak, cakap, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, berbicara, membutuhkan"). Jika English, balas dalam English.'
             : 'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay (Bahasa Melayu Malaysia: e.g. "boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian (avoid "bisa, Anda, membutuhkan, berbicara, nggak, gimana").',
         prompt: promptBody,
+        conversationHistory: historyTurns,
         attachments: attachments,
         requiredModalities: {
           AiModality.text,
@@ -893,7 +907,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: Icon(
-                        CupertinoIcons.pencil_circle,
+                        CupertinoIcons.pencil,
                         size: 14,
                         color: accent,
                       ),
@@ -998,7 +1012,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Tulis jawapan sebenar (contohnya dalam BM Malaysia yang natural). AI akan terus ikut contoh ini & simpan ke dataset latihan .jsonl.',
+                'Tulis jawapan sebenar untuk disimpan ke Memori Latihan AI (chat asal kekal tidak diubah). AI akan belajar & ikut contoh ini untuk jawapan akan datang.',
                 style: TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 10),
@@ -1015,7 +1029,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 controller: answerCtrl,
                 maxLines: 4,
                 decoration: const InputDecoration(
-                  labelText: 'Jawapan Betul (Ajar AI)',
+                  labelText: 'Jawapan Betul (Simpan ke Memori)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -1029,7 +1043,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Simpan Latihan'),
+            child: const Text('Simpan ke Memori'),
           ),
         ],
       ),
@@ -1046,24 +1060,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         idealResponse: a,
         source: 'correction',
       );
-      final idx = _messages.indexWhere((m) => m.id == msg.id);
-      if (idx >= 0 && mounted) {
-        setState(() {
-          _messages[idx] = _AiChatMessage(
-            id: msg.id,
-            isUser: false,
-            text: a,
-            modelBadge: '${msg.modelBadge ?? "AI"} · Dilatih',
-            latencyMs: msg.latencyMs,
-            fromCache: false,
-            feedback: 1,
-            createdAt: msg.createdAt,
-          );
-        });
-        unawaited(_saveHistory());
-      }
       SystemNoticeService.instance.show(
-        'AI dilatih!',
+        'Disimpan ke Memori AI',
         type: SystemNoticeType.success,
       );
     }

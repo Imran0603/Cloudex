@@ -77,6 +77,7 @@ class CloudexAiHub extends ChangeNotifier {
         required String modelPath,
         required String prompt,
         String? systemPrompt,
+        List<Map<String, String>> history = const [],
         double temperature = 0.3,
         int maxTokens = 1024,
       }) async {
@@ -86,6 +87,7 @@ class CloudexAiHub extends ChangeNotifier {
             'modelPath': modelPath,
             'prompt': prompt,
             'systemPrompt': systemPrompt,
+            'history': history,
             'temperature': temperature,
             'maxTokens': maxTokens,
           },
