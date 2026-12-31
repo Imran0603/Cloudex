@@ -6,6 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_video_thumbnail_plus/flutter_video_thumbnail_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -520,7 +522,89 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final lower = name.toLowerCase();
       final ioFile = File(path);
       final fileLen = await ioFile.length();
-      // Limit attachment size to 8MB before reading into RAM
+
+      // Video understanding for BOTH Local AI & Cloud AI:
+      // Extract multi-timestamp keyframes + run offline OCR on frames + pass keyframe JPEG to Vision AI.
+      final isVideo = lower.endsWith('.mp4') ||
+          lower.endsWith('.mov') ||
+          lower.endsWith('.mkv') ||
+          lower.endsWith('.webm') ||
+          lower.endsWith('.avi') ||
+          lower.endsWith('.3gp');
+      if (isVideo) {
+        if (fileLen > 50 * 1024 * 1024) {
+          SystemNoticeService.instance.show(
+            'Video melebihi had 50 MB',
+            type: SystemNoticeType.warning,
+          );
+          return;
+        }
+        SystemNoticeService.instance.show(
+          'Menganalisis bingkai video...',
+          type: SystemNoticeType.info,
+        );
+        final tmpDir = await getTemporaryDirectory();
+        String? primaryFramePath;
+        Uint8List? primaryFrameBytes;
+        final ocrSnippets = <String>[];
+        for (final tsMs in const [800, 3000, 6500]) {
+          try {
+            final framePath = await FlutterVideoThumbnailPlus.thumbnailFile(
+              video: path,
+              thumbnailPath: tmpDir.path,
+              imageFormat: ImageFormat.jpeg,
+              maxHeight: 512,
+              maxWidth: 512,
+              quality: 85,
+              timeMs: tsMs,
+            );
+            if (framePath == null) continue;
+            final frameFile = File(framePath);
+            if (!await frameFile.exists()) continue;
+            if (primaryFramePath == null) {
+              primaryFramePath = framePath;
+              primaryFrameBytes = await frameFile.readAsBytes();
+            }
+            final frameOcr = (await _hub.ocrImageOffline(framePath)).trim();
+            if (frameOcr.isNotEmpty && !ocrSnippets.contains(frameOcr)) {
+              ocrSnippets.add('[Saat ${(tsMs / 1000).toStringAsFixed(1)}s] $frameOcr');
+            }
+          } catch (_) {}
+        }
+        if (!mounted) return;
+        if (primaryFramePath == null || primaryFrameBytes == null) {
+          SystemNoticeService.instance.show(
+            'Gagal mengekstrak bingkai video',
+            type: SystemNoticeType.warning,
+          );
+          return;
+        }
+        final sizeMb = (fileLen / (1024 * 1024)).toStringAsFixed(1);
+        final videoCtx = [
+          'Maklumat video: "$name" ($sizeMb MB). Bingkai utama video telah diekstrak untuk analisis visual.',
+          if (ocrSnippets.isNotEmpty)
+            'Teks/sarikata yang dikesan dalam video:\n${ocrSnippets.join('\n')}',
+        ].join('\n\n');
+        setState(() {
+          _pendingAttachment = _PendingAttachment(
+            name: name,
+            path: primaryFramePath!,
+            mimeType: 'image/jpeg',
+            kind: 'video',
+            base64Data: base64Encode(primaryFrameBytes!),
+            textContent: videoCtx,
+          );
+        });
+        SystemNoticeService.instance.show(
+          ocrSnippets.isNotEmpty
+              ? 'Bingkai & teks video sedia dibaca AI'
+              : 'Bingkai video sedia dianalisis AI',
+          type: SystemNoticeType.success,
+        );
+        return;
+      }
+
+      // Limit non-video attachment size to 8MB before reading into RAM
       if (fileLen > 8 * 1024 * 1024) {
         SystemNoticeService.instance.show(
           'Fail melebihi had 8 MB',
@@ -961,11 +1045,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
       }
 
-      // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
+      // Only attach raw binary base64 (image / video keyframe / scanned PDF) when NOT using Local AI text extraction
+      final isVisualAtt = att != null && (att.kind == 'image' || att.kind == 'video');
       final sendBinaryAttachment =
           !isLocalTarget && att != null && att.base64Data != null;
-      final localVisionPath =
-          att != null && att.kind == 'image' ? att.path : null;
+      final localVisionPath = isVisualAtt ? att.path : null;
       final attachments = <AiAttachment>[
         if (sendBinaryAttachment)
           AiAttachment(
@@ -975,8 +1059,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ),
       ];
 
-      final taskType = (sendBinaryAttachment || canUseLocalVision) &&
-              att.kind == 'image'
+      final taskType = (sendBinaryAttachment || canUseLocalVision) && isVisualAtt
           ? AiTaskType.analyzeImage
           : (sendBinaryAttachment && att.kind == 'document'
               ? AiTaskType.analyzeDocument
@@ -1889,7 +1972,25 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         ),
                       ),
                     ),
-                    if (!canSend) ...[
+                    if (_sending)
+                      GestureDetector(
+                        onTap: _stopGeneration,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: highContrastBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            CupertinoIcons.stop_fill,
+                            size: 15,
+                            color: highContrastFg,
+                          ),
+                        ),
+                      )
+                    else if (!canSend) ...[
                       SizedBox(
                         width: 36,
                         height: 36,
@@ -1905,12 +2006,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                                 : palette.secondaryText,
                             size: 20,
                           ),
-                          onPressed: _sending ? null : _toggleVoiceInput,
+                          onPressed: _toggleVoiceInput,
                         ),
                       ),
                       const SizedBox(width: 2),
                       GestureDetector(
-                        onTap: _sending ? null : _toggleVoiceLiveMode,
+                        onTap: _toggleVoiceLiveMode,
                         child: Container(
                           width: 36,
                           height: 36,
@@ -2126,63 +2227,95 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     if (isUser) {
       return Align(
         alignment: Alignment.centerRight,
-        child: Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.78,
-          ),
-          margin: const EdgeInsets.only(bottom: 18),
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-          decoration: BoxDecoration(
-            color: subtleSurface,
-            borderRadius: BorderRadius.circular(20),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 14),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (msg.attachmentName != null) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 7),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: palette.background.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: hairline),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        msg.attachmentType == 'image'
-                            ? CupertinoIcons.photo
-                            : CupertinoIcons.doc_text,
-                        size: 13,
-                        color: palette.secondaryText,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          msg.attachmentName!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: palette.primaryText,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+              Container(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.78,
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                decoration: BoxDecoration(
+                  color: subtleSurface,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (msg.attachmentName != null) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 7),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: palette.background.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: hairline),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              msg.attachmentType == 'image'
+                                  ? CupertinoIcons.photo
+                                  : (msg.attachmentType == 'video'
+                                      ? CupertinoIcons.videocam_fill
+                                      : CupertinoIcons.doc_text),
+                              size: 13,
+                              color: palette.secondaryText,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                msg.attachmentName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: palette.primaryText,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
+                    SelectableText(
+                      msg.text,
+                      style: TextStyle(
+                        color: palette.primaryText,
+                        fontSize: 15.5,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _actionIcon(
+                    icon: CupertinoIcons.doc_on_doc,
+                    color: palette.mutedText.withValues(alpha: 0.75),
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: msg.text));
+                      SystemNoticeService.instance.show(
+                        'Mesej disalin',
+                        type: SystemNoticeType.info,
+                      );
+                    },
                   ),
-                ),
-              ],
-              SelectableText(
-                msg.text,
-                style: TextStyle(
-                  color: palette.primaryText,
-                  fontSize: 15.5,
-                  height: 1.45,
-                ),
+                  _actionIcon(
+                    icon: CupertinoIcons.pencil,
+                    color: palette.mutedText.withValues(alpha: 0.75),
+                    onTap: () => _editUserMessage(msg),
+                  ),
+                ],
               ),
             ],
           ),
@@ -2494,6 +2627,95 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         ],
       ),
     );
+  }
+
+  void _stopGeneration() {
+    if (!_sending) return;
+    HapticFeedback.lightImpact();
+    _conversationGen++;
+    final partial = _streamingReplyText.trim();
+    setState(() {
+      if (partial.isNotEmpty) {
+        _messages.add(_AiChatMessage(
+          id: 'a_${DateTime.now().microsecondsSinceEpoch}',
+          isUser: false,
+          text: partial,
+          modelBadge: '$_engineShortLabel · Dihentikan',
+          createdAt: DateTime.now(),
+        ));
+      }
+      _sending = false;
+      _webSearchStatus = null;
+      _streamingReplyText = '';
+    });
+    if (partial.isNotEmpty) {
+      unawaited(_saveHistory());
+    }
+    SystemNoticeService.instance.show(
+      'Penjanaan dihentikan',
+      type: SystemNoticeType.info,
+    );
+  }
+
+  Future<void> _editUserMessage(_AiChatMessage msg) async {
+    if (_sending) _stopGeneration();
+    final ctrl = TextEditingController(text: msg.text);
+    final edited = await showCupertinoDialog<String>(
+      context: context,
+      builder: (dCtx) => CupertinoAlertDialog(
+        title: const Text('Sunting Mesej'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: CupertinoTextField(
+            controller: ctrl,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 6,
+            placeholder: 'Taip mesej yang disunting...',
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(dCtx),
+            child: const Text('Batal'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(dCtx, ctrl.text.trim()),
+            child: const Text('Hantar Semula'),
+          ),
+        ],
+      ),
+    );
+    if (edited == null || edited.isEmpty || !mounted) return;
+    final idx = _messages.indexWhere((m) => m.id == msg.id);
+    if (idx < 0) return;
+    setState(() {
+      _messages.removeRange(idx, _messages.length);
+    });
+    await _saveHistory();
+    await _sendMessage(edited);
+  }
+
+  Future<void> _regenerateAiMessage(_AiChatMessage msg) async {
+    if (_sending) return;
+    final idx = _messages.indexWhere((m) => m.id == msg.id);
+    if (idx <= 0) return;
+    // Find the preceding user message
+    int userIdx = -1;
+    for (int i = idx - 1; i >= 0; i--) {
+      if (_messages[i].isUser) {
+        userIdx = i;
+        break;
+      }
+    }
+    if (userIdx < 0) return;
+    final promptText = _messages[userIdx].text;
+    setState(() {
+      _messages.removeRange(userIdx, _messages.length);
+    });
+    await _saveHistory();
+    await _sendMessage(promptText);
   }
 
   Future<void> _launchApkFactoryBuild(String replyText,

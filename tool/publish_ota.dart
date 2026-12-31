@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Max-Optimized Local On-Device AI Engine: Dynamic task-focused prompts (zero attention bloat for 1B–3B models), optimal low-hallucination sampling (0.25–0.40), Malaysian Malay output polisher, extractive PDF paragraph RAG, and live date/time grounding\n'
-    '• Natural Chat File Preview & Revision: Tap any AI-generated file to inspect it before downloading — if anything needs fixing, simply chat naturally (no extra edit dialogs) and CloudeX AI automatically remembers and regenerates the corrected file\n'
-    '• Includes Dedicated Voice Live Screen, 100+ Malay Shortforms, Fixed Neural Voice Progress Bar, Centered Typing Box, Cloud APK Factory & Interactive Polls/Charts/Flowcharts';
+    '• Stop Generation, Edit Sent Messages & Regenerate AI Replies: Tap the Stop button anytime while AI is thinking/streaming, edit & resend any sent user message, or 1-tap Regenerate on any AI reply\n'
+    '• Local AI + Cloud AI Video Understanding: Attach videos (MP4/MOV/MKV/WEBM up to 50 MB) — CloudeX automatically extracts multi-timestamp keyframes + runs offline OCR on frames and feeds the visual frame to Local Vision AI & Cloud Vision AI\n'
+    '• Max-Optimized Local AI Engine, Natural Chat File Preview & Revision, Dedicated Voice Live Screen, Cloud APK Factory & Centered Typing Box';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
