@@ -164,3 +164,19 @@ Cloud AI VMs do **not** need local access to these secrets. Instead:
   - `web-apps/cloudex/` (CloudeX Web), `web-apps/cloudhat/` (Cloudhat Web), `web-apps/shared/` (`cloudex-tokens.css`, `cloudex-api.js`, `cloudex-immersive.js`, app icons), `web-apps/index.html`, and `web-apps/sw.js`.
   - `.github/workflows/deploy_cloudflare_worker.yml` automatically copies `web-apps/*` into `cloudflare-worker/public/web-apps/` on deploy (keep `cloudflare-worker/public/web-apps/` synced in git as well).
 - **Flutter Web (`web/`):** Standard Flutter web entrypoint and manifest.
+
+---
+
+## 9. CloudeX AI Cloud APK Factory, Universal File Export & Interactive Visuals (`v1.0.166+232`)
+
+- **Universal File Export Engine (`lib/services/ai_document_export_service.dart`):**
+  - Pure-Dart offline + online generator working across API-key AI, Cloud AI, and Local On-Device AI.
+  - Generates valid `.pdf` (PDF 1.4 with multi-page layout, Markdown tables, and embedded PNG XObjects), `.docx` (OOXML Word with headings, styled tables, and embedded PNG drawings), `.xlsx` (OOXML Excel), `.csv`, `.json`, `.md`, `.txt`, `.html`, and any fenced ` ```file:nama.ext ` or code block.
+- **Interactive Visual & Poll Blocks (`lib/widgets/ai_visual_blocks.dart`, wired into `lib/widgets/ai_rich_message_renderer.dart`):**
+  - ` ```poll `: Interactive single/multi-select poll card for questions, voting, and plans with 1-tap **"Hantar ke AI"** submission.
+  - ` ```chart ` / ` ```graph `: Native `CustomPainter` Bar, Line, Area, Pie, and Donut charts with 1-tap PNG, PDF, and Word (`.docx`) export.
+  - ` ```flowchart ` / ` ```mermaid `: Native layered flowchart / Carta Alir renderer with 1-tap PNG, PDF, and Word (`.docx`) export.
+  - ` ```template `: Document templates (Resume, Invoice, Proposal, Schedule, Report) with 1-tap PDF, Word, and Markdown export.
+  - Markdown Tables upgraded with 1-tap **CSV**, **Excel (.xlsx)**, **PDF**, and **Word (.docx)** export toolbar.
+- **CloudeX Cloud APK Factory (`lib/services/ai_apk_factory_service.dart` + `cloudflare-worker/src/index.js` + `Imran0603/cloudex-app-factory`):**
+  - Cloudflare Worker endpoints `POST /api/ai/apk-factory/build` and `GET /api/ai/apk-factory/status` commit project files to `Imran0603/cloudex-app-factory` (`projects/<slug>/`) and trigger either `build_web_apk.yml` (Fast Mode Web-to-APK) or `build_flutter_apk.yml` (Full Flutter APK Mode) on GitHub Actions, publishing downloadable `.apk` releases at `apk-<slug>`.

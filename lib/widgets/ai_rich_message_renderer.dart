@@ -3,8 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import '../services/ai_document_export_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import 'ai_visual_blocks.dart';
 
 /// Full-featured ChatGPT + iOS rich text, Markdown, & KaTeX/LaTeX renderer.
 ///
@@ -14,9 +16,12 @@ import '../theme/app_tokens.dart';
 ///   `\begin{equation/align/cases/pmatrix/bmatrix}...`, ` ```math/latex/katex ` blocks,
 ///   plus chemistry `\ce{H2O}` normalization.
 /// - **All Markdown text formats:** Headings (`#`–`####`), **bold**, *italic*,
-///   ***bold italic***, ~~strikethrough~~, `inline code`, copyable fenced code blocks,
-///   Markdown tables (`| a | b |`), blockquotes (`> ...`), bullet & numbered lists,
+///   ***bold italic***, ~~strikethrough~~, `inline code`, copyable/downloadable fenced code blocks,
+///   exportable Markdown tables (`| a | b |`), blockquotes (`> ...`), bullet & numbered lists,
 ///   horizontal rules (`---`), and clickable `[label](url)` links.
+/// - **Interactive & Visual AI blocks:** ` ```poll `, ` ```chart `/` ```graph `,
+///   ` ```flowchart `/` ```mermaid `, ` ```template `, and ` ```file:nama.ext ` with
+///   1-tap PNG / PDF / Word (.docx) / Excel (.xlsx) / CSV download.
 /// - **Multilingual typography:** Automatic RTL (`TextDirection.rtl`) for Arabic
 ///   paragraphs, plus full Unicode support for BM, EN, ZH, KO, JA, TH, and AR.
 class AiRichMessageRenderer extends StatelessWidget {
@@ -24,6 +29,7 @@ class AiRichMessageRenderer extends StatelessWidget {
   final TextStyle baseStyle;
   final AppPalette palette;
   final void Function(String url)? onOpenUrl;
+  final void Function(String voteText)? onSubmitPoll;
 
   const AiRichMessageRenderer({
     super.key,
@@ -31,6 +37,7 @@ class AiRichMessageRenderer extends StatelessWidget {
     required this.baseStyle,
     required this.palette,
     this.onOpenUrl,
+    this.onSubmitPoll,
   });
 
   static const MethodChannel _urlChannel =
@@ -100,6 +107,44 @@ class AiRichMessageRenderer extends StatelessWidget {
                     const Spacer(),
                     InkWell(
                       borderRadius: BorderRadius.circular(6),
+                      onTap: () async {
+                        final ext = (block.lang ?? 'txt').isEmpty
+                            ? 'txt'
+                            : block.lang!.replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '');
+                        final f = await AiDocumentExportService.instance
+                            .exportTextFile(
+                          fileName: 'cloudex_snippet.$ext',
+                          content: block.content,
+                        );
+                        SystemNoticeService.instance
+                            .show('Disimpan: ${f.fileName}');
+                        await AiDocumentExportService.instance
+                            .shareExportedFile(f);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.arrow_down_to_line,
+                                size: 12, color: palette.mutedText),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Muat Turun',
+                              style: TextStyle(
+                                color: palette.mutedText,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(6),
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: block.content));
                         SystemNoticeService.instance.show(
@@ -149,6 +194,40 @@ class AiRichMessageRenderer extends StatelessWidget {
           ),
         );
 
+      case _BlockKind.poll:
+        return AiInteractivePollCard(
+          rawContent: block.content,
+          palette: palette,
+          onSubmitVote: onSubmitPoll,
+        );
+
+      case _BlockKind.chart:
+        return AiChartVisualCard(
+          rawContent: block.content,
+          palette: palette,
+        );
+
+      case _BlockKind.flowchart:
+        return AiFlowchartVisualCard(
+          rawContent: block.content,
+          palette: palette,
+        );
+
+      case _BlockKind.template:
+        return AiTemplateVisualCard(
+          rawContent: block.content,
+          palette: palette,
+        );
+
+      case _BlockKind.downloadableFile:
+        return AiDownloadableFileCard(
+          fileName: (block.lang != null && block.lang!.isNotEmpty)
+              ? block.lang!
+              : 'cloudex_file.txt',
+          content: block.content,
+          palette: palette,
+        );
+
       case _BlockKind.displayMath:
         final normalizedTex = _normalizeKatex(block.content);
         return Container(
@@ -179,52 +258,103 @@ class AiRichMessageRenderer extends StatelessWidget {
           0,
           (maxC, r) => r.length > maxC ? r.length : maxC,
         );
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: hairline),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Table(
-              defaultColumnWidth: const IntrinsicColumnWidth(),
-              border: TableBorder.symmetric(
-                inside: BorderSide(color: hairline, width: 0.6),
-              ),
-              children: [
-                for (int rIdx = 0; rIdx < rows.length; rIdx++)
-                  TableRow(
-                    decoration: rIdx == 0
-                        ? BoxDecoration(color: codeBg)
-                        : null,
-                    children: [
-                      for (int cIdx = 0; cIdx < colCount; cIdx++)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          child: Text.rich(
-                            TextSpan(
-                              children: _parseInlineSpans(
-                                cIdx < rows[rIdx].length
-                                    ? rows[rIdx][cIdx]
-                                    : '',
-                                baseStyle.copyWith(
-                                  fontSize: 13.5,
-                                  fontWeight: rIdx == 0
-                                      ? FontWeight.w700
-                                      : FontWeight.normal,
+        String tableAsMd() {
+          final buf = StringBuffer();
+          for (int r = 0; r < rows.length; r++) {
+            buf.writeln('| ${rows[r].join(' | ')} |');
+            if (r == 0) {
+              buf.writeln('| ${List.filled(colCount, '---').join(' | ')} |');
+            }
+          }
+          return buf.toString();
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: hairline),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  border: TableBorder.symmetric(
+                    inside: BorderSide(color: hairline, width: 0.6),
+                  ),
+                  children: [
+                    for (int rIdx = 0; rIdx < rows.length; rIdx++)
+                      TableRow(
+                        decoration:
+                            rIdx == 0 ? BoxDecoration(color: codeBg) : null,
+                        children: [
+                          for (int cIdx = 0; cIdx < colCount; cIdx++)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              child: Text.rich(
+                                TextSpan(
+                                  children: _parseInlineSpans(
+                                    cIdx < rows[rIdx].length
+                                        ? rows[rIdx][cIdx]
+                                        : '',
+                                    baseStyle.copyWith(
+                                      fontSize: 13.5,
+                                      fontWeight: rIdx == 0
+                                          ? FontWeight.w700
+                                          : FontWeight.normal,
+                                    ),
+                                    codeBg,
+                                  ),
                                 ),
-                                codeBg,
                               ),
                             ),
-                          ),
-                        ),
-                    ],
-                  ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                _tableExportChip('CSV', hairline, () async {
+                  final csv = AiDocumentExportService.tableRowsToCsv(rows);
+                  final f = await AiDocumentExportService.instance
+                      .exportTextFile(fileName: 'jadual_cloudex.csv', content: csv);
+                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
+                  await AiDocumentExportService.instance.shareExportedFile(f);
+                }),
+                _tableExportChip('Excel (.xlsx)', hairline, () async {
+                  final f = await AiDocumentExportService.instance
+                      .exportTableToXlsx(title: 'Jadual_CloudeX', rows: rows);
+                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
+                  await AiDocumentExportService.instance.shareExportedFile(f);
+                }),
+                _tableExportChip('PDF', hairline, () async {
+                  final f = await AiDocumentExportService.instance.exportToPdf(
+                    title: 'Jadual CloudeX',
+                    markdownContent: tableAsMd(),
+                  );
+                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
+                  await AiDocumentExportService.instance.shareExportedFile(f);
+                }),
+                _tableExportChip('Word', hairline, () async {
+                  final f = await AiDocumentExportService.instance
+                      .exportToWordDocx(
+                    title: 'Jadual CloudeX',
+                    markdownContent: tableAsMd(),
+                  );
+                  SystemNoticeService.instance.show('Disimpan: ${f.fileName}');
+                  await AiDocumentExportService.instance.shareExportedFile(f);
+                }),
               ],
             ),
-          ),
+          ],
         );
 
       case _BlockKind.blockquote:
@@ -314,23 +444,71 @@ class AiRichMessageRenderer extends StatelessWidget {
     }
   }
 
+  Widget _tableExportChip(String label, Color hairline, VoidCallback onTap) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(7),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: hairline),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: palette.secondaryText,
+          ),
+        ),
+      ),
+    );
+  }
+
   List<_MsgBlock> _parseBlocks(String raw) {
     final blocks = <_MsgBlock>[];
     final normalized = raw.replaceAll('\r\n', '\n').trim();
     if (normalized.isEmpty) return blocks;
 
-    // 1. Split by fenced code blocks ```...``` (treat ```math / ```latex / ```katex as display math!)
-    final fenceRe = RegExp(r'```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```');
+    // 1. Split by fenced code blocks ```...``` (supports math/latex, poll, chart/graph, flowchart/mermaid, template, file:name.ext)
+    final fenceRe = RegExp(r'```([a-zA-Z0-9_+:.\-/]*)\n?([\s\S]*?)```');
     int cursor = 0;
     for (final m in fenceRe.allMatches(normalized)) {
       if (m.start > cursor) {
         _parseNonCodeSegment(normalized.substring(cursor, m.start), blocks);
       }
-      final lang = (m.group(1) ?? '').trim().toLowerCase();
+      final rawLang = (m.group(1) ?? '').trim();
+      final lang = rawLang.toLowerCase();
       final body = (m.group(2) ?? '').trim();
       if (lang == 'math' || lang == 'latex' || lang == 'katex' || lang == 'tex') {
         if (body.isNotEmpty) {
           blocks.add(_MsgBlock(kind: _BlockKind.displayMath, content: body));
+        }
+      } else if (lang == 'poll' || lang == 'quiz_poll') {
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(kind: _BlockKind.poll, content: body));
+        }
+      } else if (lang == 'chart' || lang == 'graph') {
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(kind: _BlockKind.chart, content: body));
+        }
+      } else if (lang == 'flowchart' || lang == 'mermaid' || lang == 'diagram') {
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(kind: _BlockKind.flowchart, content: body));
+        }
+      } else if (lang == 'template') {
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(kind: _BlockKind.template, content: body));
+        }
+      } else if (lang.startsWith('file:')) {
+        final fname = rawLang.substring(5).trim();
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(
+            kind: _BlockKind.downloadableFile,
+            lang: fname.isEmpty ? 'cloudex_file.txt' : fname,
+            content: (m.group(2) ?? '').trimRight(),
+          ));
         }
       } else {
         blocks.add(_MsgBlock(
@@ -660,6 +838,11 @@ enum _BlockKind {
   table,
   blockquote,
   divider,
+  poll,
+  chart,
+  flowchart,
+  template,
+  downloadableFile,
 }
 
 class _MsgBlock {

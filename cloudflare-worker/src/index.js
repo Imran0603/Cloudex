@@ -2070,6 +2070,12 @@ export default {
     if (request.method === 'POST' && url.pathname === '/api/ai/web-builder/deploy') {
       return handleAiWebAppDeploy(request, env);
     }
+    if (request.method === 'POST' && url.pathname === '/api/ai/apk-factory/build') {
+      return handleAiApkFactoryBuild(request, env);
+    }
+    if (request.method === 'GET' && url.pathname === '/api/ai/apk-factory/status') {
+      return handleAiApkFactoryStatus(request, url, env);
+    }
     if (request.method === 'GET' && url.pathname.startsWith('/apps/')) {
       return handleServeDeployedApp(url, env);
     }
@@ -4812,6 +4818,232 @@ async function handleServeDeployedApp(url, env = {}) {
     return new Response('Gagal memuatkan web app', { status: 500 });
   }
 }
+
+const APK_FACTORY_REPO = 'Imran0603/cloudex-app-factory';
+
+function _utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(String(text || ''));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+async function _githubPutFile(repo, path, contentText, message, token) {
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'CloudeX-APK-Factory',
+    'Content-Type': 'application/json',
+  };
+  let existingSha;
+  const check = await fetch(apiUrl, { headers });
+  if (check.ok) {
+    const meta = await check.json().catch(() => ({}));
+    existingSha = meta.sha;
+  }
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({
+      message,
+      content: _utf8ToBase64(contentText),
+      ...(existingSha ? { sha: existingSha } : {}),
+    }),
+  });
+  if (!putRes.ok) {
+    const errTxt = await putRes.text().catch(() => '');
+    throw new Error(`GitHub upload ${path} gagal (${putRes.status}): ${errTxt.slice(0, 140)}`);
+  }
+}
+
+async function handleAiApkFactoryBuild(request, env = {}) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const token = String(
+      env.GITHUB_APK_TOKEN || env.GH_TOKEN || body.githubToken || ''
+    ).trim();
+    if (!token) {
+      return jsonResponse(
+        {
+          ok: false,
+          needsToken: true,
+          error:
+            'GITHUB_APK_TOKEN belum ditetapkan pada Cloudflare Worker. Masukkan GitHub Personal Access Token (scope: repo, workflow) atau tetapkan secret GITHUB_APK_TOKEN.',
+        },
+        401
+      );
+    }
+
+    const mode = String(body.mode || 'web').toLowerCase() === 'flutter' ? 'flutter' : 'web';
+    const appName = String(body.appName || 'CloudeX Mini App').trim().slice(0, 60);
+    const baseSlug = String(body.slug || appName)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 28);
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const slug = `${baseSlug || 'app'}-${suffix}`;
+    const pkgTail = slug.replace(/[^a-z0-9]/g, '').slice(0, 20) || 'app';
+    const packageId = `com.bytex.ai.${/^[a-z]/.test(pkgTail) ? pkgTail : `a${pkgTail}`}`;
+
+    const filesToUpload = {};
+    if (mode === 'flutter') {
+      const rawFiles = body.files && typeof body.files === 'object' ? body.files : {};
+      for (const [relPath, content] of Object.entries(rawFiles)) {
+        const clean = String(relPath || '')
+          .replace(/^\/+/, '')
+          .replace(/\.\./g, '');
+        if (!clean || typeof content !== 'string') continue;
+        filesToUpload[clean] = content;
+      }
+      if (!filesToUpload['lib/main.dart']) {
+        return jsonResponse(
+          { ok: false, error: 'Projek Flutter mesti mengandungi lib/main.dart.' },
+          400
+        );
+      }
+    } else {
+      const html = String(body.html || '').trim();
+      if (html.length >= 20) {
+        filesToUpload['index.html'] = html;
+      }
+    }
+
+    for (const [relPath, content] of Object.entries(filesToUpload)) {
+      await _githubPutFile(
+        APK_FACTORY_REPO,
+        `projects/${slug}/${relPath}`,
+        content,
+        `feat(apk-factory): add ${slug}/${relPath}`,
+        token
+      );
+    }
+
+    const workflowFile = mode === 'flutter' ? 'build_flutter_apk.yml' : 'build_web_apk.yml';
+    const inputs = {
+      slug,
+      app_name: appName,
+      package_id: packageId,
+      ...(mode === 'web' && body.webUrl ? { web_url: String(body.webUrl) } : {}),
+    };
+
+    const dispatchRes = await fetch(
+      `https://api.github.com/repos/${APK_FACTORY_REPO}/actions/workflows/${workflowFile}/dispatches`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'CloudeX-APK-Factory',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: 'main', inputs }),
+      }
+    );
+
+    if (!dispatchRes.ok) {
+      const errTxt = await dispatchRes.text().catch(() => '');
+      return jsonResponse(
+        {
+          ok: false,
+          error: `Gagal mencetuskan workflow (${dispatchRes.status}): ${errTxt.slice(0, 160)}`,
+        },
+        502
+      );
+    }
+
+    return jsonResponse(
+      {
+        ok: true,
+        slug,
+        mode,
+        appName,
+        packageId,
+        repoUrl: `https://github.com/${APK_FACTORY_REPO}/tree/main/projects/${slug}`,
+        actionsUrl: `https://github.com/${APK_FACTORY_REPO}/actions/workflows/${workflowFile}`,
+        expectedApkUrl: `https://github.com/${APK_FACTORY_REPO}/releases/download/apk-${slug}/${slug}.apk`,
+      },
+      200
+    );
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'APK Factory error') },
+      500
+    );
+  }
+}
+
+async function handleAiApkFactoryStatus(request, url, env = {}) {
+  try {
+    const slug = String(url.searchParams.get('slug') || '').trim();
+    const mode = String(url.searchParams.get('mode') || 'web').toLowerCase() === 'flutter'
+      ? 'flutter'
+      : 'web';
+    if (!/^[a-z0-9-]{3,64}$/.test(slug)) {
+      return jsonResponse({ ok: false, error: 'Slug tidak sah.' }, 400);
+    }
+
+    const token = String(env.GITHUB_APK_TOKEN || env.GH_TOKEN || '').trim();
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'CloudeX-APK-Factory',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const workflowFile = mode === 'flutter' ? 'build_flutter_apk.yml' : 'build_web_apk.yml';
+    const [runsRes, relRes] = await Promise.all([
+      fetch(
+        `https://api.github.com/repos/${APK_FACTORY_REPO}/actions/workflows/${workflowFile}/runs?per_page=3`,
+        { headers }
+      ),
+      fetch(
+        `https://api.github.com/repos/${APK_FACTORY_REPO}/releases/tags/apk-${slug}`,
+        { headers }
+      ),
+    ]);
+
+    let status = 'queued';
+    let conclusion = '';
+    let runUrl = `https://github.com/${APK_FACTORY_REPO}/actions/workflows/${workflowFile}`;
+    if (runsRes.ok) {
+      const runsData = await runsRes.json().catch(() => ({}));
+      const latest = Array.isArray(runsData.workflow_runs) ? runsData.workflow_runs[0] : null;
+      if (latest) {
+        status = String(latest.status || 'queued');
+        conclusion = String(latest.conclusion || '');
+        runUrl = String(latest.html_url || runUrl);
+      }
+    }
+
+    let releaseReady = false;
+    let apkUrl = `https://github.com/${APK_FACTORY_REPO}/releases/download/apk-${slug}/${slug}.apk`;
+    if (relRes.ok) {
+      const rel = await relRes.json().catch(() => ({}));
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const apkAsset = assets.find((a) => String(a.name || '').endsWith('.apk'));
+      if (apkAsset && apkAsset.browser_download_url) {
+        releaseReady = true;
+        apkUrl = String(apkAsset.browser_download_url);
+        status = 'completed';
+        conclusion = 'success';
+      }
+    }
+
+    return jsonResponse(
+      { ok: true, slug, status, conclusion, releaseReady, apkUrl, runUrl },
+      200
+    );
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Status check failed') },
+      500
+    );
+  }
+}
+
 
 
 

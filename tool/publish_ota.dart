@@ -7,11 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• AI Web & App Builder + 1-Tap Live Deploy: Build websites, web apps, games & dashboards (4096-token HTML/CSS/JS) and deploy live in 1 tap to cloudex.bytex.work/apps/<slug>\n'
-    '• Autonomous Multi-Step Agent, MCP Client, GPS & Phone Control, Flux Image Gen, Multi-Session, Canvas & Cloud RAG\n'
-    '• Recursive Self-Improvement, 120+ AI Tools Auto-Downloader (HF+Web) & Liquid Glass AI Chat with rich multimedia cards (photos, videos, music, locations, cloud files)\n'
-    '• Full KaTeX/LaTeX, Chemistry, Tables, Blockquotes, Arabic RTL renderer & 7-Language Offline Neural Voices (sherpa_onnx) + Hybrid Dictionary\n'
-    '• 20+ Critical AI Chat, Local LLM & Agent Fixes (including Android LiteRT-LM temperature forwarding, AppBar overflow, GPS fallback & duplicate task prevention)';
+    '• CloudeX Cloud APK Factory (Web-to-APK Fast Mode & Full Flutter APK): AI can now build real Android APKs in the cloud via Cloudflare Worker + GitHub Actions (Imran0603/cloudex-app-factory) with live build progress & 1-tap APK download\n'
+    '• Interactive Polls, Native Charts/Graphs, Flowcharts (Carta Alir) & Document Templates in AI Chat: Works across API-key, Cloud, and Local On-Device AI with 1-tap export to PNG, PDF, and Word (.docx)\n'
+    '• Universal File Generator & Export: Export any AI message, Markdown table, or generated file block directly to PDF (.pdf), Microsoft Word (.docx), Excel (.xlsx), CSV, JSON, Markdown, or code files';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
