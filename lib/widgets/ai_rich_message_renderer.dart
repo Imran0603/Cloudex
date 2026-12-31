@@ -1,30 +1,56 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 
-/// Clean ChatGPT + iOS rich text & real LaTeX mathematics renderer.
+/// Full-featured ChatGPT + iOS rich text, Markdown, & KaTeX/LaTeX renderer.
 ///
-/// Renders:
-/// - Display math (`$$...$$` and `\[...\]`) via `flutter_math_fork`
-/// - Inline math (`$...$` and `\(...\)`) via `Math.tex` WidgetSpan
-/// - Fenced code blocks (```` ```lang ... ``` ````) with 1-tap copy
-/// - Headings (`#`, `##`, `###`), bullet & numbered lists
-/// - Inline **bold**, *italic*, and `code` — stripping raw markdown symbols so
-///   no stray `**`, `###`, or raw `$` syntax leaks into the chat UI.
+/// Powered by `flutter_math_fork` (Flutter's native KaTeX rendering engine).
+/// Supports:
+/// - **All KaTeX / LaTeX math formats:** `$$...$$`, `\[...\]`, `$...$`, `\(...\)`,
+///   `\begin{equation/align/cases/pmatrix/bmatrix}...`, ` ```math/latex/katex ` blocks,
+///   plus chemistry `\ce{H2O}` normalization.
+/// - **All Markdown text formats:** Headings (`#`–`####`), **bold**, *italic*,
+///   ***bold italic***, ~~strikethrough~~, `inline code`, copyable fenced code blocks,
+///   Markdown tables (`| a | b |`), blockquotes (`> ...`), bullet & numbered lists,
+///   horizontal rules (`---`), and clickable `[label](url)` links.
+/// - **Multilingual typography:** Automatic RTL (`TextDirection.rtl`) for Arabic
+///   paragraphs, plus full Unicode support for BM, EN, ZH, KO, JA, TH, and AR.
 class AiRichMessageRenderer extends StatelessWidget {
   final String text;
   final TextStyle baseStyle;
   final AppPalette palette;
+  final void Function(String url)? onOpenUrl;
 
   const AiRichMessageRenderer({
     super.key,
     required this.text,
     required this.baseStyle,
     required this.palette,
+    this.onOpenUrl,
   });
+
+  static const MethodChannel _urlChannel =
+      MethodChannel('com.bytex.cloudex/audio_player');
+
+  void _handleOpenUrl(String url) {
+    if (onOpenUrl != null) {
+      onOpenUrl!(url);
+      return;
+    }
+    try {
+      _urlChannel.invokeMethod('openExternalUrl', {'url': url});
+    } catch (_) {}
+  }
+
+  static TextDirection _directionFor(String s) {
+    final arMatches = RegExp(r'[\u0600-\u06FF]').allMatches(s).length;
+    final latinMatches = RegExp(r'[A-Za-z]').allMatches(s).length;
+    return arMatches > latinMatches ? TextDirection.rtl : TextDirection.ltr;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +150,7 @@ class AiRichMessageRenderer extends StatelessWidget {
         );
 
       case _BlockKind.displayMath:
+        final normalizedTex = _normalizeKatex(block.content);
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -134,7 +161,7 @@ class AiRichMessageRenderer extends StatelessWidget {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Math.tex(
-              block.content,
+              normalizedTex,
               mathStyle: MathStyle.display,
               textStyle: baseStyle.copyWith(fontSize: 16.5),
               onErrorFallback: (_) => SelectableText(
@@ -143,6 +170,94 @@ class AiRichMessageRenderer extends StatelessWidget {
               ),
             ),
           ),
+        );
+
+      case _BlockKind.table:
+        final rows = block.tableRows ?? const [];
+        if (rows.isEmpty) return const SizedBox.shrink();
+        final colCount = rows.fold<int>(
+          0,
+          (maxC, r) => r.length > maxC ? r.length : maxC,
+        );
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Table(
+              defaultColumnWidth: const IntrinsicColumnWidth(),
+              border: TableBorder.symmetric(
+                inside: BorderSide(color: hairline, width: 0.6),
+              ),
+              children: [
+                for (int rIdx = 0; rIdx < rows.length; rIdx++)
+                  TableRow(
+                    decoration: rIdx == 0
+                        ? BoxDecoration(color: codeBg)
+                        : null,
+                    children: [
+                      for (int cIdx = 0; cIdx < colCount; cIdx++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          child: Text.rich(
+                            TextSpan(
+                              children: _parseInlineSpans(
+                                cIdx < rows[rIdx].length
+                                    ? rows[rIdx][cIdx]
+                                    : '',
+                                baseStyle.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: rIdx == 0
+                                      ? FontWeight.w700
+                                      : FontWeight.normal,
+                                ),
+                                codeBg,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        );
+
+      case _BlockKind.blockquote:
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color: palette.mutedText.withValues(alpha: 0.45),
+                width: 3,
+              ),
+            ),
+          ),
+          child: Text.rich(
+            TextSpan(
+              children: _parseInlineSpans(
+                block.content,
+                baseStyle.copyWith(
+                  color: palette.secondaryText,
+                  fontStyle: FontStyle.italic,
+                ),
+                codeBg,
+              ),
+            ),
+            textDirection: _directionFor(block.content),
+          ),
+        );
+
+      case _BlockKind.divider:
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Divider(height: 1, color: hairline),
         );
 
       case _BlockKind.heading:
@@ -161,6 +276,7 @@ class AiRichMessageRenderer extends StatelessWidget {
               codeBg,
             ),
           ),
+          textDirection: _directionFor(block.content),
         );
 
       case _BlockKind.bullet:
@@ -182,6 +298,7 @@ class AiRichMessageRenderer extends StatelessWidget {
                 TextSpan(
                   children: _parseInlineSpans(block.content, baseStyle, codeBg),
                 ),
+                textDirection: _directionFor(block.content),
               ),
             ),
           ],
@@ -192,6 +309,7 @@ class AiRichMessageRenderer extends StatelessWidget {
           TextSpan(
             children: _parseInlineSpans(block.content, baseStyle, codeBg),
           ),
+          textDirection: _directionFor(block.content),
         );
     }
   }
@@ -201,18 +319,26 @@ class AiRichMessageRenderer extends StatelessWidget {
     final normalized = raw.replaceAll('\r\n', '\n').trim();
     if (normalized.isEmpty) return blocks;
 
-    // 1. Split by fenced code blocks ```...```
+    // 1. Split by fenced code blocks ```...``` (treat ```math / ```latex / ```katex as display math!)
     final fenceRe = RegExp(r'```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```');
     int cursor = 0;
     for (final m in fenceRe.allMatches(normalized)) {
       if (m.start > cursor) {
         _parseNonCodeSegment(normalized.substring(cursor, m.start), blocks);
       }
-      blocks.add(_MsgBlock(
-        kind: _BlockKind.code,
-        lang: (m.group(1) ?? '').trim(),
-        content: (m.group(2) ?? '').trimRight(),
-      ));
+      final lang = (m.group(1) ?? '').trim().toLowerCase();
+      final body = (m.group(2) ?? '').trim();
+      if (lang == 'math' || lang == 'latex' || lang == 'katex' || lang == 'tex') {
+        if (body.isNotEmpty) {
+          blocks.add(_MsgBlock(kind: _BlockKind.displayMath, content: body));
+        }
+      } else {
+        blocks.add(_MsgBlock(
+          kind: _BlockKind.code,
+          lang: lang,
+          content: (m.group(2) ?? '').trimRight(),
+        ));
+      }
       cursor = m.end;
     }
     if (cursor < normalized.length) {
@@ -222,14 +348,16 @@ class AiRichMessageRenderer extends StatelessWidget {
   }
 
   void _parseNonCodeSegment(String seg, List<_MsgBlock> out) {
-    // Split out display math $$...$$ or \[...\]
-    final mathRe = RegExp(r'\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]');
+    // Split out display math: $$...$$, \[...\], or standalone \begin{equation|align|gather|cases|pmatrix|bmatrix}...
+    final mathRe = RegExp(
+      r'\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|(\\begin\{(equation\*?|align\*?|aligned|gather\*?|cases|pmatrix|bmatrix|vmatrix|matrix)\}[\s\S]+?\\end\{\4\})',
+    );
     int cursor = 0;
     for (final m in mathRe.allMatches(seg)) {
       if (m.start > cursor) {
         _parseLines(seg.substring(cursor, m.start), out);
       }
-      final tex = (m.group(1) ?? m.group(2) ?? '').trim();
+      final tex = (m.group(1) ?? m.group(2) ?? m.group(3) ?? '').trim();
       if (tex.isNotEmpty) {
         out.add(_MsgBlock(kind: _BlockKind.displayMath, content: tex));
       }
@@ -243,6 +371,7 @@ class AiRichMessageRenderer extends StatelessWidget {
   void _parseLines(String text, List<_MsgBlock> out) {
     final lines = text.split('\n');
     final paraBuf = StringBuffer();
+    final tableBuf = <List<String>>[];
 
     void flushPara() {
       final p = paraBuf.toString().trim();
@@ -252,29 +381,72 @@ class AiRichMessageRenderer extends StatelessWidget {
       paraBuf.clear();
     }
 
+    void flushTable() {
+      if (tableBuf.isNotEmpty) {
+        out.add(_MsgBlock(
+          kind: _BlockKind.table,
+          content: '',
+          tableRows: List<List<String>>.from(tableBuf),
+        ));
+        tableBuf.clear();
+      }
+    }
+
     for (final rawLine in lines) {
-      final line = rawLine.trimRight();
-      final trimmed = line.trim();
+      final trimmed = rawLine.trim();
       if (trimmed.isEmpty) {
         flushPara();
+        flushTable();
         continue;
       }
-      // Skip horizontal rules (--- or ***)
+
+      // Markdown table row: | col1 | col2 |
+      if (trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2) {
+        flushPara();
+        final isSep = RegExp(r'^\|[\s:|\-]+\|$').hasMatch(trimmed);
+        if (!isSep) {
+          final cells = trimmed
+              .substring(1, trimmed.length - 1)
+              .split('|')
+              .map((c) => c.trim())
+              .toList(growable: false);
+          tableBuf.add(cells);
+        }
+        continue;
+      } else {
+        flushTable();
+      }
+
+      // Horizontal rule (--- or ***)
       if (RegExp(r'^([-*_])\1{2,}$').hasMatch(trimmed)) {
         flushPara();
+        out.add(const _MsgBlock(kind: _BlockKind.divider, content: ''));
         continue;
       }
-      // Heading (#, ##, ###)
-      final headM = RegExp(r'^(#{1,3})\s+(.+)$').firstMatch(trimmed);
+
+      // Blockquote (> ...)
+      final quoteM = RegExp(r'^>\s*(.+)$').firstMatch(trimmed);
+      if (quoteM != null) {
+        flushPara();
+        out.add(_MsgBlock(
+          kind: _BlockKind.blockquote,
+          content: quoteM.group(1)!.trim(),
+        ));
+        continue;
+      }
+
+      // Heading (#, ##, ###, ####)
+      final headM = RegExp(r'^(#{1,4})\s+(.+)$').firstMatch(trimmed);
       if (headM != null) {
         flushPara();
         out.add(_MsgBlock(
           kind: _BlockKind.heading,
-          level: headM.group(1)!.length,
+          level: headM.group(1)!.length.clamp(1, 3),
           content: headM.group(2)!.trim(),
         ));
         continue;
       }
+
       // Bullet list (-, *, •)
       final bulletM = RegExp(r'^[-*•]\s+(.+)$').firstMatch(trimmed);
       if (bulletM != null) {
@@ -286,6 +458,7 @@ class AiRichMessageRenderer extends StatelessWidget {
         ));
         continue;
       }
+
       // Numbered list (1. , 2) )
       final numM = RegExp(r'^(\d+[.)])\s+(.+)$').firstMatch(trimmed);
       if (numM != null) {
@@ -302,6 +475,7 @@ class AiRichMessageRenderer extends StatelessWidget {
       paraBuf.write(trimmed);
     }
     flushPara();
+    flushTable();
   }
 
   List<InlineSpan> _parseInlineSpans(
@@ -310,9 +484,17 @@ class AiRichMessageRenderer extends StatelessWidget {
     Color codeBg,
   ) {
     final spans = <InlineSpan>[];
-    // Matches: inline math $...$ or \(...\), `code`, **bold**, *italic*
+    // Matches:
+    // 2: \(...\) inline math
+    // 3: $...$ inline math
+    // 4: `inline code`
+    // 5,6: [label](https://...) clickable markdown link
+    // 7: ***bold italic***
+    // 8: **bold**
+    // 9: ~~strikethrough~~
+    // 10: *italic*
     final tokenRe = RegExp(
-      r'(\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*)',
+      r'(\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$|`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|\*([^*\n]+)\*)',
     );
 
     int cursor = 0;
@@ -326,12 +508,15 @@ class AiRichMessageRenderer extends StatelessWidget {
       final texParen = m.group(2);
       final texDollar = m.group(3);
       final inlineCode = m.group(4);
-      final boldText = m.group(5);
-      final italicText = m.group(6);
+      final linkLabel = m.group(5);
+      final linkUrl = m.group(6);
+      final boldItalic = m.group(7);
+      final boldText = m.group(8);
+      final strikeText = m.group(9);
+      final italicText = m.group(10);
 
       if (texParen != null || texDollar != null) {
         final tex = (texParen ?? texDollar ?? '').trim();
-        // Avoid treating currency like "$50" alone as math unless it has math symbols/letters
         final looksLikeMath = texParen != null ||
             RegExp(r'[a-zA-Z\\^_+\-*/=<>()\[\]{}]').hasMatch(tex);
         if (looksLikeMath && tex.isNotEmpty) {
@@ -340,7 +525,7 @@ class AiRichMessageRenderer extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Math.tex(
-                tex,
+                _normalizeKatex(tex),
                 mathStyle: MathStyle.text,
                 textStyle: style,
                 onErrorFallback: (_) => Text(
@@ -372,10 +557,34 @@ class AiRichMessageRenderer extends StatelessWidget {
             ),
           ),
         ));
+      } else if (linkLabel != null && linkUrl != null) {
+        spans.add(TextSpan(
+          text: linkLabel,
+          style: style.copyWith(
+            color: const Color(0xFF0A84FF),
+            decoration: TextDecoration.underline,
+            decorationColor: const Color(0xFF0A84FF),
+          ),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => _handleOpenUrl(linkUrl),
+        ));
+      } else if (boldItalic != null) {
+        spans.add(TextSpan(
+          text: boldItalic,
+          style: style.copyWith(
+            fontWeight: FontWeight.w700,
+            fontStyle: FontStyle.italic,
+          ),
+        ));
       } else if (boldText != null) {
         spans.add(TextSpan(
           text: boldText,
           style: style.copyWith(fontWeight: FontWeight.w700),
+        ));
+      } else if (strikeText != null) {
+        spans.add(TextSpan(
+          text: strikeText,
+          style: style.copyWith(decoration: TextDecoration.lineThrough),
         ));
       } else if (italicText != null) {
         spans.add(TextSpan(
@@ -395,6 +604,36 @@ class AiRichMessageRenderer extends StatelessWidget {
     return spans;
   }
 
+  /// Normalizes common KaTeX extensions (`\ce{H2O}`, `\begin{align*}`, etc.)
+  /// so `flutter_math_fork` (Flutter's KaTeX engine) renders them flawlessly.
+  static String _normalizeKatex(String raw) {
+    var tex = raw.trim();
+    // Convert mhchem \ce{H2O} -> \mathrm{H_2O}
+    tex = tex.replaceAllMapped(RegExp(r'\\ce\{([^}]+)\}'), (m) {
+      var chem = m.group(1)!;
+      chem = chem.replaceAll('->', r'\rightarrow ');
+      chem = chem.replaceAll('<=>', r'\rightleftharpoons ');
+      chem = chem.replaceAllMapped(
+          RegExp(r'([A-Za-z\)])(\d+)'), (d) => '${d.group(1)}_{${d.group(2)}}');
+      return '\\mathrm{$chem}';
+    });
+    // Map align/align*/equation/equation* -> aligned (fully supported by flutter_math_fork)
+    tex = tex
+        .replaceAll(r'\begin{align*}', r'\begin{aligned}')
+        .replaceAll(r'\end{align*}', r'\end{aligned}')
+        .replaceAll(r'\begin{align}', r'\begin{aligned}')
+        .replaceAll(r'\end{align}', r'\end{aligned}')
+        .replaceAll(r'\begin{equation*}', '')
+        .replaceAll(r'\end{equation*}', '')
+        .replaceAll(r'\begin{equation}', '')
+        .replaceAll(r'\end{equation}', '')
+        .replaceAll(r'\begin{gather*}', r'\begin{gathered}')
+        .replaceAll(r'\end{gather*}', r'\end{gathered}')
+        .replaceAll(r'\begin{gather}', r'\begin{gathered}')
+        .replaceAll(r'\end{gather}', r'\end{gathered}');
+    return tex.trim();
+  }
+
   static String _fallbackReadableMath(String tex) {
     return tex
         .replaceAll(r'\times', '×')
@@ -407,11 +646,21 @@ class AiRichMessageRenderer extends StatelessWidget {
         .replaceAll(r'\approx', '≈')
         .replaceAll(r'\pi', 'π')
         .replaceAll(r'\sqrt', '√')
-        .replaceAll(r'\infty', '∞');
+        .replaceAll(r'\infty', '∞')
+        .replaceAll(r'\rightarrow', '→');
   }
 }
 
-enum _BlockKind { paragraph, heading, bullet, code, displayMath }
+enum _BlockKind {
+  paragraph,
+  heading,
+  bullet,
+  code,
+  displayMath,
+  table,
+  blockquote,
+  divider,
+}
 
 class _MsgBlock {
   final _BlockKind kind;
@@ -419,6 +668,7 @@ class _MsgBlock {
   final String? lang;
   final String? prefix;
   final int level;
+  final List<List<String>>? tableRows;
 
   const _MsgBlock({
     required this.kind,
@@ -426,5 +676,6 @@ class _MsgBlock {
     this.lang,
     this.prefix,
     this.level = 1,
+    this.tableRows,
   });
 }

@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Fixed Auto-Mode Local AI Context Bug: Auto mode no longer double-embeds "Recent conversation" into Local AI prompts, filters out old refusal loops, and skips stale history on short greetings so Local AI understands the actual user context accurately\n'
-    '• Rich Markdown & Real LaTeX Math Renderer (AiRichMessageRenderer): ChatGPT + iOS AI Chat now renders clean bold/italic/headings/lists, copyable code blocks, and real LaTeX mathematics via flutter_math_fork with zero raw ** or $ syntax leaking\n'
-    '• Hybrid Cloud + Offline 7-Language Dictionary (BM, EN, ZH, KO, JA, TH, AR): Added /api/ai/dictionary on Cloudflare Worker (0 MB phone storage when online) with built-in core phrasebook + automatic lightweight offline cache for accurate translations & romanization on Local AI';
+    '• Full KaTeX / LaTeX & Complete Markdown Renderer in CloudeX AI Chat: Upgraded AiRichMessageRenderer (powered by Flutter\'s KaTeX engine flutter_math_fork) to render all KaTeX/LaTeX math blocks ($$...$$, \\[...\\], $...$, \\(...\\), \\begin{align/equation/cases/pmatrix}, ```math/katex/latex, and chemistry \\ce{H2O})\n'
+    '• Full Text Formatting & RTL Support: Added Markdown tables, blockquotes, horizontal dividers, bold+italic (***), strikethrough (~~), clickable [links](url), copyable code blocks, and automatic Arabic right-to-left (RTL) text layout';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
