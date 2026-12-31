@@ -1296,7 +1296,6 @@ class AiDownloadableFileCard extends StatefulWidget {
   final String content;
   final AppPalette palette;
   final String? fullMessageText;
-  final void Function(String fileName, String revisionNote)? onRequestRevision;
 
   const AiDownloadableFileCard({
     super.key,
@@ -1304,7 +1303,6 @@ class AiDownloadableFileCard extends StatefulWidget {
     required this.content,
     required this.palette,
     this.fullMessageText,
-    this.onRequestRevision,
   });
 
   @override
@@ -1434,47 +1432,6 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
     }
   }
 
-  Future<void> _openRevisionDialog() async {
-    if (widget.onRequestRevision == null) return;
-    final ctrl = TextEditingController();
-    final note = await showCupertinoDialog<String>(
-      context: context,
-      builder: (dCtx) => CupertinoAlertDialog(
-        title: Text('Betulkan ${widget.fileName}'),
-        content: Column(
-          children: [
-            const SizedBox(height: 6),
-            const Text(
-              'Beritahu AI bahagian mana yang salah atau perlu diubah:',
-              style: TextStyle(fontSize: 12.5),
-            ),
-            const SizedBox(height: 10),
-            CupertinoTextField(
-              controller: ctrl,
-              placeholder: 'Cth: Tukar tajuk, betulkan ejaan, tambah jadual...',
-              maxLines: 3,
-              minLines: 2,
-            ),
-          ],
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(dCtx),
-            child: const Text('Batal'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(dCtx, ctrl.text.trim()),
-            child: const Text('Hantar ke AI'),
-          ),
-        ],
-      ),
-    );
-    if (note != null && note.isNotEmpty) {
-      widget.onRequestRevision!(widget.fileName, note);
-    }
-  }
-
   Future<void> _openPreviewSheet() async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? const Color(0xFF141519) : Colors.white;
@@ -1523,7 +1480,7 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
                             ),
                           ),
                           Text(
-                            'Pratonton sebelum muat turun',
+                            'Semak isi fail — kalau ada salah, chat je suruh AI betulkan',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: widget.palette.mutedText,
@@ -1573,33 +1530,17 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  child: Row(
-                    children: [
-                      if (widget.onRequestRevision != null) ...[
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(sCtx);
-                              _openRevisionDialog();
-                            },
-                            icon: const Icon(CupertinoIcons.pencil, size: 15),
-                            label: const Text('Minta AI Betulkan'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            Navigator.pop(sCtx);
-                            _download();
-                          },
-                          icon: const Icon(CupertinoIcons.arrow_down_to_line,
-                              size: 15),
-                          label: const Text('Muat Turun'),
-                        ),
-                      ),
-                    ],
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.pop(sCtx);
+                        _download();
+                      },
+                      icon: const Icon(CupertinoIcons.arrow_down_to_line,
+                          size: 15),
+                      label: const Text('Muat Turun Fail'),
+                    ),
                   ),
                 ),
               ),
@@ -1669,17 +1610,6 @@ class _AiDownloadableFileCardState extends State<AiDownloadableFileCard> {
                 color: widget.palette.secondaryText,
               ),
             ),
-            if (widget.onRequestRevision != null)
-              IconButton(
-                tooltip: 'Minta AI betulkan',
-                visualDensity: VisualDensity.compact,
-                onPressed: _openRevisionDialog,
-                icon: Icon(
-                  CupertinoIcons.pencil,
-                  size: 15,
-                  color: widget.palette.secondaryText,
-                ),
-              ),
             InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: _downloading ? null : _download,

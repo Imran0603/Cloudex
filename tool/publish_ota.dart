@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Full File Preview Before Download + "Minta AI Betulkan": Tap any AI-generated file card (PDF, Word, JSON, Excel, code) to inspect its full contents first, then either download or tap "Minta AI Betulkan" to tell AI exactly what to fix\n'
-    '• Smarter Poll Follow-Up + Human-Like Contextual Reasoning & Self-Awareness: Improved poll submission phrasing so Local AI continues meaningfully instead of echoing the option, plus full CloudeX capability awareness\n'
-    '• Dedicated Voice Live Screen, 100+ Malay Shortform Normalizer, Persistent PDF Memory, Fixed Neural Voice Progress Bar & Centered Typing Box';
+    '• Max-Optimized Local On-Device AI Engine: Dynamic task-focused prompts (zero attention bloat for 1B–3B models), optimal low-hallucination sampling (0.25–0.40), Malaysian Malay output polisher, extractive PDF paragraph RAG, and live date/time grounding\n'
+    '• Natural Chat File Preview & Revision: Tap any AI-generated file to inspect it before downloading — if anything needs fixing, simply chat naturally (no extra edit dialogs) and CloudeX AI automatically remembers and regenerates the corrected file\n'
+    '• Includes Dedicated Voice Live Screen, 100+ Malay Shortforms, Fixed Neural Voice Progress Bar, Centered Typing Box, Cloud APK Factory & Interactive Polls/Charts/Flowcharts';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

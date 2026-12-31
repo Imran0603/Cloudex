@@ -174,6 +174,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   _PendingAttachment? _pendingAttachment;
   String? _activeDocName;
   String? _activeDocText;
+  String? _activeGeneratedFileName;
+  String? _activeGeneratedFileContent;
   bool _sending = false;
   bool _listening = false;
   bool _voiceLiveMode = false;
@@ -712,12 +714,26 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         final maxChars = isLocalTarget ? 2400 : 14000;
         final docName = newlyExtracted ? att.name : (_activeDocName ?? 'Dokumen');
         final rawDoc = newlyExtracted ? att.textContent!.trim() : _activeDocText!;
-        final snippet = rawDoc.length > maxChars
-            ? '${rawDoc.substring(0, maxChars)}\n...[dipendekkan]'
-            : rawDoc;
+        final snippet = MalayShortformNormalizer.extractRelevantSnippet(
+          rawDoc,
+          expandedUserText,
+          maxChars: maxChars,
+        );
         // Put extracted text FIRST so small local models read the actual file content
         promptBody =
             '[ISI FAIL "$docName" YANG DILAMPIRKAN PENGGUNA]\n$snippet\n[TAMAT ISI FAIL]\n\nSoalan pengguna (jawab terus dan ringkas berdasarkan isi fail di atas sahaja; JANGAN kata tak boleh baca PDF): $expandedUserText';
+      } else if (_activeGeneratedFileName != null &&
+          _activeGeneratedFileContent != null &&
+          RegExp(
+            r'\b(betul|betulkan|ubah|tukar|tambah|buang|edit|baikit|baiki|perbaiki|fix|update|revise|salah|fail|pdf|word|docx|json|csv|tadi|tu|ni)\b',
+            caseSensitive: false,
+          ).hasMatch(expandedUserText)) {
+        final maxGenChars = isLocalTarget ? 2200 : 12000;
+        final genBody = _activeGeneratedFileContent!.length > maxGenChars
+            ? '${_activeGeneratedFileContent!.substring(0, maxGenChars)}\n...[dipendekkan]'
+            : _activeGeneratedFileContent!;
+        promptBody =
+            '[FAIL TERKINI YANG KAU JANA: "$_activeGeneratedFileName"]\n$genBody\n[TAMAT FAIL TERKINI]\n\nPermintaan pembetulan pengguna (kemas kini dan hasilkan semula fail lengkap dalam blok ```file:$_activeGeneratedFileName): $expandedUserText';
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
@@ -970,6 +986,44 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final rsiRulesBlock = rsi.buildSystemPromptAddendum(compact: isLocalTarget);
       final isWebBuilder = AiWebBuilderService.isWebBuilderPrompt(userMsg.text);
       final isApkBuilder = AiApkFactoryService.isApkBuilderPrompt(userMsg.text);
+      final now = DateTime.now();
+      final dateCtx =
+          'Tarikh semasa: ${now.day}/${now.month}/${now.year}, jam ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}.';
+      final lowerExpanded = expandedUserText.toLowerCase();
+      final wantsPoll = RegExp(r'\b(poll|undian|undi|kuiz|pilih|pilihan|rancangan)\b')
+          .hasMatch(lowerExpanded);
+      final wantsChart = RegExp(r'\b(graf|graph|carta|chart|pie|bar|line|donut|statistik)\b')
+          .hasMatch(lowerExpanded);
+      final wantsFlowchart = RegExp(r'\b(carta\s+alir|flowchart|mermaid|aliran|diagram)\b')
+          .hasMatch(lowerExpanded);
+      final wantsTemplate = RegExp(r'\b(templat|template|resume|cv|invois|invoice|cadangan|surat\s+rasmi)\b')
+          .hasMatch(lowerExpanded);
+      final wantsFile = RegExp(r'\b(pdf|word|docx|excel|xlsx|json|csv|fail|file)\b')
+          .hasMatch(lowerExpanded);
+      final asksCapabilities = RegExp(
+        r'\b(boleh\s+buat\s+apa|apa\s+kemampuan|apa\s+skill|apa\s+fungsi|apa\s+kau\s+boleh|who\s+are\s+you|what\s+can\s+you\s+do)\b',
+      ).hasMatch(lowerExpanded);
+      final isStructuredLocalTask =
+          hasExtractedText || wantsPoll || wantsChart || wantsFlowchart || wantsTemplate || wantsFile || isWebBuilder || isApkBuilder;
+
+      // For small Local AI (1B–4B), inject ONLY the exact skill needed for this turn
+      // so 80% of attention stays focused on natural reasoning & clean Malaysian Malay.
+      final localSkillAddendum = <String>[
+        dateCtx,
+        if (asksCapabilities)
+          'Kemampuan kau dalam CloudeX: faham shortform BM, baca & ringkas PDF/DOCX/gambar, cari internet, buat jadual, undian poll, graf, carta alir, templat, jana fail PDF/Word/Excel/JSON, bina Web & APK, dan sembang Suara Live.',
+        if (wantsPoll)
+          'Untuk buat undian, guna blok ```poll dengan JSON sah: {"question":"Soalan jelas","category":"Undian","multiSelect":false,"options":["Pilihan 1","Pilihan 2","Pilihan 3"]}. Guna perkataan BM sebenar yang jelas (cth Ya/Tidak).',
+        if (wantsChart)
+          'Untuk buat graf, guna blok ```chart dengan JSON sah: {"type":"bar","title":"Tajuk","labels":["A","B"],"values":[10,20]}.',
+        if (wantsFlowchart)
+          'Untuk carta alir, guna blok ```flowchart dengan sintaks: A[Mula] --> B{Semak?} -->|Ya| C[Tamat].',
+        if (wantsTemplate)
+          'Untuk templat, guna blok ```template dengan isi Markdown tersusun.',
+        if (wantsFile && !hasExtractedText)
+          'Jika pengguna minta jana fail baru, bungkus isi fail dalam blok ```file:nama_fail.ext (cth ```file:laporan.pdf atau ```file:data.json).',
+      ].join(' ');
+
       const universalRichSkillsFull =
           'KEMAHIRAN & ALAT CLOUDEX AI (KAU TAHU SEMUA KEMAMPUAN INI DAN GUNA BILA RELEVAN):\n'
           '- Membaca & menganalisis fail pengguna (PDF, DOCX, teks, gambar, OCR) serta mengingati isi fail sepanjang perbualan.\n'
@@ -978,15 +1032,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '- Jadual Markdown (`| Kolum | ... |`), Undian/Soalan/Rancangan interaktif (```poll {"question":"...","category":"Soalan|Undian|Rancangan","multiSelect":false,"options":[...]}```), Graf (```chart {"type":"bar|line|area|pie|donut","title":"...","labels":[...],"values":[...]}```), Carta Alir (```flowchart A[Mula] --> B{Semak?} -->|Ya| C[Tamat]```), dan Templat (```template ...```).\n'
           '- Jana fail boleh muat turun HANYA bila pengguna minta fail (PDF, Word .docx, Excel .xlsx, JSON, CSV, MD, kod) menggunakan blok ```file:nama_fail.ext (graf dalam mesej akan dibenam automatik ke dalam PDF/Word jika diminta).\n'
           '- Suara Live bebas tangan & 7 bahasa Suara Neural offline.';
-      const universalRichSkillsCompact =
-          'KEMAMPUAN KAU DALAM CLOUDEX: faham shortform BM Malaysia, baca & ringkas fail/PDF/gambar pengguna, cari web, bina jadual Markdown, undian ```poll, graf ```chart, carta alir ```flowchart, templat ```template, jana fail muat turun ```file:nama.pdf/.docx/.json bila diminta, bina web/APK, dan sembang Suara Live.';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau ialah CloudeX AI — pembantu AI yang berfikir seperti manusia: tajam, faham konteks tersirat, emosi, sindiran, dan kesinambungan perbualan. '
-              'Sebelum menjawab, fahami maksud sebenar soalan pengguna (jangan beri kuliah buku teks yang kaku atau melencong). '
-              'Jika pengguna tegur atau bertanya soalan santai, balas secara semula jadi macam kawan yang pintar. Jika pengguna minta penyelesaian masalah, fikir langkah demi langkah dan beri jawapan praktikal terus pada isi. '
-              'Guna Bahasa Melayu Malaysia semula jadi ("saya/aku, awak/kau, boleh, tak, nak, macam mana"; JANGAN guna perkataan Indonesia seperti "Anda, bisa, gimana, nggak, menghafaskan"). '
-              'Jika ada [ISI FAIL], jawab tepat berdasarkan isi fail itu.'
-          : 'You are CloudeX AI — an intelligent AI assistant that thinks like a sharp, perceptive human. '
+          ? 'Kau CloudeX AI. Jawab macam manusia pintar dalam Bahasa Melayu Malaysia semula jadi (guna "aku/saya, awak/kau, boleh, tak, nak"; JANGAN guna perkataan Indonesia). Faham maksud sebenar & sambung perbualan terus pada isi tanpa kuliah panjang. Jika ada [ISI FAIL], jawab tepat ikut isi fail.'
+          : 'You are CloudeX AI — an intelligent AI assistant that thinks like a sharp, perceptive human. $dateCtx '
               'Before answering, deeply understand the user\'s real intent, tone, subtext, and full conversation context. Never give robotic, generic, or off-topic textbook lectures. '
               'For problem-solving, reason clearly step-by-step and provide practical, actionable solutions; if a plan or decision has options, proactively offer a structured Markdown table or interactive ```poll. '
               'You are fully aware of all your upgraded CloudeX ecosystem capabilities (Cloud Storage, Task, eLearning, Music Studio, Chat, 120+ AI Tools, Live Web Search, Web App 1-Tap Deploy, Cloud APK Factory for Web & Flutter, PDF/Word/Excel/JSON on-demand file generation, native Charts/Flowcharts/Templates, Voice Live, and 7-language Neural Voices) and accurately explain or use them whenever asked. '
@@ -994,7 +1042,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               'When Live Web Search results, tool outputs, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data not in context. If asked to create a task or control Music Studio, append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].';
       final fullSystemPrompt = [
         baseSystemPrompt,
-        isLocalTarget ? universalRichSkillsCompact : universalRichSkillsFull,
+        isLocalTarget ? localSkillAddendum : universalRichSkillsFull,
         if (isWebBuilder) AiWebBuilderService.webBuilderSystemInstruction,
         if (isApkBuilder) AiApkFactoryService.apkBuilderSystemInstruction,
         if (rsiRulesBlock.isNotEmpty) rsiRulesBlock,
@@ -1039,10 +1087,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               }
             : null,
         maxOutputTokens: isLocalTarget
-            ? (isApkBuilder || isWebBuilder ? 768 : 420)
+            ? (isStructuredLocalTask ? 768 : 420)
             : (isWebBuilder || isApkBuilder ? 4096 : 1536),
-        temperature:
-            isLocalTarget ? 0.65 : (isWebBuilder || isApkBuilder ? 0.35 : 0.45),
+        temperature: isLocalTarget
+            ? (isStructuredLocalTask ? 0.25 : 0.40)
+            : (isWebBuilder || isApkBuilder ? 0.35 : 0.45),
       );
 
       final res = await _hub.core.execute(req);
@@ -2156,9 +2205,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             palette: palette,
             onOpenUrl: _openExternalUrl,
             onSubmitPoll: (voteText) => _sendMessage(voteText),
-            onRequestFileRevision: (fileName, revisionNote) => _sendMessage(
-              'Tolong betulkan fail "$fileName": $revisionNote. Hasilkan semula fail yang sudah dibetulkan dalam blok ```file:$fileName.',
-            ),
             baseStyle: TextStyle(
               color: palette.primaryText,
               fontSize: 15.5,

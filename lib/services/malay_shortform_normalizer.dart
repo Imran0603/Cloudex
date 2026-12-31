@@ -183,4 +183,87 @@ class MalayShortformNormalizer {
       return replacement;
     });
   }
+
+  /// Cleans common Indonesian slips and leaked reasoning tags from small Local AI
+  /// replies so output reads like natural Malaysian Malay.
+  static String polishLocalAiReply(String reply) {
+    if (reply.trim().isEmpty) return reply;
+    var out = reply
+        // Strip leaked <think>...</think> blocks from Qwen/DeepSeek local models
+        .replaceAll(RegExp(r'<think>[\s\S]*?</think>', caseSensitive: false), '')
+        .replaceAll(RegExp(r'</?think>', caseSensitive: false), '')
+        .trim();
+
+    // Only polish Malay-leaning prose outside fenced code blocks
+    final parts = out.split('```');
+    for (int i = 0; i < parts.length; i += 2) {
+      parts[i] = parts[i]
+          .replaceAll(RegExp(r'\bAnda\b'), 'Awak')
+          .replaceAll(RegExp(r'\banda\b'), 'awak')
+          .replaceAll(RegExp(r'\bBisa\b'), 'Boleh')
+          .replaceAll(RegExp(r'\bbisa\b'), 'boleh')
+          .replaceAll(RegExp(r'\bGimana\b'), 'Macam mana')
+          .replaceAll(RegExp(r'\bgimana\b'), 'macam mana')
+          .replaceAll(RegExp(r'\bNggak\b|\bGak\b'), 'Tak')
+          .replaceAll(RegExp(r'\bnggak\b|\bgak\b'), 'tak')
+          .replaceAll(RegExp(r'\bbanget\b'), 'sangat')
+          .replaceAll(RegExp(r'\bmembutuhkan\b'), 'perlukan')
+          .replaceAll(RegExp(r'\bberbicara\b'), 'bercakap')
+          .replaceAll(RegExp(r'\bmenghafaskan\b'), 'memahami');
+    }
+    return parts.join('```').trim();
+  }
+
+  /// Smart extractive snippet selector for long PDFs/documents on Local AI.
+  /// Always keeps the opening paragraph (title/context) and appends the highest
+  /// keyword-matching paragraphs for the user's question within [maxChars].
+  static String extractRelevantSnippet(
+    String fullDoc,
+    String query, {
+    int maxChars = 2400,
+  }) {
+    final trimmed = fullDoc.trim();
+    if (trimmed.length <= maxChars) return trimmed;
+
+    final paragraphs = trimmed
+        .split(RegExp(r'\n{2,}'))
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (paragraphs.length <= 2) {
+      return '${trimmed.substring(0, maxChars)}\n...[dipendekkan]';
+    }
+
+    final queryTokens = query
+        .toLowerCase()
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((t) => t.length >= 3)
+        .toSet();
+
+    final scored = <({int index, int score, String text})>[];
+    for (int i = 1; i < paragraphs.length; i++) {
+      final lower = paragraphs[i].toLowerCase();
+      int score = 0;
+      for (final tok in queryTokens) {
+        if (lower.contains(tok)) score += 2;
+      }
+      scored.add((index: i, score: score, text: paragraphs[i]));
+    }
+    scored.sort((a, b) => b.score.compareTo(a.score));
+
+    final chosenIndices = <int>{0};
+    int used = paragraphs[0].length;
+    for (final item in scored) {
+      if (used + item.text.length + 2 > maxChars) continue;
+      chosenIndices.add(item.index);
+      used += item.text.length + 2;
+      if (used >= maxChars * 0.92) break;
+    }
+
+    final ordered = chosenIndices.toList()..sort();
+    final result = ordered.map((i) => paragraphs[i]).join('\n\n');
+    return result.length > maxChars
+        ? '${result.substring(0, maxChars)}\n...[dipendekkan]'
+        : result;
+  }
 }
