@@ -1,9 +1,9 @@
 {
-  "version": "1.0.128",
-  "versionCode": 194,
-  "releaseDate": "2026-12-30T18:19:44.221713",
-  "releaseNotes": "• Low-Spec Music Studio Freeze & Force-Close Fix: Eliminates the 12.5 FPS full-screen rebuild storm in MusicStudioScreen and NowPlayingSheet (isolated ValueNotifier scrubber), switches AmbientAppleMusicBackdrop to zero-blur 0-FPS gradient on lite devices, gates heavy blurs by DeviceRenderTier, moves notification artwork decode off the main thread, debounces MediaSession notification posts, and disables HyperIsland/dual-deck crossfade overhead on low-spec devices\n• Direct Chat Notification Deep-Link: Tapping any user chat notification now jumps straight into that user's ChatConversationScreen with unique cloudex://chat URI routing, cold-start AccountService/peer resolution, real sender name & avatar hints, and duplicate-screen prevention\n• Includes Instant Incoming Call Answer/Decline Screen (even when app is closed), Real Android SMS OTP, consistent Liquid Glass, Apple iOS Emojis, and Android 14-17 Screen Share fix",
+  "version": "1.0.129",
+  "versionCode": 195,
+  "releaseDate": "2026-12-31T02:13:26.445492",
+  "releaseNotes": "• CloudeX Task Upgrade (UI + Productivity): Crisp high-contrast Task brand accent, redesigned daily command hero card with greeting, date & streak badge, smart Quick Capture with inline Today/Tomorrow/Next Week chips & shorthand (!high, #work, @tomorrow), full-width AI Goal Planner banner (no truncated text), swipe-to-complete / swipe-to-archive task cards, inline subtask progress bars, friendly due dates, quick actions menu (Focus / Tomorrow / Duplicate / Archive / Delete), and a live Focus Timer banner across all tabs\n• Music Studio Low-Spec Real Album Cover Colors: Low-spec/lite devices now extract real album cover colors at tiny 24x24 resolution (0 FPS idle, 0 GPU blur) for a vivid, smooth cover-matched gradient instead of black\n• Includes Low-Spec Music Studio Freeze Fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
   "fileSize": "147.4 MB",
-  "apkSha256": "a311263d9fa522ff16e0424600f01c0d6795e45deaa4630dbd194596d8d100b2"
+  "apkSha256": "388b6f6a32b0965e764fbfc28d216e67748136a1147362f1cd352b1583b43921"
 }

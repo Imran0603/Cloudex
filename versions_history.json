@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.128",
-  "latestCode": 194,
+  "latest": "1.0.129",
+  "latestCode": 195,
   "versions": [
+    {
+      "version": "1.0.129",
+      "versionCode": 195,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• CloudeX Task Upgrade (UI + Productivity): Crisp high-contrast Task brand accent, redesigned daily command hero card with greeting, date & streak badge, smart Quick Capture with inline Today/Tomorrow/Next Week chips & shorthand (!high, #work, @tomorrow), full-width AI Goal Planner banner (no truncated text), swipe-to-complete / swipe-to-archive task cards, inline subtask progress bars, friendly due dates, quick actions menu (Focus / Tomorrow / Duplicate / Archive / Delete), and a live Focus Timer banner across all tabs\n• Music Studio Low-Spec Real Album Cover Colors: Low-spec/lite devices now extract real album cover colors at tiny 24x24 resolution (0 FPS idle, 0 GPU blur) for a vivid, smooth cover-matched gradient instead of black\n• Includes Low-Spec Music Studio Freeze Fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "147.4 MB",
+      "apkSha256": "388b6f6a32b0965e764fbfc28d216e67748136a1147362f1cd352b1583b43921"
+    },
     {
       "version": "1.0.128",
       "versionCode": 194,
