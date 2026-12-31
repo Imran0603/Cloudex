@@ -15,6 +15,7 @@ import '../models/messenger_models.dart';
 import '../services/account_service.dart';
 import '../services/bot_maker_service.dart';
 import '../services/cloud_state.dart';
+import '../services/cloudex_ai_app_agent.dart';
 import '../services/friends_sharing_service.dart';
 import '../services/learn_social_service.dart';
 import '../services/live_photo_service.dart';
@@ -387,7 +388,24 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       replyTo: reply,
       silent: silent,
     );
-    if (peer.cloudexId.startsWith('BOT-')) {
+    if (CloudexAiAppAgent.containsMention(text)) {
+      CloudState? cloudState;
+      try {
+        cloudState = context.read<CloudState>();
+      } catch (_) {}
+      SystemNoticeService.instance.show(
+        '@CX-AI sedang fikir...',
+        type: SystemNoticeType.info,
+      );
+      unawaited(
+        CloudexAiAppAgent.instance.handleChatMention(
+          threadId: _threadId,
+          threadPeer: peer,
+          userText: text,
+          cloudState: cloudState,
+        ),
+      );
+    } else if (peer.cloudexId.startsWith('BOT-')) {
       unawaited(
         BotMakerService.instance.triggerBotReplyInThread(
           threadId: _threadId,
@@ -4431,6 +4449,40 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                 ? palette.primaryText
                                 : palette.secondaryText,
                             size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 3, 2, 3),
+                    child: Tooltip(
+                      message: 'Tag @CX-AI',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          final cur = _inputCtrl.text;
+                          if (!CloudexAiAppAgent.containsMention(cur)) {
+                            final next = cur.trim().isEmpty
+                                ? '@CX-AI '
+                                : '@CX-AI $cur';
+                            _inputCtrl.value = TextEditingValue(
+                              text: next,
+                              selection: TextSelection.collapsed(
+                                offset: next.length,
+                              ),
+                            );
+                          }
+                          _inputFocus.requestFocus();
+                        },
+                        child: const SizedBox(
+                          width: 30,
+                          height: 34,
+                          child: Icon(
+                            CupertinoIcons.sparkles,
+                            color: Color(0xFF10B981),
+                            size: 18,
                           ),
                         ),
                       ),

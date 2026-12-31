@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Native Multi-Turn Chat Memory (Like ChatGPT / Gemini / Claude): Both Cloud AI (up to 8 turns) and Local AI (LiteRT-LM native Message.user/Message.model turns + MediaPipe native role turns) now remember recent messages in every chat without echoing old replies\n'
-    '• Memory-Only "Ajar / Betulkan AI": Teaching/correcting a reply now saves quietly to Shared AI Memory & .jsonl training dataset without altering the original chat bubble, plus a clearer pencil icon\n'
-    '• Fixed GitHub Actions iOS Swift build & Android OTA concurrency so builds run cleanly without false failure emails';
+    '• @CX-AI in Any CloudeX Chat: Tag @CX-AI (or tap the ✨ sparkle icon in the composer) inside any 1-on-1 or group chat to summarize conversations, read shared text/code files, ask questions, or chat directly in-thread\n'
+    '• Full-App CloudeX AI Access (CloudexAiAppAgent): Both Cloud AI & Local AI now have live, privacy-safe access to your Cloud Storage (public files), CloudeX Task (view & create tasks), eLearning (courses, XP, streak), Music Studio (now playing + pause/resume/next/prev controls), Chat, and Settings — with strict anti-hallucination guardrails';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

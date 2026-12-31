@@ -6,7 +6,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/cloud_state.dart';
+import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
@@ -356,6 +359,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
       }
 
+      // Inject live CloudeX Full-App Context when user asks about Cloud, Task, Learn, Music, Chat, or Settings
+      CloudState? cloudState;
+      try {
+        cloudState = context.read<CloudState>();
+      } catch (_) {}
+      final liveAppCtx = await CloudexAiAppAgent.instance.buildLiveAppContext(
+        userPrompt: userMsg.text,
+        cloudState: cloudState,
+        compact: isLocalMode,
+      );
+      if (liveAppCtx.isNotEmpty) {
+        promptBody = '$liveAppCtx\n\n$promptBody';
+      }
+
       final attachments = <AiAttachment>[
         if (att != null && att.base64Data != null)
           AiAttachment(
@@ -376,8 +393,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         taskId: 'ai_chat',
         taskType: taskType,
         systemPrompt: isLocalMode
-            ? 'Anda ialah CloudeX AI. Jawab terus dan ringkas. Jika user guna Bahasa Melayu, wajib guna Bahasa Melayu Malaysia yang natural (guna "boleh, tak, nak, cakap, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, berbicara, membutuhkan"). Jika English, balas dalam English.'
-            : 'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay (Bahasa Melayu Malaysia: e.g. "boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian (avoid "bisa, Anda, membutuhkan, berbicara, nggak, gimana").',
+            ? 'Anda ialah CloudeX AI dengan akses ekosistem CloudeX (Cloud, Task, eLearning, Music, Chat, Settings). Jawab terus, jujur dan ringkas. JANGAN mereka-reka fakta yang tiada. Jika Bahasa Melayu, wajib guna Bahasa Melayu Malaysia (guna "boleh, tak, nak, cakap, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, berbicara, membutuhkan").'
+            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings). Reply clearly, accurately, and concisely in the same language as the user. NEVER fabricate or invent facts, files, tasks, or past messages that are not in the provided context — say honestly if something is unknown. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
         prompt: promptBody,
         conversationHistory: historyTurns,
         attachments: attachments,
@@ -401,15 +418,26 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               }
             : null,
         maxOutputTokens: isLocalMode ? 256 : 1024,
-        temperature: 0.4,
+        temperature: 0.35,
       );
 
       final res = await _hub.core.execute(req);
+      final actions = await CloudexAiAppAgent.instance
+          .executeDirectOrTaggedActions(
+        userPrompt: userMsg.text,
+        aiReply: res.text,
+        threadId: 'cloudex_ai_chat',
+        senderName: 'CloudeX AI',
+      );
+      final cleanReply = CloudexAiAppAgent.stripActionTags(res.text);
+      final finalReplyText = actions.isEmpty
+          ? cleanReply
+          : '$cleanReply\n\n${actions.join('\n')}';
       final fromCache = res.providerId.contains('(cached)') || res.latencyMs == 0;
       final aiMsg = _AiChatMessage(
         id: 'a_${DateTime.now().microsecondsSinceEpoch}',
         isUser: false,
-        text: res.text,
+        text: finalReplyText,
         modelBadge: '${res.providerId} · ${res.modelId}',
         latencyMs: res.latencyMs,
         fromCache: fromCache,
