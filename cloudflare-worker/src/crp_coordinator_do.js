@@ -1026,6 +1026,132 @@ export class CrpCoordinatorDO extends DurableObject {
       if (visionRes) return visionRes;
     }
 
+    // 0. AI CORE <-> CRP CLOUDFLARE WORKERS AI POOL BRIDGE (OpenAI-compatible)
+    if (request.method === 'GET' && path === '/ai/v1/models') {
+      const eligible = this._selectEligibleCloudflareAccounts('ai_inference', 1);
+      if (eligible.length === 0) {
+        return json(
+          { ok: false, error: 'No active Cloudflare accounts bound in CRP.' },
+          404
+        );
+      }
+      const totalRemaining = eligible.reduce((s, a) => s + Number(a.remaining || 0), 0);
+      return json({
+        object: 'list',
+        ok: true,
+        crpPoolAccounts: eligible.length,
+        crpRemainingUnits: totalRemaining,
+        data: [
+          { id: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', object: 'model', owned_by: 'cloudflare-crp' },
+          { id: '@cf/meta/llama-3.1-8b-instruct-fast', object: 'model', owned_by: 'cloudflare-crp' },
+          { id: '@cf/qwen/qwen2.5-coder-32b-instruct', object: 'model', owned_by: 'cloudflare-crp' },
+          { id: '@cf/meta/llama-3.2-11b-vision-instruct', object: 'model', owned_by: 'cloudflare-crp' },
+        ],
+      });
+    }
+
+    if (request.method === 'POST' && path === '/ai/v1/chat/completions') {
+      const body = await request.json().catch(() => ({}));
+      const modelId = String(body.model || '@cf/meta/llama-3.3-70b-instruct-fp8-fast').trim();
+      const messages = Array.isArray(body.messages) ? body.messages : [];
+      if (messages.length === 0) {
+        return json({ ok: false, error: 'messages array is required' }, 400);
+      }
+      const preferredCfAccountId = String(
+        request.headers.get('X-CRP-CF-Account-Id') || body.cf_account_id || ''
+      ).trim();
+
+      const eligible = this._selectEligibleCloudflareAccounts('ai_inference', 10);
+      if (eligible.length === 0) {
+        return json(
+          { ok: false, error: 'No eligible Cloudflare accounts bound in CRP with remaining AI quota.' },
+          429
+        );
+      }
+
+      if (preferredCfAccountId) {
+        eligible.sort((a, b) => {
+          const aMatch = a.cf_account_id === preferredCfAccountId ? 1 : 0;
+          const bMatch = b.cf_account_id === preferredCfAccountId ? 1 : 0;
+          return bMatch - aMatch;
+        });
+      }
+
+      const payload = {
+        messages,
+        max_tokens: Number(body.max_tokens || 2048),
+        ...(typeof body.temperature === 'number' ? { temperature: body.temperature } : {}),
+        ...(body.response_format ? { response_format: body.response_format } : {}),
+      };
+
+      let lastErr = null;
+      for (const candidate of eligible) {
+        try {
+          const out = await this._invokeWorkersAiAccount({
+            providerId: candidate.provider_id,
+            modelId,
+            payload,
+          });
+          const rawResult = out.result || {};
+          let content = '';
+          if (typeof rawResult === 'string') {
+            content = rawResult;
+          } else if (typeof rawResult.response === 'string') {
+            content = rawResult.response;
+          } else if (rawResult.response && typeof rawResult.response === 'object') {
+            content = JSON.stringify(rawResult.response);
+          } else if (Array.isArray(rawResult.choices) && rawResult.choices[0]?.message?.content) {
+            content = String(rawResult.choices[0].message.content);
+          }
+          const usageObj = rawResult.usage || {};
+          const promptTokens = Number(usageObj.prompt_tokens || Math.max(1, JSON.stringify(messages).length / 4)) | 0;
+          const completionTokens = Number(usageObj.completion_tokens || Math.max(1, content.length / 4)) | 0;
+
+          try {
+            this._run(
+              `UPDATE crp_quotas SET used_amount = used_amount + 10, updated_at = ?
+               WHERE provider_id = ? AND resource_category = 'ai_inference'`,
+              nowIso(),
+              candidate.provider_id
+            );
+          } catch (_) {}
+
+          return json({
+            id: `crp_cf_${Date.now()}`,
+            object: 'chat.completion',
+            model: modelId,
+            choices: [
+              {
+                index: 0,
+                message: { role: 'assistant', content },
+                finish_reason: 'stop',
+              },
+            ],
+            usage: {
+              prompt_tokens: promptTokens,
+              completion_tokens: completionTokens,
+              total_tokens: promptTokens + completionTokens,
+            },
+            crp_account: {
+              label: out.accountLabel || candidate.provider_name,
+              cfAccountId: out.cfAccountId,
+            },
+          });
+        } catch (err) {
+          lastErr = err;
+          if (!err?.retryable) break;
+        }
+      }
+
+      return json(
+        {
+          ok: false,
+          error: lastErr?.message || 'All CRP Cloudflare accounts failed for Workers AI inference.',
+        },
+        lastErr?.status && lastErr.status >= 400 && lastErr.status < 600 ? lastErr.status : 502
+      );
+    }
+
     // 1. LIST PROVIDERS (+ accounts, masked credential hints, health, quotas)
     if (request.method === 'GET' && path === '/providers') {
       const providers = this._all(`SELECT * FROM crp_providers ORDER BY created_at DESC`);

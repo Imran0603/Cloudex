@@ -43,6 +43,18 @@ class CloudexAiHub extends ChangeNotifier {
   Future<void> ensureInitialized() async {
     if (_initialized) return;
     _initialized = true;
+    CloudflareWorkersAiAdapter.crpBaseUrlProvider =
+        () => BackendGatewayService.instance.cloudflareWorkerUrl;
+    CloudflareWorkersAiAdapter.crpAuthHeadersProvider = (cfAccountId) {
+      final acc = AccountService.instance.account;
+      final token = BackendGatewayService.instance.firebaseIdToken ?? '';
+      return {
+        if (acc.cloudexId.isNotEmpty) 'X-CloudeX-Id': acc.cloudexId,
+        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (cfAccountId != null && cfAccountId.trim().isNotEmpty)
+          'X-CRP-CF-Account-Id': cfAccountId.trim(),
+      };
+    };
     try {
       final prefs = await SharedPreferences.getInstance();
       _deviceId = prefs.getString(_deviceIdKey) ?? '';
@@ -154,6 +166,76 @@ class CloudexAiHub extends ChangeNotifier {
     );
     await persistLocal();
     return cred;
+  }
+
+  /// Automatically mirrors a Cloudflare account bound in CRP into AI Core
+  /// (`providerId = 'cloudflare_ai'`) so it is immediately usable across
+  /// CloudeX Cloud, Cloudearn, Cloudhat, and CloudeX Task.
+  Future<void> syncCloudflareFromCrp({
+    required String label,
+    required String cfAccountId,
+    String? apiToken,
+    bool enabled = true,
+  }) async {
+    final cleanCfId = cfAccountId.trim();
+    if (cleanCfId.isEmpty) return;
+    await ensureInitialized();
+
+    final cleanLabel =
+        label.trim().isEmpty ? 'Cloudflare CRP' : '${label.trim()} (CRP)';
+    final cleanToken = (apiToken ?? '').trim();
+    final crpKey = '${CloudflareWorkersAiAdapter.crpKeyPrefix}$cleanCfId';
+
+    final existing = core.vault.allCredentials.where((c) {
+      if (c.providerId != 'cloudflare_ai') return false;
+      final ep = (c.customEndpoint ?? '').trim();
+      return ep == cleanCfId ||
+          ep.contains('/accounts/$cleanCfId/') ||
+          c.apiKey.trim() == crpKey;
+    }).firstOrNull;
+
+    if (existing != null) {
+      // If a direct token just arrived from CRP connect, upgrade the placeholder key
+      if (cleanToken.isNotEmpty &&
+          existing.apiKey.trim().startsWith(CloudflareWorkersAiAdapter.crpKeyPrefix)) {
+        core.vault.rotateCredentialKey(existing.id, cleanToken);
+        core.vault.markValidationResult(existing.id, true);
+      }
+      core.vault.setCredentialEnabled(existing.id, enabled);
+      await persistLocal();
+      return;
+    }
+
+    if (!enabled) return;
+
+    final hasAnyPrimary = core.vault.allCredentials.any((c) => c.isPrimary);
+    final cred = core.vault.addCredential(
+      providerId: 'cloudflare_ai',
+      label: cleanLabel,
+      apiKey: cleanToken.isNotEmpty ? cleanToken : crpKey,
+      customEndpoint: cleanToken.isNotEmpty
+          ? cleanCfId
+          : '${BackendGatewayService.instance.cloudflareWorkerUrl.replaceAll(RegExp(r'/+$'), '')}/api/crp/ai/v1',
+      preferredModelId: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      makePrimary: !hasAnyPrimary,
+    );
+    core.vault.markValidationResult(cred.id, true);
+    await persistLocal();
+  }
+
+  /// Syncs all Cloudflare accounts currently bound in CRP into AI Core.
+  Future<void> syncCrpBoundCloudflareAccounts(
+    List<({String label, String cfAccountId, bool enabled})> accounts,
+  ) async {
+    if (accounts.isEmpty) return;
+    await ensureInitialized();
+    for (final acc in accounts) {
+      await syncCloudflareFromCrp(
+        label: acc.label,
+        cfAccountId: acc.cfAccountId,
+        enabled: acc.enabled,
+      );
+    }
   }
 
   Future<bool> validateKey(String credentialId) async {

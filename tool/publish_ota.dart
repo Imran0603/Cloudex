@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• CloudeX Task Upgrade (UI + Productivity): Crisp high-contrast Task brand accent, redesigned daily command hero card with greeting, date & streak badge, smart Quick Capture with inline Today/Tomorrow/Next Week chips & shorthand (!high, #work, @tomorrow), full-width AI Goal Planner banner (no truncated text), swipe-to-complete / swipe-to-archive task cards, inline subtask progress bars, friendly due dates, quick actions menu (Focus / Tomorrow / Duplicate / Archive / Delete), and a live Focus Timer banner across all tabs\n'
-    '• Music Studio Low-Spec Real Album Cover Colors: Low-spec/lite devices now extract real album cover colors at tiny 24x24 resolution (0 FPS idle, 0 GPU blur) for a vivid, smooth cover-matched gradient instead of black\n'
-    '• Includes Low-Spec Music Studio Freeze Fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP';
+    '• Cloudflare Workers AI in CloudeX AI Core (Auto-Synced with CRP): Adds built-in Cloudflare Workers AI provider (Llama 3.3 70B Fast, Llama 3.1 8B Fast, Qwen 2.5 Coder 32B, Llama 3.2 11B Vision) directly inside AI Core. Any Cloudflare account bound in CRP automatically appears in AI Core and routes through the CRP Cloudflare AI pool (/api/crp/ai/v1/chat/completions) with automatic multi-account failover, or via direct CF Account ID + API Token\n'
+    '• Includes upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

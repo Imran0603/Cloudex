@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/crp_models.dart';
 import 'account_service.dart';
 import 'backend_gateway_service.dart';
+import 'cloudex_ai_hub.dart';
 
 class CrpService extends ChangeNotifier {
   CrpService({http.Client? client})
@@ -185,6 +187,24 @@ class CrpService extends ChangeNotifier {
           .map(CrpProvider.fromJson)
           .toList();
 
+      // Mirror all CRP-bound Cloudflare accounts directly into AI Core
+      final cfMirrors = _providers
+          .where((p) =>
+              p.providerType == 'cloudflare_account' &&
+              p.account != null &&
+              p.account!.cfAccountId.trim().isNotEmpty)
+          .map((p) => (
+                label: p.name.trim().isNotEmpty
+                    ? p.name.trim()
+                    : p.account!.accountLabel,
+                cfAccountId: p.account!.cfAccountId.trim(),
+                enabled: p.enabled,
+              ))
+          .toList();
+      if (cfMirrors.isNotEmpty) {
+        unawaited(CloudexAiHub.instance.syncCrpBoundCloudflareAccounts(cfMirrors));
+      }
+
       _images = (results[1]['images'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(CrpContainerImage.fromJson)
@@ -230,6 +250,13 @@ class CrpService extends ChangeNotifier {
       'apiToken': apiToken,
       'accountEmail': accountEmail,
     });
+    // Immediately sync the newly bound Cloudflare account into AI Core as well
+    await CloudexAiHub.instance.syncCloudflareFromCrp(
+      label: name,
+      cfAccountId: cfAccountId,
+      apiToken: apiToken,
+      enabled: true,
+    );
     await refreshDashboard();
   }
 

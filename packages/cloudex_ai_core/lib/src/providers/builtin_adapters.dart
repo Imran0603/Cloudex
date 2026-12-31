@@ -975,3 +975,220 @@ class CustomOpenAiCompatibleAdapter extends OpenAiCompatibleAdapter {
         ),
       ];
 }
+
+/// 8. Cloudflare Workers AI Adapter (Direct Account ID + API Token OR CRP Pool Bridge)
+class CloudflareWorkersAiAdapter extends OpenAiCompatibleAdapter {
+  /// Optional app-injected header provider for CRP-linked Cloudflare credentials.
+  /// Returns live authenticated Worker headers (Authorization + X-CloudeX-Id + X-CRP-CF-Account-Id).
+  static Map<String, String> Function(String? cfAccountId)? crpAuthHeadersProvider;
+
+  /// Optional app-injected CRP Worker base URL provider (defaults to https://cloudex.bytex.work).
+  static String Function()? crpBaseUrlProvider;
+
+  static const String crpKeyPrefix = 'crp_pool:';
+
+  @override
+  String get providerId => 'cloudflare_ai';
+  @override
+  String get providerName => 'Cloudflare Workers AI';
+  @override
+  String get authMethod => 'bearer_token';
+  @override
+  bool get requiresCustomEndpoint => true;
+  @override
+  String get defaultEndpoint => 'https://cloudex.bytex.work/api/crp/ai/v1';
+
+  @override
+  List<AiModelSpec> get models => const [
+        AiModelSpec(
+          modelId: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+          providerId: 'cloudflare_ai',
+          displayName: 'Cloudflare · Llama 3.3 70B Fast',
+          contextWindow: 128000,
+          maxOutputTokens: 4096,
+          supportedModalities: {AiModality.text, AiModality.structuredJson},
+          supportsStructuredOutput: true,
+          supportsToolCalling: true,
+          estimatedInputCostPer1MUsd: 0.0,
+          estimatedOutputCostPer1MUsd: 0.0,
+          qualityTier: AiQualityTier.reasoning,
+          isFreeTier: true,
+        ),
+        AiModelSpec(
+          modelId: '@cf/meta/llama-3.1-8b-instruct-fast',
+          providerId: 'cloudflare_ai',
+          displayName: 'Cloudflare · Llama 3.1 8B Fast',
+          contextWindow: 128000,
+          maxOutputTokens: 4096,
+          supportedModalities: {AiModality.text, AiModality.structuredJson},
+          supportsStructuredOutput: true,
+          estimatedInputCostPer1MUsd: 0.0,
+          estimatedOutputCostPer1MUsd: 0.0,
+          qualityTier: AiQualityTier.efficient,
+          isFreeTier: true,
+        ),
+        AiModelSpec(
+          modelId: '@cf/qwen/qwen2.5-coder-32b-instruct',
+          providerId: 'cloudflare_ai',
+          displayName: 'Cloudflare · Qwen 2.5 Coder 32B',
+          contextWindow: 32768,
+          maxOutputTokens: 4096,
+          supportedModalities: {AiModality.text, AiModality.structuredJson},
+          supportsStructuredOutput: true,
+          estimatedInputCostPer1MUsd: 0.0,
+          estimatedOutputCostPer1MUsd: 0.0,
+          qualityTier: AiQualityTier.balanced,
+          isFreeTier: true,
+        ),
+        AiModelSpec(
+          modelId: '@cf/meta/llama-3.2-11b-vision-instruct',
+          providerId: 'cloudflare_ai',
+          displayName: 'Cloudflare · Llama 3.2 11B Vision',
+          contextWindow: 128000,
+          maxOutputTokens: 2048,
+          supportedModalities: {
+            AiModality.text,
+            AiModality.image,
+            AiModality.structuredJson,
+          },
+          supportsStructuredOutput: true,
+          estimatedInputCostPer1MUsd: 0.0,
+          estimatedOutputCostPer1MUsd: 0.0,
+          qualityTier: AiQualityTier.balanced,
+          isFreeTier: true,
+        ),
+      ];
+
+  bool _isCrpLinked(AiProviderCredential credential) =>
+      credential.apiKey.trim().startsWith(crpKeyPrefix);
+
+  String? _extractCfAccountId(AiProviderCredential credential) {
+    final key = credential.apiKey.trim();
+    if (key.startsWith(crpKeyPrefix)) {
+      final id = key.substring(crpKeyPrefix.length).trim();
+      if (id.isNotEmpty) return id;
+    }
+    final ep = credential.customEndpoint?.trim() ?? '';
+    if (ep.isEmpty) return null;
+    if (!ep.startsWith('http://') && !ep.startsWith('https://')) {
+      return ep;
+    }
+    final m = RegExp(r'/accounts/([^/]+)/').firstMatch(ep);
+    return m?.group(1);
+  }
+
+  @override
+  String resolveBaseUrl(AiProviderCredential credential) {
+    if (_isCrpLinked(credential)) {
+      final workerBase = (crpBaseUrlProvider?.call() ?? 'https://cloudex.bytex.work')
+          .replaceAll(RegExp(r'/+$'), '');
+      return '$workerBase/api/crp/ai/v1';
+    }
+    final raw = credential.customEndpoint?.trim() ?? '';
+    if (raw.isEmpty) {
+      throw const AiCoreException(
+        AiFailureKind.unauthorized,
+        'Cloudflare Account ID is required.',
+      );
+    }
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      final err = AiEndpointSecurity.validateEndpointUrl(raw);
+      if (err != null) {
+        throw AiCoreException(AiFailureKind.ssrfBlocked, err);
+      }
+      return raw.endsWith('/') ? raw.substring(0, raw.length - 1) : raw;
+    }
+    // User provided a raw 32-char Cloudflare Account ID
+    return 'https://api.cloudflare.com/client/v4/accounts/${Uri.encodeComponent(raw)}/ai/v1';
+  }
+
+  @override
+  Map<String, String> extraHeaders(AiProviderCredential credential) {
+    if (_isCrpLinked(credential)) {
+      final cfId = _extractCfAccountId(credential);
+      return crpAuthHeadersProvider?.call(cfId) ?? const {};
+    }
+    return const {};
+  }
+
+  @override
+  Future<bool> validateCredential(
+    AiProviderCredential credential, {
+    http.Client? client,
+  }) async {
+    if (_isCrpLinked(credential)) {
+      return super.validateCredential(credential, client: client);
+    }
+    final cfId = _extractCfAccountId(credential);
+    if (cfId == null || cfId.isEmpty || credential.apiKey.trim().length < 8) {
+      return false;
+    }
+    final c = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'https://api.cloudflare.com/client/v4/accounts/${Uri.encodeComponent(cfId)}/ai/models/search?per_page=1',
+      );
+      final res = await c.get(uri, headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer ${credential.apiKey.trim()}',
+      }).timeout(const Duration(seconds: 10));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+
+  @override
+  Future<AiQuotaSnapshot?> fetchQuota(
+    AiProviderCredential credential, {
+    http.Client? client,
+  }) async {
+    final c = client ?? http.Client();
+    final defaultModel = models.isNotEmpty ? models.first : null;
+    try {
+      if (_isCrpLinked(credential)) {
+        final base = resolveBaseUrl(credential);
+        final res = await c.get(
+          Uri.parse('$base/models'),
+          headers: {
+            'Accept': 'application/json',
+            ...extraHeaders(credential),
+          },
+        ).timeout(const Duration(seconds: 10));
+        if (res.statusCode != 200) return null;
+        final body = jsonDecode(res.body) as Map<String, dynamic>;
+        final poolCount = (body['crpPoolAccounts'] as num?)?.toInt() ?? 1;
+        final remUnits = (body['crpRemainingUnits'] as num?)?.toInt();
+        return AiQuotaSnapshot(
+          providerId: providerId,
+          credentialId: credential.id,
+          modelInputTokenLimit: defaultModel?.contextWindow,
+          modelOutputTokenLimit: defaultModel?.maxOutputTokens,
+          tierLabel: 'CRP Pool ($poolCount CF)',
+          sourceLabel: remUnits != null
+              ? 'CRP Workers AI · $remUnits units left'
+              : 'CRP Workers AI Pool',
+          fetchedAt: DateTime.now(),
+        );
+      }
+
+      final ok = await validateCredential(credential, client: c);
+      if (!ok) return null;
+      return AiQuotaSnapshot(
+        providerId: providerId,
+        credentialId: credential.id,
+        modelInputTokenLimit: defaultModel?.contextWindow,
+        modelOutputTokenLimit: defaultModel?.maxOutputTokens,
+        tierLabel: 'Workers AI Free (10K Neurons/day)',
+        sourceLabel: 'Cloudflare Workers AI',
+        fetchedAt: DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+}

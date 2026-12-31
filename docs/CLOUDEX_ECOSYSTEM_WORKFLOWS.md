@@ -97,7 +97,8 @@ This document is the authoritative architectural and workflow map for the entire
 ## 6. CloudeX Settings, AI Core & Task Workflow
 
 - **CloudeX AI Core (`packages/cloudex_ai_core` & `lib/services/cloudex_ai_hub.dart`):**
-  - Centralized multi-provider AI infrastructure (Google Gemini, OpenAI, Anthropic, Groq, OpenRouter, Ollama, custom OpenAI-compatible endpoints) shared across Cloud, Learn, Chat, and Task.
+  - Centralized multi-provider AI infrastructure (Google Gemini, **Cloudflare Workers AI** [`CloudflareWorkersAiAdapter`, `providerId = 'cloudflare_ai'`], OpenAI, Anthropic, Groq, OpenRouter, Ollama, custom OpenAI-compatible endpoints) shared across Cloud, Learn, Chat, and Task.
+  - **CRP ↔ AI Core Auto-Sync:** Binding any Cloudflare account in CRP (`CrpService.connectCloudflareAccount` / `refreshDashboard`) automatically mirrors it into AI Core (`CloudexAiHub.syncCloudflareFromCrp`), supporting both direct Cloudflare API tokens (`https://api.cloudflare.com/client/v4/accounts/<id>/ai/v1`) and pooled CRP Workers AI inference via `POST /api/crp/ai/v1/chat/completions` (`CrpCoordinatorDO`) with automatic multi-account failover.
   - Includes encrypted credential vault (auto-synced into the user's AES-256-GCM bound `.pc_vault` alongside HF API key and portable 256px profile photo so reinstalls restore everything automatically), provider/model capability registry, intelligent model router, transient retry with backoff, 6-step automatic fallback, and token/cost usage dashboard.
   - Legacy standalone AI Vision settings were consolidated into AI Core.
 - **CloudeX Task & Home Screen Layout (`lib/screens/home_screen.dart`):**

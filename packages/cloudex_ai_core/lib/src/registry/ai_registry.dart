@@ -12,6 +12,7 @@ class AiProviderRegistry {
   AiProviderRegistry({bool registerBuiltins = true}) {
     if (registerBuiltins) {
       registerAdapter(GoogleGeminiAdapter());
+      registerAdapter(CloudflareWorkersAiAdapter());
       registerAdapter(OpenAiAdapter());
       registerAdapter(AnthropicAdapter());
       registerAdapter(GroqAdapter());

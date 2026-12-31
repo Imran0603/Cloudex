@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../services/account_service.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_hub.dart';
+import '../services/crp_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import 'ai_vision_admin_screen.dart';
@@ -30,7 +33,12 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _hub.ensureInitialized();
+    _hub.ensureInitialized().then((_) {
+      // Automatically mirror any Cloudflare accounts bound in CRP into AI Core
+      if (AccountService.instance.account.isSignedIn) {
+        unawaited(CrpService.instance.refreshDashboard());
+      }
+    });
   }
 
   String _fmtTokens(int count) {
@@ -47,6 +55,8 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
     switch (providerId) {
       case 'gemini':
         return CupertinoIcons.sparkles;
+      case 'cloudflare_ai':
+        return CupertinoIcons.cloud_bolt_fill;
       case 'openai':
         return CupertinoIcons.bolt_circle_fill;
       case 'anthropic':
@@ -66,6 +76,8 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
     switch (providerId) {
       case 'gemini':
         return const Color(0xFF4285F4);
+      case 'cloudflare_ai':
+        return const Color(0xFFF38020);
       case 'openai':
         return const Color(0xFF10A37F);
       case 'anthropic':
@@ -95,6 +107,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) {
           final adapter = _hub.core.registry.getAdapter(selectedProvider)!;
+          final isCloudflare = selectedProvider == 'cloudflare_ai';
           final needsEndpoint =
               adapter.requiresCustomEndpoint || adapter.isLocalProvider;
           return AlertDialog(
@@ -140,8 +153,10 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     decoration: InputDecoration(
                       labelText: adapter.isLocalProvider
                           ? 'API Key (Optional for local Ollama)'
-                          : 'API Key',
-                      hintText: 'Stored encrypted on device',
+                          : (isCloudflare ? 'Cloudflare API Token' : 'API Key'),
+                      hintText: isCloudflare
+                          ? 'Workers AI Read/Run token (same as CRP)'
+                          : 'Stored encrypted on device',
                     ),
                   ),
                   if (needsEndpoint) ...[
@@ -149,8 +164,12 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     TextField(
                       controller: endpointCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Endpoint URL',
-                        hintText: adapter.defaultEndpoint,
+                        labelText: isCloudflare
+                            ? 'Cloudflare Account ID'
+                            : 'Endpoint URL',
+                        hintText: isCloudflare
+                            ? '32-char Cloudflare Account ID'
+                            : adapter.defaultEndpoint,
                       ),
                     ),
                   ],
