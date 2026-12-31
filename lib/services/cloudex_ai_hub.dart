@@ -220,6 +220,32 @@ class CloudexAiHub extends ChangeNotifier {
     await persistSharedBrain(syncCloud: true);
   }
 
+  Future<void> teachAiExample({
+    required String prompt,
+    required String idealResponse,
+    String source = 'correction',
+  }) async {
+    await ensureInitialized();
+    core.sharedBrain.addTrainingExample(
+      prompt: prompt,
+      idealResponse: idealResponse,
+      source: source,
+    );
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
+  }
+
+  Future<void> deleteTrainingExample(String id) async {
+    await ensureInitialized();
+    core.sharedBrain.deleteTrainingExample(id);
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
+  }
+
+  String exportTrainingDatasetJsonl() {
+    return core.sharedBrain.exportTrainingDatasetJsonl();
+  }
+
   Future<void> addSharedMemory({
     required String topic,
     required String content,

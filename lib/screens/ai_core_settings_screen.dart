@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -1739,6 +1741,106 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
     );
   }
 
+  Future<void> _showAddTrainingExampleDialog() async {
+    final promptCtrl = TextEditingController();
+    final answerCtrl = TextEditingController();
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ajar AI (Contoh Latihan)'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Masukkan pasangan Soalan → Jawapan Betul. AI akan terus guna contoh ini secara automatik & sedia dieksport ke .jsonl.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: promptCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Contoh Soalan',
+                  hintText: 'cth: hi, cakap melayu tak?',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: answerCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Jawapan Betul (BM Malaysia)',
+                  hintText: 'cth: Hai! Boleh je, nak sembang pasal apa?',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    final q = promptCtrl.text.trim();
+    final a = answerCtrl.text.trim();
+    promptCtrl.dispose();
+    answerCtrl.dispose();
+
+    if (saved == true && q.isNotEmpty && a.isNotEmpty) {
+      await _hub.teachAiExample(
+        prompt: q,
+        idealResponse: a,
+        source: 'manual',
+      );
+      SystemNoticeService.instance.show(
+        'AI dilatih!',
+        type: SystemNoticeType.success,
+      );
+    }
+  }
+
+  Future<void> _exportTrainingDatasetJsonl() async {
+    try {
+      final jsonl = _hub.exportTrainingDatasetJsonl();
+      if (jsonl.trim().isEmpty) {
+        SystemNoticeService.instance.show(
+          'Tiada data latihan',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export Dataset Latihan AI (.jsonl)',
+        fileName: 'cloudex_ai_training_$ts.jsonl',
+        bytes: Uint8List.fromList(utf8.encode(jsonl)),
+      );
+      if (savedPath != null && savedPath.isNotEmpty) {
+        SystemNoticeService.instance.show(
+          'Dataset .jsonl disimpan',
+          type: SystemNoticeType.success,
+        );
+      }
+    } catch (e) {
+      SystemNoticeService.instance.show(
+        'Gagal export .jsonl',
+        type: SystemNoticeType.error,
+      );
+    }
+  }
+
   Future<void> _showAddSharedMemoryDialog() async {
     final topicCtrl = TextEditingController(text: 'Preferensi');
     final contentCtrl = TextEditingController();
@@ -1904,7 +2006,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                   Text(
                     '• Bahasa: ${profile.preferredLanguageLabel}\n'
                     '• Gaya: ${profile.preferredStyleLabel}\n'
-                    '• Maklum balas: 👍 ${profile.positiveFeedbackCount} · 👎 ${profile.negativeFeedbackCount} · Fakta auto: ${profile.autoLearnedFactsCount}'
+                    '• Maklum balas: 👍 ${profile.positiveFeedbackCount} · 👎 ${profile.negativeFeedbackCount} · Latihan: ${brain.trainingExamples.length} contoh'
                     '${profile.topTopics.isNotEmpty ? '\n• Topik kerap: ${profile.topTopics.join(", ")}' : ''}',
                     style: TextStyle(
                       color: palette.secondaryText,
@@ -1928,7 +2030,11 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _brainStat(palette, '${memories.length}', 'Memori'),
-                _brainStat(palette, '${brain.cacheEntryCount}', 'Cached'),
+                _brainStat(
+                  palette,
+                  '${brain.trainingExamples.length}',
+                  'Latihan',
+                ),
                 _brainStat(palette, '${brain.totalCacheHits}x', 'Cache Hit'),
                 _brainStat(
                   palette,
@@ -1952,8 +2058,42 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     vertical: 8,
                   ),
                 ),
+                onPressed: _showAddTrainingExampleDialog,
+                icon: const Icon(CupertinoIcons.pencil_circle, size: 15),
+                label: const Text(
+                  'Ajar AI',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: accent,
+                  side: BorderSide(color: accent.withValues(alpha: 0.45)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: brain.trainingExamples.isEmpty
+                    ? null
+                    : _exportTrainingDatasetJsonl,
+                icon: const Icon(CupertinoIcons.arrow_down_doc, size: 14),
+                label: const Text(
+                  'Export .jsonl',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.primaryText,
+                  side: BorderSide(color: palette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
                 onPressed: _showAddSharedMemoryDialog,
-                icon: const Icon(CupertinoIcons.add, size: 15),
+                icon: const Icon(CupertinoIcons.add, size: 14),
                 label: const Text(
                   'Tambah Memori',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),

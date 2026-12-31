@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Natural Bahasa Melayu Malaysia Guardrail: AI Chat & Adaptive Persona now explicitly enforce natural Malaysian Malay ("boleh, tak, nak, awak/kau, macam mana") instead of slipping into Indonesian vocabulary ("bisa, Anda, membutuhkan, berbicara")\n'
-    '• Includes Adaptive Learning AI Brain (zero-token conversation/behavior learning + 👍/👎 router reinforcement + encrypted .pc_vault account sync) & Universal On-Device Local AI (.litertlm + .task + .bin)';
+    '• In-App AI Training ("Ajar / Betulkan AI"): Tap the pencil icon on any AI reply in CloudeX AI Chat (or "Ajar AI" in AI Core Settings) to teach the exact Malaysian Malay answer & style — takes effect immediately via Few-Shot Learning across Cloud AI & Local AI and auto-syncs encrypted to .pc_vault\n'
+    '• Export Fine-Tuning Dataset (.jsonl): All 👍 replies and user corrections are automatically collected into an official ChatML .jsonl dataset ready to export from AI Core Settings for Google Colab / Unsloth / Hugging Face LoRA fine-tuning';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

@@ -137,6 +137,44 @@ class AiCachedAnswer {
       );
 }
 
+/// A user-taught `(prompt -> idealResponse)` training pair used for:
+/// 1. Instant Few-Shot Learning (injected when similar prompts appear).
+/// 2. Official `.jsonl` dataset export for real Cloud GPU LoRA fine-tuning
+///    (Google Colab / Unsloth / Hugging Face AutoTrain).
+class AiTrainingExample {
+  final String id;
+  final String prompt;
+  final String idealResponse;
+  final String source; // correction | thumbs_up | manual
+  final DateTime createdAt;
+
+  const AiTrainingExample({
+    required this.id,
+    required this.prompt,
+    required this.idealResponse,
+    this.source = 'correction',
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'prompt': prompt,
+        'idealResponse': idealResponse,
+        'source': source,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory AiTrainingExample.fromJson(Map<String, dynamic> j) =>
+      AiTrainingExample(
+        id: (j['id'] ?? '').toString(),
+        prompt: (j['prompt'] ?? '').toString(),
+        idealResponse: (j['idealResponse'] ?? '').toString(),
+        source: (j['source'] ?? 'correction').toString(),
+        createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()) ??
+            DateTime.now(),
+      );
+}
+
 /// Adaptive Learning Profile that continuously learns from the user's
 /// conversations, in-app behavior, and 👍/👎 feedback with zero extra API tokens.
 class AiUserBehaviorProfile {
@@ -346,17 +384,94 @@ class AiUserBehaviorProfile {
 class AiSharedBrain {
   static const int maxMemoryEntries = 100;
   static const int maxCacheEntries = 120;
+  static const int maxTrainingExamples = 150;
 
   final List<AiMemoryEntry> _memories = [];
+  final List<AiTrainingExample> _trainingExamples = [];
   final Map<String, AiCachedAnswer> _cache = {};
   final AiUserBehaviorProfile behaviorProfile = AiUserBehaviorProfile();
   int _totalCacheHits = 0;
   int _totalTokensSaved = 0;
 
   List<AiMemoryEntry> get memories => List.unmodifiable(_memories);
+  List<AiTrainingExample> get trainingExamples =>
+      List.unmodifiable(_trainingExamples);
   int get cacheEntryCount => _cache.values.where((e) => !e.isExpired).length;
   int get totalCacheHits => _totalCacheHits;
   int get totalTokensSaved => _totalTokensSaved;
+
+  /// Records a user-taught `(prompt -> idealResponse)` training pair for
+  /// Instant Few-Shot Learning and `.jsonl` fine-tuning export.
+  AiTrainingExample addTrainingExample({
+    required String prompt,
+    required String idealResponse,
+    String source = 'correction',
+  }) {
+    final cleanPrompt = prompt.trim();
+    final cleanResp = idealResponse.trim();
+    final now = DateTime.now();
+
+    final existingIdx = _trainingExamples.indexWhere(
+      (e) => e.prompt.toLowerCase() == cleanPrompt.toLowerCase(),
+    );
+    final entry = AiTrainingExample(
+      id: existingIdx >= 0
+          ? _trainingExamples[existingIdx].id
+          : 'trn_${now.microsecondsSinceEpoch}',
+      prompt: cleanPrompt,
+      idealResponse: cleanResp,
+      source: source,
+      createdAt: now,
+    );
+
+    if (existingIdx >= 0) {
+      _trainingExamples[existingIdx] = entry;
+    } else {
+      _trainingExamples.insert(0, entry);
+      if (_trainingExamples.length > maxTrainingExamples) {
+        _trainingExamples.removeLast();
+      }
+    }
+    // Clear cached answers so the newly taught correction takes effect immediately
+    if (source == 'correction') {
+      _cache.clear();
+    }
+    behaviorProfile.lastLearnedAt = now;
+    return entry;
+  }
+
+  void deleteTrainingExample(String id) {
+    _trainingExamples.removeWhere((e) => e.id == id);
+  }
+
+  void clearTrainingExamples() {
+    _trainingExamples.clear();
+  }
+
+  /// Exports all user-taught training pairs as standard ChatML `.jsonl`
+  /// ready for Google Colab / Unsloth / Hugging Face AutoTrain LoRA fine-tuning.
+  String exportTrainingDatasetJsonl({
+    String systemPrompt =
+        'Anda ialah CloudeX AI. Jawab dalam Bahasa Melayu Malaysia yang natural, tepat dan ringkas (atau English jika user guna English).',
+  }) {
+    final buf = StringBuffer();
+    for (final ex in _trainingExamples) {
+      if (ex.prompt.trim().isEmpty || ex.idealResponse.trim().isEmpty) continue;
+      final row = {
+        'messages': [
+          {'role': 'system', 'content': systemPrompt},
+          {'role': 'user', 'content': ex.prompt.trim()},
+          {'role': 'assistant', 'content': ex.idealResponse.trim()},
+        ],
+        'metadata': {
+          'source': ex.source,
+          'createdAt': ex.createdAt.toIso8601String(),
+        },
+      };
+      buf.writeln(jsonEncode(row));
+    }
+    return buf.toString();
+  }
 
   /// Observes a user interaction (zero extra API tokens) to continuously adapt
   /// language style, reply length, topic affinity, and extract clear personal facts.
@@ -582,16 +697,17 @@ class AiSharedBrain {
     _memories.removeWhere((m) => m.sourceProduct == 'adaptive_learn');
   }
 
-  /// Builds a compact, token-budgeted shared memory + adaptive persona block
-  /// relevant to [prompt]. Always includes adaptive persona hint + pinned
-  /// memories + top keyword-matched memories.
+  /// Builds a compact, token-budgeted shared memory + adaptive persona +
+  /// few-shot taught-example block relevant to [prompt].
   String buildRelevantContext(
     String prompt, {
     int maxItems = 5,
-    int maxChars = 480,
+    int maxChars = 640,
   }) {
     final personaHint = behaviorProfile.buildPersonaHint();
-    if (_memories.isEmpty && personaHint.isEmpty) return '';
+    if (_memories.isEmpty && _trainingExamples.isEmpty && personaHint.isEmpty) {
+      return '';
+    }
 
     final words = prompt
         .toLowerCase()
@@ -627,11 +743,49 @@ class AiSharedBrain {
       for (final item in scored) {
         if (count >= maxItems) break;
         final line = '- [${item.entry.topic}] ${item.entry.content}\n';
-        if (buf.length + line.length > maxChars) break;
+        if (buf.length + line.length > maxChars - 180) break;
         buf.write(line);
         count++;
       }
     }
+
+    // Inject up to 2 relevant user-taught Few-Shot examples (corrections prioritized)
+    if (behaviorProfile.enabled && _trainingExamples.isNotEmpty) {
+      final scoredEx = <({AiTrainingExample ex, int score})>[];
+      for (final ex in _trainingExamples) {
+        int s = ex.source == 'correction' ? 15 : 5;
+        final hay = '${ex.prompt} ${ex.idealResponse}'.toLowerCase();
+        for (final w in words) {
+          if (hay.contains(w)) s += 20;
+        }
+        if (ex.prompt.toLowerCase() == prompt.trim().toLowerCase()) {
+          s += 100;
+        }
+        scoredEx.add((ex: ex, score: s));
+      }
+      scoredEx.sort((a, b) {
+        final cmp = b.score.compareTo(a.score);
+        if (cmp != 0) return cmp;
+        return b.ex.createdAt.compareTo(a.ex.createdAt);
+      });
+
+      final topEx = scoredEx.take(2).toList();
+      if (topEx.isNotEmpty && buf.length < maxChars - 80) {
+        buf.writeln('User-Taught Examples (follow this exact style & answer):');
+        for (final item in topEx) {
+          final p = item.ex.prompt.length > 90
+              ? '${item.ex.prompt.substring(0, 90)}...'
+              : item.ex.prompt;
+          final r = item.ex.idealResponse.length > 140
+              ? '${item.ex.idealResponse.substring(0, 140)}...'
+              : item.ex.idealResponse;
+          final line = 'Q: $p -> A: $r\n';
+          if (buf.length + line.length > maxChars) break;
+          buf.write(line);
+        }
+      }
+    }
+
     return buf.toString().trim();
   }
 
@@ -722,10 +876,12 @@ class AiSharedBrain {
     }
   }
 
-  /// Compact sync payload (memories + adaptive learning profile, excluding heavy cache)
-  /// encrypted inside the user's bound `.pc_vault` so reinstalls & new phones restore everything.
+  /// Compact sync payload (memories + training examples + adaptive learning profile,
+  /// excluding heavy cache) encrypted inside the user's bound `.pc_vault`.
   Map<String, dynamic> toPortableSyncMap() => {
         'memories': _memories.map((m) => m.toJson()).toList(growable: false),
+        'trainingExamples':
+            _trainingExamples.map((e) => e.toJson()).toList(growable: false),
         'behaviorProfile': behaviorProfile.toJson(),
       };
 
@@ -751,6 +907,30 @@ class AiSharedBrain {
         _memories.removeRange(maxMemoryEntries, _memories.length);
       }
     }
+    final rawExamples = map['trainingExamples'];
+    if (rawExamples is List) {
+      for (final item in rawExamples) {
+        final ex = item is Map<String, dynamic>
+            ? AiTrainingExample.fromJson(item)
+            : (item is Map
+                ? AiTrainingExample.fromJson(Map<String, dynamic>.from(item))
+                : null);
+        if (ex != null &&
+            ex.prompt.trim().isNotEmpty &&
+            ex.idealResponse.trim().isNotEmpty) {
+          final exists = _trainingExamples.any(
+            (e) => e.prompt.toLowerCase() == ex.prompt.toLowerCase(),
+          );
+          if (!exists) {
+            _trainingExamples.add(ex);
+          }
+        }
+      }
+      if (_trainingExamples.length > maxTrainingExamples) {
+        _trainingExamples.removeRange(
+            maxTrainingExamples, _trainingExamples.length);
+      }
+    }
     final rawProfile = map['behaviorProfile'];
     if (rawProfile is Map) {
       final parsed = Map<String, dynamic>.from(rawProfile);
@@ -766,6 +946,8 @@ class AiSharedBrain {
     _cache.removeWhere((_, v) => v.isExpired);
     return {
       'memories': _memories.map((m) => m.toJson()).toList(growable: false),
+      'trainingExamples':
+          _trainingExamples.map((e) => e.toJson()).toList(growable: false),
       'cache': _cache.values.map((c) => c.toJson()).toList(growable: false),
       'behaviorProfile': behaviorProfile.toJson(),
       'totalCacheHits': _totalCacheHits,
@@ -775,6 +957,7 @@ class AiSharedBrain {
 
   void loadFromJsonMap(Map<String, dynamic> map) {
     _memories.clear();
+    _trainingExamples.clear();
     _cache.clear();
     final rawMems = map['memories'];
     if (rawMems is List) {
@@ -783,6 +966,17 @@ class AiSharedBrain {
           _memories.add(AiMemoryEntry.fromJson(item));
         } else if (item is Map) {
           _memories.add(AiMemoryEntry.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+    final rawExamples = map['trainingExamples'];
+    if (rawExamples is List) {
+      for (final item in rawExamples) {
+        if (item is Map<String, dynamic>) {
+          _trainingExamples.add(AiTrainingExample.fromJson(item));
+        } else if (item is Map) {
+          _trainingExamples
+              .add(AiTrainingExample.fromJson(Map<String, dynamic>.from(item)));
         }
       }
     }

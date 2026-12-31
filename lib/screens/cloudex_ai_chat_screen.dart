@@ -889,6 +889,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     ),
                   ),
                   InkWell(
+                    onTap: () => _openTeachCorrectionDialog(msg),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: Icon(
+                        CupertinoIcons.pencil_circle,
+                        size: 14,
+                        color: accent,
+                      ),
+                    ),
+                  ),
+                  InkWell(
                     onTap: () => _handleMessageFeedback(msg, true),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -961,6 +972,103 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     );
   }
 
+  String _findPrecedingUserPrompt(String aiMsgId) {
+    final idx = _messages.indexWhere((m) => m.id == aiMsgId);
+    if (idx <= 0) return '';
+    for (int i = idx - 1; i >= 0; i--) {
+      if (_messages[i].isUser) {
+        return _messages[i].text.trim();
+      }
+    }
+    return '';
+  }
+
+  Future<void> _openTeachCorrectionDialog(_AiChatMessage msg) async {
+    final userPrompt = _findPrecedingUserPrompt(msg.id);
+    final promptCtrl = TextEditingController(text: userPrompt);
+    final answerCtrl = TextEditingController(text: msg.text);
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ajar / Betulkan AI'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tulis jawapan sebenar (contohnya dalam BM Malaysia yang natural). AI akan terus ikut contoh ini & simpan ke dataset latihan .jsonl.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: promptCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Soalan User',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: answerCtrl,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Jawapan Betul (Ajar AI)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Simpan Latihan'),
+          ),
+        ],
+      ),
+    );
+
+    final q = promptCtrl.text.trim();
+    final a = answerCtrl.text.trim();
+    promptCtrl.dispose();
+    answerCtrl.dispose();
+
+    if (saved == true && q.isNotEmpty && a.isNotEmpty) {
+      await _hub.teachAiExample(
+        prompt: q,
+        idealResponse: a,
+        source: 'correction',
+      );
+      final idx = _messages.indexWhere((m) => m.id == msg.id);
+      if (idx >= 0 && mounted) {
+        setState(() {
+          _messages[idx] = _AiChatMessage(
+            id: msg.id,
+            isUser: false,
+            text: a,
+            modelBadge: '${msg.modelBadge ?? "AI"} · Dilatih',
+            latencyMs: msg.latencyMs,
+            fromCache: false,
+            feedback: 1,
+            createdAt: msg.createdAt,
+          );
+        });
+        unawaited(_saveHistory());
+      }
+      SystemNoticeService.instance.show(
+        'AI dilatih!',
+        type: SystemNoticeType.success,
+      );
+    }
+  }
+
   Future<void> _handleMessageFeedback(
     _AiChatMessage msg,
     bool isPositive,
@@ -986,6 +1094,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       modelId: modelId,
       isPositive: isPositive,
     );
+    // Auto-capture 👍 replies into the user's training dataset
+    if (isPositive) {
+      final userPrompt = _findPrecedingUserPrompt(msg.id);
+      if (userPrompt.isNotEmpty && msg.text.trim().isNotEmpty) {
+        await _hub.teachAiExample(
+          prompt: userPrompt,
+          idealResponse: msg.text.trim(),
+          source: 'thumbs_up',
+        );
+      }
+    }
     SystemNoticeService.instance.show(
       isPositive ? 'AI belajar 👍' : 'AI catat 👎',
       type: SystemNoticeType.info,
