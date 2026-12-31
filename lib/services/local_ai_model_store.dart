@@ -369,7 +369,7 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Sederhana',
       summary:
           'Seni bina hibrid Liquid AI 2B (.litertlm) yang sangat pintar berfikir langkah demi langkah untuk analisis kompleks.',
-      capabilities: ['Liquid AI', 'Reasoning', 'Flagship 2B'],
+      capabilities: ['Liquid AI', 'Vision', 'Reasoning', 'Flagship 2B'],
     ),
     LocalAiModelSpec(
       id: 'qwen3_4b',

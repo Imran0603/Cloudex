@@ -664,6 +664,22 @@ class AiToolEcosystemService {
     return null;
   }
 
+  static const Set<String> _genericSingleKeywords = {
+    'kira',
+    'buat',
+    'baca',
+    'cari',
+    'warna',
+    'video',
+    'foto',
+    'fail',
+    'lagu',
+    'masa',
+    'ingat',
+    'maksud',
+    'cakap',
+  };
+
   AiToolDefinition? _findBestCatalogMatch(
     String query, {
     bool requireStrongMatch = false,
@@ -679,7 +695,13 @@ class AiToolEcosystemService {
         final k = kw.toLowerCase();
         if (k.length < 3) continue;
         if (RegExp('\\b${RegExp.escape(k)}\\b').hasMatch(lower)) {
-          score += k.length >= 6 ? 5 : 3;
+          if (k.length >= 6) {
+            score += 5;
+          } else if (_genericSingleKeywords.contains(k)) {
+            score += 2;
+          } else {
+            score += 4;
+          }
         }
       }
       if (score > bestScore) {

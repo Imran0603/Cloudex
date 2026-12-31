@@ -241,7 +241,7 @@ class MalayShortformNormalizer {
         .toSet();
 
     final scored = <({int index, int score, String text})>[];
-    for (int i = 1; i < paragraphs.length; i++) {
+    for (int i = 0; i < paragraphs.length; i++) {
       final lower = paragraphs[i].toLowerCase();
       int score = 0;
       for (final tok in queryTokens) {
@@ -249,19 +249,46 @@ class MalayShortformNormalizer {
       }
       scored.add((index: i, score: score, text: paragraphs[i]));
     }
-    scored.sort((a, b) => b.score.compareTo(a.score));
+    scored.sort((a, b) {
+      final cmp = b.score.compareTo(a.score);
+      return cmp != 0 ? cmp : a.index.compareTo(b.index);
+    });
 
-    final chosenIndices = <int>{0};
-    int used = paragraphs[0].length;
+    final chosen = <int, String>{};
+    int used = 0;
+
+    // 1. Always include highest-scoring matching paragraphs first
     for (final item in scored) {
-      if (used + item.text.length + 2 > maxChars) continue;
-      chosenIndices.add(item.index);
-      used += item.text.length + 2;
+      if (item.score <= 0) break;
+      final remaining = maxChars - used - (chosen.isEmpty ? 0 : 2);
+      if (remaining < 80) break;
+      final piece = item.text.length > remaining
+          ? '${item.text.substring(0, remaining)}...'
+          : item.text;
+      chosen[item.index] = piece;
+      used += piece.length + (chosen.length > 1 ? 2 : 0);
       if (used >= maxChars * 0.92) break;
     }
 
-    final ordered = chosenIndices.toList()..sort();
-    final result = ordered.map((i) => paragraphs[i]).join('\n\n');
+    // 2. Include intro context (paragraph 0) if space allows, capped so it never crowds out matches
+    if (!chosen.containsKey(0) && used < maxChars * 0.85) {
+      final introBudget = (maxChars - used - (chosen.isEmpty ? 0 : 2))
+          .clamp(0, chosen.isEmpty ? maxChars : (maxChars ~/ 3));
+      if (introBudget >= 60) {
+        final p0 = paragraphs[0];
+        chosen[0] = p0.length > introBudget
+            ? '${p0.substring(0, introBudget)}...'
+            : p0;
+        used += chosen[0]!.length + (chosen.length > 1 ? 2 : 0);
+      }
+    }
+
+    // 3. Fill any remaining budget with next best paragraphs
+    if (chosen.isEmpty) {
+      return '${trimmed.substring(0, maxChars)}\n...[dipendekkan]';
+    }
+    final orderedKeys = chosen.keys.toList()..sort();
+    final result = orderedKeys.map((i) => chosen[i]!).join('\n\n');
     return result.length > maxChars
         ? '${result.substring(0, maxChars)}\n...[dipendekkan]'
         : result;

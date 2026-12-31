@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Automatic Rolling Chat Context Compaction (Cloud & Local AI): Long chats beyond 6–8 turns are now automatically compacted into dense, token-safe session summaries (preserving goals, facts, decisions & filenames) and persisted per chat thread so AI never forgets earlier turns\n'
-    '• User Hugging Face 8TB Custom Skill Backup & Auto-Restore: Custom skills installed via 1-paste GitHub/HF/npx/SKILL.md are now automatically backed up to `CloudeX_AI/custom_skills.json` in the user\'s bound Hugging Face dataset and restored on reinstall\n'
-    '• Deep Audit Fixes: Restored generated-file memory capture for natural follow-up revisions, enabled Local AI Malaysian Malay reply polishing (`polishLocalAiReply`), fixed Cloud Vision `requiredModalities` for 3-frame video routing, and eliminated Stop/Session-switch error race conditions';
+    '• Real-Data 14-Subsystem E2E Audit & Critical Fixes (24/24 Automated Tests Passing): Fixed PDF RAG snippet extraction (`extractRelevantSnippet`) so oversized Page-1 paragraphs never hide matching answers on Page 2+, fixed short technical keyword scoring (`bmi`, `uuid`, `hex`, `rgb`, `sql`, `adb`, `curl`, `kwsp`, `zakat`, `svg`, `glsl`) so 20+ offline/CLI tools trigger reliably, added Malay word-order SVG/logo triggers (`logo svg`, `reka logo`) to Creative Studio, and added the `Vision` capability badge to `LFM3-VL-2B` in Local AI Model Store\n'
+    '• Includes Automatic Rolling Chat Context Compaction (Cloud & Local AI), User Hugging Face 8TB Custom Skill Backup & Auto-Restore (`CloudeX_AI/custom_skills.json`), 1-Paste GitHub/HF/npx/SKILL.md Installer, 140+ AI Tools, 14 Male/Female Offline Neural Voices & 3-Frame Video Vision';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

@@ -50,7 +50,7 @@ class AiWebBuilderService {
   static bool isWebBuilderPrompt(String prompt) {
     final lower = prompt.toLowerCase();
     return RegExp(
-      r'\b(buat\s+web|bina\s+web|buat\s+website|bina\s+website|buat\s+app|bina\s+app|build\s+(?:a\s+)?(?:web|app|site|game|3d|2d|video|animation|shader|slide)|create\s+(?:a\s+)?(?:web|app|website|game|3d|2d|video|animation|shader|slide)|landing\s+page|web\s+app|game\s+html|buat\s+game|bina\s+game|game\s+2d|game\s+3d|three\.?js|webgl|glsl|shader|canvas\s+2d|animasi\s+2d|animasi\s+3d|buat\s+video|bina\s+video|video\s+animasi|motion\s+graphics|visual\s+3d|visual\s+2d|simulasi|simulation|svg\s+logo|poster\s+svg|beatmaker|synth|synthesizer|slide\s+pembentangan|presentation\s+slides|dashboard\s+html|deploy\s+web)\b',
+      r'\b(buat\s+web|bina\s+web|buat\s+website|bina\s+website|buat\s+app|bina\s+app|build\s+(?:a\s+)?(?:web|app|site|game|3d|2d|video|animation|shader|slide)|create\s+(?:a\s+)?(?:web|app|website|game|3d|2d|video|animation|shader|slide)|landing\s+page|web\s+app|game\s+html|buat\s+game|bina\s+game|game\s+2d|game\s+3d|three\.?js|webgl|glsl|shader|canvas\s+2d|animasi\s+2d|animasi\s+3d|buat\s+video|bina\s+video|video\s+animasi|motion\s+graphics|visual\s+3d|visual\s+2d|simulasi|simulation|svg\s+logo|logo\s+svg|buat\s+logo|reka\s+logo|poster\s+svg|infografik\s+svg|beatmaker|synth|synthesizer|slide\s+pembentangan|presentation\s+slides|dashboard\s+html|deploy\s+web)\b',
     ).hasMatch(lower);
   }
 
