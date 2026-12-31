@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.139",
-  "latestCode": 205,
+  "latest": "1.0.141",
+  "latestCode": 207,
   "versions": [
+    {
+      "version": "1.0.141",
+      "versionCode": 207,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Hardware-Aware Local AI Recommendations: On-Device AI Model Store now inspects your real device RAM, CPU cores & performance tier (DevicePerformanceService) to auto-recommend the smartest safe models for your phone (\"★ Untuk Phone Ini\" default tab + \"★ SESUAI PHONE INI\" & \"⚠️ BERAT\" RAM warning badges)\n• Includes On-Device Local AI Stability Fix (ChatML/Gemma/Llama native templates + KV-cache crash guard), Built-In CloudeX AI Chat, Unified Shared AI Brain & Token-Saving Cache, and Smart Task-Specialty Auto-Routing",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "183.0 MB",
+      "apkSha256": "28b64d50507e1c53608a8cc56b4b1fa67e98c42197a25c0685eff6d9a7a5fc5d"
+    },
     {
       "version": "1.0.139",
       "versionCode": 205,
