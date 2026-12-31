@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'backend_gateway_service.dart';
 import 'cloudex_ai_hub.dart';
+import 'device_performance_service.dart';
 
 enum LocalAiModelCategory {
   ultraLight,
@@ -14,6 +15,22 @@ enum LocalAiModelCategory {
   smartReasoning,
   codingTech,
   multilingual,
+}
+
+class LocalAiDeviceRecommendation {
+  final int ramGb;
+  final int cpuCores;
+  final String tierTitle;
+  final String advice;
+  final Set<String> recommendedModelIds;
+
+  const LocalAiDeviceRecommendation({
+    required this.ramGb,
+    required this.cpuCores,
+    required this.tierTitle,
+    required this.advice,
+    required this.recommendedModelIds,
+  });
 }
 
 class LocalAiModelSpec {
@@ -50,6 +67,11 @@ class LocalAiModelSpec {
     this.recommended = false,
     this.usesSharedProxy = false,
   });
+
+  int get minRamGb {
+    final m = RegExp(r'(\d+)\s*GB', caseSensitive: false).firstMatch(minRamLabel);
+    return int.tryParse(m?.group(1) ?? '') ?? 6;
+  }
 
   String get huggingFacePageUrl => 'https://huggingface.co/$repoId';
 }
@@ -436,6 +458,51 @@ class LocalAiModelStore extends ChangeNotifier {
       case LocalAiModelCategory.multilingual:
         return '🌍 Bahasa';
     }
+  }
+
+  /// Evaluates the user's real device RAM, CPU cores, and render tier via
+  /// [DevicePerformanceService] to recommend the smartest safe offline models.
+  static LocalAiDeviceRecommendation getDeviceRecommendation() {
+    final perf = DevicePerformanceService.instance;
+    final profile = perf.profile;
+    final ramGb = profile.totalRamMb > 0
+        ? (profile.totalRamMb / 1024.0).round().clamp(2, 32)
+        : 6;
+    final cores = profile.cpuCores > 0 ? profile.cpuCores : 8;
+    final isHighTier = perf.renderTier == DeviceRenderTier.high;
+
+    if (ramGb >= 11 || (ramGb >= 8 && isHighTier && cores >= 8)) {
+      return LocalAiDeviceRecommendation(
+        ramGb: ramGb,
+        cpuCores: cores,
+        tierTitle: ramGb >= 11 ? 'Flagship (${ramGb}GB RAM)' : 'Flagship Killer (${ramGb}GB RAM)',
+        advice:
+            'Phone kau berkuasa tinggi! Boleh jalankan model pintar 1.5B–3B (Gemma 4, Qwen 2.5 3B, Phi-4 Mini, DeepSeek-R1) dengan lancar.',
+        recommendedModelIds: ramGb >= 11
+            ? const {'gemma4_e2b', 'qwen25_3b', 'phi4_mini', 'deepseek_r1_15b', 'qwen25_coder_3b'}
+            : const {'gemma4_e2b', 'qwen25_15b', 'deepseek_r1_15b', 'gemma3_1b', 'qwen25_coder_15b'},
+      );
+    }
+
+    if (ramGb >= 6) {
+      return LocalAiDeviceRecommendation(
+        ramGb: ramGb,
+        cpuCores: cores,
+        tierTitle: 'Pertengahan (${ramGb}GB RAM)',
+        advice:
+            'Disyorkan model 1B–1.5B (Google Gemma 3 1B atau Qwen 2.5 1.5B) untuk keseimbangan terbaik antara pintar dan laju.',
+        recommendedModelIds: const {'gemma3_1b', 'qwen25_15b', 'llama32_1b', 'qwen25_coder_15b'},
+      );
+    }
+
+    return LocalAiDeviceRecommendation(
+      ramGb: ramGb,
+      cpuCores: cores,
+      tierTitle: 'Spec Ringan (${ramGb}GB RAM)',
+      advice:
+          'Disyorkan model Ultra-Ringan (bawah 600 MB) seperti Gemma 3 1B INT4, Qwen 2.5 0.5B atau Gemma 3 270M supaya phone kekal lancar & tidak force-close.',
+      recommendedModelIds: const {'gemma3_1b', 'qwen25_05b', 'gemma3_270m', 'smollm2_360m'},
+    );
   }
 
   final Map<String, String> _downloadedPaths = {};

@@ -32,6 +32,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
   final CloudexAiHub _hub = CloudexAiHub.instance;
   final TextEditingController _searchCtrl = TextEditingController();
   LocalAiModelCategory? _selectedCategory; // null = Semua
+  bool _recommendedOnly = true;
   String _query = '';
 
   @override
@@ -99,6 +100,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     const localColor = Color(0xFF10B981);
+    final rec = LocalAiModelStore.getDeviceRecommendation();
 
     return AnimatedBuilder(
       animation: Listenable.merge([_store, _hub]),
@@ -106,16 +108,27 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
         final activePath = _activeLocalPath();
         final q = _query.trim().toLowerCase();
         final filtered = LocalAiModelStore.catalog.where((m) {
-          if (_selectedCategory != null && m.category != _selectedCategory) {
-            return false;
+          if (q.isEmpty) {
+            if (_recommendedOnly) {
+              return rec.recommendedModelIds.contains(m.id);
+            }
+            if (_selectedCategory != null && m.category != _selectedCategory) {
+              return false;
+            }
+            return true;
           }
-          if (q.isEmpty) return true;
           return m.name.toLowerCase().contains(q) ||
               m.publisher.toLowerCase().contains(q) ||
               m.summary.toLowerCase().contains(q) ||
               m.repoId.toLowerCase().contains(q) ||
               m.capabilities.any((c) => c.toLowerCase().contains(q));
-        }).toList();
+        }).toList()
+          ..sort((a, b) {
+            final aRec = rec.recommendedModelIds.contains(a.id) ? 0 : 1;
+            final bRec = rec.recommendedModelIds.contains(b.id) ? 0 : 1;
+            if (aRec != bRec) return aRec.compareTo(bRec);
+            return b.intelligenceScore.compareTo(a.intelligenceScore);
+          });
 
         return Container(
           constraints: BoxConstraints(
@@ -169,7 +182,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                               ),
                             ),
                             Text(
-                              '${LocalAiModelStore.catalog.length} model offline · Guna Shared Proxy CloudeX (tanpa perlu API key)',
+                              '${LocalAiModelStore.catalog.length} model offline · Guna Shared Proxy CloudeX',
                               style: TextStyle(
                                 color: palette.mutedText,
                                 fontSize: 11.5,
@@ -189,8 +202,61 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                     ],
                   ),
                 ),
+                // Hardware-aware device recommendation banner
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: localColor.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: localColor.withValues(alpha: 0.32),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Icon(
+                          CupertinoIcons.device_phone_portrait,
+                          size: 17,
+                          color: localColor,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Spec Phone: ${rec.tierTitle} · ${rec.cpuCores} Core',
+                              style: const TextStyle(
+                                color: localColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              rec.advice,
+                              style: TextStyle(
+                                color: palette.secondaryText,
+                                fontSize: 11.5,
+                                height: 1.32,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: TextField(
                     controller: _searchCtrl,
                     onChanged: (v) => setState(() => _query = v),
@@ -240,10 +306,24 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                     children: [
                       _categoryChip(
                         palette,
-                        label: 'Semua (${LocalAiModelStore.catalog.length})',
-                        selected: _selectedCategory == null,
+                        label: '★ Untuk Phone Ini (${rec.recommendedModelIds.length})',
+                        selected: _recommendedOnly && _selectedCategory == null,
                         color: localColor,
-                        onTap: () => setState(() => _selectedCategory = null),
+                        onTap: () => setState(() {
+                          _recommendedOnly = true;
+                          _selectedCategory = null;
+                        }),
+                      ),
+                      const SizedBox(width: 8),
+                      _categoryChip(
+                        palette,
+                        label: 'Semua (${LocalAiModelStore.catalog.length})',
+                        selected: !_recommendedOnly && _selectedCategory == null,
+                        color: localColor,
+                        onTap: () => setState(() {
+                          _recommendedOnly = false;
+                          _selectedCategory = null;
+                        }),
                       ),
                       const SizedBox(width: 8),
                       for (final cat in LocalAiModelCategory.values) ...[
@@ -251,9 +331,12 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                           palette,
                           label:
                               '${LocalAiModelStore.categoryTitle(cat)} (${LocalAiModelStore.catalog.where((m) => m.category == cat).length})',
-                          selected: _selectedCategory == cat,
+                          selected: !_recommendedOnly && _selectedCategory == cat,
                           color: localColor,
-                          onTap: () => setState(() => _selectedCategory = cat),
+                          onTap: () => setState(() {
+                            _recommendedOnly = false;
+                            _selectedCategory = cat;
+                          }),
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -316,6 +399,7 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                             return _buildModelCard(
                               palette,
                               spec,
+                              rec: rec,
                               localColor: localColor,
                               activePath: activePath,
                             );
@@ -353,12 +437,15 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
   Widget _buildModelCard(
     AppPalette palette,
     LocalAiModelSpec spec, {
+    required LocalAiDeviceRecommendation rec,
     required Color localColor,
     required String activePath,
   }) {
     final downloadedPath = _store.downloadedPathFor(spec.id);
     final isDownloaded = downloadedPath != null;
     final isActive = isDownloaded && activePath == downloadedPath;
+    final isDeviceRecommended = rec.recommendedModelIds.contains(spec.id);
+    final isTooHeavy = rec.ramGb < spec.minRamGb;
     final dl = _store.activeDownload;
     final isDownloadingThis = dl != null && dl.modelId == spec.id;
 
@@ -370,8 +457,8 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
         border: Border.all(
           color: isActive
               ? localColor.withValues(alpha: 0.65)
-              : (spec.recommended
-                  ? palette.primaryAccent.withValues(alpha: 0.35)
+              : (isDeviceRecommended
+                  ? palette.primaryAccent.withValues(alpha: 0.45)
                   : palette.border),
           width: isActive ? 1.5 : 1,
         ),
@@ -401,8 +488,13 @@ class _LocalAiModelStoreSheetState extends State<LocalAiModelStoreSheet> {
                         ),
                         if (isActive)
                           _badge('AKTIF', localColor)
-                        else if (spec.recommended)
-                          _badge('DISYORKAN', palette.primaryAccent),
+                        else if (isDeviceRecommended)
+                          _badge('★ SESUAI PHONE INI', palette.primaryAccent)
+                        else if (isTooHeavy)
+                          _badge(
+                            '⚠️ BERAT (${spec.minRamLabel})',
+                            AppSemanticColors.warning,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 2),

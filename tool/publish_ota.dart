@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• On-Device Local AI Stability Fix: Added proper native chat templates (ChatML for Qwen/DeepSeek/SmolLM/Phi, Gemma turn tags, Llama 3 headers) so offline models stop cleanly without runaway \\n\\n\\n loops, plus strict KV-cache input clamping to eliminate force-close crashes on multi-turn chats\n'
-    '• Includes Built-In CloudeX AI Chat, Unified Shared AI Brain & Token-Saving Cache, Smart Task-Specialty Auto-Routing, 22-Model Offline Store + Shared HF Proxy, and CloudeX Task AI Assistant 2.1';
+    '• Hardware-Aware Local AI Recommendations: On-Device AI Model Store now inspects your real device RAM, CPU cores & performance tier (DevicePerformanceService) to auto-recommend the smartest safe models for your phone ("★ Untuk Phone Ini" default tab + "★ SESUAI PHONE INI" & "⚠️ BERAT" RAM warning badges)\n'
+    '• Includes On-Device Local AI Stability Fix (ChatML/Gemma/Llama native templates + KV-cache crash guard), Built-In CloudeX AI Chat, Unified Shared AI Brain & Token-Saving Cache, and Smart Task-Specialty Auto-Routing';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
