@@ -137,15 +137,217 @@ class AiCachedAnswer {
       );
 }
 
+/// Adaptive Learning Profile that continuously learns from the user's
+/// conversations, in-app behavior, and 👍/👎 feedback with zero extra API tokens.
+class AiUserBehaviorProfile {
+  bool enabled;
+  int totalInteractions;
+  int malayCasualCount;
+  int malayFormalCount;
+  int englishCount;
+  int shortPromptCount;
+  int longPromptCount;
+  int prefersConciseVotes;
+  int prefersDetailedVotes;
+  int positiveFeedbackCount;
+  int negativeFeedbackCount;
+  int autoLearnedFactsCount;
+  final Map<String, int> topicAffinities;
+  final Map<String, int> productActivity;
+  final Map<String, int> modelFeedbackScores;
+  DateTime? lastLearnedAt;
+
+  AiUserBehaviorProfile({
+    this.enabled = true,
+    this.totalInteractions = 0,
+    this.malayCasualCount = 0,
+    this.malayFormalCount = 0,
+    this.englishCount = 0,
+    this.shortPromptCount = 0,
+    this.longPromptCount = 0,
+    this.prefersConciseVotes = 0,
+    this.prefersDetailedVotes = 0,
+    this.positiveFeedbackCount = 0,
+    this.negativeFeedbackCount = 0,
+    this.autoLearnedFactsCount = 0,
+    Map<String, int>? topicAffinities,
+    Map<String, int>? productActivity,
+    Map<String, int>? modelFeedbackScores,
+    this.lastLearnedAt,
+  })  : topicAffinities = topicAffinities ?? <String, int>{},
+        productActivity = productActivity ?? <String, int>{},
+        modelFeedbackScores = modelFeedbackScores ?? <String, int>{};
+
+  String get preferredLanguageLabel {
+    final total = malayCasualCount + malayFormalCount + englishCount;
+    if (total == 0) return 'Belum dikesan (Auto)';
+    if (malayCasualCount >= malayFormalCount &&
+        malayCasualCount >= englishCount) {
+      return 'Bahasa Melayu Santai';
+    }
+    if (malayFormalCount >= englishCount) {
+      return 'Bahasa Melayu Kemas';
+    }
+    return 'English';
+  }
+
+  String get preferredStyleLabel {
+    if (prefersConciseVotes > prefersDetailedVotes + 1) {
+      return 'Ringkas & Terus ke Maksud';
+    }
+    if (prefersDetailedVotes > prefersConciseVotes + 1) {
+      return 'Terperinci & Mendalam';
+    }
+    if (shortPromptCount > longPromptCount * 2 && totalInteractions >= 4) {
+      return 'Ringkas & Pantas';
+    }
+    return 'Seimbang';
+  }
+
+  List<String> get topTopics {
+    final entries = topicAffinities.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return entries.take(4).map((e) => e.key).toList(growable: false);
+  }
+
+  double modelScoreAdjustment(String providerId, String modelId) {
+    if (!enabled) return 0.0;
+    final key = '${providerId.trim()}::${modelId.trim()}';
+    final raw = modelFeedbackScores[key] ?? 0;
+    return (raw * 2.5).clamp(-35.0, 35.0);
+  }
+
+  void recordFeedback({
+    required String providerId,
+    required String modelId,
+    required bool isPositive,
+  }) {
+    if (!enabled) return;
+    final cleanProv = providerId.replaceAll(' (cached)', '').trim();
+    final key = '$cleanProv::${modelId.trim()}';
+    final prev = modelFeedbackScores[key] ?? 0;
+    final next = (prev + (isPositive ? 3 : -4)).clamp(-15, 15);
+    modelFeedbackScores[key] = next;
+    if (isPositive) {
+      positiveFeedbackCount++;
+    } else {
+      negativeFeedbackCount++;
+    }
+    lastLearnedAt = DateTime.now();
+  }
+
+  String buildPersonaHint() {
+    if (!enabled || totalInteractions < 2) return '';
+    final parts = <String>[];
+    final langTotal = malayCasualCount + malayFormalCount + englishCount;
+    if (langTotal >= 2) {
+      if (malayCasualCount >= malayFormalCount &&
+          malayCasualCount >= englishCount) {
+        parts.add('User prefers casual Malay (BM santai)');
+      } else if (malayFormalCount >= englishCount) {
+        parts.add('User prefers clear Malay');
+      } else {
+        parts.add('User prefers English');
+      }
+    }
+    if (prefersConciseVotes > prefersDetailedVotes + 1 ||
+        (shortPromptCount > longPromptCount * 2 && totalInteractions >= 4)) {
+      parts.add('keep replies concise & direct');
+    } else if (prefersDetailedVotes > prefersConciseVotes + 1) {
+      parts.add('provide detailed explanations');
+    }
+    final topics = topTopics;
+    if (topics.isNotEmpty) {
+      parts.add('frequent topics: ${topics.take(3).join(", ")}');
+    }
+    if (parts.isEmpty) return '';
+    return 'Adaptive User Profile: ${parts.join("; ")}.';
+  }
+
+  void reset() {
+    totalInteractions = 0;
+    malayCasualCount = 0;
+    malayFormalCount = 0;
+    englishCount = 0;
+    shortPromptCount = 0;
+    longPromptCount = 0;
+    prefersConciseVotes = 0;
+    prefersDetailedVotes = 0;
+    positiveFeedbackCount = 0;
+    negativeFeedbackCount = 0;
+    autoLearnedFactsCount = 0;
+    topicAffinities.clear();
+    productActivity.clear();
+    modelFeedbackScores.clear();
+    lastLearnedAt = null;
+  }
+
+  Map<String, dynamic> toJson() => {
+        'enabled': enabled,
+        'totalInteractions': totalInteractions,
+        'malayCasualCount': malayCasualCount,
+        'malayFormalCount': malayFormalCount,
+        'englishCount': englishCount,
+        'shortPromptCount': shortPromptCount,
+        'longPromptCount': longPromptCount,
+        'prefersConciseVotes': prefersConciseVotes,
+        'prefersDetailedVotes': prefersDetailedVotes,
+        'positiveFeedbackCount': positiveFeedbackCount,
+        'negativeFeedbackCount': negativeFeedbackCount,
+        'autoLearnedFactsCount': autoLearnedFactsCount,
+        'topicAffinities': topicAffinities,
+        'productActivity': productActivity,
+        'modelFeedbackScores': modelFeedbackScores,
+        if (lastLearnedAt != null)
+          'lastLearnedAt': lastLearnedAt!.toIso8601String(),
+      };
+
+  void loadFromJson(Map<String, dynamic> j) {
+    enabled = j['enabled'] != false;
+    totalInteractions = (j['totalInteractions'] as num?)?.toInt() ?? 0;
+    malayCasualCount = (j['malayCasualCount'] as num?)?.toInt() ?? 0;
+    malayFormalCount = (j['malayFormalCount'] as num?)?.toInt() ?? 0;
+    englishCount = (j['englishCount'] as num?)?.toInt() ?? 0;
+    shortPromptCount = (j['shortPromptCount'] as num?)?.toInt() ?? 0;
+    longPromptCount = (j['longPromptCount'] as num?)?.toInt() ?? 0;
+    prefersConciseVotes = (j['prefersConciseVotes'] as num?)?.toInt() ?? 0;
+    prefersDetailedVotes = (j['prefersDetailedVotes'] as num?)?.toInt() ?? 0;
+    positiveFeedbackCount = (j['positiveFeedbackCount'] as num?)?.toInt() ?? 0;
+    negativeFeedbackCount = (j['negativeFeedbackCount'] as num?)?.toInt() ?? 0;
+    autoLearnedFactsCount = (j['autoLearnedFactsCount'] as num?)?.toInt() ?? 0;
+    topicAffinities.clear();
+    if (j['topicAffinities'] is Map) {
+      (j['topicAffinities'] as Map).forEach((k, v) {
+        if (v is num) topicAffinities[k.toString()] = v.toInt();
+      });
+    }
+    productActivity.clear();
+    if (j['productActivity'] is Map) {
+      (j['productActivity'] as Map).forEach((k, v) {
+        if (v is num) productActivity[k.toString()] = v.toInt();
+      });
+    }
+    modelFeedbackScores.clear();
+    if (j['modelFeedbackScores'] is Map) {
+      (j['modelFeedbackScores'] as Map).forEach((k, v) {
+        if (v is num) modelFeedbackScores[k.toString()] = v.toInt();
+      });
+    }
+    lastLearnedAt = DateTime.tryParse((j['lastLearnedAt'] ?? '').toString());
+  }
+}
+
 /// Unified Shared AI Brain:
 /// 1. Single shared memory store across all AI providers (Cloud API keys & On-Device Local AI).
-/// 2. Cross-provider response cache to reuse identical answers at 0 tokens & 0ms latency.
+/// 2. Adaptive Learning Engine (learns user language, tone, topics, personal facts, and 👍/👎 model preferences).
+/// 3. Cross-provider response cache to reuse identical answers at 0 tokens & 0ms latency.
 class AiSharedBrain {
   static const int maxMemoryEntries = 100;
   static const int maxCacheEntries = 120;
 
   final List<AiMemoryEntry> _memories = [];
   final Map<String, AiCachedAnswer> _cache = {};
+  final AiUserBehaviorProfile behaviorProfile = AiUserBehaviorProfile();
   int _totalCacheHits = 0;
   int _totalTokensSaved = 0;
 
@@ -153,6 +355,159 @@ class AiSharedBrain {
   int get cacheEntryCount => _cache.values.where((e) => !e.isExpired).length;
   int get totalCacheHits => _totalCacheHits;
   int get totalTokensSaved => _totalTokensSaved;
+
+  /// Observes a user interaction (zero extra API tokens) to continuously adapt
+  /// language style, reply length, topic affinity, and extract clear personal facts.
+  bool observeInteraction({
+    required String prompt,
+    required String productId,
+    required AiTaskType taskType,
+  }) {
+    if (!behaviorProfile.enabled) return false;
+    final clean = prompt.trim();
+    if (clean.length < 3) return false;
+
+    // Extract only the current user message if a multi-turn wrapper was added
+    final markerIdx = clean.lastIndexOf('Current message:\n');
+    final userText = markerIdx >= 0
+        ? clean.substring(markerIdx + 'Current message:\n'.length).trim()
+        : clean;
+    if (userText.isEmpty) return false;
+
+    final lower = userText.toLowerCase();
+    behaviorProfile.totalInteractions++;
+    behaviorProfile.productActivity[productId] =
+        (behaviorProfile.productActivity[productId] ?? 0) + 1;
+
+    if (userText.length <= 65) {
+      behaviorProfile.shortPromptCount++;
+    } else if (userText.length >= 180) {
+      behaviorProfile.longPromptCount++;
+    }
+
+    // 1. Detect language & tone preference
+    final casualBmHits = RegExp(
+      r'\b(aku|kau|ko|tak|xde|xleh|nak|nk|je|jer|la|lah|kat|kt|mcm|yg|dgn|buat|bagi|tlg|tolong|kenapa|knp)\b',
+    ).allMatches(lower).length;
+    final formalBmHits = RegExp(
+      r'\b(saya|anda|tidak|boleh|bagaimana|apakah|mengapa|terima|kasih|sila|untuk|dengan|adalah)\b',
+    ).allMatches(lower).length;
+    final enHits = RegExp(
+      r'\b(the|what|how|please|explain|create|write|help|with|this|that|can|you|my|for)\b',
+    ).allMatches(lower).length;
+
+    if (casualBmHits > 0 && casualBmHits >= formalBmHits) {
+      behaviorProfile.malayCasualCount++;
+    } else if (formalBmHits > 0 && formalBmHits >= enHits) {
+      behaviorProfile.malayFormalCount++;
+    } else if (enHits > 0) {
+      behaviorProfile.englishCount++;
+    }
+
+    // 2. Detect explicit reply-style preferences
+    if (RegExp(
+      r'(jawapan pendek|jawab pendek|ringkas je|pendek je|ringkas dan padat|keep it short|be concise|too long)',
+    ).hasMatch(lower)) {
+      behaviorProfile.prefersConciseVotes += 2;
+      remember(
+        topic: 'Gaya Jawapan',
+        content: 'User lebih suka jawapan yang ringkas, pendek dan terus ke maksud.',
+        sourceProduct: 'adaptive_learn',
+        tags: const ['style', 'concise'],
+      );
+      behaviorProfile.autoLearnedFactsCount++;
+    } else if (RegExp(
+      r'(jawapan panjang|terperinci|jelaskan detail|explain in detail|step by step|langkah demi langkah)',
+    ).hasMatch(lower)) {
+      behaviorProfile.prefersDetailedVotes += 2;
+    }
+
+    // 3. Track topic affinities
+    void bumpTopic(String name) {
+      behaviorProfile.topicAffinities[name] =
+          (behaviorProfile.topicAffinities[name] ?? 0) + 1;
+    }
+
+    if (taskType == AiTaskType.codeAnalysis ||
+        RegExp(r'\b(code|coding|flutter|dart|python|javascript|kotlin|sql|html|css|bug|debug|api|github)\b')
+            .hasMatch(lower)) {
+      bumpTopic('Coding & Dev');
+    } else if (productId.contains('task') ||
+        taskType == AiTaskType.generateStructuredData ||
+        RegExp(r'\b(task|tugasan|jadual|schedule|deadline|projek|project|plan)\b')
+            .hasMatch(lower)) {
+      bumpTopic('Task & Produktiviti');
+    } else if (productId.contains('learn') ||
+        taskType == AiTaskType.generateQuiz ||
+        RegExp(r'\b(belajar|study|exam|kuiz|quiz|nota|sejarah|sains|matematik|math)\b')
+            .hasMatch(lower)) {
+      bumpTopic('Belajar & Ilmu');
+    } else if (RegExp(r'\b(translate|terjemah|bahasa|english|melayu|grammar)\b')
+        .hasMatch(lower)) {
+      bumpTopic('Bahasa & Terjemahan');
+    } else {
+      bumpTopic('Sembang Harian');
+    }
+
+    // 4. Zero-token personal fact extraction (name, role/work, tools/stack)
+    final factPatterns = <({RegExp re, String topic, String prefix})>[
+      (
+        re: RegExp(
+          r'(?:nama (?:aku|saya)|panggil (?:aku|saya)|my name is|call me)\s+([a-zA-Z0-9 _.-]{2,32})',
+          caseSensitive: false,
+        ),
+        topic: 'Profil User',
+        prefix: 'Nama user: ',
+      ),
+      (
+        re: RegExp(
+          r'(?:aku kerja|saya kerja|i work as|my job is)\s+([^.!?\n]{3,60})',
+          caseSensitive: false,
+        ),
+        topic: 'Kerjaya',
+        prefix: 'Kerja user: ',
+      ),
+      (
+        re: RegExp(
+          r'(?:aku belajar|saya belajar|i am studying|i study)\s+([^.!?\n]{3,60})',
+          caseSensitive: false,
+        ),
+        topic: 'Pengajian',
+        prefix: 'User sedang belajar: ',
+      ),
+      (
+        re: RegExp(
+          r'(?:aku guna|saya guna|aku pakai|i use)\s+((?:flutter|dart|python|kotlin|react|next\.?js|android|iphone|xiaomi|redmi|poco|samsung|mac|windows|linux|cloudflare|firebase|hugging\s*face)[^.!?\n]{0,40})',
+          caseSensitive: false,
+        ),
+        topic: 'Peranti & Teknologi',
+        prefix: 'User guna: ',
+      ),
+    ];
+
+    for (final p in factPatterns) {
+      final m = p.re.firstMatch(userText);
+      final captured = m?.group(1)?.trim();
+      if (captured != null && captured.length >= 2) {
+        final fact = '${p.prefix}$captured';
+        final alreadyExists = _memories.any(
+          (e) => e.content.toLowerCase() == fact.toLowerCase(),
+        );
+        if (!alreadyExists) {
+          remember(
+            topic: p.topic,
+            content: fact,
+            sourceProduct: 'adaptive_learn',
+            tags: const ['auto-learned'],
+          );
+          behaviorProfile.autoLearnedFactsCount++;
+        }
+      }
+    }
+
+    behaviorProfile.lastLearnedAt = DateTime.now();
+    return true;
+  }
 
   AiMemoryEntry remember({
     required String topic,
@@ -220,14 +575,21 @@ class AiSharedBrain {
     _cache.clear();
   }
 
-  /// Builds a compact, token-budgeted shared memory block relevant to [prompt].
-  /// Always includes pinned memories + top keyword-matched memories.
+  void resetAdaptiveLearning() {
+    behaviorProfile.reset();
+    _memories.removeWhere((m) => m.sourceProduct == 'adaptive_learn');
+  }
+
+  /// Builds a compact, token-budgeted shared memory + adaptive persona block
+  /// relevant to [prompt]. Always includes adaptive persona hint + pinned
+  /// memories + top keyword-matched memories.
   String buildRelevantContext(
     String prompt, {
     int maxItems = 5,
     int maxChars = 480,
   }) {
-    if (_memories.isEmpty) return '';
+    final personaHint = behaviorProfile.buildPersonaHint();
+    if (_memories.isEmpty && personaHint.isEmpty) return '';
 
     final words = prompt
         .toLowerCase()
@@ -237,7 +599,7 @@ class AiSharedBrain {
 
     final scored = <({AiMemoryEntry entry, int score})>[];
     for (final m in _memories) {
-      int score = m.pinned ? 100 : 0;
+      int score = m.pinned ? 100 : (m.sourceProduct == 'adaptive_learn' ? 20 : 0);
       final hay = '${m.topic} ${m.content} ${m.tags.join(' ')}'.toLowerCase();
       for (final w in words) {
         if (hay.contains(w)) score += 12;
@@ -246,7 +608,6 @@ class AiSharedBrain {
         scored.add((entry: m, score: score));
       }
     }
-    if (scored.isEmpty) return '';
 
     scored.sort((a, b) {
       final cmp = b.score.compareTo(a.score);
@@ -254,16 +615,22 @@ class AiSharedBrain {
       return b.entry.updatedAt.compareTo(a.entry.updatedAt);
     });
 
-    final buf = StringBuffer('Shared User Memory (reuse without re-asking):\n');
-    int count = 0;
-    for (final item in scored) {
-      if (count >= maxItems) break;
-      final line = '- [${item.entry.topic}] ${item.entry.content}\n';
-      if (buf.length + line.length > maxChars) break;
-      buf.write(line);
-      count++;
+    final buf = StringBuffer();
+    if (personaHint.isNotEmpty) {
+      buf.writeln(personaHint);
     }
-    return count == 0 ? '' : buf.toString().trim();
+    int count = 0;
+    if (scored.isNotEmpty) {
+      buf.writeln('Shared User Memory:');
+      for (final item in scored) {
+        if (count >= maxItems) break;
+        final line = '- [${item.entry.topic}] ${item.entry.content}\n';
+        if (buf.length + line.length > maxChars) break;
+        buf.write(line);
+        count++;
+      }
+    }
+    return buf.toString().trim();
   }
 
   String _fingerprint(AiRequest req, String? effectiveSystemPrompt) {
@@ -353,11 +720,52 @@ class AiSharedBrain {
     }
   }
 
+  /// Compact sync payload (memories + adaptive learning profile, excluding heavy cache)
+  /// encrypted inside the user's bound `.pc_vault` so reinstalls & new phones restore everything.
+  Map<String, dynamic> toPortableSyncMap() => {
+        'memories': _memories.map((m) => m.toJson()).toList(growable: false),
+        'behaviorProfile': behaviorProfile.toJson(),
+      };
+
+  void mergeFromPortableSyncMap(Map<String, dynamic> map) {
+    final rawMems = map['memories'];
+    if (rawMems is List) {
+      for (final item in rawMems) {
+        final entry = item is Map<String, dynamic>
+            ? AiMemoryEntry.fromJson(item)
+            : (item is Map
+                ? AiMemoryEntry.fromJson(Map<String, dynamic>.from(item))
+                : null);
+        if (entry != null && entry.content.trim().isNotEmpty) {
+          final exists = _memories.any(
+            (m) => m.content.toLowerCase() == entry.content.toLowerCase(),
+          );
+          if (!exists) {
+            _memories.add(entry);
+          }
+        }
+      }
+      if (_memories.length > maxMemoryEntries) {
+        _memories.removeRange(maxMemoryEntries, _memories.length);
+      }
+    }
+    final rawProfile = map['behaviorProfile'];
+    if (rawProfile is Map) {
+      final parsed = Map<String, dynamic>.from(rawProfile);
+      final incomingInteractions =
+          (parsed['totalInteractions'] as num?)?.toInt() ?? 0;
+      if (incomingInteractions >= behaviorProfile.totalInteractions) {
+        behaviorProfile.loadFromJson(parsed);
+      }
+    }
+  }
+
   Map<String, dynamic> toJsonMap() {
     _cache.removeWhere((_, v) => v.isExpired);
     return {
       'memories': _memories.map((m) => m.toJson()).toList(growable: false),
       'cache': _cache.values.map((c) => c.toJson()).toList(growable: false),
+      'behaviorProfile': behaviorProfile.toJson(),
       'totalCacheHits': _totalCacheHits,
       'totalTokensSaved': _totalTokensSaved,
     };
@@ -388,6 +796,10 @@ class AiSharedBrain {
           _cache[parsed.cacheKey] = parsed;
         }
       }
+    }
+    final rawProfile = map['behaviorProfile'];
+    if (rawProfile is Map) {
+      behaviorProfile.loadFromJson(Map<String, dynamic>.from(rawProfile));
     }
     _totalCacheHits = (map['totalCacheHits'] as num?)?.toInt() ?? 0;
     _totalTokensSaved = (map['totalTokensSaved'] as num?)?.toInt() ?? 0;

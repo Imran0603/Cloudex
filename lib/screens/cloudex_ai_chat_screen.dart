@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cloudex_ai_core/cloudex_ai_core.dart';
@@ -22,6 +23,7 @@ class _AiChatMessage {
   final String? modelBadge;
   final int? latencyMs;
   final bool fromCache;
+  final int feedback; // 0 = none, 1 = thumbs up, -1 = thumbs down
   final DateTime createdAt;
 
   const _AiChatMessage({
@@ -33,8 +35,22 @@ class _AiChatMessage {
     this.modelBadge,
     this.latencyMs,
     this.fromCache = false,
+    this.feedback = 0,
     required this.createdAt,
   });
+
+  _AiChatMessage copyWith({int? feedback}) => _AiChatMessage(
+        id: id,
+        isUser: isUser,
+        text: text,
+        attachmentName: attachmentName,
+        attachmentType: attachmentType,
+        modelBadge: modelBadge,
+        latencyMs: latencyMs,
+        fromCache: fromCache,
+        feedback: feedback ?? this.feedback,
+        createdAt: createdAt,
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -45,6 +61,7 @@ class _AiChatMessage {
         if (modelBadge != null) 'modelBadge': modelBadge,
         if (latencyMs != null) 'latencyMs': latencyMs,
         'fromCache': fromCache,
+        'feedback': feedback,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -57,6 +74,7 @@ class _AiChatMessage {
         modelBadge: j['modelBadge']?.toString(),
         latencyMs: (j['latencyMs'] as num?)?.toInt(),
         fromCache: j['fromCache'] == true,
+        feedback: (j['feedback'] as num?)?.toInt() ?? 0,
         createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()) ??
             DateTime.now(),
       );
@@ -871,15 +889,45 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     ),
                   ),
                   InkWell(
+                    onTap: () => _handleMessageFeedback(msg, true),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: Icon(
+                        msg.feedback == 1
+                            ? CupertinoIcons.hand_thumbsup_fill
+                            : CupertinoIcons.hand_thumbsup,
+                        size: 14,
+                        color: msg.feedback == 1
+                            ? const Color(0xFF10B981)
+                            : palette.mutedText,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => _handleMessageFeedback(msg, false),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: Icon(
+                        msg.feedback == -1
+                            ? CupertinoIcons.hand_thumbsdown_fill
+                            : CupertinoIcons.hand_thumbsdown,
+                        size: 14,
+                        color: msg.feedback == -1
+                            ? const Color(0xFFEF4444)
+                            : palette.mutedText,
+                      ),
+                    ),
+                  ),
+                  InkWell(
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: msg.text));
                       SystemNoticeService.instance.show(
-                        'Disalin ke papan klip.',
+                        'Disalin',
                         type: SystemNoticeType.info,
                       );
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: Icon(CupertinoIcons.doc_on_doc,
                           size: 14, color: palette.mutedText),
                     ),
@@ -894,7 +942,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         pinned: false,
                       );
                       SystemNoticeService.instance.show(
-                        'Disimpan ke Memori Otak AI Kongsi!',
+                        'Disimpan ke Memori AI',
                         type: SystemNoticeType.success,
                       );
                     },
@@ -910,6 +958,37 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _handleMessageFeedback(
+    _AiChatMessage msg,
+    bool isPositive,
+  ) async {
+    final targetVal = isPositive ? 1 : -1;
+    if (msg.feedback == targetVal) return;
+
+    final badge = msg.modelBadge ?? '';
+    final parts = badge.split(' · ');
+    final providerId = parts.isNotEmpty ? parts.first.trim() : 'unknown';
+    final modelId = parts.length > 1 ? parts[1].trim() : 'unknown';
+
+    final idx = _messages.indexWhere((m) => m.id == msg.id);
+    if (idx >= 0 && mounted) {
+      setState(() {
+        _messages[idx] = _messages[idx].copyWith(feedback: targetVal);
+      });
+      unawaited(_saveHistory());
+    }
+
+    await _hub.recordAiFeedback(
+      providerId: providerId,
+      modelId: modelId,
+      isPositive: isPositive,
+    );
+    SystemNoticeService.instance.show(
+      isPositive ? 'AI belajar 👍' : 'AI catat 👎',
+      type: SystemNoticeType.info,
     );
   }
 }

@@ -161,17 +161,63 @@ class CloudexAiHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> persistSharedBrain() async {
+  DateTime? _lastCloudBrainSyncAt;
+
+  Future<void> persistSharedBrain({bool syncCloud = true}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         _sharedBrainPrefsKey,
         jsonEncode(core.sharedBrain.toJsonMap()),
       );
+      if (syncCloud && AccountService.instance.account.isSignedIn) {
+        final now = DateTime.now();
+        final shouldSync = _lastCloudBrainSyncAt == null ||
+            now.difference(_lastCloudBrainSyncAt!) >=
+                const Duration(seconds: 20);
+        if (shouldSync) {
+          _lastCloudBrainSyncAt = now;
+          final payload = <String, dynamic>{
+            ...core.vault.toPlainMap(),
+            'sharedBrain': core.sharedBrain.toPortableSyncMap(),
+          };
+          unawaited(BackendGatewayService.instance
+              .syncPcVaultKey(aiVaultJson: jsonEncode(payload)));
+        }
+      }
     } catch (e) {
       debugPrint('CloudexAiHub persistSharedBrain error: $e');
     }
     notifyListeners();
+  }
+
+  Future<void> recordAiFeedback({
+    required String providerId,
+    required String modelId,
+    required bool isPositive,
+  }) async {
+    await ensureInitialized();
+    core.sharedBrain.behaviorProfile.recordFeedback(
+      providerId: providerId,
+      modelId: modelId,
+      isPositive: isPositive,
+    );
+    _lastCloudBrainSyncAt = null; // sync feedback promptly
+    await persistSharedBrain(syncCloud: true);
+  }
+
+  Future<void> setAdaptiveLearningEnabled(bool enabled) async {
+    await ensureInitialized();
+    core.sharedBrain.behaviorProfile.enabled = enabled;
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
+  }
+
+  Future<void> resetAdaptiveLearning() async {
+    await ensureInitialized();
+    core.sharedBrain.resetAdaptiveLearning();
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
   }
 
   Future<void> addSharedMemory({
@@ -185,30 +231,33 @@ class CloudexAiHub extends ChangeNotifier {
       content: content,
       pinned: pinned,
     );
-    await persistSharedBrain();
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
   }
 
   Future<void> toggleSharedMemoryPin(String id) async {
     await ensureInitialized();
     core.sharedBrain.togglePin(id);
-    await persistSharedBrain();
+    await persistSharedBrain(syncCloud: true);
   }
 
   Future<void> deleteSharedMemory(String id) async {
     await ensureInitialized();
     core.sharedBrain.deleteMemory(id);
-    await persistSharedBrain();
+    _lastCloudBrainSyncAt = null;
+    await persistSharedBrain(syncCloud: true);
   }
 
   Future<void> clearSharedResponseCache() async {
     await ensureInitialized();
     core.sharedBrain.clearCache();
-    await persistSharedBrain();
+    await persistSharedBrain(syncCloud: false);
   }
 
   Future<void> persistLocal({bool syncCloud = true}) async {
     try {
-      final plainJson = jsonEncode(core.vault.toPlainMap());
+      final plainMap = core.vault.toPlainMap();
+      final plainJson = jsonEncode(plainMap);
       await _secure.write(
         key: _secureVaultKey,
         value: plainJson,
@@ -222,11 +271,17 @@ class CloudexAiHub extends ChangeNotifier {
         _quotasPrefsKey,
         jsonEncode(core.usageTracker.quotasToJsonMap()),
       );
-      if (syncCloud &&
-          AccountService.instance.account.isSignedIn &&
-          core.vault.allCredentials.isNotEmpty) {
-        unawaited(BackendGatewayService.instance
-            .syncPcVaultKey(aiVaultJson: plainJson));
+      if (syncCloud && AccountService.instance.account.isSignedIn) {
+        final cloudPayload = <String, dynamic>{
+          ...plainMap,
+          'sharedBrain': core.sharedBrain.toPortableSyncMap(),
+        };
+        if (core.vault.allCredentials.isNotEmpty ||
+            core.sharedBrain.memories.isNotEmpty ||
+            core.sharedBrain.behaviorProfile.totalInteractions > 0) {
+          unawaited(BackendGatewayService.instance
+              .syncPcVaultKey(aiVaultJson: jsonEncode(cloudPayload)));
+        }
       }
     } catch (e) {
       debugPrint('CloudexAiHub persistLocal error: $e');
@@ -234,8 +289,8 @@ class CloudexAiHub extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Restores AI Core provider API keys & settings recovered from the user's
-  /// bound encrypted `.pc_vault` after login or app reinstall.
+  /// Restores AI Core provider API keys, settings, and Adaptive Learning Brain
+  /// recovered from the user's bound encrypted `.pc_vault` after login or reinstall.
   Future<bool> restoreFromBoundAccountJson(String rawJson) async {
     final trimmed = rawJson.trim();
     if (trimmed.isEmpty) return false;
@@ -244,6 +299,12 @@ class CloudexAiHub extends ChangeNotifier {
       final decoded = jsonDecode(trimmed);
       if (decoded is Map<String, dynamic>) {
         core.vault.loadFromPlainMap(decoded);
+        final rawBrain = decoded['sharedBrain'];
+        if (rawBrain is Map) {
+          core.sharedBrain
+              .mergeFromPortableSyncMap(Map<String, dynamic>.from(rawBrain));
+          await persistSharedBrain(syncCloud: false);
+        }
         await persistLocal(syncCloud: false);
         return true;
       }

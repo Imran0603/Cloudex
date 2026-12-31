@@ -38,17 +38,27 @@ class CloudexAiCore {
       registry: this.registry,
       vault: this.vault,
       usageTracker: this.usageTracker,
+      sharedBrain: this.sharedBrain,
     );
   }
 
-  /// Core execution pipeline with Shared AI Brain memory injection,
-  /// cross-provider token-saving cache, intelligent routing, key rotation,
-  /// transient retry with backoff, authorized provider/model fallback,
+  /// Core execution pipeline with Adaptive Learning observation, Shared AI Brain
+  /// memory injection, cross-provider token-saving cache, intelligent routing,
+  /// key rotation, transient retry with backoff, authorized provider/model fallback,
   /// failure classification, and usage tracking.
   Future<AiResponse> execute(AiRequest request) async {
     final config = vault.budgetConfig;
 
-    // 1. Shared AI Brain Memory Injection (shared across ALL Cloud & Local AIs)
+    // 0. Adaptive Learning Observation (zero extra tokens: learns language, style, topics & facts)
+    if (sharedBrain.observeInteraction(
+      prompt: request.prompt,
+      productId: request.productId,
+      taskType: request.taskType,
+    )) {
+      onSharedBrainChanged?.call();
+    }
+
+    // 1. Shared AI Brain Memory & Adaptive Persona Injection (shared across ALL Cloud & Local AIs)
     AiRequest effectiveRequest = request;
     if (config.enableSharedMemory) {
       final memoryBlock = sharedBrain.buildRelevantContext(request.prompt);

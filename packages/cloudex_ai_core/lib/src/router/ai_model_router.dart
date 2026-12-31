@@ -1,3 +1,4 @@
+import '../memory/ai_shared_brain.dart';
 import '../models/ai_models.dart';
 import '../registry/ai_registry.dart';
 import '../usage/ai_usage_tracker.dart';
@@ -20,16 +21,19 @@ class AiRouteCandidate {
 /// Centralized Intelligent AI Model Router.
 /// Selects and orders authorized (provider, model, credential) candidates based on:
 /// task type, capabilities, modalities, context window, quality tier, health,
-/// cooldown/rate limits, monthly budget, user preferences, and privacy constraints.
+/// cooldown/rate limits, monthly budget, user preferences, adaptive feedback scores,
+/// and privacy constraints.
 class AiModelRouter {
   final AiProviderRegistry registry;
   final AiCredentialVault vault;
   final AiUsageTracker usageTracker;
+  final AiSharedBrain? sharedBrain;
 
   const AiModelRouter({
     required this.registry,
     required this.vault,
     required this.usageTracker,
+    this.sharedBrain,
   });
 
   static AiQualityTier desiredTierForTask(AiTaskType taskType) {
@@ -175,6 +179,19 @@ class AiModelRouter {
             score += specialty.bonus;
             if (specialty.reason != null) reasons.add(specialty.reason!);
           }
+        }
+
+        // Adaptive learning feedback adjustment (👍 boosts, 👎 demotes per user)
+        final adaptiveAdj = sharedBrain?.behaviorProfile
+                .modelScoreAdjustment(model.providerId, model.modelId) ??
+            0.0;
+        if (adaptiveAdj != 0) {
+          score += adaptiveAdj;
+          reasons.add(
+            adaptiveAdj > 0
+                ? 'user-preferred model (+${adaptiveAdj.toStringAsFixed(0)})'
+                : 'user-demoted model (${adaptiveAdj.toStringAsFixed(0)})',
+          );
         }
 
         // Health penalty

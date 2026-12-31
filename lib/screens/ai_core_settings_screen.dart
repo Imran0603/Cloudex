@@ -1824,14 +1824,24 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
     AiBudgetConfig cfg,
   ) {
     final brain = _hub.core.sharedBrain;
+    final profile = brain.behaviorProfile;
     final memories = brain.memories;
 
     return _sectionCard(
       palette,
-      title: 'Shared AI Brain & Token-Saving Cache',
+      title: 'Shared AI Brain & Adaptive Learning',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Belajar Automatik dari User (Adaptive AI)'),
+            subtitle: const Text(
+              'AI belajar bahasa, gaya jawapan, topik & fakta penting dari perbualan serta 👍/👎 (0 token ekstra, auto-sync terenkripsi dalam akaun).',
+            ),
+            value: profile.enabled,
+            onChanged: (v) => _hub.setAdaptiveLearningEnabled(v),
+          ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Kongsi Satu Otak Memori (Semua AI)'),
@@ -1853,6 +1863,59 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
               cfg.copyWith(enableSharedResponseCache: v),
             ),
           ),
+          if (profile.enabled) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(CupertinoIcons.sparkles, size: 14, color: accent),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Apa AI Dah Belajar Tentang Aku',
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${profile.totalInteractions} interaksi',
+                        style: TextStyle(
+                          color: accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '• Bahasa: ${profile.preferredLanguageLabel}\n'
+                    '• Gaya: ${profile.preferredStyleLabel}\n'
+                    '• Maklum balas: 👍 ${profile.positiveFeedbackCount} · 👎 ${profile.negativeFeedbackCount} · Fakta auto: ${profile.autoLearnedFactsCount}'
+                    '${profile.topTopics.isNotEmpty ? '\n• Topik kerap: ${profile.topTopics.join(", ")}' : ''}',
+                    style: TextStyle(
+                      color: palette.secondaryText,
+                      fontSize: 11.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(11),
@@ -1905,12 +1968,38 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     vertical: 8,
                   ),
                 ),
+                onPressed: profile.totalInteractions == 0 &&
+                        profile.positiveFeedbackCount == 0 &&
+                        profile.negativeFeedbackCount == 0
+                    ? null
+                    : () async {
+                        await _hub.resetAdaptiveLearning();
+                        SystemNoticeService.instance.show(
+                          'Profil AI direset',
+                          type: SystemNoticeType.info,
+                        );
+                      },
+                icon: const Icon(CupertinoIcons.refresh, size: 14),
+                label: const Text(
+                  'Reset Profil AI',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.secondaryText,
+                  side: BorderSide(color: palette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
                 onPressed: brain.cacheEntryCount == 0
                     ? null
                     : () async {
                         await _hub.clearSharedResponseCache();
                         SystemNoticeService.instance.show(
-                          'Response Cache dikosongkan.',
+                          'Cache dikosongkan',
                           type: SystemNoticeType.info,
                         );
                       },

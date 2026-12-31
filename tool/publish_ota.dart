@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Local AI Chat Accuracy & Speed Fix: Stopped pasting old Assistant transcripts into Local AI single-turn prompts (fixes echoing previous answers / "tanya lain jawab lain"), enabled Android GPU acceleration (OpenCL) with automatic CPU fallback, and disabled slow hidden <think> monologues by default so replies drop from 60–86s to seconds\n'
-    '• Universal On-Device Local AI Engine (.litertlm + .task + .bin) with 23 Live-Verified Offline Models (Qwen 3, Qwen Coder, SmolLM3, Gemma 3/4, Phi-4 Mini, DeepSeek-R1)';
+    '• Adaptive Learning AI Brain (Self-Improving from User Conversations & Behavior): Zero-token learning engine automatically adapts to your preferred language/tone (BM santai, BM kemas, English), reply length, frequent topics, and personal facts across Cloud AI & Local AI\n'
+    '• 👍 / 👎 Feedback & Dynamic Model Routing: Rate any AI reply in CloudeX AI Chat to boost models you love and demote models you dislike in AiModelRouter\n'
+    '• Encrypted Account Cloud Sync (.pc_vault): Your entire Adaptive Learning profile & Shared AI Memory now auto-sync encrypted (AES-256-GCM) with your bound CloudeX account so reinstalls & new phones restore everything automatically';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
