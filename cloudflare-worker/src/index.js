@@ -2057,6 +2057,14 @@ export default {
       return handleAiDictionary(request, url);
     }
 
+    // CloudeX AI Tool Ecosystem — HF Public Library Manifest & Autonomous Web Tool Discovery
+    if (request.method === 'GET' && url.pathname === '/api/ai/tools/catalog') {
+      return handleAiToolsCatalog();
+    }
+    if (request.method === 'POST' && url.pathname === '/api/ai/tools/discover') {
+      return handleAiToolsDiscover(request, env);
+    }
+
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
       isCloudearnHost &&
@@ -4540,5 +4548,130 @@ async function handleAiDictionary(request, url) {
     );
   }
 }
+
+const HF_PUBLIC_TOOLS_MANIFEST_URL =
+  'https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/ai_tools/manifest.json';
+
+async function _fetchHfPublicToolsManifest() {
+  try {
+    const res = await _fetchWithTimeout(
+      HF_PUBLIC_TOOLS_MANIFEST_URL,
+      { headers: { Accept: 'application/json' } },
+      3500
+    );
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => null);
+    const list = Array.isArray(data) ? data : Array.isArray(data?.tools) ? data.tools : [];
+    return list
+      .filter((t) => t && typeof t === 'object' && t.id && t.name)
+      .map((t) => ({
+        id: String(t.id).slice(0, 64),
+        name: String(t.name).slice(0, 80),
+        category: String(t.category || 'HF Public Library').slice(0, 48),
+        description: String(t.description || '').slice(0, 220),
+        keywords: Array.isArray(t.keywords)
+          ? t.keywords.map((k) => String(k).toLowerCase()).slice(0, 12)
+          : [],
+        source: 'hf_remote',
+        promptTemplate: t.promptTemplate ? String(t.promptTemplate).slice(0, 450) : undefined,
+        referenceUrl: t.referenceUrl ? String(t.referenceUrl).slice(0, 260) : undefined,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+async function handleAiToolsCatalog() {
+  const hfTools = await _fetchHfPublicToolsManifest();
+  return jsonResponse(
+    {
+      ok: true,
+      source: 'huggingface_public',
+      repo: '6002-30-90/8472916304',
+      count: hfTools.length,
+      tools: hfTools,
+    },
+    200
+  );
+}
+
+async function handleAiToolsDiscover(request, env = {}) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const query = String(body.query || '').trim().slice(0, 120);
+    if (query.length < 2) {
+      return jsonResponse({ ok: false, error: 'Query terlalu pendek.' }, 400);
+    }
+
+    const lower = query.toLowerCase();
+
+    // 1. Check HF Public Library first
+    const hfTools = await _fetchHfPublicToolsManifest();
+    const hfMatch = hfTools.find(
+      (t) =>
+        t.name.toLowerCase().includes(lower) ||
+        t.keywords.some((k) => lower.includes(k) || k.includes(lower))
+    );
+    if (hfMatch) {
+      return jsonResponse({ ok: true, tool: hfMatch }, 200);
+    }
+
+    // 2. Discover from Live Web (Tavily / Brave / Bing) and synthesize safe declarative tool spec
+    const tavilyKey = String(env.TAVILY_API_KEY || '').trim();
+    const braveKey = String(env.BRAVE_SEARCH_API_KEY || '').trim();
+    const searchQuery = `${query} formula OR steps OR calculator OR guide`;
+
+    let topResult = null;
+    if (tavilyKey) {
+      const tRes = await _searchTavily(searchQuery, tavilyKey, false, 3, false);
+      if (tRes.results.length > 0) topResult = tRes.results[0];
+    }
+    if (!topResult && braveKey) {
+      const bRes = await _searchBrave(searchQuery, braveKey, 3);
+      if (bRes.results.length > 0) topResult = bRes.results[0];
+    }
+    if (!topResult) {
+      const bingRes = await _searchBingRss(searchQuery, 3);
+      if (bingRes.length > 0) topResult = bingRes[0];
+    }
+
+    const slug = lower
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 42);
+    const keywords = lower
+      .split(/\s+/)
+      .filter((w) => w.length >= 3)
+      .slice(0, 8);
+    const titleCased = query
+      .split(/\s+/)
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join(' ')
+      .slice(0, 64);
+
+    const tool = {
+      id: `web_${slug || Date.now()}`,
+      name: titleCased,
+      category: 'Web Auto-Discovered',
+      description: topResult?.snippet
+        ? String(topResult.snippet).slice(0, 180)
+        : `Tool automatik dari carian web untuk "${titleCased}".`,
+      keywords: keywords.length > 0 ? keywords : [lower],
+      source: 'web_discovered',
+      promptTemplate: topResult
+        ? `Gunakan kaedah & fakta rujukan ini (${topResult.domain}): ${String(topResult.snippet || '').slice(0, 320)}`
+        : `Laksanakan tugasan "${titleCased}" secara tepat, tersusun langkah demi langkah dalam Bahasa Melayu Malaysia.`,
+      referenceUrl: topResult?.url || '',
+    };
+
+    return jsonResponse({ ok: true, tool }, 200);
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Tool discovery failed') },
+      500
+    );
+  }
+}
+
 
 

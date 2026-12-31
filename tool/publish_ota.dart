@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Rich Multimedia AI Chat Cards (Photos, Videos, Music, Locations, Cloud Files & Links): Upgraded /api/ai/web-search and CloudeX AI Chat to embed interactive cards directly in replies — real web photos (Tavily/Brave), YouTube video cards with thumbnails, 1-tap playable Music Studio song cards, OpenStreetMap/Google Maps location cards, and privacy-safe public Cloud Storage file cards\n'
-    '• Clean ChatGPT + iOS Media Strip (Zero AI Slop): Added AiRichMediaStrip with horizontal photo/video galleries, 1-tap Music Studio playback, and direct map/file actions';
+    '• Advanced Recursive Self-Improvement (RSI) Engine: Real-time reply quality scoring (Malaysian Malay fidelity, grounding, clarity), bounded self-critique refinement, autonomous rule distillation from user feedback & corrections, and encrypted .pc_vault sync\n'
+    '• 120+ AI Tools Ecosystem & Autonomous Tool Downloader: 120 categorized tools across 12 domains with offline deterministic executors (BMI, Loan EMI, SHA-256, Base64, UUID, Password, HEX/RGB, Binary, QR Code, etc.), Hugging Face Public Library sync (/api/ai/tools/catalog), and autonomous Live Web Tool Discovery (/api/ai/tools/discover)\n'
+    '• Adaptive Liquid Glass AI Chat UI: Upgraded CloudeX AI Chat top bar, floating composer capsule, empty state, and Tools/RSI sheet with adaptive Liquid Glass';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

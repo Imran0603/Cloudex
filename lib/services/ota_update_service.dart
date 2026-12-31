@@ -65,8 +65,8 @@ class OtaUpdateService {
   static const String systemPublicApkUrl =
       'https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk';
 
-  static int _cachedVersionCode = 228;
-  static String _cachedVersionName = '1.0.162';
+  static int _cachedVersionCode = 229;
+  static String _cachedVersionName = '1.0.163';
 
   static int get currentVersionCode => _cachedVersionCode;
   static String get currentVersionName => _cachedVersionName;

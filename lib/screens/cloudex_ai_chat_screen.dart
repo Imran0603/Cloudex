@@ -10,6 +10,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../services/ai_language_dictionary_service.dart';
+import '../services/ai_recursive_self_improvement_service.dart';
+import '../services/ai_tool_ecosystem_service.dart';
 import '../services/ai_web_search_service.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
@@ -20,6 +22,8 @@ import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/ai_rich_media_strip.dart';
 import '../widgets/ai_rich_message_renderer.dart';
+import '../widgets/ai_tools_rsi_sheet.dart';
+import '../widgets/liquid_glass.dart';
 import 'ai_core_settings_screen.dart';
 
 enum _AiChatRouteMode { auto, localOnly, cloudOnly }
@@ -240,6 +244,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     super.initState();
     _hub.ensureInitialized();
     _neuralTts.refreshInstalledVoices();
+    AiRecursiveSelfImprovementService.instance.ensureLoaded().then((_) {
+      if (mounted) setState(() {});
+    });
+    AiToolEcosystemService.instance.ensureLoaded().then((_) {
+      if (mounted) setState(() {});
+    });
     _loadHistory();
     _inputCtrl.addListener(_onInputChanged);
     _localStreamSub = _hub.localLlmTokenStream.listen((event) {
@@ -690,14 +700,34 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         promptBody = '$dictCtx\n\n$promptBody';
       }
 
-      // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
-      List<AiWebSource> usedWebSources = const [];
+      // 120+ AI Tool Ecosystem — Auto-resolve, auto-download from HF/Web if missing, and execute!
       final usedMediaCards = <AiRichMediaCard>[
         ...CloudexAiAppAgent.instance.collectRichAppMediaCards(
           userPrompt: userMsg.text,
           cloudState: cloudState,
         ),
       ];
+      String? usedToolBadge;
+      final toolResult = await AiToolEcosystemService.instance
+          .resolveAndRunToolForPrompt(
+        userMsg.text,
+        onStatus: (status) {
+          if (mounted) setState(() => _webSearchStatus = status);
+        },
+      );
+      if (toolResult != null) {
+        promptBody = '${toolResult.contextOutput}\n\n$promptBody';
+        usedMediaCards.addAll(toolResult.mediaCards);
+        usedToolBadge = toolResult.autoDownloaded
+            ? 'Tool +${toolResult.tool.name}'
+            : 'Tool: ${toolResult.tool.name}';
+        if (toolResult.autoDownloaded && mounted) {
+          SystemNoticeService.instance.show('Tool dipasang: ${toolResult.tool.name}');
+        }
+      }
+
+      // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
+      List<AiWebSource> usedWebSources = const [];
       final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
           (_webMode == AiWebSearchMode.auto &&
               !hasExtractedText &&
@@ -729,14 +759,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             promptBody = '$webCtx\n\nSoalan pengguna: $promptBody';
           }
         }
+      } else if (mounted && _webSearchStatus != null) {
+        setState(() => _webSearchStatus = null);
       }
 
-      // On Local AI, keep fresh focused context for new file, dictionary, or web search turns
+      // On Local AI, keep fresh focused context for new file, dictionary, tool, or web search turns
       // so small models never echo an unrelated previous turn.
       final effectiveHistory = (isLocalTarget &&
               (hasExtractedText ||
                   usedWebSources.isNotEmpty ||
                   usedMediaCards.isNotEmpty ||
+                  toolResult != null ||
                   dictCtx.isNotEmpty))
           ? const <Map<String, String>>[]
           : historyTurns;
@@ -773,13 +806,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               ? AiTaskType.analyzeDocument
               : AiTaskType.generateText);
 
+      final rsi = AiRecursiveSelfImprovementService.instance;
+      final rsiRulesBlock = rsi.buildSystemPromptAddendum(compact: isLocalTarget);
+      final baseSystemPrompt = isLocalTarget
+          ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Fahami konteks soalan pengguna dengan tepat dan jawab terus tanpa mengulang jawapan lama. Jika teks fail/PDF, kamus, tool, atau hasil carian internet sudah diberi, jawab terus berdasarkannya.'
+          : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings), 120+ AI Tools, and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results, tool outputs, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].';
+      final fullSystemPrompt = rsiRulesBlock.isEmpty
+          ? baseSystemPrompt
+          : '$baseSystemPrompt\n\n$rsiRulesBlock';
+
       final req = AiRequest(
         productId: 'cloudhat_ai',
         taskId: 'ai_chat',
         taskType: taskType,
-        systemPrompt: isLocalTarget
-            ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Fahami konteks soalan pengguna dengan tepat dan jawab terus tanpa mengulang jawapan lama. Jika teks fail/PDF, kamus, atau hasil carian internet sudah diberi, jawab terus berdasarkannya.'
-            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
+        systemPrompt: fullSystemPrompt,
         prompt: promptBody,
         conversationHistory: effectiveHistory,
         attachments: attachments,
@@ -790,13 +830,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           if (sendBinaryAttachment && att.kind == 'document')
             AiModality.document,
         },
-        preferredProviderId:
-            isLocalMode ? 'local_on_device' : null,
+        preferredProviderId: isLocalMode ? 'local_on_device' : null,
         localOnlyPrivacy: isLocalMode,
         bypassCache: hasExtractedText ||
             usedWebSources.isNotEmpty ||
             liveAppCtx.isNotEmpty ||
             dictCtx.isNotEmpty ||
+            toolResult != null ||
             usedMediaCards.isNotEmpty,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
@@ -815,14 +855,82 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
       final res = await _hub.core.execute(req);
       if (!mounted || reqGen != _conversationGen) return;
+
+      // Recursive Self-Improvement (RSI) Self-Critique & Bounded Refinement Pass
+      String bestReplyRaw = res.text;
+      bool rsiRefined = false;
+      if (rsi.isEnabled && bestReplyRaw.trim().isNotEmpty) {
+        final isMalay = RegExp(
+          r'\b(apa|siapa|mana|bila|macam|boleh|tak|nak|saya|aku|kau|tolong|cari|buat|kira|terjemah|bagaimana|kenapa|berapa)\b',
+          caseSensitive: false,
+        ).hasMatch(userMsg.text);
+        final hasGrounded = hasExtractedText ||
+            usedWebSources.isNotEmpty ||
+            dictCtx.isNotEmpty ||
+            toolResult != null;
+        final eval = rsi.evaluateReply(
+          userPrompt: userMsg.text,
+          reply: bestReplyRaw,
+          hasGroundedContext: hasGrounded,
+          isMalayPrompt: isMalay,
+        );
+        int? refinedScore;
+        // Run 1 bounded recursive refinement pass when Cloud AI or Local AI trips a rubric
+        if (eval.needsRefinement && !isLocalTarget) {
+          try {
+            if (mounted) {
+              setState(() => _webSearchStatus = 'RSI: menyemak & membaiki jawapan...');
+            }
+            final critiqueReq = AiRequest(
+              productId: 'cloudhat_ai',
+              taskId: 'ai_rsi_refine',
+              taskType: AiTaskType.generateText,
+              systemPrompt: fullSystemPrompt,
+              prompt: rsi.buildCritiquePrompt(
+                userPrompt: userMsg.text,
+                draftReply: bestReplyRaw,
+                eval: eval,
+              ),
+              bypassCache: true,
+              allowedProviderIds: req.allowedProviderIds,
+              maxOutputTokens: 1024,
+              temperature: 0.3,
+            );
+            final refinedRes = await _hub.core.execute(critiqueReq);
+            if (mounted &&
+                reqGen == _conversationGen &&
+                refinedRes.text.trim().isNotEmpty) {
+              final eval2 = rsi.evaluateReply(
+                userPrompt: userMsg.text,
+                reply: refinedRes.text,
+                hasGroundedContext: hasGrounded,
+                isMalayPrompt: isMalay,
+              );
+              if (eval2.overallScore >= eval.overallScore) {
+                bestReplyRaw = refinedRes.text;
+                refinedScore = eval2.overallScore;
+                rsiRefined = true;
+              }
+            }
+          } catch (_) {}
+        }
+        unawaited(
+          rsi.recordEvaluation(
+            eval: eval,
+            wasRefined: rsiRefined,
+            refinedScore: refinedScore,
+          ),
+        );
+      }
+
       final actions = await CloudexAiAppAgent.instance
           .executeDirectOrTaggedActions(
         userPrompt: userMsg.text,
-        aiReply: res.text,
+        aiReply: bestReplyRaw,
         threadId: 'cloudex_ai_chat',
         senderName: 'CloudeX AI',
       );
-      final cleanReply = CloudexAiAppAgent.stripActionTags(res.text);
+      final cleanReply = CloudexAiAppAgent.stripActionTags(bestReplyRaw);
       final finalReplyText = actions.isEmpty
           ? cleanReply
           : '$cleanReply\n\n${actions.join('\n')}';
@@ -837,13 +945,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           displayModel = rawPath.split('/').last;
         }
       }
+      final badgeParts = <String>[
+        '${res.providerId} · $displayModel',
+        if (usedToolBadge != null) usedToolBadge,
+        if (usedWebSources.isNotEmpty) 'Web',
+        if (rsiRefined) 'RSI Gen ${rsi.generation}',
+      ];
       final aiMsg = _AiChatMessage(
         id: 'a_${DateTime.now().microsecondsSinceEpoch}',
         isUser: false,
         text: finalReplyText,
-        modelBadge: usedWebSources.isNotEmpty
-            ? '${res.providerId} · $displayModel · 🌐 Web'
-            : '${res.providerId} · $displayModel',
+        modelBadge: badgeParts.join(' · '),
         latencyMs: res.latencyMs,
         fromCache: fromCache,
         webSources: usedWebSources,
@@ -1257,81 +1369,104 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
-        backgroundColor: palette.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        title: GestureDetector(
+        leadingWidth: 54,
+        leading: Center(
+          child: LiquidGlassCircleButton(
+            icon: CupertinoIcons.back,
+            size: 38,
+            iconSize: 18,
+            onTap: () => Navigator.maybePop(context),
+          ),
+        ),
+        title: LiquidGlass(
           onTap: () => _showModePickerSheet(palette),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: subtleSurface,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'CloudeX AI',
-                  style: TextStyle(
-                    color: palette.primaryText,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    letterSpacing: -0.2,
-                  ),
+          blur: 18,
+          borderRadius: BorderRadius.circular(20),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          tintColor: isDark
+              ? const Color(0xFF1A1F2E).withValues(alpha: 0.56)
+              : Colors.white.withValues(alpha: 0.72),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'CloudeX AI',
+                style: TextStyle(
+                  color: palette.primaryText,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14.5,
+                  letterSpacing: -0.2,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  '$_engineShortLabel · $_webShortLabel',
-                  style: TextStyle(
-                    color: palette.mutedText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Icon(
-                  CupertinoIcons.chevron_down,
-                  size: 12,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '$_engineShortLabel · $_webShortLabel',
+                style: TextStyle(
                   color: palette.mutedText,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 3),
+              Icon(
+                CupertinoIcons.chevron_down,
+                size: 11,
+                color: palette.mutedText,
+              ),
+            ],
           ),
         ),
         actions: [
-          if (_messages.isNotEmpty)
-            IconButton(
-              tooltip: 'Perbualan Baharu',
-              icon: Icon(
-                CupertinoIcons.square_pencil,
-                color: palette.primaryText,
-                size: 20,
-              ),
-              onPressed: () async {
-                _conversationGen++;
-                setState(() {
-                  _messages.clear();
-                  _sending = false;
-                  _webSearchStatus = null;
-                  _streamingReplyText = '';
-                });
-                await _saveHistory();
+          Center(
+            child: LiquidGlassCircleButton(
+              icon: CupertinoIcons.square_grid_2x2,
+              size: 36,
+              iconSize: 17,
+              onTap: () async {
+                await AiToolsRsiSheet.show(context);
+                if (mounted) setState(() {});
               },
             ),
-          IconButton(
-            tooltip: 'Tetapan AI Core',
-            icon: Icon(
-              CupertinoIcons.slider_horizontal_3,
-              color: palette.primaryText,
-              size: 20,
+          ),
+          const SizedBox(width: 6),
+          if (_messages.isNotEmpty) ...[
+            Center(
+              child: LiquidGlassCircleButton(
+                icon: CupertinoIcons.square_pencil,
+                size: 36,
+                iconSize: 17,
+                onTap: () async {
+                  _conversationGen++;
+                  setState(() {
+                    _messages.clear();
+                    _sending = false;
+                    _webSearchStatus = null;
+                    _streamingReplyText = '';
+                  });
+                  await _saveHistory();
+                },
+              ),
             ),
-            onPressed: () => Navigator.push(
-              context,
-              CupertinoPageRoute(builder: (_) => const AiCoreSettingsScreen()),
+            const SizedBox(width: 6),
+          ],
+          Center(
+            child: LiquidGlassCircleButton(
+              icon: CupertinoIcons.slider_horizontal_3,
+              size: 36,
+              iconSize: 17,
+              onTap: () => Navigator.push(
+                context,
+                CupertinoPageRoute(
+                  builder: (_) => const AiCoreSettingsScreen(),
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 12),
         ],
       ),
       body: Column(
@@ -1443,13 +1578,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-              child: Container(
+              child: LiquidGlass(
+                blur: 20,
+                refractStrength: 8.5,
+                borderRadius: BorderRadius.circular(28),
                 padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
-                decoration: BoxDecoration(
-                  color: subtleSurface,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: hairline),
-                ),
+                enableJellyFeedback: false,
+                tintColor: isDark
+                    ? const Color(0xFF1A1E28).withValues(alpha: 0.62)
+                    : Colors.white.withValues(alpha: 0.78),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -1589,9 +1726,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     Color subtleSurface,
     Color hairline,
   ) {
+    final isDark = palette.isDark;
+    final tools = AiToolEcosystemService.instance;
+    final rsi = AiRecursiveSelfImprovementService.instance;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1611,25 +1751,62 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: palette.mutedText,
-                fontSize: 13.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 28),
-            Container(
-              decoration: BoxDecoration(
-                color: subtleSurface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: hairline),
-              ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                LiquidGlassPill(
+                  label: '${tools.totalCount} Tools AI',
+                  icon: CupertinoIcons.square_grid_2x2,
+                  selected: false,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  onTap: () async {
+                    await AiToolsRsiSheet.show(context, initialTab: 0);
+                    if (mounted) setState(() {});
+                  },
+                ),
+                LiquidGlassPill(
+                  label: 'RSI Gen ${rsi.generation}',
+                  icon: CupertinoIcons.arrow_2_circlepath,
+                  selected: rsi.isEnabled,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  onTap: () async {
+                    await AiToolsRsiSheet.show(context, initialTab: 1);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            LiquidGlass(
+              blur: 18,
+              refractStrength: 7.5,
+              borderRadius: BorderRadius.circular(20),
+              padding: EdgeInsets.zero,
+              enableJellyFeedback: false,
+              tintColor: isDark
+                  ? const Color(0xFF181C26).withValues(alpha: 0.52)
+                  : Colors.white.withValues(alpha: 0.72),
               child: Column(
                 children: [
                   for (int i = 0; i < _starterPrompts.length; i++) ...[
                     InkWell(
                       borderRadius: BorderRadius.vertical(
-                        top: i == 0 ? const Radius.circular(16) : Radius.zero,
+                        top: i == 0 ? const Radius.circular(20) : Radius.zero,
                         bottom: i == _starterPrompts.length - 1
-                            ? const Radius.circular(16)
+                            ? const Radius.circular(20)
                             : Radius.zero,
                       ),
                       onTap: () => _sendMessage(_starterPrompts[i]),
@@ -2030,8 +2207,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         idealResponse: a,
         source: 'correction',
       );
+      await AiRecursiveSelfImprovementService.instance.learnFromCorrection(
+        userPrompt: q,
+        badReply: msg.text,
+        idealReply: a,
+      );
       SystemNoticeService.instance.show(
-        'Disimpan ke Memori AI',
+        'Disimpan & RSI berevolusi',
         type: SystemNoticeType.success,
       );
     }
@@ -2062,6 +2244,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       modelId: modelId,
       isPositive: isPositive,
     );
+    unawaited(
+      AiRecursiveSelfImprovementService.instance.recordUserFeedback(
+        positive: isPositive,
+      ),
+    );
     // Auto-capture 👍 replies into the user's training dataset
     if (isPositive) {
       final userPrompt = _findPrecedingUserPrompt(msg.id);
@@ -2074,7 +2261,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
     }
     SystemNoticeService.instance.show(
-      isPositive ? 'AI belajar 👍' : 'AI catat 👎',
+      isPositive ? 'AI & RSI belajar 👍' : 'AI & RSI catat 👎',
       type: SystemNoticeType.info,
     );
   }
