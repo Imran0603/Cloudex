@@ -134,9 +134,10 @@ class _PendingAttachment {
   final String name;
   final String path;
   final String mimeType;
-  final String kind; // image | document | text_file
+  final String kind; // image | video | document | text_file
   final String? textContent;
   final String? base64Data;
+  final List<String> extraBase64Frames;
 
   const _PendingAttachment({
     required this.name,
@@ -145,6 +146,7 @@ class _PendingAttachment {
     required this.kind,
     this.textContent,
     this.base64Data,
+    this.extraBase64Frames = const [],
   });
 }
 
@@ -1051,12 +1053,19 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           !isLocalTarget && att != null && att.base64Data != null;
       final localVisionPath = isVisualAtt ? att.path : null;
       final attachments = <AiAttachment>[
-        if (sendBinaryAttachment)
+        if (sendBinaryAttachment) ...[
           AiAttachment(
             mimeType: att.mimeType,
             base64Data: att.base64Data!,
             filename: att.name,
           ),
+          for (int fi = 0; fi < att.extraBase64Frames.length; fi++)
+            AiAttachment(
+              mimeType: 'image/jpeg',
+              base64Data: att.extraBase64Frames[fi],
+              filename: '${att.name}_frame_${fi + 2}.jpg',
+            ),
+        ],
       ];
 
       final taskType = (sendBinaryAttachment || canUseLocalVision) && isVisualAtt

@@ -6,34 +6,45 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 enum NeuralVoiceEngineKind { vits, kokoro }
+enum NeuralVoiceGender { female, male }
 
 class LocalNeuralVoiceSpec {
   final String id;
+  final String storageId; // folder name on disk (shared when multi-speaker/tuned)
   final String langCode; // ms | en | zh | ko | ja | th | ar
   final String languageName;
   final String voiceName;
+  final NeuralVoiceGender gender;
   final String sizeLabel;
   final String archiveUrl;
   final NeuralVoiceEngineKind kind;
   final int defaultSpeakerId;
+  final double pitchFactor; // 1.0 = native, <1.0 = deeper male, >1.0 = brighter female
   final String samplePhrase;
   final String systemTtsLocale;
 
   const LocalNeuralVoiceSpec({
     required this.id,
+    String? storageId,
     required this.langCode,
     required this.languageName,
     required this.voiceName,
+    required this.gender,
     required this.sizeLabel,
     required this.archiveUrl,
     this.kind = NeuralVoiceEngineKind.vits,
     this.defaultSpeakerId = 0,
+    this.pitchFactor = 1.0,
     required this.samplePhrase,
     required this.systemTtsLocale,
-  });
+  }) : storageId = storageId ?? id;
+
+  String get genderLabel =>
+      gender == NeuralVoiceGender.male ? 'Lelaki' : 'Perempuan';
 }
 
 class NeuralVoiceDownloadProgress {
@@ -71,109 +82,273 @@ void _extractTarBz2Isolate(Map<String, String> args) {
 }
 
 /// 100% Offline 7-Language On-Device Local Neural TTS Engine (Sherpa-ONNX)
-/// with automatic language detection, per-language download manager, and
-/// seamless fallback to system `FlutterTts` when a neural pack isn't downloaded.
+/// with Male & Female voice selection per language, per-voice download manager,
+/// and seamless fallback to system `FlutterTts`.
 class LocalNeuralTtsService extends ChangeNotifier {
   LocalNeuralTtsService._();
   static final LocalNeuralTtsService instance = LocalNeuralTtsService._();
 
   static const String _releaseBase =
       'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models';
+  static const String _selectedPrefsPrefix = 'cloudex_neural_voice_sel_v1_';
 
-  /// Curated lightweight neural voices for all 7 supported languages.
+  /// 14 curated offline neural voices (Male + Female for all 7 supported languages).
   static const List<LocalNeuralVoiceSpec> catalog = [
+    // Bahasa Melayu
     LocalNeuralVoiceSpec(
-      id: 'neural_ms',
+      id: 'neural_ms_f',
+      storageId: 'neural_ms',
       langCode: 'ms',
       languageName: 'Bahasa Melayu',
-      voiceName: 'Nusantara Neural (INT8)',
+      voiceName: 'Aina Nusantara (Perempuan)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '20 MB',
       archiveUrl: '$_releaseBase/vits-piper-id_ID-news_tts-medium-int8.tar.bz2',
-      samplePhrase: 'Hai, saya CloudeX AI dengan suara neural tempatan.',
+      pitchFactor: 1.07,
+      samplePhrase: 'Hai, saya Aina, suara neural perempuan CloudeX AI.',
       systemTtsLocale: 'ms-MY',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_en',
+      id: 'neural_ms_m',
+      storageId: 'neural_ms',
+      langCode: 'ms',
+      languageName: 'Bahasa Melayu',
+      voiceName: 'Adam Nusantara (Lelaki)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '20 MB',
+      archiveUrl: '$_releaseBase/vits-piper-id_ID-news_tts-medium-int8.tar.bz2',
+      pitchFactor: 0.87,
+      samplePhrase: 'Hai, saya Adam, suara neural lelaki CloudeX AI.',
+      systemTtsLocale: 'ms-MY',
+    ),
+    // English (dedicated native Female & Male Piper INT8 models)
+    LocalNeuralVoiceSpec(
+      id: 'neural_en_f',
+      storageId: 'neural_en',
       langCode: 'en',
       languageName: 'English',
-      voiceName: 'Amy Neural (INT8)',
+      voiceName: 'Amy Neural (Female)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '20 MB',
       archiveUrl: '$_releaseBase/vits-piper-en_US-amy-low-int8.tar.bz2',
-      samplePhrase: 'Hello, I am CloudeX AI running with a local neural voice.',
+      samplePhrase: 'Hello, I am Amy, your offline English neural voice.',
       systemTtsLocale: 'en-US',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_zh',
+      id: 'neural_en_m',
+      storageId: 'neural_en_ryan',
+      langCode: 'en',
+      languageName: 'English',
+      voiceName: 'Ryan Neural (Male)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '20 MB',
+      archiveUrl: '$_releaseBase/vits-piper-en_US-ryan-low-int8.tar.bz2',
+      samplePhrase: 'Hello, I am Ryan, your offline English neural voice.',
+      systemTtsLocale: 'en-US',
+    ),
+    // Chinese
+    LocalNeuralVoiceSpec(
+      id: 'neural_zh_f',
+      storageId: 'neural_zh',
       langCode: 'zh',
       languageName: '中文 (Chinese)',
-      voiceName: 'XiaoYa Neural (INT8)',
+      voiceName: 'XiaoYa Neural (女声)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '13 MB',
       archiveUrl: '$_releaseBase/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2',
-      samplePhrase: '你好，我是本地神经网络语音助手。',
+      samplePhrase: '你好，我是小雅，本地神经网络女声助手。',
       systemTtsLocale: 'zh-CN',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_ko',
+      id: 'neural_zh_m',
+      storageId: 'neural_zh',
+      langCode: 'zh',
+      languageName: '中文 (Chinese)',
+      voiceName: 'YunJian Neural (男声)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '13 MB',
+      archiveUrl: '$_releaseBase/vits-piper-zh_CN-xiao_ya-medium-int8.tar.bz2',
+      pitchFactor: 0.85,
+      samplePhrase: '你好，我是云健，本地神经网络男声助手。',
+      systemTtsLocale: 'zh-CN',
+    ),
+    // Korean
+    LocalNeuralVoiceSpec(
+      id: 'neural_ko_f',
+      storageId: 'neural_ko',
       langCode: 'ko',
       languageName: '한국어 (Korean)',
-      voiceName: 'KSS Neural',
+      voiceName: 'KSS Neural (여성)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '63 MB',
       archiveUrl: '$_releaseBase/vits-mimic3-ko_KO-kss_low.tar.bz2',
-      samplePhrase: '안녕하세요, 로컬 신경망 음성입니다.',
+      samplePhrase: '안녕하세요, 로컬 신경망 여성 음성입니다.',
       systemTtsLocale: 'ko-KR',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_ja',
+      id: 'neural_ko_m',
+      storageId: 'neural_ko',
+      langCode: 'ko',
+      languageName: '한국어 (Korean)',
+      voiceName: 'Minho Neural (남성)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '63 MB',
+      archiveUrl: '$_releaseBase/vits-mimic3-ko_KO-kss_low.tar.bz2',
+      pitchFactor: 0.85,
+      samplePhrase: '안녕하세요, 로컬 신경망 남성 음성입니다.',
+      systemTtsLocale: 'ko-KR',
+    ),
+    // Japanese (Kokoro multi-speaker: native Female jf_alpha & Male jm_kumo)
+    LocalNeuralVoiceSpec(
+      id: 'neural_ja_f',
+      storageId: 'neural_ja',
       langCode: 'ja',
       languageName: '日本語 (Japanese)',
-      voiceName: 'Kokoro Neural (INT8)',
+      voiceName: 'Kokoro Alpha (女性)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '126 MB',
       archiveUrl: '$_releaseBase/kokoro-int8-multi-lang-v1_0.tar.bz2',
       kind: NeuralVoiceEngineKind.kokoro,
       defaultSpeakerId: 37, // jf_alpha
-      samplePhrase: 'こんにちは、ローカルニューラル音声です。',
+      samplePhrase: 'こんにちは、女性のローカルニューラル音声です。',
       systemTtsLocale: 'ja-JP',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_th',
+      id: 'neural_ja_m',
+      storageId: 'neural_ja',
+      langCode: 'ja',
+      languageName: '日本語 (Japanese)',
+      voiceName: 'Kokoro Kumo (男性)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '126 MB',
+      archiveUrl: '$_releaseBase/kokoro-int8-multi-lang-v1_0.tar.bz2',
+      kind: NeuralVoiceEngineKind.kokoro,
+      defaultSpeakerId: 41, // jm_kumo
+      samplePhrase: 'こんにちは、男性のローカルニューラル音声です。',
+      systemTtsLocale: 'ja-JP',
+    ),
+    // Thai
+    LocalNeuralVoiceSpec(
+      id: 'neural_th_f',
+      storageId: 'neural_th',
       langCode: 'th',
       languageName: 'ภาษาไทย (Thai)',
-      voiceName: 'MMS Thai Neural',
+      voiceName: 'Mali Thai Neural (หญิง)',
+      gender: NeuralVoiceGender.female,
       sizeLabel: '102 MB',
       archiveUrl: '$_releaseBase/vits-mms-tha.tar.bz2',
-      samplePhrase: 'สวัสดีครับ นี่คือเสียงนิวรัลแบบออฟไลน์',
+      pitchFactor: 1.07,
+      samplePhrase: 'สวัสดีค่ะ นี่คือเสียงนิวรัลผู้หญิงแบบออฟไลน์',
       systemTtsLocale: 'th-TH',
     ),
     LocalNeuralVoiceSpec(
-      id: 'neural_ar',
+      id: 'neural_th_m',
+      storageId: 'neural_th',
+      langCode: 'th',
+      languageName: 'ภาษาไทย (Thai)',
+      voiceName: 'Arthit Thai Neural (ชาย)',
+      gender: NeuralVoiceGender.male,
+      sizeLabel: '102 MB',
+      archiveUrl: '$_releaseBase/vits-mms-tha.tar.bz2',
+      pitchFactor: 0.87,
+      samplePhrase: 'สวัสดีครับ นี่คือเสียงนิวรัลผู้ชายแบบออฟไลน์',
+      systemTtsLocale: 'th-TH',
+    ),
+    // Arabic (dedicated native Male Kareem & Female Dii Piper INT8 models)
+    LocalNeuralVoiceSpec(
+      id: 'neural_ar_f',
+      storageId: 'neural_ar_dii',
       langCode: 'ar',
       languageName: 'العربية (Arabic)',
-      voiceName: 'Kareem Neural (INT8)',
+      voiceName: 'Dii Neural (أنثى)',
+      gender: NeuralVoiceGender.female,
+      sizeLabel: '24 MB',
+      archiveUrl: '$_releaseBase/vits-piper-ar_JO-SA_dii-high-int8.tar.bz2',
+      samplePhrase: 'مرحبا، أنا الصوت العصبي الأنثوي في كلاوديكس.',
+      systemTtsLocale: 'ar-SA',
+    ),
+    LocalNeuralVoiceSpec(
+      id: 'neural_ar_m',
+      storageId: 'neural_ar',
+      langCode: 'ar',
+      languageName: 'العربية (Arabic)',
+      voiceName: 'Kareem Neural (ذكر)',
+      gender: NeuralVoiceGender.male,
       sizeLabel: '20 MB',
       archiveUrl: '$_releaseBase/vits-piper-ar_JO-kareem-low-int8.tar.bz2',
-      samplePhrase: 'مرحبا، أنا مساعد كلاوديكس بالصوت العصبي المحلي.',
+      samplePhrase: 'مرحبا، أنا كريم، الصوت العصبي الذكري في كلاوديكس.',
       systemTtsLocale: 'ar-SA',
     ),
   ];
+
+  static const List<String> supportedLangCodes = [
+    'ms',
+    'en',
+    'zh',
+    'ko',
+    'ja',
+    'th',
+    'ar',
+  ];
+
+  static List<LocalNeuralVoiceSpec> voicesForLanguage(String langCode) =>
+      catalog.where((v) => v.langCode == langCode).toList(growable: false);
 
   final FlutterTts _systemTts = FlutterTts();
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   bool _bindingsInitialized = false;
   bool _scanned = false;
-  final Map<String, String> _installedDirs = {}; // voiceId -> root dir
+  final Map<String, String> _installedDirs = {}; // storageId -> root dir
+  final Map<String, String> _selectedVoiceByLang = {}; // langCode -> voiceId
   NeuralVoiceDownloadProgress? _activeDownload;
   http.Client? _downloadClient;
 
   sherpa.OfflineTts? _loadedTts;
-  String? _loadedVoiceId;
+  String? _loadedStorageId;
   bool _isSpeaking = false;
   VoidCallback? _onSpeakDone;
 
   bool get isSpeaking => _isSpeaking;
   NeuralVoiceDownloadProgress? get activeDownload => _activeDownload;
-  bool isDownloaded(String voiceId) => _installedDirs.containsKey(voiceId);
+
+  bool isDownloaded(String voiceIdOrStorageId) {
+    if (_installedDirs.containsKey(voiceIdOrStorageId)) return true;
+    final match = catalog.where((v) => v.id == voiceIdOrStorageId);
+    if (match.isNotEmpty) {
+      return _installedDirs.containsKey(match.first.storageId);
+    }
+    return false;
+  }
+
+  bool isSpecDownloaded(LocalNeuralVoiceSpec spec) =>
+      _installedDirs.containsKey(spec.storageId);
+
+  int get downloadedLanguageCount => supportedLangCodes
+      .where((code) => voicesForLanguage(code).any(isSpecDownloaded))
+      .length;
+
   int get downloadedCount => _installedDirs.length;
+
+  LocalNeuralVoiceSpec selectedVoiceForLanguage(String langCode) {
+    final voices = voicesForLanguage(langCode);
+    final chosenId = _selectedVoiceByLang[langCode];
+    if (chosenId != null) {
+      for (final v in voices) {
+        if (v.id == chosenId) return v;
+      }
+    }
+    return voices.isNotEmpty ? voices.first : catalog.first;
+  }
+
+  Future<void> selectVoice(LocalNeuralVoiceSpec spec) async {
+    _selectedVoiceByLang[spec.langCode] = spec.id;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('$_selectedPrefsPrefix${spec.langCode}', spec.id);
+    } catch (_) {}
+  }
 
   Future<Directory> _voicesRootDir() async {
     final doc = await getApplicationDocumentsDirectory();
@@ -187,14 +362,23 @@ class LocalNeuralTtsService extends ChangeNotifier {
   Future<void> refreshInstalledVoices() async {
     if (kIsWeb) return;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final code in supportedLangCodes) {
+        final saved = prefs.getString('$_selectedPrefsPrefix$code');
+        if (saved != null && saved.isNotEmpty) {
+          _selectedVoiceByLang[code] = saved;
+        }
+      }
       final root = await _voicesRootDir();
       _installedDirs.clear();
+      final checkedStorageIds = <String>{};
       for (final spec in catalog) {
-        final d = Directory('${root.path}/${spec.id}');
+        if (!checkedStorageIds.add(spec.storageId)) continue;
+        final d = Directory('${root.path}/${spec.storageId}');
         if (await d.exists()) {
           final files = await _findVoiceFiles(d);
           if (files != null) {
-            _installedDirs[spec.id] = d.path;
+            _installedDirs[spec.storageId] = d.path;
           }
         }
       }
@@ -245,8 +429,8 @@ class LocalNeuralTtsService extends ChangeNotifier {
     }
 
     final root = await _voicesRootDir();
-    final targetDir = Directory('${root.path}/${spec.id}');
-    final partFile = File('${root.path}/${spec.id}.tar.bz2.part');
+    final targetDir = Directory('${root.path}/${spec.storageId}');
+    final partFile = File('${root.path}/${spec.storageId}.tar.bz2.part');
 
     _activeDownload = NeuralVoiceDownloadProgress(
       voiceId: spec.id,
@@ -325,8 +509,9 @@ class LocalNeuralTtsService extends ChangeNotifier {
         throw StateError('Fail model ONNX tidak ditemui selepas ekstrak.');
       }
 
-      _installedDirs[spec.id] = targetDir.path;
+      _installedDirs[spec.storageId] = targetDir.path;
       _activeDownload = null;
+      await selectVoice(spec);
       notifyListeners();
     } catch (e) {
       try {
@@ -352,10 +537,10 @@ class LocalNeuralTtsService extends ChangeNotifier {
   }
 
   Future<void> deleteVoice(LocalNeuralVoiceSpec spec) async {
-    if (_loadedVoiceId == spec.id) {
+    if (_loadedStorageId == spec.storageId) {
       _disposeLoadedTts();
     }
-    final dirPath = _installedDirs.remove(spec.id);
+    final dirPath = _installedDirs.remove(spec.storageId);
     if (dirPath != null) {
       try {
         final d = Directory(dirPath);
@@ -372,7 +557,7 @@ class LocalNeuralTtsService extends ChangeNotifier {
       _loadedTts?.free();
     } catch (_) {}
     _loadedTts = null;
-    _loadedVoiceId = null;
+    _loadedStorageId = null;
   }
 
   Future<void> stop() async {
@@ -387,12 +572,13 @@ class LocalNeuralTtsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Speaks [rawText] using the downloaded 100% offline Local Neural Voice for
-  /// the detected language (or [forceLangCode]), falling back gracefully to
-  /// system `FlutterTts` if that language's neural pack hasn't been downloaded.
+  /// Speaks [rawText] using the user's selected Male/Female Local Neural Voice for
+  /// the detected language (or [forceSpec] / [forceLangCode]), falling back gracefully
+  /// to system `FlutterTts` if that neural pack hasn't been downloaded.
   Future<void> speak(
     String rawText, {
     String? forceLangCode,
+    LocalNeuralVoiceSpec? forceSpec,
     VoidCallback? onComplete,
   }) async {
     final clean = sanitizeForSpeech(rawText);
@@ -405,24 +591,25 @@ class LocalNeuralTtsService extends ChangeNotifier {
       await refreshInstalledVoices();
     }
 
-    final lang = forceLangCode ?? detectLanguage(clean);
-    final spec = catalog.firstWhere(
-      (v) => v.langCode == lang,
-      orElse: () => catalog.first,
-    );
+    final lang = forceSpec?.langCode ?? forceLangCode ?? detectLanguage(clean);
+    final spec = forceSpec ?? selectedVoiceForLanguage(lang);
 
     _isSpeaking = true;
     _onSpeakDone = onComplete;
     notifyListeners();
 
-    final installedDir = _installedDirs[spec.id];
+    final installedDir = _installedDirs[spec.storageId];
     if (!kIsWeb && installedDir != null) {
       final ok = await _speakWithSherpa(spec, installedDir, clean);
       if (ok) return;
     }
 
-    // Fallback to system FlutterTts with matched locale
-    await _speakWithSystemTts(spec.systemTtsLocale, clean);
+    // Fallback to system FlutterTts with matched locale & Male/Female pitch
+    await _speakWithSystemTts(
+      spec.systemTtsLocale,
+      clean,
+      pitch: spec.gender == NeuralVoiceGender.male ? 0.86 : 1.08,
+    );
   }
 
   Future<bool> _speakWithSherpa(
@@ -436,7 +623,7 @@ class LocalNeuralTtsService extends ChangeNotifier {
         _bindingsInitialized = true;
       }
 
-      if (_loadedVoiceId != spec.id || _loadedTts == null) {
+      if (_loadedStorageId != spec.storageId || _loadedTts == null) {
         _disposeLoadedTts();
         final files = await _findVoiceFiles(Directory(dirPath));
         if (files == null) return false;
@@ -469,23 +656,27 @@ class LocalNeuralTtsService extends ChangeNotifier {
         _loadedTts = sherpa.OfflineTts(
           sherpa.OfflineTtsConfig(model: modelConfig),
         );
-        _loadedVoiceId = spec.id;
+        _loadedStorageId = spec.storageId;
       }
 
+      // Compensate generation speed inversely when applying pitchFactor so natural cadence is preserved
+      final pitch = spec.pitchFactor.clamp(0.80, 1.15);
+      final genSpeed = (1.0 / pitch).clamp(0.86, 1.18);
       final audio = _loadedTts!.generate(
         text: text,
         sid: spec.defaultSpeakerId,
-        speed: 1.0,
+        speed: genSpeed,
       );
       if (audio.samples.isEmpty) return false;
 
       final tmp = await getTemporaryDirectory();
       final wavPath =
           '${tmp.path}/cloudex_neural_${DateTime.now().millisecondsSinceEpoch}.wav';
+      final effectiveSampleRate = (audio.sampleRate * pitch).round();
       final wrote = sherpa.writeWave(
         filename: wavPath,
         samples: audio.samples,
-        sampleRate: audio.sampleRate,
+        sampleRate: effectiveSampleRate,
       );
       if (!wrote) return false;
 
@@ -506,13 +697,17 @@ class LocalNeuralTtsService extends ChangeNotifier {
     }
   }
 
-  Future<void> _speakWithSystemTts(String locale, String text) async {
+  Future<void> _speakWithSystemTts(
+    String locale,
+    String text, {
+    double pitch = 1.0,
+  }) async {
     try {
       _systemTts.setCompletionHandler(_finishSpeaking);
       _systemTts.setCancelHandler(_finishSpeaking);
       _systemTts.setErrorHandler((_) => _finishSpeaking());
       await _systemTts.setVolume(1.0);
-      await _systemTts.setPitch(1.0);
+      await _systemTts.setPitch(pitch.clamp(0.75, 1.25));
       await _systemTts.setSpeechRate(0.52);
 
       // Match against actually installed system TTS locales so Android never silently drops speech

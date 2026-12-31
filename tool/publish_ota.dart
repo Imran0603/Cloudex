@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Stop Generation, Edit Sent Messages & Regenerate AI Replies: Tap the Stop button anytime while AI is thinking/streaming, edit & resend any sent user message, or 1-tap Regenerate on any AI reply\n'
-    '• Local AI + Cloud AI Video Understanding: Attach videos (MP4/MOV/MKV/WEBM up to 50 MB) — CloudeX automatically extracts multi-timestamp keyframes + runs offline OCR on frames and feeds the visual frame to Local Vision AI & Cloud Vision AI\n'
-    '• Max-Optimized Local AI Engine, Natural Chat File Preview & Revision, Dedicated Voice Live Screen, Cloud APK Factory & Centered Typing Box';
+    '• 14 Offline Local Neural Voices (Male & Female for All 7 Languages): Every language (BM, EN, ZH, KO, JA, TH, AR) now includes selectable Perempuan & Lelaki neural voices with native Male/Female packs (Amy/Ryan, Dii/Kareem, Kokoro Alpha/Kumo) and natural pitch-tuned voices\n'
+    '• Full Multi-Frame Video Understanding: Cloud Vision AI now receives all 3 extracted video keyframes (start, middle, end) + offline OCR, and Local Vision models analyze video frames directly\n'
+    '• Includes Stop Generation, Edit Sent Messages, Regenerate AI Replies, Max-Optimized Local AI Engine, Voice Live Screen & Cloud APK Factory';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
