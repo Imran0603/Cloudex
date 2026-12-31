@@ -1204,6 +1204,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
     required String prompt,
     String? systemPrompt,
     List<Map<String, String>> history,
+    String? imagePath,
     double temperature,
     int maxTokens,
   })? localInferenceInvoker;
@@ -1245,11 +1246,12 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
           maxOutputTokens: 1024,
           supportedModalities: {
             AiModality.text,
+            AiModality.image,
             AiModality.structuredJson,
           },
           supportsStructuredOutput: true,
           supportsToolCalling: false,
-          supportsStreaming: false,
+          supportsStreaming: true,
           qualityTier: AiQualityTier.balanced,
           isFreeTier: true,
         ),
@@ -1337,6 +1339,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
       prompt: request.prompt,
       systemPrompt: request.systemPrompt,
       history: request.conversationHistory,
+      imagePath: request.localImagePath,
       temperature: request.temperature,
       maxTokens: request.maxOutputTokens.clamp(128, 1024),
     );

@@ -4,33 +4,38 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Universal On-Device Local AI Engine for CloudeX Android.
  *
  * Dual-runtime architecture:
  * - `.litertlm` -> Google LiteRT-LM (`com.google.ai.edge.litertlm:litertlm-android`),
- *   which includes built-in tokenizers and chat templates (Qwen 3, Qwen 2.5 Coder,
- *   SmolLM2/3, Falcon-H1, OLMo-2, LFM3-VL, etc.).
+ *   with GPU-first + CPU fallback, native multi-turn history, True Multimodal Vision
+ *   (`Content.ImageFile` + `visionBackend`), and Live Token-by-Token Streaming.
  * - `.task` / `.bin` -> Google MediaPipe Tasks GenAI (`com.google.mediapipe:tasks-genai`),
  *   for classic MediaPipe LLM bundles (Gemma 3/2, Qwen 2.5, DeepSeek-R1, Phi-4, TinyLlama).
- *
- * All initialization, inference, and closing strictly run on a single background
- * executor so the UI thread never blocks and AutoCloseable engines are closed once.
  */
 object LocalOnDeviceLlmEngine {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    @Volatile
+    var streamEventSink: EventChannel.EventSink? = null
 
     @Volatile
     private var llmInference: LlmInference? = null
@@ -39,10 +44,26 @@ object LocalOnDeviceLlmEngine {
     private var litertEngine: Engine? = null
 
     @Volatile
+    private var litertHasVision: Boolean = false
+
+    @Volatile
     private var loadedModelPath: String? = null
 
     private fun isLiteRtLmFile(path: String): Boolean {
         return path.trim().lowercase().endsWith(".litertlm")
+    }
+
+    private fun isLikelyVisionModel(path: String): Boolean {
+        val lower = path.trim().lowercase()
+        return lower.contains("-vl") ||
+            lower.contains("_vl") ||
+            lower.contains("vision") ||
+            lower.contains("gemma-4") ||
+            lower.contains("gemma4") ||
+            lower.contains("gemma-3n") ||
+            lower.contains("gemma3n") ||
+            lower.contains("gemma3-4b") ||
+            lower.contains("lfm3")
     }
 
     fun isModelFileValid(path: String): Boolean {
@@ -68,6 +89,7 @@ object LocalOnDeviceLlmEngine {
         return mapOf(
             "loaded" to isLoaded,
             "backend" to backendName,
+            "visionEnabled" to litertHasVision,
             "modelPath" to path,
             "modelName" to (file?.name ?: ""),
             "sizeMb" to if (file != null && file.exists()) {
@@ -112,6 +134,7 @@ object LocalOnDeviceLlmEngine {
         prompt: String,
         systemPrompt: String?,
         history: List<Map<String, Any?>>?,
+        imagePath: String?,
         maxTokens: Int,
         result: MethodChannel.Result
     ) {
@@ -148,13 +171,83 @@ object LocalOnDeviceLlmEngine {
                             temperature = 0.72
                         )
                     )
-                    engine.createConversation(convConfig).use { conv ->
-                        // Disable hidden <think> monologue by default so replies take seconds instead of 60-90s
-                        conv.sendMessage(
-                            text = safeUser,
-                            extraContext = mapOf("enable_thinking" to false),
-                            maxOutputToken = safeMaxOut
-                        ).toString()
+
+                    val cleanImg = imagePath?.trim()
+                    val useNativeVision = litertHasVision &&
+                        !cleanImg.isNullOrEmpty() &&
+                        File(cleanImg).exists()
+
+                    fun runStream(withVision: Boolean): String {
+                        val sb = StringBuilder()
+                        val latch = CountDownLatch(1)
+                        var streamErr: Throwable? = null
+                        val cb = object : MessageCallback {
+                            override fun onMessage(message: Message) {
+                                if (message.finishReason == null) {
+                                    val chunk = message.toString()
+                                    if (chunk.isNotEmpty()) {
+                                        sb.append(chunk)
+                                        mainHandler.post {
+                                            streamEventSink?.success(
+                                                mapOf("type" to "chunk", "text" to chunk)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            override fun onDone() {
+                                mainHandler.post {
+                                    streamEventSink?.success(mapOf("type" to "done"))
+                                }
+                                latch.countDown()
+                            }
+
+                            override fun onError(throwable: Throwable) {
+                                streamErr = throwable
+                                mainHandler.post {
+                                    streamEventSink?.success(mapOf("type" to "done"))
+                                }
+                                latch.countDown()
+                            }
+                        }
+
+                        engine.createConversation(convConfig).use { conv ->
+                            if (withVision && !cleanImg.isNullOrEmpty()) {
+                                conv.sendMessageStream(
+                                    contents = Contents.of(
+                                        Content.ImageFile(cleanImg),
+                                        Content.Text(safeUser)
+                                    ),
+                                    callback = cb,
+                                    extraContext = mapOf("enable_thinking" to false),
+                                    maxOutputToken = safeMaxOut
+                                )
+                            } else {
+                                conv.sendMessageStream(
+                                    text = safeUser,
+                                    callback = cb,
+                                    extraContext = mapOf("enable_thinking" to false),
+                                    maxOutputToken = safeMaxOut
+                                )
+                            }
+                            latch.await(90, TimeUnit.SECONDS)
+                        }
+                        if (streamErr != null && sb.isEmpty()) {
+                            throw streamErr!!
+                        }
+                        return sb.toString()
+                    }
+
+                    if (useNativeVision) {
+                        try {
+                            runStream(withVision = true)
+                        } catch (_: Throwable) {
+                            // Gracefully fall back to text + OCR if model lacks vision encoder
+                            runStream(withVision = false)
+                        }
+                    } else {
+                        runStream(withVision = false)
                     }
                 } else {
                     // Keep MediaPipe maxTokens <= 1024 so ekv1280 mobile models never overflow KV cache
@@ -344,6 +437,7 @@ object LocalOnDeviceLlmEngine {
             }
         }
         loadedModelPath = null
+        litertHasVision = false
     }
 
     private fun ensureLiteRtLoadedLocked(
@@ -361,32 +455,72 @@ object LocalOnDeviceLlmEngine {
         }
         closeAllEnginesLocked()
 
-        // Try GPU backend first (5x-10x faster on Android), then gracefully fall back to CPU
-        val created = try {
-            val gpuEngine = Engine(
-                EngineConfig(
-                    modelPath = cleanPath,
-                    backend = Backend.GPU(),
-                    cacheDir = appContext.cacheDir.path
+        val wantsVision = isLikelyVisionModel(cleanPath)
+        var created: Engine? = null
+        var visionReady = false
+
+        // 1. If model supports vision (.litertlm VL / Gemma 3 / Gemma 4), try GPU+Vision then CPU+Vision
+        if (wantsVision) {
+            created = try {
+                val e = Engine(
+                    EngineConfig(
+                        modelPath = cleanPath,
+                        backend = Backend.GPU(),
+                        visionBackend = Backend.CPU(),
+                        cacheDir = appContext.cacheDir.path
+                    )
                 )
-            )
-            gpuEngine.initialize()
-            gpuEngine
-        } catch (_: Throwable) {
-            val cpuEngine = Engine(
-                EngineConfig(
-                    modelPath = cleanPath,
-                    backend = Backend.CPU(),
-                    cacheDir = appContext.cacheDir.path
+                e.initialize()
+                visionReady = true
+                e
+            } catch (_: Throwable) {
+                try {
+                    val e = Engine(
+                        EngineConfig(
+                            modelPath = cleanPath,
+                            backend = Backend.CPU(),
+                            visionBackend = Backend.CPU(),
+                            cacheDir = appContext.cacheDir.path
+                        )
+                    )
+                    e.initialize()
+                    visionReady = true
+                    e
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+        }
+
+        // 2. Standard text-only path: GPU first (5x-10x faster), then CPU fallback
+        if (created == null) {
+            created = try {
+                val gpuEngine = Engine(
+                    EngineConfig(
+                        modelPath = cleanPath,
+                        backend = Backend.GPU(),
+                        cacheDir = appContext.cacheDir.path
+                    )
                 )
-            )
-            cpuEngine.initialize()
-            cpuEngine
+                gpuEngine.initialize()
+                gpuEngine
+            } catch (_: Throwable) {
+                val cpuEngine = Engine(
+                    EngineConfig(
+                        modelPath = cleanPath,
+                        backend = Backend.CPU(),
+                        cacheDir = appContext.cacheDir.path
+                    )
+                )
+                cpuEngine.initialize()
+                cpuEngine
+            }
         }
 
         // Store engine ONLY after initialize() succeeds
         litertEngine = created
         loadedModelPath = cleanPath
+        litertHasVision = visionReady
         return created
     }
 

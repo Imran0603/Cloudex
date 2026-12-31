@@ -128,7 +128,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   _PendingAttachment? _pendingAttachment;
   bool _sending = false;
   bool _listening = false;
+  bool _voiceLiveMode = false;
   String? _speakingMsgId;
+  String _streamingReplyText = '';
+  StreamSubscription<Map<String, dynamic>>? _localStreamSub;
 
   static const _quickTools = <({String label, String prefix})>[
     (label: '📝 Ringkas', prefix: 'Ringkaskan teks/fail ini secara padat: '),
@@ -151,18 +154,63 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     super.initState();
     _hub.ensureInitialized();
     _loadHistory();
+    _localStreamSub = _hub.localLlmTokenStream.listen((event) {
+      if (!mounted || !_sending) return;
+      final type = (event['type'] ?? '').toString();
+      if (type == 'chunk') {
+        final chunk = (event['text'] ?? '').toString();
+        if (chunk.isNotEmpty) {
+          setState(() => _streamingReplyText += chunk);
+          _scrollToBottom();
+        }
+      }
+    });
     _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _speakingMsgId = null);
+      if (!mounted) return;
+      setState(() => _speakingMsgId = null);
+      if (_voiceLiveMode && !_sending && !_listening) {
+        Future.delayed(const Duration(milliseconds: 350), () {
+          if (mounted && _voiceLiveMode && !_sending && !_listening) {
+            _toggleVoiceInput();
+          }
+        });
+      }
     });
   }
 
   @override
   void dispose() {
+    _localStreamSub?.cancel();
     _stt.stop();
     _tts.stop();
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleVoiceLiveMode() async {
+    if (_voiceLiveMode) {
+      await _stt.stop();
+      await _tts.stop();
+      if (mounted) {
+        setState(() {
+          _voiceLiveMode = false;
+          _listening = false;
+          _speakingMsgId = null;
+        });
+      }
+      SystemNoticeService.instance.show(
+        'Mod Suara Live tamat',
+        type: SystemNoticeType.info,
+      );
+      return;
+    }
+    setState(() => _voiceLiveMode = true);
+    SystemNoticeService.instance.show(
+      'Mod Suara Live aktif',
+      type: SystemNoticeType.success,
+    );
+    await _toggleVoiceInput();
   }
 
   Future<void> _toggleVoiceInput() async {
@@ -172,6 +220,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       return;
     }
     try {
+      await _tts.stop();
+      if (mounted && _speakingMsgId != null) {
+        setState(() => _speakingMsgId = null);
+      }
       final ok = await _stt.initialize(
         onStatus: (s) {
           if ((s == 'done' || s == 'notListening') && mounted) {
@@ -183,6 +235,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         },
       );
       if (!ok) {
+        if (_voiceLiveMode && mounted) {
+          setState(() => _voiceLiveMode = false);
+        }
         SystemNoticeService.instance.show(
           'Mikrofon tidak tersedia',
           type: SystemNoticeType.warning,
@@ -200,6 +255,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               offset: res.recognizedWords.length,
             ),
           );
+          if (_voiceLiveMode &&
+              res.finalResult &&
+              res.recognizedWords.trim().isNotEmpty &&
+              !_sending) {
+            _sendMessage(res.recognizedWords.trim());
+          }
         },
       );
     } catch (_) {
@@ -387,14 +448,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     if (rawText.isEmpty && att == null) return;
 
     // In Local-Only Offline mode:
-    // - Text PDFs, Scanned PDFs (OCR), Images with text (OCR), DOCX, DOC, PPTX, XLSX, ODT, RTF, TXT, Code ALL work 100% offline!
-    // - Only pure photos with ZERO detectable text need Cloud Vision.
+    // - Multimodal `.litertlm` vision models (LFM3-VL, Gemma 3/4) can see ANY photo directly!
+    // - Text-only local models use offline OCR for images & scanned PDFs, plus native parser for DOCX/DOC/PPTX/XLSX/PDF/TXT.
+    final canUseLocalVision =
+        att != null && att.kind == 'image' && _hub.activeLocalModelSupportsVision;
     if (_routeMode == _AiChatRouteMode.localOnly &&
         att != null &&
+        !canUseLocalVision &&
         (att.textContent ?? '').trim().isEmpty) {
       SystemNoticeService.instance.show(
         att.kind == 'image'
-            ? 'Tiada teks dalam gambar'
+            ? 'Guna model Vision/Cloud'
             : 'PDF tiada teks. Guna Cloud AI',
         type: SystemNoticeType.warning,
       );
@@ -415,6 +479,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       _messages.add(userMsg);
       _pendingAttachment = null;
       _sending = true;
+      _streamingReplyText = '';
     });
     _scrollToBottom();
     await _saveHistory();
@@ -499,6 +564,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
       final sendBinaryAttachment =
           !isLocalMode && att != null && att.base64Data != null;
+      final localVisionPath =
+          att != null && att.kind == 'image' ? att.path : null;
       final attachments = <AiAttachment>[
         if (sendBinaryAttachment)
           AiAttachment(
@@ -508,7 +575,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ),
       ];
 
-      final taskType = sendBinaryAttachment && att.kind == 'image'
+      final taskType = (sendBinaryAttachment || canUseLocalVision) &&
+              att.kind == 'image'
           ? AiTaskType.analyzeImage
           : (sendBinaryAttachment && att.kind == 'document'
               ? AiTaskType.analyzeDocument
@@ -524,6 +592,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         prompt: promptBody,
         conversationHistory: historyTurns,
         attachments: attachments,
+        localImagePath: localVisionPath,
         requiredModalities: {
           AiModality.text,
           if (sendBinaryAttachment && att.kind == 'image') AiModality.image,
@@ -585,9 +654,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         setState(() {
           _messages.add(aiMsg);
           _sending = false;
+          _streamingReplyText = '';
         });
         _scrollToBottom();
         await _saveHistory();
+        if (_voiceLiveMode) {
+          unawaited(_toggleSpeakMessage(aiMsg));
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -602,6 +675,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         setState(() {
           _messages.add(errMsg);
           _sending = false;
+          _streamingReplyText = '';
         });
         _scrollToBottom();
       }
@@ -666,6 +740,19 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: _voiceLiveMode
+                ? 'Hentikan Mod Suara Live'
+                : 'Mod Suara Live (Hands-Free)',
+            icon: Icon(
+              _voiceLiveMode
+                  ? CupertinoIcons.waveform_circle_fill
+                  : CupertinoIcons.waveform_circle,
+              color: _voiceLiveMode ? localColor : palette.primaryText,
+              size: 22,
+            ),
+            onPressed: _toggleVoiceLiveMode,
+          ),
           IconButton(
             tooltip: 'AI Core Settings',
             icon: Icon(CupertinoIcons.slider_horizontal_3,
@@ -733,33 +820,75 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     itemCount: _messages.length + (_sending ? 1 : 0),
                     itemBuilder: (_, idx) {
                       if (idx == _messages.length) {
+                        final liveText = _streamingReplyText.trim();
                         return Align(
                           alignment: Alignment.centerLeft,
                           child: Container(
+                            constraints: BoxConstraints(
+                              maxWidth:
+                                  MediaQuery.of(context).size.width * 0.84,
+                            ),
                             margin: const EdgeInsets.only(top: 6),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 10),
                             decoration: BoxDecoration(
                               color: palette.secondarySurface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: palette.border),
+                              border: Border.all(
+                                color: liveText.isNotEmpty
+                                    ? localColor.withValues(alpha: 0.45)
+                                    : palette.border,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const CupertinoActivityIndicator(radius: 8),
-                                const SizedBox(width: 10),
-                                Text(
-                                  _routeMode == _AiChatRouteMode.localOnly
-                                      ? 'Local AI sedang berfikir (offline)...'
-                                      : 'CloudeX AI sedang menjana jawapan...',
-                                  style: TextStyle(
-                                    color: palette.secondaryText,
-                                    fontSize: 12.5,
+                            child: liveText.isNotEmpty
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '$liveText ▍',
+                                        style: TextStyle(
+                                          color: palette.primaryText,
+                                          fontSize: 14,
+                                          height: 1.42,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const CupertinoActivityIndicator(
+                                              radius: 6),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'Streaming live (offline)...',
+                                            style: TextStyle(
+                                              color: localColor,
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const CupertinoActivityIndicator(
+                                          radius: 8),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        _routeMode == _AiChatRouteMode.localOnly
+                                            ? 'Local AI sedang berfikir (offline)...'
+                                            : 'CloudeX AI sedang menjana jawapan...',
+                                        style: TextStyle(
+                                          color: palette.secondaryText,
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
                           ),
                         );
                       }

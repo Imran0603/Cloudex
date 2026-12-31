@@ -182,6 +182,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                         val prompt = call.argument<String>("prompt") ?: ""
                         val systemPrompt = call.argument<String>("systemPrompt")
                         val rawHistory = call.argument<List<Map<String, Any?>>>("history")
+                        val imagePath = call.argument<String>("imagePath")
                         val maxTokens = call.argument<Int>("maxTokens") ?: 1024
                         LocalOnDeviceLlmEngine.generate(
                             this,
@@ -189,6 +190,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                             prompt,
                             systemPrompt,
                             rawHistory,
+                            imagePath,
                             maxTokens,
                             result
                         )
@@ -208,6 +210,17 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                     else -> result.notImplemented()
                 }
             }
+
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/local_llm_stream")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    LocalOnDeviceLlmEngine.streamEventSink = events
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    LocalOnDeviceLlmEngine.streamEventSink = null
+                }
+            })
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/gpu_transcoder_events")
             .setStreamHandler(object : EventChannel.StreamHandler {

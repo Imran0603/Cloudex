@@ -267,6 +267,7 @@ class AiRequest {
   final String? systemPrompt;
   final List<Map<String, String>> conversationHistory;
   final List<AiAttachment> attachments;
+  final String? localImagePath;
   final Set<AiModality> requiredModalities;
   final bool requireStructuredOutput;
   final bool requireToolCalling;
@@ -291,6 +292,7 @@ class AiRequest {
     this.systemPrompt,
     this.conversationHistory = const [],
     this.attachments = const [],
+    this.localImagePath,
     this.requiredModalities = const {AiModality.text},
     this.requireStructuredOutput = false,
     this.requireToolCalling = false,

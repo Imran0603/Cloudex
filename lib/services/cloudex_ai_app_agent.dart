@@ -51,16 +51,16 @@ class CloudexAiAppAgent {
       r'\b(semua|all|status|overview|ringkasan app|dashboard|cloudex|apa ada|setting|tetapan)\b',
     ).hasMatch(lower);
     final wantCloud = wantAll ||
-        RegExp(r'\b(file|fail|cloud|storage|simpanan|folder|gambar|video|pdf|dokumen|cari|trash)\b')
+        RegExp(r'\b(file|fail|cloud|storage|simpanan|folder|gambar|video|pdf|dokumen|cari|trash|susun|organize)\b')
             .hasMatch(lower);
     final wantTask = wantAll ||
         RegExp(r'\b(task|tugasan|kerja|todo|jadual|deadline|overdue|projek)\b')
             .hasMatch(lower);
     final wantLearn = wantAll ||
-        RegExp(r'\b(learn|elearning|kursus|course|belajar|xp|streak|kuiz|quiz|bab|chapter)\b')
+        RegExp(r'\b(learn|elearning|kursus|course|belajar|xp|streak|kuiz|quiz|bab|chapter|nota|flashcard)\b')
             .hasMatch(lower);
     final wantMusic = wantAll ||
-        RegExp(r'\b(music|muzik|lagu|song|play|pause|stop|next|skip|studio|audio)\b')
+        RegExp(r'\b(music|muzik|lagu|song|play|pause|stop|next|skip|studio|audio|lirik|lyrics|mood)\b')
             .hasMatch(lower);
     final wantChat = wantAll ||
         RegExp(r'\b(chat|mesej|message|unread|kawan|group|kumpulan)\b')
@@ -126,6 +126,39 @@ class CloudexAiAppAgent {
             '- Carian Fail "$kw": ${hits.isEmpty ? "tiada fail dijumpai" : hits}.',
           );
         }
+        if (RegExp(r'\b(susun|organize|kategori|folder)\b').hasMatch(lower)) {
+          int docs = 0, imgs = 0, vids = 0, auds = 0, others = 0;
+          for (final f in pubFiles) {
+            final n = f.filename.toLowerCase();
+            if (n.endsWith('.pdf') ||
+                n.endsWith('.doc') ||
+                n.endsWith('.docx') ||
+                n.endsWith('.txt') ||
+                n.endsWith('.xlsx') ||
+                n.endsWith('.pptx')) {
+              docs++;
+            } else if (n.endsWith('.jpg') ||
+                n.endsWith('.jpeg') ||
+                n.endsWith('.png') ||
+                n.endsWith('.webp')) {
+              imgs++;
+            } else if (n.endsWith('.mp4') ||
+                n.endsWith('.mkv') ||
+                n.endsWith('.mov')) {
+              vids++;
+            } else if (n.endsWith('.mp3') ||
+                n.endsWith('.wav') ||
+                n.endsWith('.m4a') ||
+                n.endsWith('.flac')) {
+              auds++;
+            } else {
+              others++;
+            }
+          }
+          buf.writeln(
+            '- Pecahan Fail Cloud: $docs dokumen, $imgs gambar, $vids video, $auds audio, $others lain-lain.',
+          );
+        }
         final recentNames = pubFiles
             .take(compact ? 4 : 8)
             .map((f) => f.filename)
@@ -136,7 +169,7 @@ class CloudexAiAppAgent {
       } catch (_) {}
     }
 
-    // 3. eLearning / CloudeX Learn
+    // 3. eLearning / CloudeX Learn (includes keyNotes for offline quiz/flashcard tutoring)
     if (wantLearn) {
       try {
         final learn = LearnService.instance;
@@ -148,17 +181,44 @@ class CloudexAiAppAgent {
         buf.writeln(
           '- eLearning: ${courses.length} kursus aktif, ${learn.totalXp} XP, streak ${learn.streakDays} hari.${titles.isNotEmpty ? ' Kursus: $titles' : ''}',
         );
+        if (courses.isNotEmpty) {
+          final matched = courses.firstWhere(
+            (c) => lower.contains(c.title.toLowerCase()),
+            orElse: () => courses.first,
+          );
+          if (matched.keyNotes.isNotEmpty) {
+            final notes = matched.keyNotes.take(compact ? 2 : 4).join(' | ');
+            buf.writeln('- Nota Kursus "${matched.title}": $notes');
+          }
+        }
       } catch (_) {}
     }
 
-    // 4. Music Studio
+    // 4. Music Studio (includes live track + synced lyrics excerpt for offline translation/mood)
     if (wantMusic) {
       try {
         final music = BytexAudioPlaybackService.instance;
         final track = music.currentTrack;
         buf.writeln(
-          '- Music Studio: ${track != null ? '${track.filename} (${music.isPlaying ? "sedang dimainkan" : "dijeda"})' : "tiada lagu dimainkan"}.',
+          '- Music Studio: ${track != null ? '${track.filename} (${music.isPlaying ? "sedang dimainkan" : "dijeda"}, ${music.playlist.length} lagu dalam senarai)' : "tiada lagu dimainkan"}.',
         );
+        final lyrics = music.currentLyrics;
+        if (lyrics != null &&
+            lyrics.lines.isNotEmpty &&
+            RegExp(r'\b(lirik|lyrics|maksud|terjemah|mood|lagu)\b')
+                .hasMatch(lower)) {
+          final startIdx = (music.activeLyricIndex - 1)
+              .clamp(0, (lyrics.lines.length - 1).clamp(0, lyrics.lines.length));
+          final excerpt = lyrics.lines
+              .skip(startIdx)
+              .take(compact ? 4 : 8)
+              .map((l) => l.text.trim())
+              .where((t) => t.isNotEmpty)
+              .join(' / ');
+          if (excerpt.isNotEmpty) {
+            buf.writeln('- Petikan Lirik Semasa: $excerpt');
+          }
+        }
       } catch (_) {}
     }
 

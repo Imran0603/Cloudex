@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Local AI Offline Super-Assistant (8 New Offline Capabilities): Added 100% offline Android ML Kit OCR for images/screenshots & scanned image-only PDFs (PdfRenderer + ML Kit), 🎙️ Voice Input (Speech-to-Text), 🔊 Read Aloud (TTS), 1-Tap Super-Tools bar (Ringkas, Terjemah, Jadi Task, Buat Kuiz, Semak Kod, Draf), Exact Offline Math Calculator, Live Date/Time & Unit Converter, Cloud File Search, and Complete Task actions\n'
-    '• Local AI can now handle images with text, scanned PDFs, text PDFs, DOCX/DOC/Office files, voice, math, and full-app controls 100% offline';
+    '• Local AI Offline Pro Suite (4 Major Upgrades): True Multimodal Vision via Google LiteRT-LM visionBackend + Content.ImageFile (LFM3-VL, Gemma 3/4 can see any photo offline), Live Token-by-Token Streaming (like ChatGPT/Gemini via Android EventChannel), Hands-Free Voice-to-Voice Live Mode (continuous offline talk loop), and Expanded Offline Music Studio lyrics/mood, Cloud Storage folder breakdown, & CloudeX Learn syllabus tutoring\n'
+    '• Local AI now streams live word-by-word, sees images natively with vision models, talks hands-free, and assists across Cloud, Learn, Music, Task, and Chat 100% offline';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

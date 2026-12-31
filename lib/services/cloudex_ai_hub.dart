@@ -35,6 +35,46 @@ class CloudexAiHub extends ChangeNotifier {
   static const FlutterSecureStorage _secure = FlutterSecureStorage();
   static const MethodChannel _localLlmChannel =
       MethodChannel('com.bytex.cloudex/local_llm');
+  static const EventChannel _localLlmStreamChannel =
+      EventChannel('com.bytex.cloudex/local_llm_stream');
+
+  Stream<Map<String, dynamic>>? _localLlmTokenStream;
+
+  /// Live token-by-token stream emitted by Android LiteRT-LM (`sendMessageStream`).
+  /// Events: `{'type': 'chunk', 'text': '...'}` and `{'type': 'done'}`.
+  Stream<Map<String, dynamic>> get localLlmTokenStream {
+    if (kIsWeb || !Platform.isAndroid) {
+      return const Stream.empty();
+    }
+    _localLlmTokenStream ??= _localLlmStreamChannel
+        .receiveBroadcastStream()
+        .where((e) => e is Map)
+        .map((e) => Map<String, dynamic>.from(e as Map));
+    return _localLlmTokenStream!;
+  }
+
+  /// Returns true when the active local model file is a multimodal `.litertlm`
+  /// vision model (e.g. LFM3-VL, Gemma 3/4, Qwen-VL, SmolVLM).
+  bool get activeLocalModelSupportsVision {
+    final activeCred = core.vault.allCredentials
+        .where((c) => c.providerId == 'local_on_device' && c.isEnabled)
+        .firstOrNull;
+    final path = ((activeCred?.customEndpoint ?? '').trim().isNotEmpty
+            ? activeCred!.customEndpoint!
+            : (activeCred?.apiKey ?? ''))
+        .toLowerCase();
+    if (!path.endsWith('.litertlm')) return false;
+    return path.contains('vl') ||
+        path.contains('vision') ||
+        path.contains('gemma-3') ||
+        path.contains('gemma3') ||
+        path.contains('gemma-4') ||
+        path.contains('gemma4') ||
+        path.contains('gemma_3') ||
+        path.contains('gemma_4') ||
+        path.contains('e2b') ||
+        path.contains('e4b');
+  }
 
   final CloudexAiCore core = CloudexAiCore();
   bool _initialized = false;
@@ -78,6 +118,7 @@ class CloudexAiHub extends ChangeNotifier {
         required String prompt,
         String? systemPrompt,
         List<Map<String, String>> history = const [],
+        String? imagePath,
         double temperature = 0.3,
         int maxTokens = 1024,
       }) async {
@@ -88,6 +129,8 @@ class CloudexAiHub extends ChangeNotifier {
             'prompt': prompt,
             'systemPrompt': systemPrompt,
             'history': history,
+            if (imagePath != null && imagePath.trim().isNotEmpty)
+              'imagePath': imagePath.trim(),
             'temperature': temperature,
             'maxTokens': maxTokens,
           },

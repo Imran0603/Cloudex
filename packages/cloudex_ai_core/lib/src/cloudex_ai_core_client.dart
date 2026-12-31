@@ -87,6 +87,7 @@ class CloudexAiCore {
           systemPrompt: mergedSystem,
           conversationHistory: request.conversationHistory,
           attachments: request.attachments,
+          localImagePath: request.localImagePath,
           requiredModalities: request.requiredModalities,
           requireStructuredOutput: request.requireStructuredOutput,
           requireToolCalling: request.requireToolCalling,
