@@ -2556,6 +2556,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                   },
                 ),
                 _actionIcon(
+                  icon: CupertinoIcons.arrow_counterclockwise,
+                  color: palette.mutedText,
+                  onTap: () => _regenerateAiMessage(msg),
+                ),
+                _actionIcon(
                   icon: CupertinoIcons.doc_richtext,
                   color: palette.mutedText,
                   onTap: () => AiCanvasSheet.show(
