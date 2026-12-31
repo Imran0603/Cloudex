@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• 1-Paste Custom AI Skill Installer in Chat: Paste any GitHub repo/file link, Hugging Face link, `npx skills add owner/repo` command, or attach a `SKILL.md` file directly in CloudeX AI Chat to install & activate custom skills for both Cloud AI and Local AI\n'
-    '• Full AI System Audit & Bug Fixes: Fixed cross-session PDF/file memory leakage on new/switched chats, enabled Local Vision models to analyze videos directly in Local-Only mode, eliminated false-positive file/doc context hijacking on everyday Malay messages ("ni"/"tu"/"itu"), and fixed async try-block warnings\n'
-    '• Includes 140+ AI Tools (Live GitHub/HF/API Ping + DevOps CLI Mastery), Advanced 3D Three.js/2D Game/Motion Video Studio, 14 Male/Female Offline Neural Voices & Stop/Edit/Regenerate Chat Controls';
+    '• Automatic Rolling Chat Context Compaction (Cloud & Local AI): Long chats beyond 6–8 turns are now automatically compacted into dense, token-safe session summaries (preserving goals, facts, decisions & filenames) and persisted per chat thread so AI never forgets earlier turns\n'
+    '• User Hugging Face 8TB Custom Skill Backup & Auto-Restore: Custom skills installed via 1-paste GitHub/HF/npx/SKILL.md are now automatically backed up to `CloudeX_AI/custom_skills.json` in the user\'s bound Hugging Face dataset and restored on reinstall\n'
+    '• Deep Audit Fixes: Restored generated-file memory capture for natural follow-up revisions, enabled Local AI Malaysian Malay reply polishing (`polishLocalAiReply`), fixed Cloud Vision `requiredModalities` for 3-frame video routing, and eliminated Stop/Session-switch error race conditions';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

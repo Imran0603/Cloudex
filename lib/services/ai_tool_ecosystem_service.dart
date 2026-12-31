@@ -497,6 +497,103 @@ class AiToolEcosystemService {
     return tool;
   }
 
+  /// Backs up all user-installed custom skills (`user_skill_*` / `user_file` /
+  /// `github_user` / `hf_user`) to the user's own bound Hugging Face dataset
+  /// (`CloudeX_AI/custom_skills.json`) so reinstalls & new devices keep them.
+  Future<bool> syncCustomSkillsToUserHf({
+    required String repoId,
+    required String token,
+  }) async {
+    final cleanRepo = repoId.trim();
+    final cleanToken = token.trim();
+    if (cleanRepo.isEmpty || cleanToken.isEmpty) return false;
+    await ensureLoaded();
+    final customList = _catalog.values
+        .where((t) =>
+            t.id.startsWith('user_skill_') ||
+            t.source == 'github_user' ||
+            t.source == 'hf_user' ||
+            t.source == 'user_file' ||
+            t.source == 'web_discovered')
+        .map((t) => t.toJson())
+        .toList(growable: false);
+    if (customList.isEmpty) return true;
+    try {
+      final payloadJson = jsonEncode({
+        'version': 1,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        'skills': customList,
+      });
+      final b64 = base64Encode(utf8.encode(payloadJson));
+      final ndjson = [
+        jsonEncode({
+          'key': 'header',
+          'value': {'summary': 'Sync CloudeX AI custom skills (${customList.length})'},
+        }),
+        jsonEncode({
+          'key': 'file',
+          'value': {
+            'path': 'CloudeX_AI/custom_skills.json',
+            'encoding': 'base64',
+            'content': b64,
+          },
+        }),
+      ].join('\n');
+      final res = await http
+          .post(
+            Uri.parse('https://huggingface.co/api/datasets/$cleanRepo/commit/main'),
+            headers: {
+              'Authorization': 'Bearer $cleanToken',
+              'Content-Type': 'application/x-ndjson',
+            },
+            body: ndjson,
+          )
+          .timeout(const Duration(seconds: 12));
+      return res.statusCode >= 200 && res.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Restores user-installed custom skills from the user's bound Hugging Face
+  /// dataset (`CloudeX_AI/custom_skills.json`) without overwriting local edits.
+  Future<int> restoreCustomSkillsFromUserHf({
+    required String repoId,
+    required String token,
+  }) async {
+    final cleanRepo = repoId.trim();
+    final cleanToken = token.trim();
+    if (cleanRepo.isEmpty || cleanToken.isEmpty) return 0;
+    await ensureLoaded();
+    try {
+      final res = await http
+          .get(
+            Uri.parse(
+              'https://huggingface.co/datasets/$cleanRepo/resolve/main/CloudeX_AI/custom_skills.json',
+            ),
+            headers: {'Authorization': 'Bearer $cleanToken'},
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200 || res.body.trim().isEmpty) return 0;
+      final decoded = jsonDecode(res.body);
+      final rawSkills = decoded is Map ? decoded['skills'] : null;
+      if (rawSkills is! List) return 0;
+      int added = 0;
+      for (final item in rawSkills.whereType<Map>()) {
+        final t = AiToolDefinition.fromJson(Map<String, dynamic>.from(item));
+        if (t.id.isNotEmpty && !_catalog.containsKey(t.id)) {
+          _catalog[t.id] = t.copyWith(installed: true);
+          _installedIds.add(t.id);
+          added++;
+        }
+      }
+      if (added > 0) await _save();
+      return added;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// Resolves, auto-downloads if missing, and executes the best matching tool
   /// for [userPrompt]. Returns `null` if no specialized tool is needed.
   Future<AiToolExecutionResult?> resolveAndRunToolForPrompt(
@@ -1293,6 +1390,7 @@ class AiToolEcosystemService {
       t('hf_tool_downloader', 'Pemuat Turun Tool HF Public', 'AI & Self-Improvement', 'Muat turun tool baharu dari perpustakaan HF awam.', ['hf library', 'download tool'], installed: true),
       t('web_tool_discoverer', 'Pencari Tool Web Automatik', 'AI & Self-Improvement', 'Cari dan pasang tool baharu dari web secara automatik.', ['cari tool', 'web tool'], installed: true),
       t('memory_recall', 'Otak Memori Kongsi AI', 'AI & Self-Improvement', 'Ingat fakta & keutamaan pengguna merentas semua AI.', ['memori', 'ingat'], installed: true),
+      t('chat_context_compactor', 'Pemadat Konteks Chat Automatik', 'AI & Self-Improvement', 'Padatkan perbualan panjang secara automatik supaya Cloud & Local AI tetap ingat sejarah awal.', ['compact chat', 'padatkan konteks', 'ringkas perbualan', 'context compaction'], installed: true),
       t('prompt_optimizer', 'Pengoptimum Prompt AI', 'AI & Self-Improvement', 'Tukar arahan ringkas kepada prompt berketepatan tinggi.', ['optimum prompt', 'prompt']),
       t('model_auto_router', 'Penghala Model AI Pintar', 'AI & Self-Improvement', 'Pilih model Cloud atau Local terbaik ikut tugasan.', ['auto router', 'pilih model'], installed: true),
 

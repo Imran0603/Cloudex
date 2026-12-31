@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../services/ai_autonomous_agent_service.dart';
 import '../services/ai_chat_sessions_service.dart';
+import '../services/ai_context_compactor_service.dart';
 import '../services/ai_device_control_service.dart';
 import '../services/ai_image_gen_service.dart';
 import '../services/ai_language_dictionary_service.dart';
@@ -266,7 +267,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       if (mounted) setState(() {});
     });
     AiToolEcosystemService.instance.ensureLoaded().then((_) {
-      if (mounted) setState(() {});
+      if (mounted) {
+        setState(() {});
+        try {
+          final cs = context.read<CloudState>();
+          if (cs.repoId.trim().isNotEmpty && cs.hfToken.trim().isNotEmpty) {
+            unawaited(
+              AiToolEcosystemService.instance.restoreCustomSkillsFromUserHf(
+                repoId: cs.repoId,
+                token: cs.hfToken,
+              ),
+            );
+          }
+        } catch (_) {}
+      }
     });
     _loadHistory();
     _inputCtrl.addListener(_onInputChanged);
@@ -795,6 +809,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       );
       if (installedSkill != null) {
         if (!mounted || _conversationGen != reqGen) return null;
+        bool hfBackedUp = false;
+        if (cloudState != null &&
+            cloudState.repoId.trim().isNotEmpty &&
+            cloudState.hfToken.trim().isNotEmpty) {
+          hfBackedUp = await AiToolEcosystemService.instance
+              .syncCustomSkillsToUserHf(
+            repoId: cloudState.repoId,
+            token: cloudState.hfToken,
+          );
+        }
+        if (!mounted || _conversationGen != reqGen) return null;
         final confirmMsg = _AiChatMessage(
           id: 'ai_skill_${DateTime.now().microsecondsSinceEpoch}',
           isUser: false,
@@ -803,8 +828,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               '- **Kategori:** ${installedSkill.category}\n'
               '- **Sumber:** `${installedSkill.source}`\n'
               '- **Penerangan:** ${installedSkill.description}\n'
-              '- **Kata kunci auto-aktif:** `${installedSkill.keywords.take(5).join('`, `')}`\n\n'
-              'Skill ini disimpan secara ringan pada peranti anda. Terus taip arahan berkaitan untuk menggunakannya sekarang.',
+              '- **Kata kunci auto-aktif:** `${installedSkill.keywords.take(5).join('`, `')}`\n'
+              '- **Storan:** Disimpan pada peranti${hfBackedUp ? ' & disandarkan ke Hugging Face anda (`CloudeX_AI/custom_skills.json`)' : ''}.\n\n'
+              'Terus taip arahan berkaitan untuk menggunakannya sekarang.',
           modelBadge: 'Skill Installer',
           createdAt: DateTime.now(),
         );
@@ -874,8 +900,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             '[FAIL TERKINI YANG KAU JANA: "$_activeGeneratedFileName"]\n$genBody\n[TAMAT FAIL TERKINI]\n\nPermintaan pembetulan pengguna (kemas kini dan hasilkan semula fail lengkap dalam blok ```file:$_activeGeneratedFileName): $expandedUserText';
       }
 
-      // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
-      // remember the conversation continuously.
+      // Build clean structured multi-turn history + automatic rolling context
+      // compaction so BOTH Cloud AI and Local AI remember long conversations.
       final isShortGreeting = RegExp(
         r'^(yo|hai|hi|hello|helo|salam|assalamualaikum|bro|wey|oi|test|testing)[!?. ]*$',
         caseSensitive: false,
@@ -883,12 +909,49 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final maxTurns = isLocalTarget ? 6 : 8;
       final maxTurnChars = isLocalTarget ? 360 : 600;
       final historyTurns = <Map<String, String>>[];
+      String compactedMemoryBlock = '';
       if (_messages.length > 1 && !isShortGreeting) {
+        final windowStart =
+            (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1);
+        if (windowStart > 0) {
+          final olderTurns = _messages
+              .sublist(0, windowStart)
+              .where((m) =>
+                  m.modelBadge != 'Error' && m.text.trim().isNotEmpty)
+              .map((m) => {
+                    'role': m.isUser ? 'user' : 'assistant',
+                    'text': m.text.trim(),
+                  })
+              .toList(growable: false);
+          final prevSummary =
+              AiChatSessionsService.instance.getActiveCompactedSummary();
+          final compacted = AiContextCompactorService.compactOlderTurns(
+            olderTurns: olderTurns,
+            existingSummary: prevSummary,
+            compactForLocal: isLocalTarget,
+          );
+          if (compacted.isNotEmpty) {
+            unawaited(
+              AiChatSessionsService.instance
+                  .saveActiveCompactedSummary(compacted),
+            );
+            compactedMemoryBlock = AiContextCompactorService.buildPromptBlock(
+              compacted,
+              isLocal: isLocalTarget,
+            );
+          }
+        } else {
+          final savedSummary =
+              AiChatSessionsService.instance.getActiveCompactedSummary();
+          if (savedSummary.isNotEmpty) {
+            compactedMemoryBlock = AiContextCompactorService.buildPromptBlock(
+              savedSummary,
+              isLocal: isLocalTarget,
+            );
+          }
+        }
         final slice = _messages
-            .sublist(
-              (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1),
-              _messages.length - 1,
-            )
+            .sublist(windowStart, _messages.length - 1)
             .where((m) {
           final l = m.text.toLowerCase();
           return m.modelBadge != 'Error' &&
@@ -914,6 +977,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             'text': clean,
           });
         }
+      }
+      if (compactedMemoryBlock.isNotEmpty) {
+        promptBody = '$compactedMemoryBlock\n\n$promptBody';
       }
 
       // Inject live CloudeX Full-App Context when user asks about Cloud, Task, Learn, Music, Chat, or Settings
@@ -1207,7 +1273,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         localImagePath: localVisionPath,
         requiredModalities: {
           AiModality.text,
-          if (sendBinaryAttachment && att.kind == 'image') AiModality.image,
+          if (sendBinaryAttachment &&
+              (att.kind == 'image' || att.kind == 'video'))
+            AiModality.image,
           if (sendBinaryAttachment && att.kind == 'document')
             AiModality.document,
         },
@@ -1319,10 +1387,31 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               threadId: 'cloudex_ai_chat',
               senderName: 'CloudeX AI',
             );
-      final cleanReply = CloudexAiAppAgent.stripActionTags(bestReplyRaw);
+      if (!mounted || reqGen != _conversationGen) return null;
+
+      var cleanReply = CloudexAiAppAgent.stripActionTags(bestReplyRaw);
+      if (res.providerId.startsWith('local_on_device')) {
+        cleanReply = MalayShortformNormalizer.polishLocalAiReply(cleanReply);
+      }
       final finalReplyText = actions.isEmpty
           ? cleanReply
           : '$cleanReply\n\n${actions.join('\n')}';
+
+      // Remember latest AI-generated ```file:nama.ext block so natural follow-up
+      // revision requests in chat ("betulkan fail tadi...") work seamlessly.
+      final genFileMatch = RegExp(
+        r'```file:([^\n`]+)\n([\s\S]*?)```',
+        caseSensitive: false,
+      ).allMatches(finalReplyText).lastOrNull;
+      if (genFileMatch != null) {
+        final fname = (genFileMatch.group(1) ?? '').trim();
+        final fbody = (genFileMatch.group(2) ?? '').trim();
+        if (fname.isNotEmpty && fbody.isNotEmpty) {
+          _activeGeneratedFileName = fname;
+          _activeGeneratedFileContent = fbody;
+        }
+      }
+
       final fromCache = res.providerId.contains('(cached)') || res.latencyMs == 0;
       String displayModel = res.modelId;
       if (res.providerId.startsWith('local_on_device')) {
@@ -1352,7 +1441,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         createdAt: DateTime.now(),
       );
 
-      if (mounted) {
+      if (mounted && reqGen == _conversationGen) {
         setState(() {
           _messages.add(aiMsg);
           _sending = false;
@@ -1364,7 +1453,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
       return finalReplyText;
     } catch (e) {
-      if (mounted) {
+      if (mounted && reqGen == _conversationGen) {
         final errMsg = _AiChatMessage(
           id: 'e_${DateTime.now().microsecondsSinceEpoch}',
           isUser: false,

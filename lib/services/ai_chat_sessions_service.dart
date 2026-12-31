@@ -7,6 +7,7 @@ class AiChatSessionMeta {
   final bool pinned;
   final int messageCount;
   final DateTime updatedAt;
+  final String compactedSummary;
 
   const AiChatSessionMeta({
     required this.id,
@@ -14,6 +15,7 @@ class AiChatSessionMeta {
     this.pinned = false,
     this.messageCount = 0,
     required this.updatedAt,
+    this.compactedSummary = '',
   });
 
   AiChatSessionMeta copyWith({
@@ -21,6 +23,7 @@ class AiChatSessionMeta {
     bool? pinned,
     int? messageCount,
     DateTime? updatedAt,
+    String? compactedSummary,
   }) =>
       AiChatSessionMeta(
         id: id,
@@ -28,6 +31,7 @@ class AiChatSessionMeta {
         pinned: pinned ?? this.pinned,
         messageCount: messageCount ?? this.messageCount,
         updatedAt: updatedAt ?? this.updatedAt,
+        compactedSummary: compactedSummary ?? this.compactedSummary,
       );
 
   Map<String, dynamic> toJson() => {
@@ -36,6 +40,7 @@ class AiChatSessionMeta {
         'pinned': pinned,
         'messageCount': messageCount,
         'updatedAt': updatedAt.toIso8601String(),
+        if (compactedSummary.isNotEmpty) 'compactedSummary': compactedSummary,
       };
 
   factory AiChatSessionMeta.fromJson(Map<String, dynamic> j) =>
@@ -46,6 +51,7 @@ class AiChatSessionMeta {
         messageCount: (j['messageCount'] as num?)?.toInt() ?? 0,
         updatedAt: DateTime.tryParse((j['updatedAt'] ?? '').toString()) ??
             DateTime.now(),
+        compactedSummary: (j['compactedSummary'] ?? '').toString(),
       );
 }
 
@@ -176,6 +182,22 @@ class AiChatSessionsService {
       );
     }
     await _saveIndex();
+  }
+
+  String getActiveCompactedSummary() {
+    final idx = _sessions.indexWhere((s) => s.id == _activeSessionId);
+    if (idx < 0) return '';
+    return _sessions[idx].compactedSummary;
+  }
+
+  Future<void> saveActiveCompactedSummary(String summary) async {
+    await ensureLoaded();
+    final idx = _sessions.indexWhere((s) => s.id == _activeSessionId);
+    if (idx >= 0) {
+      if (_sessions[idx].compactedSummary == summary) return;
+      _sessions[idx] = _sessions[idx].copyWith(compactedSummary: summary);
+      await _saveIndex();
+    }
   }
 
   Future<void> togglePin(String id) async {
