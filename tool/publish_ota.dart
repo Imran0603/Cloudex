@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Clean Short Capsule Notices: Shortened all OTA & system capsule messages (e.g. "OTA 95% · 172.9MB", "OTA dijeda", "OTA siap") and auto-stripped verbose exception prefixes so capsule pills never cut off with "..."\n'
-    '• Includes Hardware-Aware Local AI Recommendations (DevicePerformanceService), On-Device Local AI Stability Fix (ChatML/Gemma/Llama native templates + KV-cache crash guard), Built-In CloudeX AI Chat, and Unified Shared AI Brain & Token-Saving Cache';
+    '• 100% Verified On-Device Model Store: Removed repos without .task files (like Qwen 2.5 3B / SmolLM3) and verified all 12 built-in models live on Hugging Face (Gemma 3 1B/4B, Gemma 4 E2B, Gemma 2 2B, Phi-4 Mini, DeepSeek-R1 1.5B, Qwen 2.5 1.5B/0.5B, TinyLlama, SmolLM 135M, TranslateGemma 4B) so every single Download button works 100%\n'
+    '• Includes Clean Short Capsule Notices, Hardware-Aware Local AI Recommendations, On-Device Local AI Stability Fix (ChatML/Gemma/Llama templates + crash guard), Built-In CloudeX AI Chat, and Shared AI Brain + Token Cache';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

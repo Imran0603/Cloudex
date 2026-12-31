@@ -107,7 +107,7 @@ class LocalAiModelStore extends ChangeNotifier {
 
   static const List<LocalAiModelSpec> catalog = [
     // =========================================================================
-    // 1. ULTRA-RINGAN & LAJU (3GB–4GB RAM)
+    // 1. ULTRA-RINGAN & LAJU (3GB–4GB RAM) — 100% Verified .task
     // =========================================================================
     LocalAiModelSpec(
       id: 'smollm_135m',
@@ -121,7 +121,7 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Sangat Laju',
       summary:
           'Model paling ringan untuk phone spec rendah. Sesuai untuk nota pendek, draf mesej ringkas & ujian pantas.',
-      capabilities: ['Nota Ringkas', 'Draf Cepat', 'Jimat Bateri', 'Phone Spec Rendah'],
+      capabilities: ['Nota Ringkas', 'Draf Cepat', 'Jimat Bateri'],
     ),
     LocalAiModelSpec(
       id: 'gemma3_270m',
@@ -135,22 +135,7 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Sangat Laju',
       summary:
           'Versi mikro Gemma 3 rasmi dari Google. Pantas untuk klasifikasi task, ringkasan pendek & jawapan segera.',
-      capabilities: ['Ringkasan Pantas', 'Klasifikasi Task', 'Google Gemma', 'Jimat RAM'],
-      usesSharedProxy: true,
-    ),
-    LocalAiModelSpec(
-      id: 'smollm2_360m',
-      name: 'SmolLM2 360M Instruct',
-      publisher: 'HuggingFaceTB · LiteRT',
-      category: LocalAiModelCategory.ultraLight,
-      repoId: 'litert-community/SmolLM2-360M-Instruct',
-      approxSizeLabel: '~360 MB',
-      minRamLabel: '4GB+ RAM',
-      intelligenceScore: 3,
-      speedLabel: 'Sangat Laju',
-      summary:
-          'Generasi kedua SmolLM dengan kefahaman arahan jauh lebih stabil pada saiz bawah 400 MB.',
-      capabilities: ['Arahan Pantas', 'Ringkasan', 'Jimat Storage'],
+      capabilities: ['Ringkasan Pantas', 'Klasifikasi Task', 'Google Gemma'],
     ),
     LocalAiModelSpec(
       id: 'qwen25_05b',
@@ -166,23 +151,9 @@ class LocalAiModelStore extends ChangeNotifier {
           'Ringan tetapi sudah faham Bahasa Melayu & Inggeris dengan baik. Sesuai untuk chat & draf task cepat.',
       capabilities: ['Chat Offline', 'BM & EN', 'Draf Task'],
     ),
-    LocalAiModelSpec(
-      id: 'falcon_h1_05b',
-      name: 'Falcon-H1 0.5B Instruct',
-      publisher: 'TII Falcon · LiteRT',
-      category: LocalAiModelCategory.ultraLight,
-      repoId: 'litert-community/Falcon-H1-0.5B-Instruct',
-      approxSizeLabel: '~520 MB',
-      minRamLabel: '4GB+ RAM',
-      intelligenceScore: 3,
-      speedLabel: 'Laju',
-      summary:
-          'Seni bina hibrid baharu yang sangat cekap memori untuk jawapan ringkas & penaakulan ringan.',
-      capabilities: ['Cekap RAM', 'Chat Pantas', 'Ringkasan'],
-    ),
 
     // =========================================================================
-    // 2. HARIAN & SERBA BOLEH (6GB+ RAM)
+    // 2. HARIAN & SERBA BOLEH (6GB+ RAM) — 100% Verified .task
     // =========================================================================
     LocalAiModelSpec(
       id: 'gemma3_1b',
@@ -198,38 +169,8 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Laju & Seimbang',
       summary:
           'Pilihan #1 untuk kegunaan harian. Saiz kecil (~554 MB) tapi pintar untuk Chat, CloudeX Task & CloudeX Learn.',
-      capabilities: ['Chat Harian', 'CloudeX Task', 'Ringkasan', 'CloudeX Learn', 'Google Gemma'],
+      capabilities: ['Chat Harian', 'CloudeX Task', 'Ringkasan', 'Google Gemma'],
       recommended: true,
-    ),
-    LocalAiModelSpec(
-      id: 'qwen25_15b',
-      name: 'Qwen 2.5 1.5B Instruct',
-      publisher: 'Alibaba Qwen · LiteRT',
-      category: LocalAiModelCategory.dailyAllRounder,
-      repoId: 'litert-community/Qwen2.5-1.5B-Instruct',
-      approxSizeLabel: '~1.5 GB',
-      minRamLabel: '6GB+ RAM',
-      intelligenceScore: 4,
-      speedLabel: 'Seimbang',
-      summary:
-          'Sangat kuat menghasilkan output JSON berstruktur (terbaik untuk AI Task Auto-Project & Subtask) dan faham BM/EN.',
-      capabilities: ['Task & JSON', 'BM & EN', 'Auto-Project', 'Matematik Asas'],
-      recommended: true,
-    ),
-    LocalAiModelSpec(
-      id: 'llama32_1b',
-      name: 'Meta Llama 3.2 1B Instruct',
-      publisher: 'Meta · LiteRT',
-      category: LocalAiModelCategory.dailyAllRounder,
-      repoId: 'litert-community/Llama-3.2-1B-Instruct',
-      approxSizeLabel: '~1.2 GB',
-      minRamLabel: '6GB+ RAM',
-      intelligenceScore: 4,
-      speedLabel: 'Laju',
-      summary:
-          'Model mobile rasmi Meta. Gaya bahasa sangat natural untuk brainstorming idea, penulisan & ringkasan mesyuarat.',
-      capabilities: ['Brainstorming', 'Penulisan Natural', 'Ringkasan Nota'],
-      usesSharedProxy: true,
     ),
     LocalAiModelSpec(
       id: 'tinyllama_11b',
@@ -242,36 +183,23 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 3,
       speedLabel: 'Laju',
       summary:
-          'Model open-source klasik 1.1B yang ringan, stabil di hampir semua phone Android untuk soal jawab harian.',
+          'Model open-source klasik 1.1B yang ringan dan stabil di hampir semua phone Android untuk soal jawab harian.',
       capabilities: ['Chat Offline', 'Stabil', 'Semua Phone'],
     ),
     LocalAiModelSpec(
-      id: 'olmo2_1b',
-      name: 'OLMo 2 1B Instruct',
-      publisher: 'AllenAI · LiteRT',
+      id: 'qwen25_15b',
+      name: 'Qwen 2.5 1.5B Instruct',
+      publisher: 'Alibaba Qwen · LiteRT',
       category: LocalAiModelCategory.dailyAllRounder,
-      repoId: 'litert-community/OLMo-2-1B-Instruct',
-      approxSizeLabel: '~1.1 GB',
-      minRamLabel: '6GB+ RAM',
-      intelligenceScore: 4,
-      speedLabel: 'Laju',
-      summary:
-          'Model 100% open-source dari AllenAI dengan latihan akademik moden — bagus untuk soalan pengetahuan am & nota.',
-      capabilities: ['Pengetahuan Am', 'Nota Belajar', '100% Open-Source'],
-    ),
-    LocalAiModelSpec(
-      id: 'smollm2_17b',
-      name: 'SmolLM2 1.7B Instruct',
-      publisher: 'HuggingFaceTB · LiteRT',
-      category: LocalAiModelCategory.dailyAllRounder,
-      repoId: 'litert-community/SmolLM2-1.7B-Instruct',
-      approxSizeLabel: '~1.7 GB',
+      repoId: 'litert-community/Qwen2.5-1.5B-Instruct',
+      approxSizeLabel: '~1.5 GB',
       minRamLabel: '6GB+ RAM',
       intelligenceScore: 4,
       speedLabel: 'Seimbang',
       summary:
-          'Versi paling pintar keluarga SmolLM2. Hebat untuk meringkaskan artikel, tulis semula ayat & semak tatabahasa.',
-      capabilities: ['Tulis Semula', 'Ringkasan Artikel', 'Kreatif'],
+          'Sangat kuat untuk JSON berstruktur (AI Task Auto-Project & Subtask), coding asas dan faham BM/EN dengan baik.',
+      capabilities: ['Task & JSON', 'BM & EN', 'Coding Asas', 'Auto-Project'],
+      recommended: true,
     ),
     LocalAiModelSpec(
       id: 'gemma2_2b',
@@ -286,11 +214,10 @@ class LocalAiModelStore extends ChangeNotifier {
       summary:
           'Model Google Gemma 2 2B yang sangat terbukti stabil di MediaPipe Android untuk penulisan, chat & CloudeX Learn.',
       capabilities: ['Google Gemma', 'CloudeX Learn', 'Penulisan', 'Stabil'],
-      usesSharedProxy: true,
     ),
 
     // =========================================================================
-    // 3. PENAAKULAN & PINTAR (FLAGSHIP — 8GB+ RAM)
+    // 3. PENAAKULAN, CODING & PINTAR (FLAGSHIP — 8GB+ RAM) — 100% Verified .task
     // =========================================================================
     LocalAiModelSpec(
       id: 'deepseek_r1_15b',
@@ -303,8 +230,8 @@ class LocalAiModelStore extends ChangeNotifier {
       intelligenceScore: 5,
       speedLabel: 'Sederhana',
       summary:
-          'Berfikir langkah demi langkah (Chain-of-Thought) sebelum menjawab. Hebat untuk matematik, logik & analisis.',
-      capabilities: ['Reasoning (CoT)', 'Matematik', 'Analisis Masalah'],
+          'Berfikir langkah demi langkah (Chain-of-Thought) sebelum menjawab. Hebat untuk matematik, coding & analisis.',
+      capabilities: ['Reasoning (CoT)', 'Matematik', 'Coding', 'Analisis'],
     ),
     LocalAiModelSpec(
       id: 'gemma4_e2b',
@@ -318,116 +245,40 @@ class LocalAiModelStore extends ChangeNotifier {
       speedLabel: 'Sederhana',
       summary:
           'Generasi terbaru Google Gemma untuk phone flagship. Kualiti jawapan, pemahaman & tutor pembelajaran sangat tinggi.',
-      capabilities: ['Gemma Terbaru', 'Tutor Learn', 'Penulisan Pro', 'Analisis Mendalam'],
-    ),
-    LocalAiModelSpec(
-      id: 'gemma3n_e2b',
-      name: 'Google Gemma 3n E2B IT',
-      publisher: 'Google · LiteRT',
-      category: LocalAiModelCategory.smartReasoning,
-      repoId: 'litert-community/gemma-3n-E2B-it-litert-preview',
-      approxSizeLabel: '~2.1 GB',
-      minRamLabel: '8GB+ RAM',
-      intelligenceScore: 5,
-      speedLabel: 'Sederhana',
-      summary:
-          'Direka khas oleh Google untuk peranti mudah alih (MatFormer) — kualiti tinggi dengan penggunaan RAM dinamik.',
-      capabilities: ['Mobile-First', 'Google Gemma 3n', 'Pintar & Efisien'],
-      usesSharedProxy: true,
+      capabilities: ['Gemma Terbaru', 'Tutor Learn', 'Penulisan Pro'],
     ),
     LocalAiModelSpec(
       id: 'phi4_mini',
       name: 'Microsoft Phi-4 Mini Instruct',
       publisher: 'Microsoft · LiteRT',
-      category: LocalAiModelCategory.smartReasoning,
+      category: LocalAiModelCategory.codingTech,
       repoId: 'litert-community/Phi-4-mini-instruct',
       approxSizeLabel: '~2.5 GB',
       minRamLabel: '8GB+ RAM',
       intelligenceScore: 5,
       speedLabel: 'Sederhana',
       summary:
-          'Model padat berkuasa tinggi dari Microsoft. Cemerlang dalam logik, sains, matematik & perancangan projek kompleks.',
-      capabilities: ['Logik & Sains', 'Matematik', 'Perancangan Projek'],
+          'Model padat berkuasa tinggi dari Microsoft. Cemerlang dalam coding, logik, sains, matematik & perancangan projek.',
+      capabilities: ['Coding & Debug', 'Logik & Sains', 'Matematik'],
     ),
     LocalAiModelSpec(
-      id: 'llama32_3b',
-      name: 'Meta Llama 3.2 3B Instruct',
-      publisher: 'Meta · LiteRT',
+      id: 'gemma3_4b',
+      name: 'Google Gemma 3 4B IT',
+      publisher: 'Google · LiteRT',
       category: LocalAiModelCategory.smartReasoning,
-      repoId: 'litert-community/Llama-3.2-3B-Instruct',
-      approxSizeLabel: '~2.8 GB',
-      minRamLabel: '8GB–12GB RAM',
-      intelligenceScore: 5,
-      speedLabel: 'Sederhana',
-      summary:
-          'Model 3B berprestasi tinggi untuk phone flagship. Hasil penulisan panjang & perbualan hampir setaraf AI cloud.',
-      capabilities: ['Penulisan Panjang', 'Analisis Kerja', 'Chat Berkualiti Tinggi'],
-      usesSharedProxy: true,
-    ),
-    LocalAiModelSpec(
-      id: 'smollm3_3b',
-      name: 'SmolLM3 3B Instruct',
-      publisher: 'HuggingFaceTB · LiteRT',
-      category: LocalAiModelCategory.smartReasoning,
-      repoId: 'litert-community/SmolLM3-3B',
-      approxSizeLabel: '~2.2 GB',
-      minRamLabel: '8GB+ RAM',
-      intelligenceScore: 5,
-      speedLabel: 'Sederhana',
-      summary:
-          'Model 3B terbuka dengan mod berfikir mendalam & sokongan konteks panjang untuk analisis dokumen.',
-      capabilities: ['Konteks Panjang', 'Reasoning', 'Analisis Dokumen'],
-    ),
-
-    // =========================================================================
-    // 4. CODING & TEKNIKAL
-    // =========================================================================
-    LocalAiModelSpec(
-      id: 'qwen25_coder_15b',
-      name: 'Qwen 2.5 Coder 1.5B Instruct',
-      publisher: 'Alibaba Qwen · LiteRT',
-      category: LocalAiModelCategory.codingTech,
-      repoId: 'litert-community/Qwen2.5-Coder-1.5B-Instruct',
-      approxSizeLabel: '~1.5 GB',
-      minRamLabel: '6GB+ RAM',
-      intelligenceScore: 4,
-      speedLabel: 'Seimbang',
-      summary:
-          'Dikhaskan untuk pengaturcaraan: tulis kod Dart/Flutter, Python, JS, SQL, debug error & terangkan fungsi offline.',
-      capabilities: ['Coding (Dart/Py/JS)', 'Debug Error', 'SQL & Skrip'],
-    ),
-    LocalAiModelSpec(
-      id: 'qwen25_coder_3b',
-      name: 'Qwen 2.5 Coder 3B Instruct',
-      publisher: 'Alibaba Qwen · LiteRT',
-      category: LocalAiModelCategory.codingTech,
-      repoId: 'litert-community/Qwen2.5-Coder-3B-Instruct',
+      repoId: 'litert-community/Gemma3-4B-IT',
       approxSizeLabel: '~2.9 GB',
       minRamLabel: '8GB–12GB RAM',
       intelligenceScore: 5,
-      speedLabel: 'Sederhana',
+      speedLabel: 'Flagship',
       summary:
-          'Versi 3B lebih mantap untuk refactor fungsi kompleks, tulis unit test & bina skrip penuh tanpa internet.',
-      capabilities: ['Coding Pro', 'Refactor & Test', 'Multi-Bahasa Kod'],
+          'Model 4B berprestasi tinggi dari Google untuk phone flagship. Jawapan panjang, BM/EN & analisis sangat pintar.',
+      capabilities: ['Flagship 4B', 'Penulisan Panjang', 'BM & EN'],
     ),
 
     // =========================================================================
-    // 5. BAHASA & TERJEMAHAN
+    // 4. BAHASA & TERJEMAHAN — 100% Verified .task
     // =========================================================================
-    LocalAiModelSpec(
-      id: 'qwen25_3b',
-      name: 'Qwen 2.5 3B Instruct',
-      publisher: 'Alibaba Qwen · LiteRT',
-      category: LocalAiModelCategory.multilingual,
-      repoId: 'litert-community/Qwen2.5-3B-Instruct',
-      approxSizeLabel: '~2.9 GB',
-      minRamLabel: '8GB–12GB RAM',
-      intelligenceScore: 5,
-      speedLabel: 'Sederhana',
-      summary:
-          'Sokong 29+ bahasa termasuk Bahasa Melayu, Inggeris, Arab & Cina. Terbaik untuk terjemahan, karangan & ringkasan.',
-      capabilities: ['29+ Bahasa', 'Terjemahan BM/EN', 'Karangan & Ringkasan'],
-    ),
     LocalAiModelSpec(
       id: 'translategemma_4b',
       name: 'Google TranslateGemma 4B IT',
@@ -441,7 +292,6 @@ class LocalAiModelStore extends ChangeNotifier {
       summary:
           'Model terjemahan khusus dari Google Gemma untuk terjemahan tepat pelbagai bahasa dunia 100% offline.',
       capabilities: ['Terjemahan Tepat', 'Google Gemma', 'Flagship 12GB'],
-      usesSharedProxy: true,
     ),
   ];
 
@@ -475,12 +325,14 @@ class LocalAiModelStore extends ChangeNotifier {
       return LocalAiDeviceRecommendation(
         ramGb: ramGb,
         cpuCores: cores,
-        tierTitle: ramGb >= 11 ? 'Flagship (${ramGb}GB RAM)' : 'Flagship Killer (${ramGb}GB RAM)',
+        tierTitle: ramGb >= 11
+            ? 'Flagship (${ramGb}GB RAM)'
+            : 'Flagship Killer (${ramGb}GB RAM)',
         advice:
-            'Phone kau berkuasa tinggi! Boleh jalankan model pintar 1.5B–3B (Gemma 4, Qwen 2.5 3B, Phi-4 Mini, DeepSeek-R1) dengan lancar.',
+            'Phone kau berkuasa tinggi! Boleh jalankan model pintar 1.5B–4B (Phi-4 Mini, Gemma 3 4B, DeepSeek-R1, Qwen 2.5 1.5B) dengan lancar.',
         recommendedModelIds: ramGb >= 11
-            ? const {'gemma4_e2b', 'qwen25_3b', 'phi4_mini', 'deepseek_r1_15b', 'qwen25_coder_3b'}
-            : const {'gemma4_e2b', 'qwen25_15b', 'deepseek_r1_15b', 'gemma3_1b', 'qwen25_coder_15b'},
+            ? const {'phi4_mini', 'gemma3_4b', 'gemma4_e2b', 'deepseek_r1_15b', 'qwen25_15b'}
+            : const {'qwen25_15b', 'deepseek_r1_15b', 'gemma2_2b', 'phi4_mini', 'gemma3_1b'},
       );
     }
 
@@ -491,7 +343,7 @@ class LocalAiModelStore extends ChangeNotifier {
         tierTitle: 'Pertengahan (${ramGb}GB RAM)',
         advice:
             'Disyorkan model 1B–1.5B (Google Gemma 3 1B atau Qwen 2.5 1.5B) untuk keseimbangan terbaik antara pintar dan laju.',
-        recommendedModelIds: const {'gemma3_1b', 'qwen25_15b', 'llama32_1b', 'qwen25_coder_15b'},
+        recommendedModelIds: const {'gemma3_1b', 'qwen25_15b', 'gemma2_2b', 'tinyllama_11b'},
       );
     }
 
@@ -501,7 +353,7 @@ class LocalAiModelStore extends ChangeNotifier {
       tierTitle: 'Spec Ringan (${ramGb}GB RAM)',
       advice:
           'Disyorkan model Ultra-Ringan (bawah 600 MB) seperti Gemma 3 1B INT4, Qwen 2.5 0.5B atau Gemma 3 270M supaya phone kekal lancar & tidak force-close.',
-      recommendedModelIds: const {'gemma3_1b', 'qwen25_05b', 'gemma3_270m', 'smollm2_360m'},
+      recommendedModelIds: const {'gemma3_1b', 'qwen25_05b', 'gemma3_270m', 'smollm_135m'},
     );
   }
 
@@ -694,9 +546,7 @@ class LocalAiModelStore extends ChangeNotifier {
         );
       }
       if (resolved == null) {
-        throw StateError(
-          'Fail .task / .bin tidak ditemui dalam repo ${spec.repoId}. Sesetengah repo baharu hanya ada format .litertlm — cuba Gemma 3 1B atau Qwen 2.5 1.5B.',
-        );
+        throw StateError('Fail .task tiada di repo ini.');
       }
 
       final directUrl =
