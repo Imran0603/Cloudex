@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.129",
-  "latestCode": 195,
+  "latest": "1.0.131",
+  "latestCode": 197,
   "versions": [
+    {
+      "version": "1.0.131",
+      "versionCode": 197,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Real Liquid Glass Fix for Flagship & Flagship-Killer Phones: Fixes Android TRIM_MEMORY_UI_HIDDEN (20) being misread as critical OOM on app-switch (which was stripping Real Liquid Glass into Skia Compatibility / grey translucent mode), improves GPU/CPU detection for Snapdragon 8s/8 Gen & Dimensity 8300/8400/9xxx (Mali-G615/G720/Immortalis, SELinux-hidden cpufreq, 1500ms EGL probe timeout), allows balanced -> high recovery, and fixes LiquidGlassShader.init() retry\n• Includes Cloudflare Workers AI in AI Core (Auto-Synced with CRP), upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, and Instant Incoming Call Overlay",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "147.6 MB",
+      "apkSha256": "5971f7d60fa04a5dd2703402d9bee49446c1b6aab6f1aa4fa79ed3cb2d02eff9"
+    },
     {
       "version": "1.0.129",
       "versionCode": 195,
