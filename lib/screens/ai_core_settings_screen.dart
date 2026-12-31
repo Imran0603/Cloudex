@@ -10,6 +10,7 @@ import '../services/cloudex_ai_hub.dart';
 import '../services/crp_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/local_ai_model_store_sheet.dart';
 import 'ai_vision_admin_screen.dart';
 
 /// Centralized CloudeX AI Core Command Center:
@@ -1391,21 +1392,40 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     borderRadius: BorderRadius.circular(11),
                   ),
                 ),
+                onPressed: () => LocalAiModelStoreSheet.show(context),
+                icon: const Icon(CupertinoIcons.cloud_download_fill, size: 16),
+                label: const Text(
+                  'Model Store (Download)',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.primaryText,
+                  side: BorderSide(color: palette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
                 onPressed: _importingLocalModel ? null : _pickAndImportLocalModel,
                 icon: _importingLocalModel
                     ? const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(CupertinoIcons.folder_badge_plus, size: 16),
                 label: Text(
-                  localCred != null ? 'Change Model File' : 'Import .task / .bin',
+                  localCred != null ? 'Tukar Fail' : 'Import .task / .bin',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

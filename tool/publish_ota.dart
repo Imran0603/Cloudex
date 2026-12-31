@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• On-Device Local AI (100% Offline): Import lightweight open-source .task / .bin models (Gemma 3 1B, Gemma 2 2B, Qwen 2.5) directly from phone storage inside AI Core Settings — powered by Google MediaPipe Tasks GenAI\n'
-    '• Live AI Connection Modes: Hosted AI Gateway (routes via CloudeX CRP Workers AI pool, works even without personal API keys) and Self-Hosted AI Gateway (custom URL + Bearer token for LiteLLM/OneAPI/vLLM/Ollama) are now 100% functional\n'
-    '• CloudeX Task & AI Assistant 2.1: Adds AI Auto-Project Builder, AI Plan My Day, AI Fix Overdue rescheduling, selectable draft checkboxes, 1-tap "Break Down with AI" on every task card, inline expandable subtask checklists, Due Reminder notifications, and 1-tap "Add to CloudeX Task" from any Chat message';
+    '• In-App On-Device AI Model Store: Download 12 curated open-source offline LLMs directly inside AI Core Settings — organized into 5 categories (Ultra-Ringan, Harian, Pintar & Logik, Coding, Bahasa) with intelligence rating, speed, minimum RAM, capability tags, live MB progress bar, and 1-tap activate/delete\n'
+    '• Includes On-Device Local AI (MediaPipe Tasks GenAI), Live Hosted & Self-Hosted AI Gateways, CloudeX Task AI Assistant 2.1 (Auto-Project, Plan My Day, Fix Overdue, 1-tap AI Breakdown), Inline Subtasks, Reminders & Chat-to-Task';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
