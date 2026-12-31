@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:http/http.dart' as http;
+import 'memory/ai_shared_brain.dart';
 import 'models/ai_models.dart';
 import 'providers/ai_provider_adapter.dart';
 import 'registry/ai_registry.dart';
@@ -15,19 +16,23 @@ class CloudexAiCore {
   final AiProviderRegistry registry;
   final AiCredentialVault vault;
   final AiUsageTracker usageTracker;
+  final AiSharedBrain sharedBrain;
   late final AiModelRouter router;
   final http.Client _httpClient;
   final int maxFallbackAttempts;
+  void Function()? onSharedBrainChanged;
 
   CloudexAiCore({
     AiProviderRegistry? registry,
     AiCredentialVault? vault,
     AiUsageTracker? usageTracker,
+    AiSharedBrain? sharedBrain,
     http.Client? httpClient,
     this.maxFallbackAttempts = 6,
   })  : registry = registry ?? AiProviderRegistry(),
         vault = vault ?? AiCredentialVault(),
         usageTracker = usageTracker ?? AiUsageTracker(),
+        sharedBrain = sharedBrain ?? AiSharedBrain(),
         _httpClient = httpClient ?? http.Client() {
     router = AiModelRouter(
       registry: this.registry,
@@ -36,12 +41,59 @@ class CloudexAiCore {
     );
   }
 
-  /// Core execution pipeline with intelligent routing, key rotation,
+  /// Core execution pipeline with Shared AI Brain memory injection,
+  /// cross-provider token-saving cache, intelligent routing, key rotation,
   /// transient retry with backoff, authorized provider/model fallback,
   /// failure classification, and usage tracking.
   Future<AiResponse> execute(AiRequest request) async {
     final config = vault.budgetConfig;
-    final localOnly = config.localOnlyPrivacy || request.localOnlyPrivacy;
+
+    // 1. Shared AI Brain Memory Injection (shared across ALL Cloud & Local AIs)
+    AiRequest effectiveRequest = request;
+    if (config.enableSharedMemory) {
+      final memoryBlock = sharedBrain.buildRelevantContext(request.prompt);
+      if (memoryBlock.isNotEmpty) {
+        final mergedSystem = (request.systemPrompt ?? '').trim().isEmpty
+            ? memoryBlock
+            : '${request.systemPrompt!.trim()}\n\n$memoryBlock';
+        effectiveRequest = AiRequest(
+          requestId: request.requestId,
+          productId: request.productId,
+          taskId: request.taskId,
+          taskType: request.taskType,
+          prompt: request.prompt,
+          systemPrompt: mergedSystem,
+          attachments: request.attachments,
+          requiredModalities: request.requiredModalities,
+          requireStructuredOutput: request.requireStructuredOutput,
+          requireToolCalling: request.requireToolCalling,
+          preferredQuality: request.preferredQuality,
+          maxOutputTokens: request.maxOutputTokens,
+          temperature: request.temperature,
+          preferredProviderId: request.preferredProviderId,
+          preferredModelId: request.preferredModelId,
+          allowedProviderIds: request.allowedProviderIds,
+          allowPaidProviders: request.allowPaidProviders,
+          allowFallback: request.allowFallback,
+          localOnlyPrivacy: request.localOnlyPrivacy,
+          maxRequestBudgetUsd: request.maxRequestBudgetUsd,
+        );
+      }
+    }
+
+    // 2. Cross-Provider Token-Saving Response Cache (0 tokens, 0ms instant reply)
+    if (config.enableSharedResponseCache) {
+      final cached = sharedBrain.lookupCache(
+        request,
+        effectiveSystemPrompt: effectiveRequest.systemPrompt,
+      );
+      if (cached != null) {
+        onSharedBrainChanged?.call();
+        return cached;
+      }
+    }
+
+    final localOnly = config.localOnlyPrivacy || effectiveRequest.localOnlyPrivacy;
     final gatewayCandidates = <AiRouteCandidate>[];
 
     if (!localOnly &&
@@ -49,7 +101,7 @@ class CloudexAiCore {
       final cfAdapter = registry.getAdapter('cloudflare_ai');
       if (cfAdapter != null && cfAdapter.models.isNotEmpty) {
         final selectedModel = cfAdapter.models.firstWhere(
-          (m) => m.modelId == request.preferredModelId,
+          (m) => m.modelId == effectiveRequest.preferredModelId,
           orElse: () => cfAdapter.models.first,
         );
         gatewayCandidates.add(
@@ -82,8 +134,8 @@ class CloudexAiCore {
       final customAdapter = registry.getAdapter('custom_openai');
       if (customAdapter != null && customAdapter.models.isNotEmpty) {
         final gwModel = AiModelSpec(
-          modelId: request.preferredModelId?.trim().isNotEmpty == true
-              ? request.preferredModelId!.trim()
+          modelId: effectiveRequest.preferredModelId?.trim().isNotEmpty == true
+              ? effectiveRequest.preferredModelId!.trim()
               : 'gpt-4o-mini',
           providerId: 'custom_openai',
           displayName: 'Self-Hosted Gateway',
@@ -120,7 +172,7 @@ class CloudexAiCore {
       }
     }
 
-    final planned = router.planRoutes(request);
+    final planned = router.planRoutes(effectiveRequest);
     final candidates = <AiRouteCandidate>[
       ...gatewayCandidates,
       if (config.connectionMode != AiConnectionMode.selfHostedGateway) ...planned,
@@ -138,8 +190,9 @@ class CloudexAiCore {
       );
     }
 
-    final attempts =
-        request.allowFallback ? candidates.take(maxFallbackAttempts).toList() : [candidates.first];
+    final attempts = effectiveRequest.allowFallback
+        ? candidates.take(maxFallbackAttempts).toList()
+        : [candidates.first];
     final trace = <AiFallbackStep>[];
     final triedCredIds = <String>{};
 
@@ -155,7 +208,7 @@ class CloudexAiCore {
         final result = await () async {
           try {
             return await adapter.execute(
-              request: request,
+              request: effectiveRequest,
               model: candidate.model,
               credential: candidate.credential,
               client: _httpClient,
@@ -169,7 +222,7 @@ class CloudexAiCore {
             if (!isTransient) rethrow;
             await Future.delayed(const Duration(milliseconds: 700));
             return await adapter.execute(
-              request: request,
+              request: effectiveRequest,
               model: candidate.model,
               credential: candidate.credential,
               client: _httpClient,
@@ -194,12 +247,12 @@ class CloudexAiCore {
             .estimateCostUsd(result.inputTokens, result.outputTokens);
 
         usageTracker.record(AiUsageRecord(
-          requestId: request.requestId,
+          requestId: effectiveRequest.requestId,
           timestamp: DateTime.now(),
-          productId: request.productId,
+          productId: effectiveRequest.productId,
           providerId: candidate.model.providerId,
           modelId: candidate.model.modelId,
-          taskType: request.taskType.name,
+          taskType: effectiveRequest.taskType.name,
           inputTokens: result.inputTokens,
           outputTokens: result.outputTokens,
           estimatedCostUsd: estCost,
@@ -208,10 +261,10 @@ class CloudexAiCore {
           latencyMs: sw.elapsedMilliseconds,
         ));
 
-        return AiResponse(
-          requestId: request.requestId,
-          productId: request.productId,
-          taskId: request.taskId,
+        final aiResponse = AiResponse(
+          requestId: effectiveRequest.requestId,
+          productId: effectiveRequest.productId,
+          taskId: effectiveRequest.taskId,
           providerId: candidate.model.providerId,
           modelId: candidate.model.modelId,
           text: result.text,
@@ -224,6 +277,17 @@ class CloudexAiCore {
           routingReason: candidate.reason,
           fallbackTrace: List.unmodifiable(trace),
         );
+
+        if (config.enableSharedResponseCache) {
+          sharedBrain.storeCache(
+            request,
+            aiResponse,
+            effectiveSystemPrompt: effectiveRequest.systemPrompt,
+          );
+          onSharedBrainChanged?.call();
+        }
+
+        return aiResponse;
       } catch (e) {
         sw.stop();
         final kind = e is AiCoreException

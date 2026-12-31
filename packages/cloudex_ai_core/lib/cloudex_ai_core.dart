@@ -13,4 +13,5 @@ export 'src/registry/ai_registry.dart';
 export 'src/router/ai_model_router.dart';
 export 'src/vault/ai_credential_vault.dart';
 export 'src/usage/ai_usage_tracker.dart';
+export 'src/memory/ai_shared_brain.dart';
 export 'src/cloudex_ai_core_client.dart';

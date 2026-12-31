@@ -1698,7 +1698,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Local-Only Privacy Mode'),
                 subtitle: const Text(
-                  'Send requests only to local Ollama models.',
+                  'Send requests only to On-Device Local AI & local Ollama models.',
                 ),
                 value: cfg.localOnlyPrivacy,
                 onChanged: (v) =>
@@ -1729,6 +1729,287 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _buildSharedBrainCard(palette, accent, cfg),
+      ],
+    );
+  }
+
+  Future<void> _showAddSharedMemoryDialog() async {
+    final topicCtrl = TextEditingController(text: 'Preferensi');
+    final contentCtrl = TextEditingController();
+    bool pinned = true;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          title: const Text('Tambah Memori Otak AI'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Semua AI (Cloud API Key & Local AI) akan ingat fakta ini secara automatik tanpa perlu ulang semula.',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: topicCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Topik',
+                    hintText: 'Contoh: Bahasa, Projek, Jadual',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: contentCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Fakta / Konteks',
+                    hintText:
+                        'Contoh: Sentiasa jawab dalam Bahasa Melayu yang ringkas dan padat.',
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Pin Sentiasa Aktif'),
+                  subtitle: const Text(
+                    'Disertakan dalam setiap prompt penting.',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
+                  value: pinned,
+                  onChanged: (v) => setDlg(() => pinned = v),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final text = contentCtrl.text.trim();
+                if (text.isEmpty) return;
+                await _hub.addSharedMemory(
+                  topic: topicCtrl.text.trim(),
+                  content: text,
+                  pinned: pinned,
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                SystemNoticeService.instance.show(
+                  'Memori disimpan dalam Otak AI Kongsi.',
+                  type: SystemNoticeType.success,
+                );
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSharedBrainCard(
+    AppPalette palette,
+    Color accent,
+    AiBudgetConfig cfg,
+  ) {
+    final brain = _hub.core.sharedBrain;
+    final memories = brain.memories;
+
+    return _sectionCard(
+      palette,
+      title: 'Shared AI Brain & Token-Saving Cache',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Kongsi Satu Otak Memori (Semua AI)'),
+            subtitle: const Text(
+              'Semua AI (API Key & Local AI) berkongsi memori fakta yang sama supaya tak perlu ulang konteks.',
+            ),
+            value: cfg.enableSharedMemory,
+            onChanged: (v) =>
+                _hub.updateBudgetConfig(cfg.copyWith(enableSharedMemory: v)),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Shared Response Cache (Jimat Token)'),
+            subtitle: const Text(
+              'Guna semula jawapan tersimpan (0 token, 0ms) jika soalan sama pernah dijawab oleh mana-mana AI.',
+            ),
+            value: cfg.enableSharedResponseCache,
+            onChanged: (v) => _hub.updateBudgetConfig(
+              cfg.copyWith(enableSharedResponseCache: v),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: palette.elevatedSurface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: palette.border),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _brainStat(palette, '${memories.length}', 'Memori'),
+                _brainStat(palette, '${brain.cacheEntryCount}', 'Cached'),
+                _brainStat(palette, '${brain.totalCacheHits}x', 'Cache Hit'),
+                _brainStat(
+                  palette,
+                  _fmtTokens(brain.totalTokensSaved),
+                  'Token Jimat',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: _showAddSharedMemoryDialog,
+                icon: const Icon(CupertinoIcons.add, size: 15),
+                label: const Text(
+                  'Tambah Memori',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.secondaryText,
+                  side: BorderSide(color: palette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: brain.cacheEntryCount == 0
+                    ? null
+                    : () async {
+                        await _hub.clearSharedResponseCache();
+                        SystemNoticeService.instance.show(
+                          'Response Cache dikosongkan.',
+                          type: SystemNoticeType.info,
+                        );
+                      },
+                icon: const Icon(CupertinoIcons.trash, size: 14),
+                label: const Text(
+                  'Kosongkan Cache',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          if (memories.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            for (final m in memories.take(10))
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: palette.elevatedSurface,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: m.pinned
+                        ? accent.withValues(alpha: 0.4)
+                        : palette.border,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${m.pinned ? '📌 ' : ''}${m.topic}',
+                            style: TextStyle(
+                              color: palette.primaryText,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            m.content,
+                            style: TextStyle(
+                              color: palette.secondaryText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: m.pinned ? 'Unpin' : 'Pin',
+                      icon: Icon(
+                        m.pinned
+                            ? CupertinoIcons.pin_fill
+                            : CupertinoIcons.pin,
+                        size: 16,
+                        color: m.pinned ? accent : palette.mutedText,
+                      ),
+                      onPressed: () => _hub.toggleSharedMemoryPin(m.id),
+                    ),
+                    IconButton(
+                      tooltip: 'Padam memori',
+                      icon: const Icon(
+                        CupertinoIcons.trash,
+                        size: 16,
+                        color: AppSemanticColors.error,
+                      ),
+                      onPressed: () => _hub.deleteSharedMemory(m.id),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _brainStat(AppPalette palette, String value, String label) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            color: palette.primaryText,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            color: palette.mutedText,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

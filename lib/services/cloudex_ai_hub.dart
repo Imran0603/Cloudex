@@ -28,6 +28,7 @@ class CloudexAiHub extends ChangeNotifier {
   static const _secureVaultKey = 'cloudex_ai_core_vault_v1';
   static const _usagePrefsKey = 'cloudex_ai_core_usage_v1';
   static const _quotasPrefsKey = 'cloudex_ai_core_quotas_v1';
+  static const _sharedBrainPrefsKey = 'cloudex_ai_core_shared_brain_v1';
   static const _deviceIdKey = 'cloudex_ai_core_device_id_v1';
   static const String cloudVaultPath = 'system/ai_vault_v1.enc.json';
 
@@ -47,6 +48,7 @@ class CloudexAiHub extends ChangeNotifier {
   Future<void> ensureInitialized() async {
     if (_initialized) return;
     _initialized = true;
+    core.onSharedBrainChanged = () => unawaited(persistSharedBrain());
     CloudflareWorkersAiAdapter.crpBaseUrlProvider =
         () => BackendGatewayService.instance.cloudflareWorkerUrl;
     CloudflareWorkersAiAdapter.crpAuthHeadersProvider = (cfAccountId) {
@@ -146,10 +148,62 @@ class CloudexAiHub extends ChangeNotifier {
           core.usageTracker.loadQuotasFromJsonMap(decoded);
         }
       }
+      final rawBrain = prefs.getString(_sharedBrainPrefsKey);
+      if (rawBrain != null && rawBrain.isNotEmpty) {
+        final decoded = jsonDecode(rawBrain);
+        if (decoded is Map<String, dynamic>) {
+          core.sharedBrain.loadFromJsonMap(decoded);
+        }
+      }
     } catch (e) {
       debugPrint('CloudexAiHub init warning: $e');
     }
     notifyListeners();
+  }
+
+  Future<void> persistSharedBrain() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _sharedBrainPrefsKey,
+        jsonEncode(core.sharedBrain.toJsonMap()),
+      );
+    } catch (e) {
+      debugPrint('CloudexAiHub persistSharedBrain error: $e');
+    }
+    notifyListeners();
+  }
+
+  Future<void> addSharedMemory({
+    required String topic,
+    required String content,
+    bool pinned = true,
+  }) async {
+    await ensureInitialized();
+    core.sharedBrain.remember(
+      topic: topic,
+      content: content,
+      pinned: pinned,
+    );
+    await persistSharedBrain();
+  }
+
+  Future<void> toggleSharedMemoryPin(String id) async {
+    await ensureInitialized();
+    core.sharedBrain.togglePin(id);
+    await persistSharedBrain();
+  }
+
+  Future<void> deleteSharedMemory(String id) async {
+    await ensureInitialized();
+    core.sharedBrain.deleteMemory(id);
+    await persistSharedBrain();
+  }
+
+  Future<void> clearSharedResponseCache() async {
+    await ensureInitialized();
+    core.sharedBrain.clearCache();
+    await persistSharedBrain();
   }
 
   Future<void> persistLocal({bool syncCloud = true}) async {

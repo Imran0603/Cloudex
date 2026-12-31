@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI): Automatically picks the strongest model for each task (Coding, Reasoning/Math, Translation/Language, Structured JSON/Tasks, Fast Summary) across all connected API keys AND automatically switches between multiple downloaded offline models on your phone\n'
-    '• Includes On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy), Live Hosted & Self-Hosted AI Gateways, CloudeX Task AI Assistant 2.1 (Auto-Project, Plan My Day, Fix Overdue, 1-tap AI Breakdown), Inline Subtasks, Reminders & Chat-to-Task';
+    '• Unified Shared AI Brain & Token-Saving Cache: All AI providers (Cloud API keys & On-Device Local AI) now share ONE unified memory store (pinned & relevant facts auto-injected without repeating yourself) PLUS a cross-provider 24h response cache that reuses identical answers at 0 tokens & 0ms latency with live tokens-saved stats\n'
+    '• Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI) + On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy) + CloudeX Task AI Assistant 2.1';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

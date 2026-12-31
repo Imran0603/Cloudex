@@ -380,6 +380,8 @@ class AiBudgetConfig {
   final bool allowPaidProviders;
   final bool localOnlyPrivacy;
   final bool autoRouteByTaskSpecialty;
+  final bool enableSharedMemory;
+  final bool enableSharedResponseCache;
   final AiConnectionMode connectionMode;
   final String? gatewayBaseUrl;
   final String? gatewayAuthToken;
@@ -391,6 +393,8 @@ class AiBudgetConfig {
     this.allowPaidProviders = true,
     this.localOnlyPrivacy = false,
     this.autoRouteByTaskSpecialty = true,
+    this.enableSharedMemory = true,
+    this.enableSharedResponseCache = true,
     this.connectionMode = AiConnectionMode.clientSideByok,
     this.gatewayBaseUrl,
     this.gatewayAuthToken,
@@ -403,6 +407,8 @@ class AiBudgetConfig {
     bool? allowPaidProviders,
     bool? localOnlyPrivacy,
     bool? autoRouteByTaskSpecialty,
+    bool? enableSharedMemory,
+    bool? enableSharedResponseCache,
     AiConnectionMode? connectionMode,
     String? gatewayBaseUrl,
     String? gatewayAuthToken,
@@ -417,6 +423,9 @@ class AiBudgetConfig {
       localOnlyPrivacy: localOnlyPrivacy ?? this.localOnlyPrivacy,
       autoRouteByTaskSpecialty:
           autoRouteByTaskSpecialty ?? this.autoRouteByTaskSpecialty,
+      enableSharedMemory: enableSharedMemory ?? this.enableSharedMemory,
+      enableSharedResponseCache:
+          enableSharedResponseCache ?? this.enableSharedResponseCache,
       connectionMode: connectionMode ?? this.connectionMode,
       gatewayBaseUrl: gatewayBaseUrl ?? this.gatewayBaseUrl,
       gatewayAuthToken: gatewayAuthToken ?? this.gatewayAuthToken,
@@ -432,6 +441,8 @@ class AiBudgetConfig {
         'allowPaidProviders': allowPaidProviders,
         'localOnlyPrivacy': localOnlyPrivacy,
         'autoRouteByTaskSpecialty': autoRouteByTaskSpecialty,
+        'enableSharedMemory': enableSharedMemory,
+        'enableSharedResponseCache': enableSharedResponseCache,
         'connectionMode': connectionMode.name,
         if (gatewayBaseUrl != null) 'gatewayBaseUrl': gatewayBaseUrl,
         if (gatewayAuthToken != null) 'gatewayAuthToken': gatewayAuthToken,
@@ -446,6 +457,8 @@ class AiBudgetConfig {
         allowPaidProviders: j['allowPaidProviders'] != false,
         localOnlyPrivacy: j['localOnlyPrivacy'] == true,
         autoRouteByTaskSpecialty: j['autoRouteByTaskSpecialty'] != false,
+        enableSharedMemory: j['enableSharedMemory'] != false,
+        enableSharedResponseCache: j['enableSharedResponseCache'] != false,
         connectionMode: AiConnectionMode.values.firstWhere(
           (m) => m.name == j['connectionMode'],
           orElse: () => AiConnectionMode.clientSideByok,
