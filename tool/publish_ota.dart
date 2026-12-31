@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Unified Shared AI Brain & Token-Saving Cache: All AI providers (Cloud API keys & On-Device Local AI) now share ONE unified memory store (pinned & relevant facts auto-injected without repeating yourself) PLUS a cross-provider 24h response cache that reuses identical answers at 0 tokens & 0ms latency with live tokens-saved stats\n'
-    '• Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI) + On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy) + CloudeX Task AI Assistant 2.1';
+    '• Hotfix On-Device Local AI Activation: Fixed AiCoreException(ssrfBlocked) when activating downloaded .task / .bin offline models or saving raw Cloudflare Account IDs inside AI Core Vault\n'
+    '• Includes Unified Shared AI Brain & Token-Saving Cache, Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI), On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy), and CloudeX Task AI Assistant 2.1';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

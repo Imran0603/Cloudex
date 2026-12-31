@@ -63,12 +63,26 @@ class AiCredentialVault {
     bool makePrimary = false,
   }) {
     if (customEndpoint != null && customEndpoint.trim().isNotEmpty) {
-      final err = AiEndpointSecurity.validateEndpointUrl(
-        customEndpoint,
-        allowLocalhost: providerId == 'ollama',
-      );
-      if (err != null) {
-        throw AiCoreException(AiFailureKind.ssrfBlocked, err);
+      final trimmedEp = customEndpoint.trim();
+      final isLocalModelFile = providerId == 'local_on_device';
+      final isCloudflareAccountId = providerId == 'cloudflare_ai' &&
+          !trimmedEp.startsWith('http://') &&
+          !trimmedEp.startsWith('https://');
+      if (isLocalModelFile) {
+        if (trimmedEp.contains('..')) {
+          throw const AiCoreException(
+            AiFailureKind.ssrfBlocked,
+            'Invalid local model file path.',
+          );
+        }
+      } else if (!isCloudflareAccountId) {
+        final err = AiEndpointSecurity.validateEndpointUrl(
+          trimmedEp,
+          allowLocalhost: providerId == 'ollama',
+        );
+        if (err != null) {
+          throw AiCoreException(AiFailureKind.ssrfBlocked, err);
+        }
       }
     }
 
