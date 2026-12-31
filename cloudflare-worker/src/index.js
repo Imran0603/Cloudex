@@ -2048,6 +2048,15 @@ export default {
       return handleAiWebSearch(request, url, env);
     }
 
+    // 7-Language Cloud Dictionary & Translation Proxy (BM, EN, ZH, KO, JA, TH, AR)
+    // Gives Local AI accurate translations, romanization/pinyin/romaji, and definitions with 0 MB phone storage.
+    if (
+      (request.method === 'POST' || request.method === 'GET') &&
+      url.pathname === '/api/ai/dictionary'
+    ) {
+      return handleAiDictionary(request, url);
+    }
+
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
       isCloudearnHost &&
@@ -4286,4 +4295,95 @@ async function handleAiWebSearch(request, url, env = {}) {
     );
   }
 }
+
+async function handleAiDictionary(request, url) {
+  try {
+    let text = '';
+    let target = 'ms';
+    if (request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      text = String(body.text || '').trim().slice(0, 400);
+      target = String(body.target || 'ms').trim().toLowerCase();
+    } else {
+      text = (url.searchParams.get('text') || '').trim().slice(0, 400);
+      target = (url.searchParams.get('target') || 'ms').trim().toLowerCase();
+    }
+    if (!text) {
+      return jsonResponse({ ok: false, error: 'Missing text' }, 400);
+    }
+
+    const allowedTargets = {
+      ms: 'ms',
+      en: 'en',
+      zh: 'zh-CN',
+      ko: 'ko',
+      ja: 'ja',
+      th: 'th',
+      ar: 'ar',
+    };
+    const tl = allowedTargets[target] || 'ms';
+
+    // 1. Live translation + romanization/pinyin/romaji via public GTX endpoint
+    const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+    const gtxRes = await _fetchWithTimeout(
+      gtxUrl,
+      { headers: { 'User-Agent': 'CloudeX-AI-Dictionary/1.0' } },
+      4000
+    );
+
+    let translated = '';
+    let romanized = '';
+    if (gtxRes.ok) {
+      const data = await gtxRes.json().catch(() => null);
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        const parts = [];
+        const romParts = [];
+        for (const seg of data[0]) {
+          if (Array.isArray(seg)) {
+            if (typeof seg[0] === 'string' && seg[0].trim()) parts.push(seg[0]);
+            if (typeof seg[2] === 'string' && seg[2].trim()) romParts.push(seg[2]);
+          }
+        }
+        translated = parts.join('').trim();
+        romanized = romParts.join(' ').trim();
+      }
+    }
+
+    // 2. If single English word lookup, also fetch crisp dictionary definition
+    let definition = '';
+    if (/^[a-zA-Z-]{2,28}$/.test(text)) {
+      try {
+        const defRes = await _fetchWithTimeout(
+          `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(text.toLowerCase())}`,
+          {},
+          2800
+        );
+        if (defRes.ok) {
+          const defData = await defRes.json().catch(() => null);
+          const firstDef =
+            defData?.[0]?.meanings?.[0]?.definitions?.[0]?.definition || '';
+          if (firstDef) definition = String(firstDef).trim().slice(0, 220);
+        }
+      } catch {}
+    }
+
+    return jsonResponse(
+      {
+        ok: translated.length > 0 || definition.length > 0,
+        text,
+        target,
+        translated,
+        romanized,
+        definition,
+      },
+      200
+    );
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Dictionary lookup failed') },
+      500
+    );
+  }
+}
+
 

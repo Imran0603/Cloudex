@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import '../services/ai_language_dictionary_service.dart';
 import '../services/ai_web_search_service.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
@@ -17,6 +18,7 @@ import '../services/local_document_text_extractor.dart';
 import '../services/local_neural_tts_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/ai_rich_message_renderer.dart';
 import 'ai_core_settings_screen.dart';
 
 enum _AiChatRouteMode { auto, localOnly, cloudOnly }
@@ -587,12 +589,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       await _hub.ensureInitialized();
 
       final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
+      final hasCloudBackend =
+          _hub.core.vault.budgetConfig.connectionMode !=
+                  AiConnectionMode.clientSideByok ||
+              _hub.core.vault.allCredentials
+                  .any((c) => c.isUsable && c.providerId != 'local_on_device');
+      // True when Auto mode will actually execute on Local AI (no Cloud API key configured)
+      final isLocalTarget =
+          isLocalMode || (_routeMode == _AiChatRouteMode.auto && !hasCloudBackend);
 
       String promptBody = userMsg.text;
       final hasExtractedText =
           att != null && (att.textContent ?? '').trim().isNotEmpty;
       if (hasExtractedText) {
-        final maxChars = isLocalMode ? 1700 : 14000;
+        final maxChars = isLocalTarget ? 1700 : 14000;
         final rawDoc = att.textContent!.trim();
         final snippet = rawDoc.length > maxChars
             ? '${rawDoc.substring(0, maxChars)}\n...[truncated]'
@@ -604,21 +614,29 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
-      // remember the conversation — deduplicating identical repeated assistant
-      // lines so small local models never lock into a parrot loop!
-      final maxTurns = isLocalMode ? 4 : 8;
-      final maxTurnChars = isLocalMode ? 200 : 600;
+      // remember the conversation — filtering out errors, refusal loops, and
+      // skipping stale history on short standalone greetings like "yo" / "hai".
+      final isShortGreeting = RegExp(
+        r'^(yo|hai|hi|hello|helo|salam|assalamualaikum|bro|wey|oi|test|testing)[!?. ]*$',
+        caseSensitive: false,
+      ).hasMatch(userMsg.text.trim());
+      final maxTurns = isLocalTarget ? 4 : 8;
+      final maxTurnChars = isLocalTarget ? 180 : 600;
       final historyTurns = <Map<String, String>>[];
-      if (_messages.length > 1) {
+      if (_messages.length > 1 && !isShortGreeting) {
         final slice = _messages
             .sublist(
               (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1),
               _messages.length - 1,
             )
-            .where((m) =>
-                m.modelBadge != 'Error' &&
-                !m.text.contains(r'\n\n\n') &&
-                m.text.trim().isNotEmpty);
+            .where((m) {
+          final l = m.text.toLowerCase();
+          return m.modelBadge != 'Error' &&
+              !m.text.contains(r'\n\n\n') &&
+              !l.contains('tidak boleh baca pdf') &&
+              !l.contains('cannot read pdf') &&
+              m.text.trim().isNotEmpty;
+        });
         String? lastAssistantText;
         for (final m in slice) {
           final clean = m.text.trim().length > maxTurnChars
@@ -646,10 +664,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final liveAppCtx = await CloudexAiAppAgent.instance.buildLiveAppContext(
         userPrompt: userMsg.text,
         cloudState: cloudState,
-        compact: isLocalMode,
+        compact: isLocalTarget,
       );
       if (liveAppCtx.isNotEmpty) {
         promptBody = '$liveAppCtx\n\n$promptBody';
+      }
+
+      // 7-Language Hybrid Cloud + Offline Dictionary (BM, EN, ZH, KO, JA, TH, AR)
+      final dictCtx = await AiLanguageDictionaryService.instance
+          .buildDictionaryContextIfNeeded(userMsg.text);
+      if (dictCtx.isNotEmpty) {
+        promptBody = '$dictCtx\n\n$promptBody';
       }
 
       // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
@@ -657,6 +682,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
           (_webMode == AiWebSearchMode.auto &&
               !hasExtractedText &&
+              dictCtx.isEmpty &&
               AiWebSearchService.shouldAutoSearch(userMsg.text));
       if (shouldSearchWeb) {
         final isDeep = _webMode == AiWebSearchMode.deepResearch;
@@ -677,22 +703,25 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         }
         if (webResult != null && webResult.sources.isNotEmpty) {
           usedWebSources = webResult.sources;
-          final webCtx = webResult.buildContextForAi(compact: isLocalMode);
+          final webCtx = webResult.buildContextForAi(compact: isLocalTarget);
           if (webCtx.isNotEmpty) {
             promptBody = '$webCtx\n\nSoalan pengguna: $promptBody';
           }
         }
       }
 
-      // On Local AI, keep fresh focused context for new file or web search turns
+      // On Local AI, keep fresh focused context for new file, dictionary, or web search turns
       // so small models never echo an unrelated previous turn.
-      final effectiveHistory =
-          (isLocalMode && (hasExtractedText || usedWebSources.isNotEmpty))
-              ? const <Map<String, String>>[]
-              : historyTurns;
+      final effectiveHistory = (isLocalTarget &&
+              (hasExtractedText ||
+                  usedWebSources.isNotEmpty ||
+                  dictCtx.isNotEmpty))
+          ? const <Map<String, String>>[]
+          : historyTurns;
 
       // For Cloud AI adapters that take a single prompt string, include compact transcript
-      if (!isLocalMode && effectiveHistory.isNotEmpty) {
+      // (NEVER double-embed transcript when targeting Local AI, which uses native initialMessages!)
+      if (!isLocalTarget && effectiveHistory.isNotEmpty) {
         final recent = effectiveHistory
             .map((t) =>
                 '${t['role'] == 'user' ? "User" : "Assistant"}: ${t['text']}')
@@ -703,7 +732,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
       // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
       final sendBinaryAttachment =
-          !isLocalMode && att != null && att.base64Data != null;
+          !isLocalTarget && att != null && att.base64Data != null;
       final localVisionPath =
           att != null && att.kind == 'image' ? att.path : null;
       final attachments = <AiAttachment>[
@@ -726,9 +755,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         productId: 'cloudhat_ai',
         taskId: 'ai_chat',
         taskType: taskType,
-        systemPrompt: isLocalMode
-            ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Jika teks fail/PDF atau Hasil Carian Internet sudah diberi dalam mesej, terus baca dan jawab berdasarkannya — JANGAN sekali-kali kata kau tidak boleh baca PDF atau tiada akses internet.'
-            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
+        systemPrompt: isLocalTarget
+            ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Fahami konteks soalan pengguna dengan tepat dan jawab terus tanpa mengulang jawapan lama. Jika teks fail/PDF, kamus, atau hasil carian internet sudah diberi, jawab terus berdasarkannya.'
+            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
         prompt: promptBody,
         conversationHistory: effectiveHistory,
         attachments: attachments,
@@ -742,8 +771,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         preferredProviderId:
             isLocalMode ? 'local_on_device' : null,
         localOnlyPrivacy: isLocalMode,
-        bypassCache:
-            hasExtractedText || usedWebSources.isNotEmpty || liveAppCtx.isNotEmpty,
+        bypassCache: hasExtractedText ||
+            usedWebSources.isNotEmpty ||
+            liveAppCtx.isNotEmpty ||
+            dictCtx.isNotEmpty,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
                 'gemini',
@@ -755,8 +786,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 'custom',
               }
             : null,
-        maxOutputTokens: isLocalMode ? 320 : 1024,
-        temperature: isLocalMode ? 0.65 : 0.45,
+        maxOutputTokens: isLocalTarget ? 320 : 1024,
+        temperature: isLocalTarget ? 0.65 : 0.45,
       );
 
       final res = await _hub.core.execute(req);
@@ -1699,9 +1730,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SelectableText(
-            msg.text,
-            style: TextStyle(
+          AiRichMessageRenderer(
+            text: msg.text,
+            palette: palette,
+            baseStyle: TextStyle(
               color: palette.primaryText,
               fontSize: 15.5,
               height: 1.54,

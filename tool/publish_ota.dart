@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• 7-Language On-Device Local Neural Voices (Sherpa-ONNX): Download lightweight offline neural voices in AI Core Settings -> Suara Neural (Bahasa Melayu 20MB, English 20MB, Chinese 13MB, Korean 63MB, Japanese Kokoro 126MB, Thai 102MB, Arabic 20MB) with automatic language detection, markdown speech sanitization, and seamless system TTS fallback\n'
-    '• Full Production AI Audit Fixes (12+ Critical Bugs Resolved): Fixed Self-Hosted Gateway provider ID (custom), Hosted Gateway multimodal image routing, stale 24h Shared Brain cache on vision/multi-turn/web queries, Local AI capability routing for reasoning/quiz, CloudexAiHub init race condition, LiteRT-LM prompt tail preservation & timeout/reset handling, OCR 30s timeout, OOM file-size guard, ISO date math false-positives, and Voice Live STT/New Chat race conditions';
+    '• Fixed Auto-Mode Local AI Context Bug: Auto mode no longer double-embeds "Recent conversation" into Local AI prompts, filters out old refusal loops, and skips stale history on short greetings so Local AI understands the actual user context accurately\n'
+    '• Rich Markdown & Real LaTeX Math Renderer (AiRichMessageRenderer): ChatGPT + iOS AI Chat now renders clean bold/italic/headings/lists, copyable code blocks, and real LaTeX mathematics via flutter_math_fork with zero raw ** or $ syntax leaking\n'
+    '• Hybrid Cloud + Offline 7-Language Dictionary (BM, EN, ZH, KO, JA, TH, AR): Added /api/ai/dictionary on Cloudflare Worker (0 MB phone storage when online) with built-in core phrasebook + automatic lightweight offline cache for accurate translations & romanization on Local AI';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
