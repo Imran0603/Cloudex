@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• In-App AI Training ("Ajar / Betulkan AI"): Tap the pencil icon on any AI reply in CloudeX AI Chat (or "Ajar AI" in AI Core Settings) to teach the exact Malaysian Malay answer & style — takes effect immediately via Few-Shot Learning across Cloud AI & Local AI and auto-syncs encrypted to .pc_vault\n'
-    '• Export Fine-Tuning Dataset (.jsonl): All 👍 replies and user corrections are automatically collected into an official ChatML .jsonl dataset ready to export from AI Core Settings for Google Colab / Unsloth / Hugging Face LoRA fine-tuning';
+    '• Anti-Echo Hardening for Local AI & Few-Shot Training: Few-Shot examples are now strictly gated by real keyword overlap (never injected into unrelated questions), Local AI context is kept compact (<=220 chars), and exact user-taught corrections answer instantly at 0ms / 0 tokens\n'
+    '• Includes In-App "Ajar / Betulkan AI" Training, ChatML .jsonl Export, Adaptive Learning Brain + Encrypted .pc_vault Sync, and Natural Bahasa Melayu Malaysia Guardrail';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

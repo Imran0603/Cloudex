@@ -697,14 +697,52 @@ class AiSharedBrain {
     _memories.removeWhere((m) => m.sourceProduct == 'adaptive_learn');
   }
 
+  /// If the user explicitly taught a correction for this exact prompt, returns
+  /// it immediately (0ms, 0 tokens, zero chance of small-model hallucination).
+  AiResponse? lookupExactTaughtCorrection(AiRequest request) {
+    if (!behaviorProfile.enabled || _trainingExamples.isEmpty) return null;
+    if (request.attachments.isNotEmpty) return null;
+    final norm =
+        request.prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    if (norm.isEmpty) return null;
+    for (final ex in _trainingExamples) {
+      if (ex.source != 'correction' && ex.source != 'manual') continue;
+      final exNorm =
+          ex.prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+      if (exNorm == norm && ex.idealResponse.trim().isNotEmpty) {
+        return AiResponse(
+          requestId: request.requestId,
+          productId: request.productId,
+          taskId: request.taskId,
+          providerId: 'shared_brain (taught)',
+          modelId: 'user-taught',
+          text: ex.idealResponse.trim(),
+          inputTokens: 0,
+          outputTokens: 0,
+          estimatedCostUsd: 0.0,
+          latencyMs: 0,
+          routingReason: 'Matched user-taught correction directly (0 tokens)',
+        );
+      }
+    }
+    return null;
+  }
+
   /// Builds a compact, token-budgeted shared memory + adaptive persona +
-  /// few-shot taught-example block relevant to [prompt].
+  /// strictly-relevant few-shot taught-example block for [prompt].
+  ///
+  /// When [isLocalCompact] is true (on-device Local AI), keeps the block short
+  /// (`<= 220` chars) and ONLY injects a Few-Shot example if there is real
+  /// keyword overlap so small models NEVER echo unrelated previous answers.
   String buildRelevantContext(
     String prompt, {
     int maxItems = 5,
     int maxChars = 640,
+    bool isLocalCompact = false,
   }) {
-    final personaHint = behaviorProfile.buildPersonaHint();
+    final effectiveMaxChars = isLocalCompact ? 220 : maxChars;
+    final effectiveMaxItems = isLocalCompact ? 2 : maxItems;
+    final personaHint = isLocalCompact ? '' : behaviorProfile.buildPersonaHint();
     if (_memories.isEmpty && _trainingExamples.isEmpty && personaHint.isEmpty) {
       return '';
     }
@@ -717,10 +755,17 @@ class AiSharedBrain {
 
     final scored = <({AiMemoryEntry entry, int score})>[];
     for (final m in _memories) {
-      int score = m.pinned ? 100 : (m.sourceProduct == 'adaptive_learn' ? 20 : 0);
+      int score = m.pinned ? 100 : 0;
       final hay = '${m.topic} ${m.content} ${m.tags.join(' ')}'.toLowerCase();
+      int matchedWords = 0;
       for (final w in words) {
-        if (hay.contains(w)) score += 12;
+        if (hay.contains(w)) {
+          score += 12;
+          matchedWords++;
+        }
+      }
+      if (!isLocalCompact && m.sourceProduct == 'adaptive_learn' && matchedWords > 0) {
+        score += 15;
       }
       if (score > 0) {
         scored.add((entry: m, score: score));
@@ -734,33 +779,42 @@ class AiSharedBrain {
     });
 
     final buf = StringBuffer();
-    if (personaHint.isNotEmpty) {
+    if (personaHint.isNotEmpty && personaHint.length <= effectiveMaxChars) {
       buf.writeln(personaHint);
     }
     int count = 0;
     if (scored.isNotEmpty) {
+      final memBudget = isLocalCompact ? effectiveMaxChars : effectiveMaxChars - 180;
       buf.writeln('Shared User Memory:');
       for (final item in scored) {
-        if (count >= maxItems) break;
+        if (count >= effectiveMaxItems) break;
         final line = '- [${item.entry.topic}] ${item.entry.content}\n';
-        if (buf.length + line.length > maxChars - 180) break;
+        if (buf.length + line.length > memBudget) break;
         buf.write(line);
         count++;
       }
     }
 
-    // Inject up to 2 relevant user-taught Few-Shot examples (corrections prioritized)
-    if (behaviorProfile.enabled && _trainingExamples.isNotEmpty) {
+    // Inject user-taught Few-Shot examples ONLY when there is real keyword overlap
+    // (never inject unrelated Q->A pairs that could make small local models echo old answers)
+    if (behaviorProfile.enabled && _trainingExamples.isNotEmpty && words.isNotEmpty) {
+      final minMatches = words.length >= 2 ? 2 : 1;
       final scoredEx = <({AiTrainingExample ex, int score})>[];
       for (final ex in _trainingExamples) {
-        int s = ex.source == 'correction' ? 15 : 5;
-        final hay = '${ex.prompt} ${ex.idealResponse}'.toLowerCase();
+        final exWords = ex.prompt
+            .toLowerCase()
+            .split(RegExp(r'[^a-z0-9]+'))
+            .where((w) => w.length >= 3)
+            .toSet();
+        int matched = 0;
         for (final w in words) {
-          if (hay.contains(w)) s += 20;
+          if (exWords.contains(w)) matched++;
         }
-        if (ex.prompt.toLowerCase() == prompt.trim().toLowerCase()) {
-          s += 100;
-        }
+        final isExact = ex.prompt.trim().toLowerCase() == prompt.trim().toLowerCase();
+        if (!isExact && matched < minMatches) continue;
+        final s = (isExact ? 100 : 0) +
+            matched * 20 +
+            (ex.source == 'correction' ? 10 : 0);
         scoredEx.add((ex: ex, score: s));
       }
       scoredEx.sort((a, b) {
@@ -769,18 +823,18 @@ class AiSharedBrain {
         return b.ex.createdAt.compareTo(a.ex.createdAt);
       });
 
-      final topEx = scoredEx.take(2).toList();
-      if (topEx.isNotEmpty && buf.length < maxChars - 80) {
-        buf.writeln('User-Taught Examples (follow this exact style & answer):');
+      final topEx = scoredEx.take(isLocalCompact ? 1 : 2).toList();
+      if (topEx.isNotEmpty && buf.length < effectiveMaxChars - 60) {
+        buf.writeln('Reference Example:');
         for (final item in topEx) {
-          final p = item.ex.prompt.length > 90
-              ? '${item.ex.prompt.substring(0, 90)}...'
+          final p = item.ex.prompt.length > 70
+              ? '${item.ex.prompt.substring(0, 70)}...'
               : item.ex.prompt;
-          final r = item.ex.idealResponse.length > 140
-              ? '${item.ex.idealResponse.substring(0, 140)}...'
+          final r = item.ex.idealResponse.length > 110
+              ? '${item.ex.idealResponse.substring(0, 110)}...'
               : item.ex.idealResponse;
           final line = 'Q: $p -> A: $r\n';
-          if (buf.length + line.length > maxChars) break;
+          if (buf.length + line.length > effectiveMaxChars) break;
           buf.write(line);
         }
       }

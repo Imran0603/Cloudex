@@ -58,10 +58,22 @@ class CloudexAiCore {
       onSharedBrainChanged?.call();
     }
 
+    // 0b. Direct match for explicitly taught corrections (0ms, 0 tokens, zero echo risk)
+    final taughtHit = sharedBrain.lookupExactTaughtCorrection(request);
+    if (taughtHit != null) {
+      return taughtHit;
+    }
+
     // 1. Shared AI Brain Memory & Adaptive Persona Injection (shared across ALL Cloud & Local AIs)
+    final isLocalTarget = config.localOnlyPrivacy ||
+        request.localOnlyPrivacy ||
+        request.preferredProviderId == 'local_on_device';
     AiRequest effectiveRequest = request;
     if (config.enableSharedMemory) {
-      final memoryBlock = sharedBrain.buildRelevantContext(request.prompt);
+      final memoryBlock = sharedBrain.buildRelevantContext(
+        request.prompt,
+        isLocalCompact: isLocalTarget,
+      );
       if (memoryBlock.isNotEmpty) {
         final mergedSystem = (request.systemPrompt ?? '').trim().isEmpty
             ? memoryBlock
