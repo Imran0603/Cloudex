@@ -294,7 +294,7 @@ class AiToolEcosystemService {
       onStatus?.call('Mencari tool "$requestedName" di HF & Web...');
       final discovered = await discoverAndInstallTool(requestedName);
       if (discovered != null) {
-        final exec = _executeDeterministicTool(discovered, trimmed);
+        final exec = await _executeDeterministicTool(discovered, trimmed);
         return AiToolExecutionResult(
           tool: discovered,
           autoDownloaded: true,
@@ -317,7 +317,7 @@ class AiToolEcosystemService {
       await _save();
     }
 
-    final exec = _executeDeterministicTool(
+    final exec = await _executeDeterministicTool(
       candidate.copyWith(installed: true),
       trimmed,
     );
@@ -373,10 +373,10 @@ class AiToolEcosystemService {
     return best;
   }
 
-  AiToolExecutionResult? _executeDeterministicTool(
+  Future<AiToolExecutionResult?> _executeDeterministicTool(
     AiToolDefinition tool,
     String prompt,
-  ) {
+  ) async {
     final lower = prompt.toLowerCase();
     try {
       switch (tool.id) {
@@ -606,9 +606,302 @@ class AiToolEcosystemService {
             contextOutput:
                 'Hasil Tool Pengira Perkataan: $words perkataan, ${prompt.length} aksara (~${(words / 200).ceil()} minit bacaan).',
           );
+
+        case 'github_repo_live':
+          return await _runGithubLiveTool(tool, prompt);
+
+        case 'hf_hub_live':
+          return await _runHuggingFaceLiveTool(tool, prompt);
+
+        case 'api_curl_tester':
+          return await _runApiPingTool(tool, prompt);
+
+        case 'cloudflare_devops':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL CLOUDFLARE & WRANGLER CLI]\n'
+                'Arahan rasmi Cloudflare Wrangler yang tepat:\n'
+                '- Deploy Worker: `npx wrangler deploy`\n'
+                '- Log masa nyata: `npx wrangler tail`\n'
+                '- Tetapkan secret: `npx wrangler secret put NAMA_SECRET`\n'
+                '- D1 SQL query: `npx wrangler d1 execute <DB_NAME> --remote --command "SELECT * FROM ..."`\n'
+                '- D1 migration: `npx wrangler d1 migrations apply <DB_NAME> --remote`\n'
+                '- R2 upload: `npx wrangler r2 object put <BUCKET>/<KEY> --file <PATH>`\n'
+                '- KV put/get: `npx wrangler kv key put --binding=<BINDING> "<KEY>" "<VAL>"`\n'
+                '- Pages deploy: `npx wrangler pages deploy <DIR> --project-name <NAME>`\n'
+                'Beri jawapan praktikal dengan arahan tepat atau konfigurasi `wrangler.toml` yang boleh terus disalin.',
+          );
+
+        case 'firebase_cloud_ops':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL FIREBASE CLI & CLOUD]\n'
+                'Arahan rasmi Firebase CLI (non-interactive):\n'
+                '- Senarai projek: `npx -y firebase-tools@latest projects:list --non-interactive`\n'
+                '- Deploy Hosting & Rules: `npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project <ID> --non-interactive`\n'
+                '- Deploy Functions: `npx -y firebase-tools@latest deploy --only functions --project <ID>`\n'
+                '- Emulators: `npx -y firebase-tools@latest emulators:start`\n'
+                'Sentiasa semak keselamatan `firestore.rules` (elak `allow read, write: if true;`, sahkan `request.auth.uid`).',
+          );
+
+        case 'flutter_android_cli':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL FLUTTER, DART & ANDROID ADB/GRADLE CLI]\n'
+                'Arahan rasmi:\n'
+                '- Pasang pakej & analisis: `flutter pub get && dart analyze --no-fatal-warnings`\n'
+                '- Bina APK release: `flutter build apk --release`\n'
+                '- Bina App Bundle: `flutter build appbundle --release`\n'
+                '- Ujian unit: `flutter test`\n'
+                '- Pasang APK via ADB: `adb devices && adb install -r build/app/outputs/flutter-apk/app-release.apk`\n'
+                '- Semak log crash Android: `adb logcat -d *:E | tail -n 50`\n'
+                '- Semak sijil keystore: `keytool -list -v -keystore ~/.android/debug.keystore -storepass android`',
+          );
+
+        case 'linux_docker_ops':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL LINUX, BASH & DOCKER DEVOPS CLI]\n'
+                'Arahan utama:\n'
+                '- Docker: `docker build -t app:latest .`, `docker compose up -d --build`, `docker logs -f <container>`, `docker ps -a`\n'
+                '- Linux & Servis: `systemctl status/restart <svc>`, `nginx -t && systemctl reload nginx`, `ss -tulpn`, `df -h`, `free -m`\n'
+                '- Fail & Teks: `rg "corak" .`, `jq "." data.json`, `tar -czvf backup.tar.gz folder/`, `chmod +x script.sh`',
+          );
+
+        case 'security_code_audit':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL AUDIT KESELAMATAN & KOD (OWASP)]\n'
+                'Semak secara sistematik: (1) Kebocoran rahsia/API key dalam kod atau git, (2) SQL/NoSQL/Command Injection (guna parameterized queries), (3) XSS & CSRF (sanitasi HTML & Origin check), (4) Kawalan akses / IDOR / Firestore Rules / JWT expiry, (5) Rate limiting & saiz payload.',
+          );
       }
     } catch (_) {}
     return null;
+  }
+
+  Future<AiToolExecutionResult?> _runGithubLiveTool(
+    AiToolDefinition tool,
+    String prompt,
+  ) async {
+    const cliRef =
+        '\n[ARAHAN GITHUB & GIT CLI]\n'
+        '- Semak repo/PR/CI: `gh repo view owner/repo`, `gh run list -L 5`, `gh run view <id> --log-failed`, `gh pr create --fill`\n'
+        '- Cipta/Fork repo: `gh repo create <nama> --public`, `gh repo fork owner/repo --clone`\n'
+        '- Git sync: `git status`, `git add . && git commit -m "feat: ..."`, `git pull --rebase origin main && git push origin main`';
+
+    final repoMatch = RegExp(
+      r'\b([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\b',
+    ).firstMatch(prompt);
+    final headers = const {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'CloudeX-AI-Tool',
+    };
+
+    if (repoMatch != null &&
+        !repoMatch.group(1)!.toLowerCase().startsWith('http') &&
+        !repoMatch.group(1)!.contains('.com')) {
+      final slug = repoMatch.group(1)!;
+      try {
+        final res = await http
+            .get(Uri.parse('https://api.github.com/repos/$slug'), headers: headers)
+            .timeout(const Duration(seconds: 7));
+        if (res.statusCode == 200) {
+          final r = jsonDecode(res.body) as Map<String, dynamic>;
+          final commitsRes = await http
+              .get(Uri.parse('https://api.github.com/repos/$slug/commits?per_page=3'),
+                  headers: headers)
+              .timeout(const Duration(seconds: 5));
+          final commitLines = <String>[];
+          if (commitsRes.statusCode == 200) {
+            final list = jsonDecode(commitsRes.body);
+            if (list is List) {
+              for (final c in list.whereType<Map>()) {
+                final sha = (c['sha'] ?? '').toString();
+                final shortSha = sha.length >= 7 ? sha.substring(0, 7) : sha;
+                final msg = ((c['commit'] as Map?)?['message'] ?? '')
+                    .toString()
+                    .split('\n')
+                    .first;
+                commitLines.add('  - `$shortSha` $msg');
+              }
+            }
+          }
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[DATA LANGSUNG GITHUB REPO: $slug]\n'
+                '- Nama: ${r['full_name']} (${r['html_url']})\n'
+                '- Deskripsi: ${r['description'] ?? 'Tiada'}\n'
+                '- Bahasa: ${r['language'] ?? '-'} · Bintang: ${r['stargazers_count']} · Fork: ${r['forks_count']} · Branch: ${r['default_branch']}\n'
+                '- Dikemas kini: ${r['updated_at']}\n'
+                '${commitLines.isNotEmpty ? '- Commit terkini:\n${commitLines.join('\n')}\n' : ''}'
+                '$cliRef',
+          );
+        }
+      } catch (_) {}
+    }
+
+    // Search GitHub repositories if user asked to search
+    final searchQuery = prompt
+        .replaceAll(
+          RegExp(
+            r'\b(github|cari|search|repo|repositori|repository|tolong|sila|command|arahan|cli)\b',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
+    if (searchQuery.length >= 2 &&
+        RegExp(r'\b(cari|search|find|senarai|top|popular)\b', caseSensitive: false)
+            .hasMatch(prompt)) {
+      try {
+        final res = await http
+            .get(
+              Uri.parse(
+                'https://api.github.com/search/repositories?q=${Uri.encodeQueryComponent(searchQuery)}&sort=stars&per_page=4',
+              ),
+              headers: headers,
+            )
+            .timeout(const Duration(seconds: 7));
+        if (res.statusCode == 200) {
+          final data = jsonDecode(res.body) as Map<String, dynamic>;
+          final items = (data['items'] as List?)?.whereType<Map>().toList() ?? [];
+          if (items.isNotEmpty) {
+            final lines = items.map((r) =>
+                '- **${r['full_name']}** (⭐ ${r['stargazers_count']}, ${r['language'] ?? '-'})\n  ${r['description'] ?? ''}\n  ${r['html_url']}');
+            return AiToolExecutionResult(
+              tool: tool,
+              autoDownloaded: false,
+              contextOutput:
+                  '[HASIL CARIAN LANGSUNG GITHUB: "$searchQuery"]\n${lines.join('\n')}\n$cliRef',
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    return AiToolExecutionResult(
+      tool: tool,
+      autoDownloaded: false,
+      contextOutput: '[SKILL GITHUB & GIT CLI]$cliRef',
+    );
+  }
+
+  Future<AiToolExecutionResult?> _runHuggingFaceLiveTool(
+    AiToolDefinition tool,
+    String prompt,
+  ) async {
+    const cliRef =
+        '\n[ARAHAN HUGGING FACE CLI & HUB]\n'
+        '- Login: `huggingface-cli login --token \$HF_TOKEN`\n'
+        '- Muat turun model/dataset: `huggingface-cli download <repo_id> --local-dir ./model` (tambah `--repo-type dataset` untuk dataset)\n'
+        '- Muat naik fail: `huggingface-cli upload <repo_id> ./local_file path/in/repo --repo-type dataset`\n'
+        '- Pautan resolve terus: `https://huggingface.co/<repo_id>/resolve/main/<filename>`';
+
+    final isDataset =
+        RegExp(r'\b(dataset|datasets|data)\b', caseSensitive: false)
+            .hasMatch(prompt);
+    final query = prompt
+        .replaceAll(
+          RegExp(
+            r'\b(hugging\s*face|huggingface|hf|cari|search|model|dataset|datasets|tolong|sila|command|arahan|cli)\b',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
+
+    if (query.length >= 2) {
+      try {
+        final endpoint = isDataset ? 'datasets' : 'models';
+        final uri = Uri.parse(
+          'https://huggingface.co/api/$endpoint?search=${Uri.encodeQueryComponent(query)}&limit=4&sort=downloads&direction=-1',
+        );
+        final res = await http.get(uri).timeout(const Duration(seconds: 7));
+        if (res.statusCode == 200) {
+          final list = jsonDecode(res.body);
+          if (list is List && list.isNotEmpty) {
+            final lines = list.whereType<Map>().take(4).map((m) {
+              final id = (m['id'] ?? m['modelId'] ?? '').toString();
+              final dl = m['downloads'] ?? 0;
+              final likes = m['likes'] ?? 0;
+              final task = (m['pipeline_tag'] ?? '').toString();
+              final url = isDataset
+                  ? 'https://huggingface.co/datasets/$id'
+                  : 'https://huggingface.co/$id';
+              return '- **$id**${task.isNotEmpty ? ' ($task)' : ''} · ⬇️ $dl · ❤️ $likes\n  $url';
+            });
+            return AiToolExecutionResult(
+              tool: tool,
+              autoDownloaded: false,
+              contextOutput:
+                  '[HASIL CARIAN LANGSUNG HUGGING FACE ($endpoint): "$query"]\n${lines.join('\n')}\n$cliRef',
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    return AiToolExecutionResult(
+      tool: tool,
+      autoDownloaded: false,
+      contextOutput: '[SKILL HUGGING FACE HUB & CLI]$cliRef',
+    );
+  }
+
+  Future<AiToolExecutionResult?> _runApiPingTool(
+    AiToolDefinition tool,
+    String prompt,
+  ) async {
+    final url = AiWebSearchService.extractFirstUrl(prompt);
+    if (url != null) {
+      try {
+        final sw = Stopwatch()..start();
+        final res = await http
+            .get(Uri.parse(url), headers: const {'User-Agent': 'CloudeX-API-Tester'})
+            .timeout(const Duration(seconds: 8));
+        sw.stop();
+        final ct = res.headers['content-type'] ?? '-';
+        final preview = res.body.trim().replaceAll(RegExp(r'\s+'), ' ');
+        final clipped =
+            preview.length > 260 ? '${preview.substring(0, 260)}...' : preview;
+        return AiToolExecutionResult(
+          tool: tool,
+          autoDownloaded: false,
+          contextOutput:
+              '[UJIAN API LANGSUNG: $url]\n'
+              '- Status HTTP: ${res.statusCode} · Masa: ${sw.elapsedMilliseconds}ms · Content-Type: $ct\n'
+              '- Pratonton respons: `$clipped`\n'
+              '- Arahan curl setara: `curl -i -sS "$url"`',
+        );
+      } catch (e) {
+        return AiToolExecutionResult(
+          tool: tool,
+          autoDownloaded: false,
+          contextOutput:
+              '[UJIAN API LANGSUNG GAGAL: $url] Ralat: $e\nArahan curl untuk uji di terminal: `curl -iv "$url"`',
+        );
+      }
+    }
+    return AiToolExecutionResult(
+      tool: tool,
+      autoDownloaded: false,
+      contextOutput:
+          '[SKILL UJIAN API & CURL]\n'
+          '- GET: `curl -i -sS "https://api.example.com/v1/items"`\n'
+          '- POST JSON: `curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer \$TOKEN" -d \'{"key":"value"}\' "https://api.example.com/v1/items"`',
+    );
   }
 
   /// Curated 120-tool CloudeX Ecosystem Registry across 12 categories.
@@ -793,6 +1086,16 @@ class AiToolEcosystemService {
       t('dev_sql_architect', 'Arkitek Pangkalan Data SQL & API', 'Kejuruteraan & Kewangan', 'Reka skema SQLite/D1/PostgreSQL, indeks & spesifikasi REST/JSON API.', ['sql', 'schema', 'database', 'api spec'], installed: true),
       t('dev_regex_optimizer', 'Penyahpepijat Regex & Algoritma', 'Kejuruteraan & Kewangan', 'Bina, uji & terangkan ungkapan biasa (Regex) serta analisis kerumitan Big-O.', ['regex', 'algoritma', 'big o', 'optimasi kod'], installed: true),
       t('finance_my_planner', 'Kalkulator Kewangan, Pinjaman & Zakat MY', 'Kejuruteraan & Kewangan', 'Kira ansuran rumah/kereta, KWSP, zakat pendapatan & pelan bajet Malaysia.', ['zakat', 'kwsp', 'epf', 'ansuran', 'pinjaman', 'bajet'], installed: true),
+
+      // 14. Cloud Platform, DevOps & CLI Mastery (8)
+      t('github_repo_live', 'GitHub Live API & Git/GH CLI', 'Cloud & DevOps CLI', 'Semak repo, commit terkini, cari projek GitHub & jana arahan gh/git/Actions.', ['github', 'gh cli', 'git push', 'git rebase', 'pull request', 'github actions', 'repo'], installed: true),
+      t('hf_hub_live', 'Hugging Face Hub Live & HF CLI', 'Cloud & DevOps CLI', 'Cari model AI (GGUF/LiteRT/ONNX) & dataset langsung di Hugging Face + arahan huggingface-cli.', ['huggingface', 'hugging face', 'hf cli', 'gguf', 'litertlm', 'dataset hf'], installed: true),
+      t('cloudflare_devops', 'Cloudflare Workers, D1, R2 & Wrangler CLI', 'Cloud & DevOps CLI', 'Pakar Cloudflare Workers, Durable Objects, D1 SQL, R2, KV & arahan npx wrangler.', ['cloudflare', 'wrangler', 'd1 sql', 'durable object', 'r2 bucket', 'workers ai'], installed: true),
+      t('firebase_cloud_ops', 'Firebase Auth, Firestore Rules & CLI', 'Cloud & DevOps CLI', 'Pakar Firebase CLI, Firestore Security Rules, Hosting, Functions & FCM.', ['firebase', 'firestore', 'firestore rules', 'fcm push'], installed: true),
+      t('flutter_android_cli', 'Flutter, Dart, Gradle & ADB CLI', 'Cloud & DevOps CLI', 'Arahan Flutter build/analyze/test, ADB logcat/install, Gradle & Android keystore.', ['flutter', 'dart analyze', 'adb', 'logcat', 'gradle', 'keytool'], installed: true),
+      t('linux_docker_ops', 'Linux, Bash, Nginx & Docker DevOps', 'Cloud & DevOps CLI', 'Arahan Docker/Compose, systemd, Nginx, SSH, jq, rg & pengurusan pelayan Linux.', ['docker', 'linux', 'bash', 'nginx', 'systemctl', 'ubuntu', 'terminal'], installed: true),
+      t('api_curl_tester', 'Ujian API HTTP Langsung & cURL', 'Cloud & DevOps CLI', 'Ping/uji status HTTP endpoint secara langsung + jana arahan curl/REST.', ['uji api', 'test api', 'ping api', 'curl', 'http status', 'endpoint'], installed: true),
+      t('security_code_audit', 'Audit Keselamatan OWASP & Kod', 'Cloud & DevOps CLI', 'Audit kebocoran rahsia, XSS, SQLi, kawalan akses & peraturan keselamatan.', ['audit keselamatan', 'security audit', 'owasp', 'xss', 'sql injection'], installed: true),
     ];
   }
 }

@@ -1,7 +1,7 @@
 name: cloudex
 description: "Bytex Cloud - Premium iOS-inspired mobile cloud storage application built with Flutter."
 publish_to: 'none'
-version: 1.0.173+239
+version: 1.0.174+240
 
 environment:
   sdk: ^3.5.0

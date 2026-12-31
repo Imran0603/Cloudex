@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Advanced Creative 3D/2D, Game & Motion Video Studio: Added specialized AI skills for Three.js 3D/WebGL (PBR + OrbitControls), 2D Canvas 60fps Physics Games (Web Audio SFX + mobile touch controls), 2D/3D Motion Video Maker with built-in .webm recording (9:16 & 16:9), GLSL Shaders, SVG Logo/Poster Designer, Web Audio Synth/Beatmaker, and 16:9 Presentation Slides\n'
-    '• 12 New Built-In Skills (130+ Total AI Tools): Added Physics/Science Simulators, SQL/Database & API Architect, Regex/Big-O Optimizer, and Malaysia Finance/Zakat/KWSP Planner — all deployable live or compilable to APK\n'
+    '• Live GitHub, Hugging Face & HTTP API Skills + CLI Command Mastery (140+ AI Tools): Both Cloud AI and Local AI can now query live GitHub repos/commits/search, search live Hugging Face models & datasets, ping live HTTP API endpoints, and generate exact CLI commands for gh, git, huggingface-cli, npx wrangler (Cloudflare Workers/D1/R2), firebase, flutter/adb/gradle, docker/linux/nginx, curl, and OWASP security audits\n'
+    '• Advanced Creative 3D/2D, Game & Motion Video Studio: Three.js 3D/WebGL, 2D Canvas 60fps Physics Games, 2D/3D Motion Video (.webm export), GLSL Shaders, SVG Designer, Beatmaker & 16:9 Slides\n'
     '• Includes 14 Male/Female Offline Neural Voices, 3-Frame Video Vision, Stop/Edit/Regenerate Chat Controls, Max-Optimized Local AI & Dedicated Voice Live Screen';
 
 Future<void> _refreshCurrentReleaseNotes() async {
