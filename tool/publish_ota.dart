@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Upgraded Hybrid Web Search Engine (Zero Wikipedia): Completely removed & blocked wikipedia.org/wikimedia.org across all AI search results and upgraded /api/ai/web-search to full-index Bing Web + DuckDuckGo + Google News Malaysia + Deep Webpage Reader with authoritative domain ranking (.gov.my, .edu, major news, official docs)\n'
-    '• Added automatic Priority #1 support for Tavily AI Search & Brave Search on Cloudflare Worker, ready out of the box for all CloudeX Local AI & Cloud AI users';
+    '• CloudeX AI Chat ChatGPT + iOS Redesign (Zero AI Slop): Clean centered iOS model & web selector sheet, borderless editorial AI responses, neutral iOS user bubbles, floating ChatGPT-style composer capsule with inline Web globe toggle, dynamic Send/Voice Live button, and monochrome citation cards\n'
+    '• Fixed Local AI PDF Refusal & Web Search Echo: Extracted PDF/DOCX text is now placed first with explicit anti-refusal framing, fresh focused context isolates new file/web queries from old refusal turns, and incomplete quick-tool prefixes no longer fire blank web searches';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

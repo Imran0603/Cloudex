@@ -131,6 +131,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
   final CloudexAiHub _hub = CloudexAiHub.instance;
   final TextEditingController _inputCtrl = TextEditingController();
+  final FocusNode _inputFocusNode = FocusNode();
   final ScrollController _scrollCtrl = ScrollController();
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
@@ -145,19 +146,43 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   bool _sending = false;
   bool _listening = false;
   bool _voiceLiveMode = false;
+  bool _hasInputText = false;
   String? _speakingMsgId;
   String? _webSearchStatus;
   String _streamingReplyText = '';
   StreamSubscription<Map<String, dynamic>>? _localStreamSub;
 
-  static const _quickTools = <({String label, String prefix})>[
-    (label: '🌐 Cari Web', prefix: 'Cari di internet info terkini tentang: '),
-    (label: '📝 Ringkas', prefix: 'Ringkaskan teks/fail ini secara padat: '),
-    (label: '🌐 Terjemah', prefix: 'Terjemahkan ke Bahasa Melayu Malaysia yang natural: '),
-    (label: '✅ Jadi Task', prefix: 'Buat task daripada ini: '),
-    (label: '🎓 Buat Kuiz', prefix: 'Cipta 3 soalan kuiz ringkas beserta jawapan tentang: '),
-    (label: '💻 Semak Kod', prefix: 'Semak & baiki kod ini: '),
-    (label: '✉️ Draf', prefix: 'Tulis draf mesej sopan dalam BM Malaysia untuk: '),
+  static const _quickTools = <({String label, IconData icon, String prefix})>[
+    (
+      label: 'Cari Web',
+      icon: CupertinoIcons.globe,
+      prefix: 'Cari di internet tentang: ',
+    ),
+    (
+      label: 'Ringkas',
+      icon: CupertinoIcons.doc_plaintext,
+      prefix: 'Ringkaskan teks atau fail ini: ',
+    ),
+    (
+      label: 'Terjemah BM',
+      icon: CupertinoIcons.textformat,
+      prefix: 'Terjemahkan ke Bahasa Melayu Malaysia: ',
+    ),
+    (
+      label: 'Jadi Task',
+      icon: CupertinoIcons.checkmark_circle,
+      prefix: 'Buat task daripada ini: ',
+    ),
+    (
+      label: 'Buat Kuiz',
+      icon: CupertinoIcons.book,
+      prefix: 'Cipta 3 soalan kuiz ringkas beserta jawapan tentang: ',
+    ),
+    (
+      label: 'Semak Kod',
+      icon: CupertinoIcons.chevron_left_slash_chevron_right,
+      prefix: 'Semak dan baiki kod ini: ',
+    ),
   ];
 
   void _cycleWebMode() {
@@ -189,10 +214,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   }
 
   static const _starterPrompts = [
-    'Hai! Kenalkan diri kau dan model apa yang aktif sekarang.',
-    'Susun jadual produktif untuk hari ini secara ringkas.',
-    'Tulis contoh fungsi Flutter yang bersih untuk simpan data.',
-    'Terjemahkan: "CloudeX helps me organize files, chat, and tasks in one place." ke BM.',
+    'Berita teknologi terkini hari ini',
+    'Susun jadual produktif untuk hari ini secara ringkas',
+    'Terangkan perbezaan antara REST API dan WebSocket',
   ];
 
   @override
@@ -200,6 +224,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     super.initState();
     _hub.ensureInitialized();
     _loadHistory();
+    _inputCtrl.addListener(_onInputChanged);
     _localStreamSub = _hub.localLlmTokenStream.listen((event) {
       if (!mounted || !_sending) return;
       final type = (event['type'] ?? '').toString();
@@ -224,12 +249,21 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     });
   }
 
+  void _onInputChanged() {
+    final has = _inputCtrl.text.trim().isNotEmpty;
+    if (has != _hasInputText && mounted) {
+      setState(() => _hasInputText = has);
+    }
+  }
+
   @override
   void dispose() {
     _localStreamSub?.cancel();
+    _inputCtrl.removeListener(_onInputChanged);
     _stt.stop();
     _tts.stop();
     _inputCtrl.dispose();
+    _inputFocusNode.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
@@ -493,6 +527,18 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     final att = _pendingAttachment;
     if (rawText.isEmpty && att == null) return;
 
+    // Guard against accidentally sending an unfinished tool prefix like "Cari di internet tentang:"
+    if (att == null &&
+        rawText.endsWith(':') &&
+        _quickTools.any((t) => rawText == t.prefix.trim())) {
+      SystemNoticeService.instance.show(
+        'Taip topik dulu',
+        type: SystemNoticeType.warning,
+      );
+      _inputFocusNode.requestFocus();
+      return;
+    }
+
     // In Local-Only Offline mode:
     // - Multimodal `.litertlm` vision models (LFM3-VL, Gemma 3/4) can see ANY photo directly!
     // - Text-only local models use offline OCR for images & scanned PDFs, plus native parser for DOCX/DOC/PPTX/XLSX/PDF/TXT.
@@ -539,13 +585,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final hasExtractedText =
           att != null && (att.textContent ?? '').trim().isNotEmpty;
       if (hasExtractedText) {
-        final maxChars = isLocalMode ? 1800 : 14000;
+        final maxChars = isLocalMode ? 1700 : 14000;
         final rawDoc = att.textContent!.trim();
         final snippet = rawDoc.length > maxChars
             ? '${rawDoc.substring(0, maxChars)}\n...[truncated]'
             : rawDoc;
+        // Put extracted text FIRST so small local models read the content
+        // instead of triggering a canned "cannot read PDF" refusal.
         promptBody =
-            '${userMsg.text}\n\n--- Fail: ${att.name} ---\n$snippet\n--- Tamat Fail ---';
+            '[TEKS FAIL "${att.name}" SUDAH DIEKSTRAK UNTUK KAU BACA]\n$snippet\n[TAMAT TEKS FAIL]\n\nArahan pengguna (jawab terus berdasarkan teks fail di atas; JANGAN kata kau tidak boleh baca PDF atau fail): ${userMsg.text}';
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
@@ -583,16 +631,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         }
       }
 
-      // For Cloud AI adapters that take a single prompt string, include compact transcript
-      if (!isLocalMode && historyTurns.isNotEmpty) {
-        final recent = historyTurns
-            .map((t) =>
-                '${t['role'] == 'user' ? "User" : "Assistant"}: ${t['text']}')
-            .join('\n');
-        promptBody =
-            'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
-      }
-
       // Inject live CloudeX Full-App Context when user asks about Cloud, Task, Learn, Music, Chat, or Settings
       CloudState? cloudState;
       try {
@@ -611,6 +649,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       List<AiWebSource> usedWebSources = const [];
       final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
           (_webMode == AiWebSearchMode.auto &&
+              !hasExtractedText &&
               AiWebSearchService.shouldAutoSearch(userMsg.text));
       if (shouldSearchWeb) {
         final isDeep = _webMode == AiWebSearchMode.deepResearch;
@@ -633,9 +672,26 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           usedWebSources = webResult.sources;
           final webCtx = webResult.buildContextForAi(compact: isLocalMode);
           if (webCtx.isNotEmpty) {
-            promptBody = '$webCtx\n\n$promptBody';
+            promptBody = '$webCtx\n\nSoalan pengguna: $promptBody';
           }
         }
+      }
+
+      // On Local AI, keep fresh focused context for new file or web search turns
+      // so small models never echo an unrelated previous turn.
+      final effectiveHistory =
+          (isLocalMode && (hasExtractedText || usedWebSources.isNotEmpty))
+              ? const <Map<String, String>>[]
+              : historyTurns;
+
+      // For Cloud AI adapters that take a single prompt string, include compact transcript
+      if (!isLocalMode && effectiveHistory.isNotEmpty) {
+        final recent = effectiveHistory
+            .map((t) =>
+                '${t['role'] == 'user' ? "User" : "Assistant"}: ${t['text']}')
+            .join('\n');
+        promptBody =
+            'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
       }
 
       // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
@@ -664,10 +720,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         taskId: 'ai_chat',
         taskType: taskType,
         systemPrompt: isLocalMode
-            ? 'Kau ialah CloudeX AI, pembantu mesra dan santai dalam Bahasa Melayu Malaysia (guna "aku/kau" atau "saya/awak", elak Bahasa Indonesia). Balas secara natural, ringkas dan membantu. Jika ada Hasil Carian Internet Terkini di atas, jawab berdasarkan fakta terkini itu dan sebut nombor sumber [1], [2].'
-            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
+            ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Jika teks fail/PDF atau Hasil Carian Internet sudah diberi dalam mesej, terus baca dan jawab berdasarkannya — JANGAN sekali-kali kata kau tidak boleh baca PDF atau tiada akses internet.'
+            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
         prompt: promptBody,
-        conversationHistory: historyTurns,
+        conversationHistory: effectiveHistory,
         attachments: attachments,
         localImagePath: localVisionPath,
         requiredModalities: {
@@ -764,309 +820,312 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final accent = palette.primaryAccent;
-    const localColor = Color(0xFF10B981);
+  String get _engineShortLabel => switch (_routeMode) {
+        _AiChatRouteMode.auto => 'Auto',
+        _AiChatRouteMode.localOnly => 'Local',
+        _AiChatRouteMode.cloudOnly => 'Cloud',
+      };
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [accent, localColor],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+  String get _webShortLabel => switch (_webMode) {
+        AiWebSearchMode.auto => 'Web Auto',
+        AiWebSearchMode.deepResearch => 'Deep Research',
+        AiWebSearchMode.offline => 'Offline',
+      };
+
+  void _showModePickerSheet(AppPalette palette) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+    final cardBg = isDark ? const Color(0xFF2C2C2E) : Colors.white;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: sheetBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          Widget buildOptionRow({
+            required String title,
+            required String subtitle,
+            required bool selected,
+            required VoidCallback onTap,
+            bool showDivider = true,
+          }) {
+            return Column(
+              children: [
+                InkWell(
+                  onTap: () {
+                    onTap();
+                    setSheetState(() {});
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 13),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: TextStyle(
+                                  color: palette.primaryText,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                subtitle,
+                                style: TextStyle(
+                                  color: palette.mutedText,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (selected)
+                          Icon(
+                            CupertinoIcons.checkmark,
+                            size: 18,
+                            color: palette.primaryText,
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: const Icon(
-                CupertinoIcons.sparkles,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
+                if (showDivider)
+                  Divider(
+                    height: 0.5,
+                    indent: 16,
+                    color: palette.border.withValues(alpha: 0.6),
+                  ),
+              ],
+            );
+          }
+
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'CloudeX AI',
-                    style: TextStyle(
-                      color: palette.primaryText,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16.5,
-                    ),
-                  ),
-                  Text(
-                    'Shared Brain · Cloud & Offline Local AI',
-                    style: TextStyle(
-                      color: palette.mutedText,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: _voiceLiveMode
-                ? 'Hentikan Mod Suara Live'
-                : 'Mod Suara Live (Hands-Free)',
-            icon: Icon(
-              _voiceLiveMode
-                  ? CupertinoIcons.waveform_circle_fill
-                  : CupertinoIcons.waveform_circle,
-              color: _voiceLiveMode ? localColor : palette.primaryText,
-              size: 22,
-            ),
-            onPressed: _toggleVoiceLiveMode,
-          ),
-          IconButton(
-            tooltip: 'AI Core Settings',
-            icon: Icon(CupertinoIcons.slider_horizontal_3,
-                color: palette.primaryText, size: 20),
-            onPressed: () => Navigator.push(
-              context,
-              CupertinoPageRoute(builder: (_) => const AiCoreSettingsScreen()),
-            ),
-          ),
-          if (_messages.isNotEmpty)
-            IconButton(
-              tooltip: 'Kosongkan Chat',
-              icon: Icon(CupertinoIcons.trash,
-                  color: palette.mutedText, size: 19),
-              onPressed: () async {
-                setState(() => _messages.clear());
-                await _saveHistory();
-              },
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Mode selector bar
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
-            child: Row(
-              children: [
-                _modePill(
-                  palette,
-                  label: '✨ Auto (Smart)',
-                  selected: _routeMode == _AiChatRouteMode.auto,
-                  color: accent,
-                  onTap: () => setState(() => _routeMode = _AiChatRouteMode.auto),
-                ),
-                const SizedBox(width: 8),
-                _modePill(
-                  palette,
-                  label: '📱 Local AI (Offline)',
-                  selected: _routeMode == _AiChatRouteMode.localOnly,
-                  color: localColor,
-                  onTap: () =>
-                      setState(() => _routeMode = _AiChatRouteMode.localOnly),
-                ),
-                const SizedBox(width: 8),
-                _modePill(
-                  palette,
-                  label: '☁️ Cloud AI (Gambar & PDF)',
-                  selected: _routeMode == _AiChatRouteMode.cloudOnly,
-                  color: const Color(0xFF6366F1),
-                  onTap: () =>
-                      setState(() => _routeMode = _AiChatRouteMode.cloudOnly),
-                ),
-                const SizedBox(width: 8),
-                _modePill(
-                  palette,
-                  label: switch (_webMode) {
-                    AiWebSearchMode.auto => '🌐 Web: Auto',
-                    AiWebSearchMode.deepResearch => '🔎 Deep Research',
-                    AiWebSearchMode.offline => '📴 Web: Off',
-                  },
-                  selected: _webMode != AiWebSearchMode.offline,
-                  color: _webMode == AiWebSearchMode.deepResearch
-                      ? const Color(0xFFF59E0B)
-                      : const Color(0xFF0EA5E9),
-                  onTap: _cycleWebMode,
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: palette.border),
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState(palette, accent)
-                : ListView.builder(
-                    controller: _scrollCtrl,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
-                    itemCount: _messages.length + (_sending ? 1 : 0),
-                    itemBuilder: (_, idx) {
-                      if (idx == _messages.length) {
-                        final liveText = _streamingReplyText.trim();
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            constraints: BoxConstraints(
-                              maxWidth:
-                                  MediaQuery.of(context).size.width * 0.84,
-                            ),
-                            margin: const EdgeInsets.only(top: 6),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: palette.secondarySurface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: liveText.isNotEmpty
-                                    ? localColor.withValues(alpha: 0.45)
-                                    : palette.border,
-                              ),
-                            ),
-                            child: liveText.isNotEmpty
-                                ? Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '$liveText ▍',
-                                        style: TextStyle(
-                                          color: palette.primaryText,
-                                          fontSize: 14,
-                                          height: 1.42,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const CupertinoActivityIndicator(
-                                              radius: 6),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Streaming live (offline)...',
-                                            style: TextStyle(
-                                              color: localColor,
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  )
-                                : Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const CupertinoActivityIndicator(
-                                          radius: 8),
-                                      const SizedBox(width: 10),
-                                      Flexible(
-                                        child: Text(
-                                          _webSearchStatus ??
-                                              (_routeMode ==
-                                                      _AiChatRouteMode.localOnly
-                                                  ? 'Local AI sedang berfikir...'
-                                                  : 'CloudeX AI sedang menjana jawapan...'),
-                                          style: TextStyle(
-                                            color: _webSearchStatus != null
-                                                ? const Color(0xFF0EA5E9)
-                                                : palette.secondaryText,
-                                            fontSize: 12.5,
-                                            fontWeight: _webSearchStatus != null
-                                                ? FontWeight.w700
-                                                : FontWeight.normal,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        );
-                      }
-                      return _buildBubble(palette, accent, _messages[idx]);
-                    },
-                  ),
-          ),
-          if (_pendingAttachment != null)
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: palette.secondarySurface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: accent.withValues(alpha: 0.45)),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    _pendingAttachment!.kind == 'image'
-                        ? CupertinoIcons.photo_fill
-                        : CupertinoIcons.doc_text_fill,
-                    size: 16,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _pendingAttachment!.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: palette.primaryText,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: palette.mutedText.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                  IconButton(
-                    constraints: const BoxConstraints(),
-                    padding: EdgeInsets.zero,
-                    icon: Icon(CupertinoIcons.xmark_circle_fill,
-                        size: 18, color: palette.mutedText),
-                    onPressed: () => setState(() => _pendingAttachment = null),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 8),
+                    child: Text(
+                      'ENJIN AI',
+                      style: TextStyle(
+                        color: palette.mutedText,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      children: [
+                        buildOptionRow(
+                          title: 'Auto',
+                          subtitle: 'Pilih model terbaik secara automatik',
+                          selected: _routeMode == _AiChatRouteMode.auto,
+                          onTap: () =>
+                              setState(() => _routeMode = _AiChatRouteMode.auto),
+                        ),
+                        buildOptionRow(
+                          title: 'Local AI',
+                          subtitle: 'Berjalan terus di peranti (jimat token)',
+                          selected: _routeMode == _AiChatRouteMode.localOnly,
+                          onTap: () => setState(
+                              () => _routeMode = _AiChatRouteMode.localOnly),
+                        ),
+                        buildOptionRow(
+                          title: 'Cloud AI',
+                          subtitle: 'Guna penyedia API awan & vision penuh',
+                          selected: _routeMode == _AiChatRouteMode.cloudOnly,
+                          onTap: () => setState(
+                              () => _routeMode = _AiChatRouteMode.cloudOnly),
+                          showDivider: false,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 8),
+                    child: Text(
+                      'CAPAIAN INTERNET',
+                      style: TextStyle(
+                        color: palette.mutedText,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      children: [
+                        buildOptionRow(
+                          title: 'Web Auto',
+                          subtitle: 'Cari web bila perlukan maklumat terkini',
+                          selected: _webMode == AiWebSearchMode.auto,
+                          onTap: () =>
+                              setState(() => _webMode = AiWebSearchMode.auto),
+                        ),
+                        buildOptionRow(
+                          title: 'Deep Research',
+                          subtitle: 'Cari & baca isi penuh halaman web teratas',
+                          selected: _webMode == AiWebSearchMode.deepResearch,
+                          onTap: () => setState(
+                              () => _webMode = AiWebSearchMode.deepResearch),
+                        ),
+                        buildOptionRow(
+                          title: 'Offline Sahaja',
+                          subtitle: 'Tiada carian internet dilakukan',
+                          selected: _webMode == AiWebSearchMode.offline,
+                          onTap: () => setState(
+                              () => _webMode = AiWebSearchMode.offline),
+                          showDivider: false,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          // 1-Tap Offline & Cloud Super-Tools bar
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              itemCount: _quickTools.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
-              itemBuilder: (_, idx) {
-                final tool = _quickTools[idx];
-                return ActionChip(
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: palette.secondarySurface,
-                  side: BorderSide(color: palette.border),
-                  label: Text(
-                    tool.label,
-                    style: TextStyle(
-                      color: palette.primaryText,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+          );
+        },
+      ),
+    );
+  }
+
+  void _showComposerToolsSheet(AppPalette palette) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+    final cardBg = isDark ? const Color(0xFF2C2C2E) : Colors.white;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: sheetBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.mutedText.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAttachment();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.paperclip,
+                            size: 20, color: palette.primaryText),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Lampirkan Fail atau Gambar',
+                                style: TextStyle(
+                                  color: palette.primaryText,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'PDF, Word, Excel, gambar (OCR & Vision), kod',
+                                style: TextStyle(
+                                  color: palette.mutedText,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  onPressed: _sending
-                      ? null
-                      : () {
+                ),
+              ),
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(
+                  'TINDAKAN PANTAS',
+                  style: TextStyle(
+                    color: palette.mutedText,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    for (int i = 0; i < _quickTools.length; i++) ...[
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          final tool = _quickTools[i];
                           final cur = _inputCtrl.text.trim();
                           final next = cur.isEmpty
                               ? tool.prefix
@@ -1077,86 +1136,375 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                               offset: next.length,
                             ),
                           );
+                          _inputFocusNode.requestFocus();
                         },
-                );
-              },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 13),
+                          child: Row(
+                            children: [
+                              Icon(_quickTools[i].icon,
+                                  size: 18, color: palette.secondaryText),
+                              const SizedBox(width: 12),
+                              Text(
+                                _quickTools[i].label,
+                                style: TextStyle(
+                                  color: palette.primaryText,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (i < _quickTools.length - 1)
+                        Divider(
+                          height: 0.5,
+                          indent: 46,
+                          color: palette.border.withValues(alpha: 0.6),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final subtleSurface =
+        isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+    final hairline =
+        isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
+    final highContrastBg = isDark ? Colors.white : const Color(0xFF111113);
+    final highContrastFg = isDark ? const Color(0xFF111113) : Colors.white;
+    const webActiveColor = Color(0xFF0A84FF);
+
+    final canSend = !_sending && (_hasInputText || _pendingAttachment != null);
+
+    return Scaffold(
+      backgroundColor: palette.background,
+      appBar: AppBar(
+        backgroundColor: palette.background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: GestureDetector(
+          onTap: () => _showModePickerSheet(palette),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: subtleSurface,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'CloudeX AI',
+                  style: TextStyle(
+                    color: palette.primaryText,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$_engineShortLabel · $_webShortLabel',
+                  style: TextStyle(
+                    color: palette.mutedText,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Icon(
+                  CupertinoIcons.chevron_down,
+                  size: 12,
+                  color: palette.mutedText,
+                ),
+              ],
             ),
           ),
+        ),
+        actions: [
+          if (_messages.isNotEmpty)
+            IconButton(
+              tooltip: 'Perbualan Baharu',
+              icon: Icon(
+                CupertinoIcons.square_pencil,
+                color: palette.primaryText,
+                size: 20,
+              ),
+              onPressed: () async {
+                setState(() => _messages.clear());
+                await _saveHistory();
+              },
+            ),
+          IconButton(
+            tooltip: 'Tetapan AI Core',
+            icon: Icon(
+              CupertinoIcons.slider_horizontal_3,
+              color: palette.primaryText,
+              size: 20,
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              CupertinoPageRoute(builder: (_) => const AiCoreSettingsScreen()),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: _messages.isEmpty
+                ? _buildEmptyState(palette, subtleSurface, hairline)
+                : ListView.builder(
+                    controller: _scrollCtrl,
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                    itemCount: _messages.length + (_sending ? 1 : 0),
+                    itemBuilder: (_, idx) {
+                      if (idx == _messages.length) {
+                        final liveText = _streamingReplyText.trim();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6, bottom: 16),
+                          child: liveText.isNotEmpty
+                              ? Text(
+                                  '$liveText ▍',
+                                  style: TextStyle(
+                                    color: palette.primaryText,
+                                    fontSize: 15.5,
+                                    height: 1.52,
+                                  ),
+                                )
+                              : Row(
+                                  children: [
+                                    const CupertinoActivityIndicator(radius: 7),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _webSearchStatus ??
+                                            (_routeMode ==
+                                                    _AiChatRouteMode.localOnly
+                                                ? 'Menjana jawapan...'
+                                                : 'Berfikir...'),
+                                        style: TextStyle(
+                                          color: palette.mutedText,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        );
+                      }
+                      return _buildBubble(
+                        palette,
+                        subtleSurface,
+                        hairline,
+                        _messages[idx],
+                      );
+                    },
+                  ),
+          ),
+          if (_pendingAttachment != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: subtleSurface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: hairline),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _pendingAttachment!.kind == 'image'
+                            ? CupertinoIcons.photo
+                            : CupertinoIcons.doc_text,
+                        size: 15,
+                        color: palette.primaryText,
+                      ),
+                      const SizedBox(width: 8),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 220),
+                        child: Text(
+                          _pendingAttachment!.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => setState(() => _pendingAttachment = null),
+                        child: Icon(
+                          CupertinoIcons.xmark_circle_fill,
+                          size: 17,
+                          color: palette.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           SafeArea(
             top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              decoration: BoxDecoration(
-                color: palette.primarySurface,
-                border: Border(top: BorderSide(color: palette.border)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  IconButton(
-                    tooltip: 'Lampirkan PDF / Word / Gambar (OCR) / Kod',
-                    icon: Icon(CupertinoIcons.plus_circle_fill,
-                        color: accent, size: 28),
-                    onPressed: _sending ? null : _pickAttachment,
-                  ),
-                  IconButton(
-                    tooltip: _listening ? 'Henti rakaman suara' : 'Cakap dengan AI (Suara)',
-                    icon: Icon(
-                      _listening
-                          ? CupertinoIcons.mic_circle_fill
-                          : CupertinoIcons.mic_fill,
-                      color: _listening
-                          ? const Color(0xFFEF4444)
-                          : palette.secondaryText,
-                      size: 24,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+                decoration: BoxDecoration(
+                  color: subtleSurface,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: hairline),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: 'Lampirkan fail & tindakan pantas',
+                      constraints: const BoxConstraints(
+                        minWidth: 38,
+                        minHeight: 38,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        CupertinoIcons.add,
+                        color: palette.primaryText,
+                        size: 22,
+                      ),
+                      onPressed: _sending
+                          ? null
+                          : () => _showComposerToolsSheet(palette),
                     ),
-                    onPressed: _sending ? null : _toggleVoiceInput,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _inputCtrl,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendMessage(),
-                      decoration: InputDecoration(
-                        hintText: _listening
-                            ? 'Sedang mendengar suara...'
-                            : (_routeMode == _AiChatRouteMode.localOnly
-                                ? 'Tanya Local AI (offline + OCR)...'
-                                : 'Tanya CloudeX AI atau lampirkan fail/gambar...'),
-                        hintStyle: TextStyle(
-                          color: palette.mutedText,
-                          fontSize: 13.5,
+                    IconButton(
+                      tooltip: 'Tukar mod carian web ($_webShortLabel)',
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 38,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        _webMode == AiWebSearchMode.deepResearch
+                            ? CupertinoIcons.search_circle_fill
+                            : CupertinoIcons.globe,
+                        color: _webMode == AiWebSearchMode.offline
+                            ? palette.mutedText.withValues(alpha: 0.55)
+                            : webActiveColor,
+                        size: 20,
+                      ),
+                      onPressed: _sending ? null : _cycleWebMode,
+                    ),
+                    Expanded(
+                      child: TextField(
+                        controller: _inputCtrl,
+                        focusNode: _inputFocusNode,
+                        minLines: 1,
+                        maxLines: 5,
+                        style: TextStyle(
+                          color: palette.primaryText,
+                          fontSize: 15.5,
+                          height: 1.35,
                         ),
-                        isDense: true,
-                        filled: true,
-                        fillColor: palette.secondarySurface,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide(color: palette.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide(color: palette.border),
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _sendMessage(),
+                        decoration: InputDecoration(
+                          hintText: _listening
+                              ? 'Mendengar...'
+                              : 'Tanya apa sahaja...',
+                          hintStyle: TextStyle(
+                            color: palette.mutedText,
+                            fontSize: 15.5,
+                          ),
+                          isDense: true,
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 9,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton.filled(
-                    style: IconButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: _sending ? null : () => _sendMessage(),
-                    icon: const Icon(CupertinoIcons.arrow_up, size: 18),
-                  ),
-                ],
+                    if (!canSend) ...[
+                      IconButton(
+                        tooltip: _listening ? 'Henti suara' : 'Input suara',
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 38,
+                        ),
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          _listening
+                              ? CupertinoIcons.stop_circle_fill
+                              : CupertinoIcons.mic,
+                          color: _listening
+                              ? const Color(0xFFFF453A)
+                              : palette.secondaryText,
+                          size: 20,
+                        ),
+                        onPressed: _sending ? null : _toggleVoiceInput,
+                      ),
+                      const SizedBox(width: 2),
+                      GestureDetector(
+                        onTap: _sending ? null : _toggleVoiceLiveMode,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: _voiceLiveMode
+                                ? const Color(0xFF30D158)
+                                : highContrastBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            CupertinoIcons.waveform,
+                            size: 18,
+                            color: _voiceLiveMode
+                                ? Colors.white
+                                : highContrastFg,
+                          ),
+                        ),
+                      ),
+                    ] else
+                      GestureDetector(
+                        onTap: () => _sendMessage(),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: highContrastBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            CupertinoIcons.arrow_up,
+                            size: 18,
+                            color: highContrastFg,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1165,374 +1513,338 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     );
   }
 
-  Widget _modePill(
-    AppPalette palette, {
-    required String label,
-    required bool selected,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      selectedColor: color,
-      labelStyle: TextStyle(
-        color: selected ? Colors.white : palette.primaryText,
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-      ),
-      onSelected: (_) => onTap(),
-    );
-  }
-
-  Widget _buildEmptyState(AppPalette palette, Color accent) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-      children: [
-        Center(
-          child: Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [accent, const Color(0xFF10B981)],
+  Widget _buildEmptyState(
+    AppPalette palette,
+    Color subtleSurface,
+    Color hairline,
+  ) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Apa yang boleh aku bantu?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: palette.primaryText,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
               ),
-              borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
-              CupertinoIcons.sparkles,
-              color: Colors.white,
-              size: 30,
+            const SizedBox(height: 8),
+            Text(
+              '$_engineShortLabel · $_webShortLabel · Memori Kongsi',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: palette.mutedText,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'CloudeX AI Chat',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: palette.primaryText,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Uji AI Cloud API Key, Hosted Gateway, atau Local AI Offline terus di sini. Semua AI kongsi satu otak memori & cache jimat token.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: palette.secondaryText,
-            fontSize: 13,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 18),
-        for (final prompt in _starterPrompts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _sendMessage(prompt),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: palette.secondarySurface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: palette.border),
-                ),
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.chat_bubble_text_fill,
-                        size: 16, color: accent),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        prompt,
-                        style: TextStyle(
-                          color: palette.primaryText,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+            const SizedBox(height: 28),
+            Container(
+              decoration: BoxDecoration(
+                color: subtleSurface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: hairline),
+              ),
+              child: Column(
+                children: [
+                  for (int i = 0; i < _starterPrompts.length; i++) ...[
+                    InkWell(
+                      borderRadius: BorderRadius.vertical(
+                        top: i == 0 ? const Radius.circular(16) : Radius.zero,
+                        bottom: i == _starterPrompts.length - 1
+                            ? const Radius.circular(16)
+                            : Radius.zero,
+                      ),
+                      onTap: () => _sendMessage(_starterPrompts[i]),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 14),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _starterPrompts[i],
+                                style: TextStyle(
+                                  color: palette.primaryText,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              CupertinoIcons.chevron_right,
+                              size: 14,
+                              color: palette.mutedText,
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                    if (i < _starterPrompts.length - 1)
+                      Divider(height: 0.5, indent: 16, color: hairline),
                   ],
-                ),
+                ],
               ),
             ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildBubble(
     AppPalette palette,
-    Color accent,
+    Color subtleSurface,
+    Color hairline,
     _AiChatMessage msg,
   ) {
     final isUser = msg.isUser;
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.84,
-        ),
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          color: isUser ? accent : palette.secondarySurface,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(isUser ? 18 : 5),
-            bottomRight: Radius.circular(isUser ? 5 : 18),
+    if (isUser) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
-          border: isUser ? null : Border.all(color: palette.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (msg.attachmentName != null) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      msg.attachmentType == 'image'
-                          ? CupertinoIcons.photo
-                          : CupertinoIcons.doc_text,
-                      size: 13,
-                      color: isUser ? Colors.white : accent,
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        msg.attachmentName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isUser ? Colors.white : palette.primaryText,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+          margin: const EdgeInsets.only(bottom: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+          decoration: BoxDecoration(
+            color: subtleSurface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (msg.attachmentName != null) ...[
+                Container(
+                  margin: const EdgeInsets.only(bottom: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: palette.background.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: hairline),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        msg.attachmentType == 'image'
+                            ? CupertinoIcons.photo
+                            : CupertinoIcons.doc_text,
+                        size: 13,
+                        color: palette.secondaryText,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          msg.attachmentName!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+              ],
+              SelectableText(
+                msg.text,
+                style: TextStyle(
+                  color: palette.primaryText,
+                  fontSize: 15.5,
+                  height: 1.45,
                 ),
               ),
             ],
-            SelectableText(
-              msg.text,
-              style: TextStyle(
-                color: isUser ? Colors.white : palette.primaryText,
-                fontSize: 13.5,
-                height: 1.42,
+          ),
+        ),
+      );
+    }
+
+    // ChatGPT + iOS editorial borderless AI response
+    final cleanBadge = (msg.modelBadge ?? '')
+        .replaceAll('local_on_device · ', '')
+        .replaceAll(' · 🌐 Web', ' · Web');
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            msg.text,
+            style: TextStyle(
+              color: palette.primaryText,
+              fontSize: 15.5,
+              height: 1.54,
+            ),
+          ),
+          if (msg.webSources.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 54,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: msg.webSources.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, idx) {
+                  final src = msg.webSources[idx];
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _openExternalUrl(src.url),
+                    child: Container(
+                      width: 196,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 11, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: subtleSurface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: hairline),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            src.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.primaryText,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '[${src.index}] ${src.domain}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.mutedText,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-            if (!isUser && msg.webSources.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 46,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: msg.webSources.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
-                  itemBuilder: (_, idx) {
-                    final src = msg.webSources[idx];
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => _openExternalUrl(src.url),
-                      child: Container(
-                        width: 175,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: palette.background.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: const Color(0xFF0EA5E9)
-                                .withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF0EA5E9)
-                                        .withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    '[${src.index}] ${src.badgeLabel}',
-                                    style: const TextStyle(
-                                      color: Color(0xFF0EA5E9),
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    src.domain,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: palette.mutedText,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              src.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: palette.primaryText,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+          ],
+          if (msg.modelBadge != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _actionIcon(
+                  icon: _speakingMsgId == msg.id
+                      ? CupertinoIcons.speaker_2_fill
+                      : CupertinoIcons.speaker_2,
+                  color: _speakingMsgId == msg.id
+                      ? palette.primaryText
+                      : palette.mutedText,
+                  onTap: () => _toggleSpeakMessage(msg),
+                ),
+                _actionIcon(
+                  icon: CupertinoIcons.doc_on_doc,
+                  color: palette.mutedText,
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: msg.text));
+                    SystemNoticeService.instance.show(
+                      'Disalin',
+                      type: SystemNoticeType.info,
                     );
                   },
                 ),
-              ),
-            ],
-            if (!isUser && msg.modelBadge != null) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      msg.fromCache
-                          ? '⚡ Cache Hit · 0 tokens · 0ms'
-                          : '${msg.modelBadge}${msg.latencyMs != null ? ' · ${msg.latencyMs}ms' : ''}',
-                      style: TextStyle(
-                        color: msg.fromCache
-                            ? const Color(0xFF10B981)
-                            : palette.mutedText,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                _actionIcon(
+                  icon: msg.feedback == 1
+                      ? CupertinoIcons.hand_thumbsup_fill
+                      : CupertinoIcons.hand_thumbsup,
+                  color: msg.feedback == 1
+                      ? palette.primaryText
+                      : palette.mutedText,
+                  onTap: () => _handleMessageFeedback(msg, true),
+                ),
+                _actionIcon(
+                  icon: msg.feedback == -1
+                      ? CupertinoIcons.hand_thumbsdown_fill
+                      : CupertinoIcons.hand_thumbsdown,
+                  color: msg.feedback == -1
+                      ? const Color(0xFFFF453A)
+                      : palette.mutedText,
+                  onTap: () => _handleMessageFeedback(msg, false),
+                ),
+                _actionIcon(
+                  icon: CupertinoIcons.pencil,
+                  color: palette.mutedText,
+                  onTap: () => _openTeachCorrectionDialog(msg),
+                ),
+                _actionIcon(
+                  icon: CupertinoIcons.pin,
+                  color: palette.mutedText,
+                  onTap: () async {
+                    await _hub.addSharedMemory(
+                      topic: 'CloudeX AI Chat',
+                      content: msg.text.length > 220
+                          ? '${msg.text.substring(0, 220)}...'
+                          : msg.text,
+                      pinned: false,
+                    );
+                    SystemNoticeService.instance.show(
+                      'Disimpan ke Memori AI',
+                      type: SystemNoticeType.success,
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    msg.fromCache
+                        ? 'Cache · 0ms'
+                        : '$cleanBadge${msg.latencyMs != null ? ' · ${(msg.latencyMs! / 1000).toStringAsFixed(1)}s' : ''}',
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: palette.mutedText,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  InkWell(
-                    onTap: () => _toggleSpeakMessage(msg),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        _speakingMsgId == msg.id
-                            ? CupertinoIcons.speaker_2_fill
-                            : CupertinoIcons.speaker_2,
-                        size: 14,
-                        color: _speakingMsgId == msg.id
-                            ? accent
-                            : palette.mutedText,
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => _openTeachCorrectionDialog(msg),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        CupertinoIcons.pencil,
-                        size: 14,
-                        color: accent,
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => _handleMessageFeedback(msg, true),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        msg.feedback == 1
-                            ? CupertinoIcons.hand_thumbsup_fill
-                            : CupertinoIcons.hand_thumbsup,
-                        size: 14,
-                        color: msg.feedback == 1
-                            ? const Color(0xFF10B981)
-                            : palette.mutedText,
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => _handleMessageFeedback(msg, false),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        msg.feedback == -1
-                            ? CupertinoIcons.hand_thumbsdown_fill
-                            : CupertinoIcons.hand_thumbsdown,
-                        size: 14,
-                        color: msg.feedback == -1
-                            ? const Color(0xFFEF4444)
-                            : palette.mutedText,
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: msg.text));
-                      SystemNoticeService.instance.show(
-                        'Disalin',
-                        type: SystemNoticeType.info,
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(CupertinoIcons.doc_on_doc,
-                          size: 14, color: palette.mutedText),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () async {
-                      await _hub.addSharedMemory(
-                        topic: 'CloudeX AI Chat',
-                        content: msg.text.length > 220
-                            ? '${msg.text.substring(0, 220)}...'
-                            : msg.text,
-                        pinned: false,
-                      );
-                      SystemNoticeService.instance.show(
-                        'Disimpan ke Memori AI',
-                        type: SystemNoticeType.success,
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Icon(CupertinoIcons.pin_fill,
-                          size: 14, color: accent),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ],
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionIcon({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Icon(icon, size: 15, color: color),
       ),
     );
   }

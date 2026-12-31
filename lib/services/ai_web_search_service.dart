@@ -174,17 +174,19 @@ class AiWebSearchService {
   }
 
   /// Strips conversational Malay/English filler so search engines return
-  /// high-precision results.
+  /// high-precision results. Returns empty string if no real topic was given.
   static String optimizeQuery(String rawPrompt) {
     var q = rawPrompt.replaceAll(_urlRegex, ' ').trim();
     q = q.replaceFirst(
       RegExp(
-        r'^(tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|search|google|semak|check|tengok|carikan info)\s+(di\s+(internet|web|google)\s+)?(tentang|pasal|mengenai|about|for)?\s*',
+        r'^(tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|search|google|semak|check|tengok|carikan info)\s+(di\s+(internet|web|google)\s+)?(info\s+terkini\s+)?(tentang|pasal|mengenai|about|for)?\s*[:\-]*\s*',
         caseSensitive: false,
       ),
       '',
     );
+    q = q.replaceAll(RegExp(r'^[:\-\s?!.,]+|[:\-\s?!.,]+$'), '').trim();
     q = q.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (q.length < 3) return '';
     if (q.length > 140) q = q.substring(0, 140).trim();
     return q;
   }
