@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.165",
-  "latestCode": 231,
+  "latest": "1.0.166",
+  "latestCode": 232,
   "versions": [
+    {
+      "version": "1.0.166",
+      "versionCode": 232,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• CloudeX Cloud APK Factory (Web-to-APK Fast Mode & Full Flutter APK): AI can now build real Android APKs in the cloud via Cloudflare Worker + GitHub Actions (Imran0603/cloudex-app-factory) with live build progress & 1-tap APK download\n• Interactive Polls, Native Charts/Graphs, Flowcharts (Carta Alir) & Document Templates in AI Chat: Works across API-key, Cloud, and Local On-Device AI with 1-tap export to PNG, PDF, and Word (.docx)\n• Universal File Generator & Export: Export any AI message, Markdown table, or generated file block directly to PDF (.pdf), Microsoft Word (.docx), Excel (.xlsx), CSV, JSON, Markdown, or code files",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.3 MB",
+      "apkSha256": "22b33856d2b04802acab97cfc1b0d02526c2a00ce0e66ef85a550b6e520305aa"
+    },
     {
       "version": "1.0.165",
       "versionCode": 231,
