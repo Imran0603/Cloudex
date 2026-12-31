@@ -374,9 +374,11 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
       if (path.isEmpty) return;
 
       final lower = path.toLowerCase();
-      if (!lower.endsWith('.task') && !lower.endsWith('.bin')) {
+      if (!lower.endsWith('.litertlm') &&
+          !lower.endsWith('.task') &&
+          !lower.endsWith('.bin')) {
         SystemNoticeService.instance.show(
-          'Pilih fail model MediaPipe / LiteRT (.task atau .bin), contohnya Gemma 3 1B atau Qwen 2.5 .task.',
+          'Pilih .litertlm / .task / .bin',
           type: SystemNoticeType.warning,
         );
         return;
@@ -388,7 +390,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
         makePrimary: false,
       );
       SystemNoticeService.instance.show(
-        'Model Local AI berjaya diimport! Sedia digunakan 100% offline.',
+        'Model Local AI diimport',
         type: SystemNoticeType.success,
       );
     } catch (e) {
@@ -1363,7 +1365,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                     Text(
                       localCred != null
                           ? 'Active file: $modelName'
-                          : 'Import open-source .task / .bin models (Gemma 3 1B, Qwen 2.5 1.5B) directly from phone storage.',
+                          : 'Universal offline engine: .litertlm, .task & .bin (Qwen 3, Gemma 3/4, Phi-4, SmolLM3, DeepSeek).',
                       style: TextStyle(
                         color: palette.secondaryText,
                         fontSize: 12,
@@ -1423,7 +1425,7 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                       )
                     : const Icon(CupertinoIcons.folder_badge_plus, size: 16),
                 label: Text(
-                  localCred != null ? 'Tukar Fail' : 'Import .task / .bin',
+                  localCred != null ? 'Tukar Fail' : 'Import Fail AI',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

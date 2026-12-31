@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• 100% Verified On-Device Model Store: Removed repos without .task files (like Qwen 2.5 3B / SmolLM3) and verified all 12 built-in models live on Hugging Face (Gemma 3 1B/4B, Gemma 4 E2B, Gemma 2 2B, Phi-4 Mini, DeepSeek-R1 1.5B, Qwen 2.5 1.5B/0.5B, TinyLlama, SmolLM 135M, TranslateGemma 4B) so every single Download button works 100%\n'
-    '• Includes Clean Short Capsule Notices, Hardware-Aware Local AI Recommendations, On-Device Local AI Stability Fix (ChatML/Gemma/Llama templates + crash guard), Built-In CloudeX AI Chat, and Shared AI Brain + Token Cache';
+    '• Universal On-Device Local AI Engine (.litertlm + .task + .bin): Added Google LiteRT-LM Android SDK (0.21.0) alongside MediaPipe Tasks GenAI so CloudeX natively runs BOTH .litertlm AND .task/.bin models offline\n'
+    '• 23 Verified Offline Models in Model Store: Restored Qwen 3 (0.6B / 1.7B / 4B), Qwen 2.5 Coder (1.5B / 3B), SmolLM3 3B, SmolLM2 (360M / 1.7B), Falcon-H1 0.5B, OLMo-2 1B, and Liquid LFM3 2B alongside Gemma 3/4/2, Phi-4 Mini, DeepSeek-R1 & TranslateGemma\n'
+    '• Updated Cloudflare Worker Shared Proxy (/api/ai/local-models/download) & Hardware-Aware Device Recommendations to support .litertlm + .task + .bin universally';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

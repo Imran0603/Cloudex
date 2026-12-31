@@ -1239,7 +1239,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
         AiModelSpec(
           modelId: 'local-on-device-llm',
           providerId: 'local_on_device',
-          displayName: 'On-Device LLM (.task / .bin)',
+          displayName: 'On-Device LLM (.litertlm / .task / .bin)',
           contextWindow: 4096,
           maxOutputTokens: 1024,
           supportedModalities: {
@@ -1271,7 +1271,10 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
     if (validator != null) {
       return await validator(path);
     }
-    return path.endsWith('.task') || path.endsWith('.bin');
+    final lower = path.toLowerCase();
+    return lower.endsWith('.litertlm') ||
+        lower.endsWith('.task') ||
+        lower.endsWith('.bin');
   }
 
   @override
@@ -1324,7 +1327,7 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
     if (modelPath.isEmpty) {
       throw const AiCoreException(
         AiFailureKind.unauthorized,
-        'No local model file (.task / .bin) selected. Download or import a model in AI Core Settings.',
+        'No local model file (.litertlm / .task / .bin) selected. Download or import a model in AI Core Settings.',
       );
     }
 

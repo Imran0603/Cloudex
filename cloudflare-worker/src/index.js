@@ -1996,10 +1996,10 @@ export default {
       if (
         !fileName ||
         fileName.includes('..') ||
-        !/^[a-zA-Z0-9._/-]+\.(task|bin)$/i.test(fileName)
+        !/^[a-zA-Z0-9._/-]+\.(litertlm|task|bin)$/i.test(fileName)
       ) {
         return jsonResponse(
-          { error: 'Only .task and .bin model files are allowed.' },
+          { error: 'Only .litertlm, .task, and .bin model files are allowed.' },
           400
         );
       }

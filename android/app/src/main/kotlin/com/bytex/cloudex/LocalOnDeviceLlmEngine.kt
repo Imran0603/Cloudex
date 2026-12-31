@@ -3,17 +3,28 @@ package com.bytex.cloudex
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * On-Device Local AI Engine powered by Google MediaPipe Tasks GenAI (LiteRT).
+ * Universal On-Device Local AI Engine for CloudeX Android.
  *
- * Runs open-source `.task` / `.bin` LLM models (Gemma 3 1B, Gemma 2 2B,
- * Qwen 2.5 0.5B/1.5B, Phi-3, etc.) 100% offline on Android without blocking
- * the UI thread.
+ * Dual-runtime architecture:
+ * - `.litertlm` -> Google LiteRT-LM (`com.google.ai.edge.litertlm:litertlm-android`),
+ *   which includes built-in tokenizers and chat templates (Qwen 3, Qwen 2.5 Coder,
+ *   SmolLM2/3, Falcon-H1, OLMo-2, LFM3-VL, etc.).
+ * - `.task` / `.bin` -> Google MediaPipe Tasks GenAI (`com.google.mediapipe:tasks-genai`),
+ *   for classic MediaPipe LLM bundles (Gemma 3/2, Qwen 2.5, DeepSeek-R1, Phi-4, TinyLlama).
+ *
+ * All initialization, inference, and closing strictly run on a single background
+ * executor so the UI thread never blocks and AutoCloseable engines are closed once.
  */
 object LocalOnDeviceLlmEngine {
     private val executor = Executors.newSingleThreadExecutor()
@@ -23,13 +34,22 @@ object LocalOnDeviceLlmEngine {
     private var llmInference: LlmInference? = null
 
     @Volatile
+    private var litertEngine: Engine? = null
+
+    @Volatile
     private var loadedModelPath: String? = null
+
+    private fun isLiteRtLmFile(path: String): Boolean {
+        return path.trim().lowercase().endsWith(".litertlm")
+    }
 
     fun isModelFileValid(path: String): Boolean {
         val trimmed = path.trim()
         if (trimmed.isEmpty()) return false
         val lower = trimmed.lowercase()
-        if (!lower.endsWith(".task") && !lower.endsWith(".bin")) return false
+        if (!lower.endsWith(".litertlm") && !lower.endsWith(".task") && !lower.endsWith(".bin")) {
+            return false
+        }
         val file = File(trimmed)
         return file.exists() && file.isFile && file.canRead() && file.length() > 1024 * 1024
     }
@@ -37,8 +57,15 @@ object LocalOnDeviceLlmEngine {
     fun getStatus(): Map<String, Any?> {
         val path = loadedModelPath
         val file = if (!path.isNullOrBlank()) File(path) else null
+        val isLoaded = (llmInference != null || litertEngine != null) && !path.isNullOrBlank()
+        val backendName = when {
+            litertEngine != null -> "litert-lm"
+            llmInference != null -> "mediapipe"
+            else -> "none"
+        }
         return mapOf(
-            "loaded" to (llmInference != null && !path.isNullOrBlank()),
+            "loaded" to isLoaded,
+            "backend" to backendName,
             "modelPath" to path,
             "modelName" to (file?.name ?: ""),
             "sizeMb" to if (file != null && file.exists()) {
@@ -57,7 +84,12 @@ object LocalOnDeviceLlmEngine {
     ) {
         executor.execute {
             try {
-                ensureLoadedLocked(context.applicationContext, modelPath, maxTokens)
+                val cleanPath = modelPath.trim()
+                if (isLiteRtLmFile(cleanPath)) {
+                    ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
+                } else {
+                    ensureMediaPipeLoadedLocked(context.applicationContext, cleanPath, maxTokens)
+                }
                 val status = getStatus()
                 mainHandler.post { result.success(status) }
             } catch (e: Throwable) {
@@ -82,19 +114,34 @@ object LocalOnDeviceLlmEngine {
     ) {
         executor.execute {
             try {
-                // Keep engine maxTokens <= 1024 so ekv1280 mobile models never overflow KV cache
-                val safeMaxTokens = maxTokens.coerceIn(256, 1024)
-                val engine = ensureLoadedLocked(
-                    context.applicationContext,
-                    modelPath,
-                    safeMaxTokens
-                )
-                val formattedPrompt = formatPromptForModel(
-                    modelPath = modelPath,
-                    systemPrompt = systemPrompt,
-                    userPrompt = prompt
-                )
-                val rawOutput = engine.generateResponse(formattedPrompt) ?: ""
+                val cleanPath = modelPath.trim()
+                val rawOutput = if (isLiteRtLmFile(cleanPath)) {
+                    val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
+                    val safeSys = (systemPrompt ?: "").trim().take(600)
+                    val safeUser = prompt.trim().take(2400)
+                    val convConfig = if (safeSys.isNotEmpty()) {
+                        ConversationConfig(systemInstruction = Contents.of(safeSys))
+                    } else {
+                        ConversationConfig()
+                    }
+                    engine.createConversation(convConfig).use { conv ->
+                        conv.sendMessage(safeUser).toString()
+                    }
+                } else {
+                    // Keep MediaPipe maxTokens <= 1024 so ekv1280 mobile models never overflow KV cache
+                    val safeMaxTokens = maxTokens.coerceIn(256, 1024)
+                    val engine = ensureMediaPipeLoadedLocked(
+                        context.applicationContext,
+                        cleanPath,
+                        safeMaxTokens
+                    )
+                    val formattedPrompt = formatPromptForModel(
+                        modelPath = cleanPath,
+                        systemPrompt = systemPrompt,
+                        userPrompt = prompt
+                    )
+                    engine.generateResponse(formattedPrompt) ?: ""
+                }
                 val cleaned = sanitizeOutput(rawOutput)
                 mainHandler.post { result.success(cleaned) }
             } catch (e: Throwable) {
@@ -111,7 +158,7 @@ object LocalOnDeviceLlmEngine {
 
     /**
      * Wraps user/system prompts in the exact chat template expected by each
-     * model family so EOS stop tokens trigger cleanly (no runaway \n loops)
+     * MediaPipe `.task`/`.bin` model family so EOS stop tokens trigger cleanly
      * and clamps total input length to prevent native C++ KV-cache SIGABRT.
      */
     private fun formatPromptForModel(
@@ -163,8 +210,8 @@ object LocalOnDeviceLlmEngine {
     }
 
     /**
-     * Removes leaked special tokens and cuts off any runaway newline/escaped-\n
-     * repetition loops from small quantized mobile models.
+     * Removes leaked special tokens, hides raw `<think>...</think>` reasoning
+     * blocks when a final answer follows, and cuts off runaway newline loops.
      */
     private fun sanitizeOutput(raw: String): String {
         var text = raw
@@ -173,6 +220,17 @@ object LocalOnDeviceLlmEngine {
             .replace("<end_of_turn>", "")
             .replace("<|eot_id|>", "")
             .replace("<|endoftext|>", "")
+
+        // Strip <think>...</think> reasoning wrapper if the model produced a final answer after it
+        val thinkEndIdx = text.indexOf("</think>")
+        if (thinkEndIdx >= 0) {
+            val afterThink = text.substring(thinkEndIdx + "</think>".length).trim()
+            if (afterThink.isNotEmpty()) {
+                text = afterThink
+            } else {
+                text = text.replace("<think>", "").replace("</think>", "")
+            }
+        }
 
         // Cut off runaway literal "\n\n\n" loops if a small model emits escaped newlines
         val literalLoopIdx = text.indexOf("\\n\\n\\n")
@@ -193,40 +251,76 @@ object LocalOnDeviceLlmEngine {
 
     fun unload(result: MethodChannel.Result? = null) {
         executor.execute {
-            try {
-                llmInference?.close()
-            } catch (_: Throwable) {
-            } finally {
-                llmInference = null
-                loadedModelPath = null
-            }
+            closeAllEnginesLocked()
             if (result != null) {
                 mainHandler.post { result.success(true) }
             }
         }
     }
 
-    private fun ensureLoadedLocked(
+    private fun closeAllEnginesLocked() {
+        val mp = llmInference
+        llmInference = null
+        if (mp != null) {
+            try {
+                mp.close()
+            } catch (_: Throwable) {
+            }
+        }
+        val lt = litertEngine
+        litertEngine = null
+        if (lt != null) {
+            try {
+                lt.close()
+            } catch (_: Throwable) {
+            }
+        }
+        loadedModelPath = null
+    }
+
+    private fun ensureLiteRtLoadedLocked(
         appContext: Context,
-        modelPath: String,
-        maxTokens: Int
-    ): LlmInference {
-        val cleanPath = modelPath.trim()
+        cleanPath: String
+    ): Engine {
         if (!isModelFileValid(cleanPath)) {
             throw IllegalArgumentException(
-                "Invalid model file. Please pick a valid .task or .bin MediaPipe/LiteRT LLM file."
+                "Fail model tidak sah. Pilih fail .litertlm, .task, atau .bin yang sah."
+            )
+        }
+        val existing = litertEngine
+        if (existing != null && loadedModelPath == cleanPath) {
+            return existing
+        }
+        closeAllEnginesLocked()
+
+        val config = EngineConfig(
+            modelPath = cleanPath,
+            backend = Backend.CPU(),
+            cacheDir = appContext.cacheDir.path
+        )
+        val created = Engine(config)
+        // Store engine ONLY after initialize() succeeds (closing a failed Engine throws IllegalStateException)
+        created.initialize()
+        litertEngine = created
+        loadedModelPath = cleanPath
+        return created
+    }
+
+    private fun ensureMediaPipeLoadedLocked(
+        appContext: Context,
+        cleanPath: String,
+        maxTokens: Int
+    ): LlmInference {
+        if (!isModelFileValid(cleanPath)) {
+            throw IllegalArgumentException(
+                "Fail model tidak sah. Pilih fail .litertlm, .task, atau .bin yang sah."
             )
         }
         val existing = llmInference
         if (existing != null && loadedModelPath == cleanPath) {
             return existing
         }
-        try {
-            existing?.close()
-        } catch (_: Throwable) {
-        }
-        llmInference = null
-        loadedModelPath = null
+        closeAllEnginesLocked()
 
         val options = LlmInference.LlmInferenceOptions.builder()
             .setModelPath(cleanPath)
