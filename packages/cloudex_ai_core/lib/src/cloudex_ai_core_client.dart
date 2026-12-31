@@ -100,13 +100,14 @@ class CloudexAiCore {
           allowPaidProviders: request.allowPaidProviders,
           allowFallback: request.allowFallback,
           localOnlyPrivacy: request.localOnlyPrivacy,
+          bypassCache: request.bypassCache,
           maxRequestBudgetUsd: request.maxRequestBudgetUsd,
         );
       }
     }
 
     // 2. Cross-Provider Token-Saving Response Cache (0 tokens, 0ms instant reply)
-    if (config.enableSharedResponseCache) {
+    if (config.enableSharedResponseCache && !effectiveRequest.bypassCache) {
       final cached = sharedBrain.lookupCache(
         request,
         effectiveSystemPrompt: effectiveRequest.systemPrompt,
@@ -122,29 +123,38 @@ class CloudexAiCore {
 
     if (!localOnly &&
         config.connectionMode == AiConnectionMode.hostedGateway) {
-      final cfAdapter = registry.getAdapter('cloudflare_ai');
+      final allowCf = effectiveRequest.allowedProviderIds == null ||
+          effectiveRequest.allowedProviderIds!.isEmpty ||
+          effectiveRequest.allowedProviderIds!.contains('cloudflare_ai');
+      final cfAdapter = allowCf ? registry.getAdapter('cloudflare_ai') : null;
       if (cfAdapter != null && cfAdapter.models.isNotEmpty) {
-        final selectedModel = cfAdapter.models.firstWhere(
-          (m) => m.modelId == effectiveRequest.preferredModelId,
-          orElse: () => cfAdapter.models.first,
-        );
-        gatewayCandidates.add(
-          AiRouteCandidate(
-            model: selectedModel,
-            credential: AiProviderCredential(
-              id: 'hosted_gateway_crp',
-              providerId: 'cloudflare_ai',
-              label: 'CloudeX Hosted AI Gateway',
-              apiKey: 'crp_pool:hosted_gateway',
-              isPrimary: true,
-              isEnabled: true,
-              status: AiCredentialStatus.valid,
-              createdAt: DateTime.now(),
+        final neededMods = AiModelRouter.inferredModalities(effectiveRequest);
+        final capable = cfAdapter.models
+            .where((m) => neededMods.every(m.supportedModalities.contains))
+            .toList();
+        if (capable.isNotEmpty) {
+          final selectedModel = capable.firstWhere(
+            (m) => m.modelId == effectiveRequest.preferredModelId,
+            orElse: () => capable.first,
+          );
+          gatewayCandidates.add(
+            AiRouteCandidate(
+              model: selectedModel,
+              credential: AiProviderCredential(
+                id: 'hosted_gateway_crp',
+                providerId: 'cloudflare_ai',
+                label: 'CloudeX Hosted AI Gateway',
+                apiKey: 'crp_pool:hosted_gateway',
+                isPrimary: true,
+                isEnabled: true,
+                status: AiCredentialStatus.valid,
+                createdAt: DateTime.now(),
+              ),
+              score: 999.0,
+              reason: 'Routed via CloudeX Hosted AI Gateway (CRP Workers AI Pool)',
             ),
-            score: 999.0,
-            reason: 'Routed via CloudeX Hosted AI Gateway (CRP Workers AI Pool)',
-          ),
-        );
+          );
+        }
       }
     } else if (!localOnly &&
         config.connectionMode == AiConnectionMode.selfHostedGateway) {
@@ -155,18 +165,19 @@ class CloudexAiCore {
           'Self-Hosted AI Gateway URL is not configured. Open AI Core Settings -> Connection Mode to enter your gateway URL.',
         );
       }
-      final customAdapter = registry.getAdapter('custom_openai');
+      final customAdapter = registry.getAdapter('custom');
       if (customAdapter != null && customAdapter.models.isNotEmpty) {
         final gwModel = AiModelSpec(
           modelId: effectiveRequest.preferredModelId?.trim().isNotEmpty == true
               ? effectiveRequest.preferredModelId!.trim()
               : 'gpt-4o-mini',
-          providerId: 'custom_openai',
+          providerId: 'custom',
           displayName: 'Self-Hosted Gateway',
           contextWindow: 128000,
           maxOutputTokens: 4096,
           supportedModalities: const {
             AiModality.text,
+            AiModality.image,
             AiModality.structuredJson,
           },
           supportsStructuredOutput: true,
@@ -178,7 +189,7 @@ class CloudexAiCore {
             model: gwModel,
             credential: AiProviderCredential(
               id: 'self_hosted_gateway',
-              providerId: 'custom_openai',
+              providerId: 'custom',
               label: 'Self-Hosted AI Gateway',
               apiKey: (config.gatewayAuthToken ?? '').trim().isNotEmpty
                   ? config.gatewayAuthToken!.trim()
@@ -241,8 +252,7 @@ class CloudexAiCore {
             final isTransient = firstErr is TimeoutException ||
                 (firstErr is AiCoreException &&
                     (firstErr.kind == AiFailureKind.network ||
-                        firstErr.kind == AiFailureKind.timeout ||
-                        firstErr.kind == AiFailureKind.rateLimited));
+                        firstErr.kind == AiFailureKind.timeout));
             if (!isTransient) rethrow;
             await Future.delayed(const Duration(milliseconds: 700));
             return await adapter.execute(

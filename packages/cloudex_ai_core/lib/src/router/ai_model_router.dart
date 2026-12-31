@@ -84,8 +84,12 @@ class AiModelRouter {
 
     final capableModels = registry.findCapableModels(
       requiredModalities: modalities,
-      minContextWindow: req.estimatedInputTokens + req.maxOutputTokens,
-      minOutputTokens: req.maxOutputTokens.clamp(64, 4096),
+      minContextWindow: localOnly
+          ? req.estimatedInputTokens.clamp(128, 3500)
+          : req.estimatedInputTokens + req.maxOutputTokens,
+      minOutputTokens: localOnly
+          ? req.maxOutputTokens.clamp(64, 1024)
+          : req.maxOutputTokens.clamp(64, 4096),
       requireStructuredOutput: needStructured,
       requireToolCalling: req.requireToolCalling,
     );

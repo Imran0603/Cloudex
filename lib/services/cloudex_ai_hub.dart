@@ -54,7 +54,7 @@ class CloudexAiHub extends ChangeNotifier {
   }
 
   /// Returns true when the active local model file is a multimodal `.litertlm`
-  /// vision model (e.g. LFM3-VL, Gemma 3/4, Qwen-VL, SmolVLM).
+  /// vision model (aligned with Android `LocalOnDeviceLlmEngine.isLikelyVisionModel`).
   bool get activeLocalModelSupportsVision {
     final activeCred = core.vault.allCredentials
         .where((c) => c.providerId == 'local_on_device' && c.isEnabled)
@@ -64,20 +64,22 @@ class CloudexAiHub extends ChangeNotifier {
             : (activeCred?.apiKey ?? ''))
         .toLowerCase();
     if (!path.endsWith('.litertlm')) return false;
-    return path.contains('vl') ||
+    return path.contains('-vl') ||
+        path.contains('_vl') ||
         path.contains('vision') ||
-        path.contains('gemma-3') ||
-        path.contains('gemma3') ||
+        path.contains('lfm3') ||
+        path.contains('gemma-3n') ||
+        path.contains('gemma3-4b') ||
+        path.contains('gemma_3n') ||
         path.contains('gemma-4') ||
         path.contains('gemma4') ||
-        path.contains('gemma_3') ||
-        path.contains('gemma_4') ||
         path.contains('e2b') ||
         path.contains('e4b');
   }
 
   final CloudexAiCore core = CloudexAiCore();
   bool _initialized = false;
+  Future<void>? _initFuture;
   String _deviceId = '';
   DateTime? _lastCloudSyncAt;
 
@@ -85,9 +87,12 @@ class CloudexAiHub extends ChangeNotifier {
   String get deviceId => _deviceId;
   DateTime? get lastCloudSyncAt => _lastCloudSyncAt;
 
-  Future<void> ensureInitialized() async {
-    if (_initialized) return;
-    _initialized = true;
+  Future<void> ensureInitialized() {
+    if (_initialized) return Future.value();
+    return _initFuture ??= _doInitialize();
+  }
+
+  Future<void> _doInitialize() async {
     core.onSharedBrainChanged = () => unawaited(persistSharedBrain());
     CloudflareWorkersAiAdapter.crpBaseUrlProvider =
         () => BackendGatewayService.instance.cloudflareWorkerUrl;
@@ -202,6 +207,8 @@ class CloudexAiHub extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('CloudexAiHub init warning: $e');
+    } finally {
+      _initialized = true;
     }
     notifyListeners();
   }

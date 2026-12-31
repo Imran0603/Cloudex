@@ -701,7 +701,9 @@ class AiSharedBrain {
   /// it immediately (0ms, 0 tokens, zero chance of small-model hallucination).
   AiResponse? lookupExactTaughtCorrection(AiRequest request) {
     if (!behaviorProfile.enabled || _trainingExamples.isEmpty) return null;
+    if (request.bypassCache) return null;
     if (request.attachments.isNotEmpty) return null;
+    if ((request.localImagePath ?? '').trim().isNotEmpty) return null;
     final norm =
         request.prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
     if (norm.isEmpty) return null;
@@ -860,7 +862,10 @@ class AiSharedBrain {
     AiRequest request, {
     String? effectiveSystemPrompt,
   }) {
+    if (request.bypassCache) return null;
     if (request.attachments.isNotEmpty) return null;
+    if ((request.localImagePath ?? '').trim().isNotEmpty) return null;
+    if (request.conversationHistory.isNotEmpty) return null;
     if (request.temperature > 0.85) return null;
     final key = _fingerprint(request, effectiveSystemPrompt);
     final entry = _cache[key];
@@ -899,7 +904,10 @@ class AiSharedBrain {
     String? effectiveSystemPrompt,
     Duration ttl = const Duration(hours: 24),
   }) {
+    if (request.bypassCache) return;
     if (request.attachments.isNotEmpty) return;
+    if ((request.localImagePath ?? '').trim().isNotEmpty) return;
+    if (request.conversationHistory.isNotEmpty) return;
     if (request.temperature > 0.85) return;
     if (response.text.trim().isEmpty) return;
 

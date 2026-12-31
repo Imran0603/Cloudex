@@ -13,6 +13,7 @@ import '../services/crp_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/local_ai_model_store_sheet.dart';
+import '../widgets/local_neural_voice_sheet.dart';
 import 'ai_vision_admin_screen.dart';
 
 /// Centralized CloudeX AI Core Command Center:
@@ -1402,6 +1403,28 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
                   'Model Store (Download)',
                   style: TextStyle(
                     fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.primaryText,
+                  side: BorderSide(color: palette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
+                onPressed: () => LocalNeuralVoiceSheet.show(context),
+                icon: const Icon(CupertinoIcons.waveform, size: 16),
+                label: const Text(
+                  'Suara Neural (7 Bahasa)',
+                  style: TextStyle(
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -281,6 +281,7 @@ class AiRequest {
   final bool allowPaidProviders;
   final bool allowFallback;
   final bool localOnlyPrivacy;
+  final bool bypassCache;
   final double? maxRequestBudgetUsd;
 
   AiRequest({
@@ -306,6 +307,7 @@ class AiRequest {
     this.allowPaidProviders = true,
     this.allowFallback = true,
     this.localOnlyPrivacy = false,
+    this.bypassCache = false,
     this.maxRequestBudgetUsd,
   })  : requestId = requestId ??
             'req_${DateTime.now().microsecondsSinceEpoch}_${productId.hashCode.abs()}',

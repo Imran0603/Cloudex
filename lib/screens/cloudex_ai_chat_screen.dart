@@ -6,7 +6,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -15,6 +14,7 @@ import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
 import '../services/local_document_text_extractor.dart';
+import '../services/local_neural_tts_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import 'ai_core_settings_screen.dart';
@@ -134,7 +134,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   final FocusNode _inputFocusNode = FocusNode();
   final ScrollController _scrollCtrl = ScrollController();
   final SpeechToText _stt = SpeechToText();
-  final FlutterTts _tts = FlutterTts();
+  final LocalNeuralTtsService _neuralTts = LocalNeuralTtsService.instance;
 
   static const MethodChannel _urlLauncherChannel =
       MethodChannel('com.bytex.cloudex/audio_player');
@@ -147,6 +147,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   bool _listening = false;
   bool _voiceLiveMode = false;
   bool _hasInputText = false;
+  int _conversationGen = 0;
   String? _speakingMsgId;
   String? _webSearchStatus;
   String _streamingReplyText = '';
@@ -223,28 +224,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   void initState() {
     super.initState();
     _hub.ensureInitialized();
+    _neuralTts.refreshInstalledVoices();
     _loadHistory();
     _inputCtrl.addListener(_onInputChanged);
     _localStreamSub = _hub.localLlmTokenStream.listen((event) {
       if (!mounted || !_sending) return;
       final type = (event['type'] ?? '').toString();
-      if (type == 'chunk') {
+      if (type == 'reset') {
+        setState(() => _streamingReplyText = '');
+      } else if (type == 'chunk') {
         final chunk = (event['text'] ?? '').toString();
         if (chunk.isNotEmpty) {
           setState(() => _streamingReplyText += chunk);
           _scrollToBottom();
         }
-      }
-    });
-    _tts.setCompletionHandler(() {
-      if (!mounted) return;
-      setState(() => _speakingMsgId = null);
-      if (_voiceLiveMode && !_sending && !_listening) {
-        Future.delayed(const Duration(milliseconds: 350), () {
-          if (mounted && _voiceLiveMode && !_sending && !_listening) {
-            _toggleVoiceInput();
-          }
-        });
       }
     });
   }
@@ -261,7 +254,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     _localStreamSub?.cancel();
     _inputCtrl.removeListener(_onInputChanged);
     _stt.stop();
-    _tts.stop();
+    _neuralTts.stop();
     _inputCtrl.dispose();
     _inputFocusNode.dispose();
     _scrollCtrl.dispose();
@@ -271,7 +264,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   Future<void> _toggleVoiceLiveMode() async {
     if (_voiceLiveMode) {
       await _stt.stop();
-      await _tts.stop();
+      await _neuralTts.stop();
       if (mounted) {
         setState(() {
           _voiceLiveMode = false;
@@ -300,7 +293,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       return;
     }
     try {
-      await _tts.stop();
+      await _neuralTts.stop();
       if (mounted && _speakingMsgId != null) {
         setState(() => _speakingMsgId = null);
       }
@@ -339,6 +332,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               res.finalResult &&
               res.recognizedWords.trim().isNotEmpty &&
               !_sending) {
+            unawaited(_stt.stop());
+            if (mounted) setState(() => _listening = false);
             _sendMessage(res.recognizedWords.trim());
           }
         },
@@ -350,16 +345,26 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
   Future<void> _toggleSpeakMessage(_AiChatMessage msg) async {
     if (_speakingMsgId == msg.id) {
-      await _tts.stop();
+      await _neuralTts.stop();
       if (mounted) setState(() => _speakingMsgId = null);
       return;
     }
     try {
-      await _tts.stop();
-      await _tts.setLanguage('ms-MY');
-      await _tts.setSpeechRate(0.52);
       if (mounted) setState(() => _speakingMsgId = msg.id);
-      await _tts.speak(msg.text);
+      await _neuralTts.speak(
+        msg.text,
+        onComplete: () {
+          if (!mounted) return;
+          setState(() => _speakingMsgId = null);
+          if (_voiceLiveMode && !_sending && !_listening) {
+            Future.delayed(const Duration(milliseconds: 350), () {
+              if (mounted && _voiceLiveMode && !_sending && !_listening) {
+                _toggleVoiceInput();
+              }
+            });
+          }
+        },
+      );
     } catch (_) {
       if (mounted) setState(() => _speakingMsgId = null);
     }
@@ -425,16 +430,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final name = file?.name ?? path.split('/').last;
       final lower = name.toLowerCase();
       final ioFile = File(path);
-      final bytes = await ioFile.readAsBytes();
-
-      // Limit attachment size to 8MB for safety
-      if (bytes.length > 8 * 1024 * 1024) {
+      final fileLen = await ioFile.length();
+      // Limit attachment size to 8MB before reading into RAM
+      if (fileLen > 8 * 1024 * 1024) {
         SystemNoticeService.instance.show(
-          'Fail terlalu besar (maksimum 8 MB untuk analisis AI).',
+          'Fail melebihi had 8 MB',
           type: SystemNoticeType.warning,
         );
         return;
       }
+      final bytes = await ioFile.readAsBytes();
+      if (!mounted) return;
 
       if (lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
@@ -567,6 +573,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       createdAt: DateTime.now(),
     );
 
+    final reqGen = _conversationGen;
     setState(() {
       _messages.add(userMsg);
       _pendingAttachment = null;
@@ -735,6 +742,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         preferredProviderId:
             isLocalMode ? 'local_on_device' : null,
         localOnlyPrivacy: isLocalMode,
+        bypassCache:
+            hasExtractedText || usedWebSources.isNotEmpty || liveAppCtx.isNotEmpty,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
                 'gemini',
@@ -743,7 +752,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 'anthropic',
                 'groq',
                 'openrouter',
-                'custom_openai',
+                'custom',
               }
             : null,
         maxOutputTokens: isLocalMode ? 320 : 1024,
@@ -751,6 +760,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       );
 
       final res = await _hub.core.execute(req);
+      if (!mounted || reqGen != _conversationGen) return;
       final actions = await CloudexAiAppAgent.instance
           .executeDirectOrTaggedActions(
         userPrompt: userMsg.text,
@@ -1245,7 +1255,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 size: 20,
               ),
               onPressed: () async {
-                setState(() => _messages.clear());
+                _conversationGen++;
+                setState(() {
+                  _messages.clear();
+                  _sending = false;
+                  _webSearchStatus = null;
+                  _streamingReplyText = '';
+                });
                 await _saveHistory();
               },
             ),

@@ -281,6 +281,11 @@ class CloudexAiAppAgent {
     ).firstMatch(prompt);
     if (exprMatch == null) return null;
     final rawExpr = exprMatch.group(1)!.trim();
+    // Reject ISO dates (2026-12-31) or hyphenated phone/ID codes
+    if (RegExp(r'^\d{4}-\d{1,2}-\d{1,2}$').hasMatch(rawExpr) ||
+        RegExp(r'^\d{2,4}-\d{3,4}-\d{3,4}$').hasMatch(rawExpr)) {
+      return null;
+    }
     final norm = rawExpr.replaceAll('×', '*').replaceAll('÷', '/');
     try {
       final val = _MathExprParser(norm).parse();
@@ -385,7 +390,10 @@ class CloudexAiAppAgent {
     }
 
     // 2. Fallback direct intent execution (so even small Local AI models can control the app!)
-    if (executed.isEmpty) {
+    final isQuestionOrNegation = userPrompt.contains('?') ||
+        RegExp(r'\b(jangan|tak\s*nak|tidak\s*mau|don\x27t|dont|macam\s*mana|bagaimana|how\s+to|boleh\s+tak|can\s+you\s+explain)\b')
+            .hasMatch(lower);
+    if (executed.isEmpty && !isQuestionOrNegation) {
       if (RegExp(r'\b(pause|henti|stop)\s+(lagu|muzik|music)\b')
           .hasMatch(lower)) {
         final note = await _runAction(action: 'music_pause', arg: '');

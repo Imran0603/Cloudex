@@ -144,8 +144,15 @@ object LocalOnDeviceLlmEngine {
                 val rawOutput = if (isLiteRtLmFile(cleanPath)) {
                     val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
                     val safeSys = (systemPrompt ?: "").trim().take(480)
-                    val safeUser = prompt.trim().take(2400)
-                    val safeMaxOut = maxTokens.coerceIn(128, 512)
+                    val rawTrim = prompt.trim()
+                    // Preserve BOTH leading context AND trailing user question if > 2600 chars
+                    val safeUser = if (rawTrim.length <= 2600) {
+                        rawTrim
+                    } else {
+                        rawTrim.take(1950) + "\n...\n" + rawTrim.takeLast(600)
+                    }
+                    val safeMaxOut = maxTokens.coerceIn(128, 1024)
+                    val safeTemp = temperature.toFloat().coerceIn(0.1f, 1.2f)
 
                     // Build real native multi-turn initialMessages (like ChatGPT/Gemini)
                     val initialMsgs = mutableListOf<Message>()
@@ -168,7 +175,7 @@ object LocalOnDeviceLlmEngine {
                         samplerConfig = SamplerConfig(
                             topK = 40,
                             topP = 0.92,
-                            temperature = 0.72
+                            temperature = safeTemp
                         )
                     )
 
@@ -231,7 +238,13 @@ object LocalOnDeviceLlmEngine {
                                     maxOutputToken = safeMaxOut
                                 )
                             }
-                            latch.await(90, TimeUnit.SECONDS)
+                            val finished = latch.await(90, TimeUnit.SECONDS)
+                            if (!finished && sb.isEmpty()) {
+                                mainHandler.post {
+                                    streamEventSink?.success(mapOf("type" to "done"))
+                                }
+                                throw RuntimeException("Local AI generation timed out after 90s.")
+                            }
                         }
                         if (streamErr != null && sb.isEmpty()) {
                             throw streamErr!!
@@ -243,7 +256,10 @@ object LocalOnDeviceLlmEngine {
                         try {
                             runStream(withVision = true)
                         } catch (_: Throwable) {
-                            // Gracefully fall back to text + OCR if model lacks vision encoder
+                            // Clear any partial streamed chunks before falling back to text-only
+                            mainHandler.post {
+                                streamEventSink?.success(mapOf("type" to "reset"))
+                            }
                             runStream(withVision = false)
                         }
                     } else {

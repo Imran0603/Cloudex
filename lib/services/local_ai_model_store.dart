@@ -892,6 +892,21 @@ class LocalAiModelStore extends ChangeNotifier {
           await f.delete();
         }
       } catch (_) {}
+      // Clear stale vault credential if it pointed to the deleted file
+      final hub = CloudexAiHub.instance;
+      final staleIds = hub.core.vault.allCredentials
+          .where((c) =>
+              c.providerId == 'local_on_device' &&
+              ((c.customEndpoint ?? '').trim() == path ||
+                  c.apiKey.trim() == path))
+          .map((c) => c.id)
+          .toList();
+      if (staleIds.isNotEmpty) {
+        for (final id in staleIds) {
+          hub.core.vault.deleteCredential(id);
+        }
+        await hub.persistLocal();
+      }
     }
     await CloudexAiHub.instance.unloadLocalLlm();
     notifyListeners();
@@ -968,7 +983,7 @@ class LocalAiModelStore extends ChangeNotifier {
       reason = 'Auto-selected for Reasoning / Planning task';
     } else if (isStructured) {
       chosen = downloadedSpecs
-              .where((m) => m.id == 'qwen25_15b' || m.id == 'qwen25_3b')
+              .where((m) => m.id == 'qwen3_17b' || m.id == 'qwen25_15b')
               .firstOrNull ??
           pickFromCategory(LocalAiModelCategory.dailyAllRounder) ??
           pickFromCategory(LocalAiModelCategory.smartReasoning);

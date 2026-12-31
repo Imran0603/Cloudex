@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• CloudeX AI Chat ChatGPT + iOS Redesign (Zero AI Slop): Clean centered iOS model & web selector sheet, borderless editorial AI responses, neutral iOS user bubbles, floating ChatGPT-style composer capsule with inline Web globe toggle, dynamic Send/Voice Live button, and monochrome citation cards\n'
-    '• Fixed Local AI PDF Refusal & Web Search Echo: Extracted PDF/DOCX text is now placed first with explicit anti-refusal framing, fresh focused context isolates new file/web queries from old refusal turns, and incomplete quick-tool prefixes no longer fire blank web searches';
+    '• 7-Language On-Device Local Neural Voices (Sherpa-ONNX): Download lightweight offline neural voices in AI Core Settings -> Suara Neural (Bahasa Melayu 20MB, English 20MB, Chinese 13MB, Korean 63MB, Japanese Kokoro 126MB, Thai 102MB, Arabic 20MB) with automatic language detection, markdown speech sanitization, and seamless system TTS fallback\n'
+    '• Full Production AI Audit Fixes (12+ Critical Bugs Resolved): Fixed Self-Hosted Gateway provider ID (custom), Hosted Gateway multimodal image routing, stale 24h Shared Brain cache on vision/multi-turn/web queries, Local AI capability routing for reasoning/quiz, CloudexAiHub init race condition, LiteRT-LM prompt tail preservation & timeout/reset handling, OCR 30s timeout, OOM file-size guard, ISO date math false-positives, and Voice Live STT/New Chat race conditions';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

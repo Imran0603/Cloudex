@@ -124,7 +124,11 @@ object LocalOnDeviceOcrEngine {
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         return try {
             val input = InputImage.fromBitmap(bitmap, 0)
-            val visionText = Tasks.await(recognizer.process(input))
+            val visionText = Tasks.await(
+                recognizer.process(input),
+                30,
+                java.util.concurrent.TimeUnit.SECONDS
+            )
             visionText.text ?: ""
         } finally {
             try {
