@@ -28,9 +28,9 @@ class LiquidGlassShader {
       ui.ImageFilter.isShaderFilterSupported;
 
   static Future<void> init() async {
-    if (_initAttempted || renderTier == DeviceRenderTier.lite) return;
+    if (_program != null || kIsWeb) return;
+    if (_initAttempted && renderTier == DeviceRenderTier.lite) return;
     _initAttempted = true;
-    if (kIsWeb) return;
     try {
       _program =
           await ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag');

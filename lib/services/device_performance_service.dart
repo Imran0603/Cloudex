@@ -153,7 +153,7 @@ class DevicePerformanceService extends ChangeNotifier
       renderTier = renderPower >= 70
           ? DeviceRenderTier.balanced
           : DeviceRenderTier.lite;
-    } else if (renderPower >= 78 && gpuScore >= 72) {
+    } else if (renderPower >= 74 && gpuScore >= 70) {
       renderTier = DeviceRenderTier.high;
     } else if (renderPower >= 46 && gpuScore >= 42) {
       renderTier = DeviceRenderTier.balanced;
@@ -207,22 +207,23 @@ class DevicePerformanceService extends ChangeNotifier
       final adrenoMatch = RegExp(r'adreno[^0-9]*(\d{3})').firstMatch(g);
       if (adrenoMatch != null) {
         final num = int.tryParse(adrenoMatch.group(1)!) ?? 0;
-        if (num >= 700) return 96; // Adreno 7xx/8xx flagship
+        if (num >= 700) return 96; // Adreno 7xx/8xx flagship & flagship killer
         if (num >= 640) return 88; // Adreno 640/650/660 flagship
-        if (num >= 618) return 72; // Adreno 618/619/620/630 upper-mid
+        if (num >= 618) return 76; // Adreno 618/619/620/630 upper-mid
         if (num >= 610) return 52; // Adreno 610/612 midrange (keeps balanced blur)
         if (num >= 530) return 60; // Older flagship (SD820/835)
         return 30; // Adreno 3xx/4xx/505/506/508/512
       }
 
-      // ARM Immortalis / Mali
+      // ARM Immortalis / Mali / Xclipse / Apple
       if (g.contains('immortalis')) return 96;
       if (g.contains('xclipse') || g.contains('apple')) return 95;
       final maliG = RegExp(r'mali-g(\d+)').firstMatch(g);
       if (maliG != null) {
         final num = int.tryParse(maliG.group(1)!) ?? 0;
-        if (num >= 710 || num == 78 || num == 77) return 90;
-        if (num >= 610 || num == 76 || num == 68) return 74;
+        if (num >= 710 || num == 78 || num == 77) return 92; // Dimensity 8400/9xxx
+        if (num >= 615) return 86; // Mali-G615 (Dimensity 8300 flagship killer)
+        if (num >= 610 || num == 76 || num == 68) return 76;
         if (num == 72 || num == 71 || num == 57) return 54;
         if (num == 52 || num == 51 || num == 31) return 32;
         return 48;
@@ -238,11 +239,12 @@ class DevicePerformanceService extends ChangeNotifier
 
     // Fallback: Android 12+ official Media Performance Class
     if (p.mediaPerformanceClass >= 33) return 92;
-    if (p.mediaPerformanceClass >= 31) return 80;
+    if (p.mediaPerformanceClass >= 31) return 82;
 
-    // Fallback: OpenGL ES version + CPU clock hint
+    // Fallback: OpenGL ES version + RAM/CPU hint (handles SELinux-hidden GPU strings on flagship phones)
     if (p.glEsVersion > 0 && p.glEsVersion < 0x00030000) return 24;
-    if (p.maxCpuMhz >= 2600) return 80;
+    if (p.maxCpuMhz >= 2600) return 86;
+    if (p.totalRamMb >= 7500 && p.cpuCores >= 8) return 84;
     if (p.maxCpuMhz >= 2100) return 62;
     if (p.maxCpuMhz > 0 && p.maxCpuMhz <= 1850) return 32;
     return 60;
@@ -266,7 +268,8 @@ class DevicePerformanceService extends ChangeNotifier
     if (p.cpuCores > 0 && p.cpuCores <= 4) {
       score = (score - 18).clamp(15, 100);
     } else if (p.cpuCores >= 8 && p.maxCpuMhz == 0) {
-      score = 72;
+      // Android 13-17 SELinux blocks reading cpufreq sysfs; use RAM class as signal
+      score = p.totalRamMb >= 7500 ? 86 : 74;
     }
     return score;
   }
@@ -300,7 +303,7 @@ class DevicePerformanceService extends ChangeNotifier
       try {
         final raw = await _perfChannel
             .invokeMapMethod<String, dynamic>('getDevicePerformanceTier')
-            .timeout(const Duration(milliseconds: 350));
+            .timeout(const Duration(milliseconds: 1500));
         if (raw != null) {
           _profile = DeviceHardwareProfile.fromMap(raw);
         }
@@ -379,8 +382,10 @@ class DevicePerformanceService extends ChangeNotifier
 
   /// Called by native Android ComponentCallbacks2.onTrimMemory(level).
   void handleNativeMemoryTrim(int level) {
-    // TRIM_MEMORY_RUNNING_LOW = 10, RUNNING_CRITICAL = 15, MODERATE = 60, COMPLETE = 80
-    final severity = level >= 15 ? 3 : 1;
+    // TRIM_MEMORY_UI_HIDDEN (20) and TRIM_MEMORY_BACKGROUND (40) are normal backgrounding,
+    // NOT low-memory OOM pressure. Only react to RUNNING_LOW (10), RUNNING_CRITICAL (15), COMPLETE (80).
+    if (level == 20 || level == 40) return;
+    final severity = (level == 15 || level >= 80) ? 3 : 1;
     handleMemoryPressure(severity: severity);
   }
 
@@ -402,8 +407,11 @@ class DevicePerformanceService extends ChangeNotifier
         (_maxConcurrentThumbnails - 1).clamp(2, 6);
     _applyImageCacheLimits();
 
-    // Under severe pressure in Auto mode, step down GPU offscreen blur tier too
-    if (severity >= 2 &&
+    // Under severe pressure in Auto mode, step down GPU offscreen blur tier,
+    // but never strip Real Liquid Glass / blur to lite on high-RAM flagship devices.
+    final isFlagshipHardware = _gpuScore >= 72 && _profile.totalRamMb >= 6000;
+    if (severity >= 3 &&
+        !isFlagshipHardware &&
         _preference == PerformanceModePreference.auto &&
         _renderTier != DeviceRenderTier.lite) {
       _renderTier = _renderTier == DeviceRenderTier.high
@@ -462,24 +470,22 @@ class DevicePerformanceService extends ChangeNotifier
         );
         notifyListeners();
       }
-    } else if (jankRatio <= 0.06 &&
-        p90RasterUs <= 10500 &&
-        _memoryPressureEvents == 0) {
-      // Sustained silky-smooth 60fps on a device initially guessed as lite ->
-      // promote to balanced so capable low-spec phones enjoy real glass blur!
+    } else if (jankRatio <= 0.06 && p90RasterUs <= 10500) {
+      // Sustained silky-smooth 60fps+ -> promote up when hardware supports it
       _consecutiveSmoothWindows++;
       _consecutiveJankyWindows = 0;
-      if (_consecutiveSmoothWindows >= 3 &&
-          _renderTier == DeviceRenderTier.lite &&
-          !_profile.isLowRamDevice) {
-        _renderTier = DeviceRenderTier.balanced;
-        _consecutiveSmoothWindows = 0;
-        _lastTierChangeAt = now;
-        debugPrint(
-          '[CloudeX Perf] Live frame governor promoted UP -> balanced '
-          '(jank=${(jankRatio * 100).round()}%, p90Raster=${_lastObservedP90RasterMs}ms)',
-        );
-        notifyListeners();
+      if (_consecutiveSmoothWindows >= 3 && !_profile.isLowRamDevice) {
+        if (_renderTier == DeviceRenderTier.lite) {
+          _renderTier = DeviceRenderTier.balanced;
+          _consecutiveSmoothWindows = 0;
+          _lastTierChangeAt = now;
+          notifyListeners();
+        } else if (_renderTier == DeviceRenderTier.balanced && _gpuScore >= 70) {
+          _renderTier = DeviceRenderTier.high;
+          _consecutiveSmoothWindows = 0;
+          _lastTierChangeAt = now;
+          notifyListeners();
+        }
       }
     } else {
       _consecutiveJankyWindows = 0;

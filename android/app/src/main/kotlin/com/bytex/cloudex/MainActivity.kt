@@ -3211,7 +3211,13 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+        // NEVER treat TRIM_MEMORY_UI_HIDDEN (20) or TRIM_MEMORY_BACKGROUND (40) as OOM pressure —
+        // Android fires UI_HIDDEN every time the user switches apps, even on 16GB flagships.
+        val isRealMemoryPressure =
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                level >= android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+        if (isRealMemoryPressure) {
             mainHandler.post {
                 try {
                     btxChannel?.invokeMethod("onMemoryTrim", level)

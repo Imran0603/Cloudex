@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Cloudflare Workers AI in CloudeX AI Core (Auto-Synced with CRP): Adds built-in Cloudflare Workers AI provider (Llama 3.3 70B Fast, Llama 3.1 8B Fast, Qwen 2.5 Coder 32B, Llama 3.2 11B Vision) directly inside AI Core. Any Cloudflare account bound in CRP automatically appears in AI Core and routes through the CRP Cloudflare AI pool (/api/crp/ai/v1/chat/completions) with automatic multi-account failover, or via direct CF Account ID + API Token\n'
-    '• Includes upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP';
+    '• Real Liquid Glass Fix for Flagship & Flagship-Killer Phones: Fixes Android TRIM_MEMORY_UI_HIDDEN (20) being misread as critical OOM on app-switch (which was stripping Real Liquid Glass into Skia Compatibility / grey translucent mode), improves GPU/CPU detection for Snapdragon 8s/8 Gen & Dimensity 8300/8400/9xxx (Mali-G615/G720/Immortalis, SELinux-hidden cpufreq, 1500ms EGL probe timeout), allows balanced -> high recovery, and fixes LiquidGlassShader.init() retry\n'
+    '• Includes Cloudflare Workers AI in AI Core (Auto-Synced with CRP), upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, and Instant Incoming Call Overlay';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
