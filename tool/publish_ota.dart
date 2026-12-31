@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Dedicated Full-Screen Voice Live Page (AiVoiceLiveScreen): Tap Voice Live to open an interactive hands-free voice room with reactive orb, safe device STT/TTS locale matching, and auto-listen loop\n'
-    '• Smarter Local On-Device AI: Added 100+ Malaysian Malay shortform normalizer, persistent multi-turn PDF/document memory (no more unrelated Cloud file hijacks), expanded native context window, and natural Malaysian Malay replies\n'
-    '• Fixed Neural Voice Download Progress Bar, Centered Typing Box, & On-Demand AI File Cards: Smooth percentage progress bar during neural voice downloads, vertically centered composer capsule, and clean on-demand downloadable file cards (PDF/Word with embedded charts, JSON, XLSX, etc.)';
+    '• Human-Like Contextual Reasoning & Full Capability Self-Awareness: Both Cloud AI and Local On-Device AI now understand their complete upgraded CloudeX skillset, grasp tone/subtext/follow-up intent, and think step-by-step like a perceptive human instead of giving robotic textbook replies\n'
+    '• Dedicated Full-Screen Voice Live Page (AiVoiceLiveScreen): Interactive hands-free voice room with reactive orb, safe device STT/TTS locale matching, and auto-listen loop\n'
+    '• Smarter Local AI + UI Polish: 100+ Malaysian shortform normalizer, persistent multi-turn PDF/document memory (zero Cloud RAG hijacks), fixed Neural Voice download progress bar, centered typing box, and clean on-demand downloadable file cards (PDF/Word with embedded charts, JSON, XLSX)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

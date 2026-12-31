@@ -144,7 +144,7 @@ object LocalOnDeviceLlmEngine {
                 val cleanPath = modelPath.trim()
                 val rawOutput = if (isLiteRtLmFile(cleanPath)) {
                     val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
-                    val safeSys = (systemPrompt ?: "").trim().take(900)
+                    val safeSys = (systemPrompt ?: "").trim().take(1400)
                     val rawTrim = prompt.trim()
                     // Preserve BOTH leading context (extracted PDF/file text) AND trailing user question if > 3600 chars
                     val safeUser = if (rawTrim.length <= 3600) {
