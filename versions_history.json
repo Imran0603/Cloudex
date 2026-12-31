@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.166",
-  "latestCode": 232,
+  "latest": "1.0.172",
+  "latestCode": 238,
   "versions": [
+    {
+      "version": "1.0.172",
+      "versionCode": 238,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• 14 Offline Local Neural Voices (Male & Female for All 7 Languages): Every language (BM, EN, ZH, KO, JA, TH, AR) now includes selectable Perempuan & Lelaki neural voices with native Male/Female packs (Amy/Ryan, Dii/Kareem, Kokoro Alpha/Kumo) and natural pitch-tuned voices\n• Full Multi-Frame Video Understanding: Cloud Vision AI now receives all 3 extracted video keyframes (start, middle, end) + offline OCR, and Local Vision models analyze video frames directly\n• Includes Stop Generation, Edit Sent Messages, Regenerate AI Replies, Max-Optimized Local AI Engine, Voice Live Screen & Cloud APK Factory",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.4 MB",
+      "apkSha256": "a9839975d376eaa4f35d86b3292ac26873e1f9ae730564f3c7f87d166bb26af1"
+    },
     {
       "version": "1.0.166",
       "versionCode": 232,

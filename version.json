@@ -1,9 +1,9 @@
 {
-  "version": "1.0.166",
-  "versionCode": 232,
-  "releaseDate": "2026-12-31T19:24:35.289451",
-  "releaseNotes": "• CloudeX Cloud APK Factory (Web-to-APK Fast Mode & Full Flutter APK): AI can now build real Android APKs in the cloud via Cloudflare Worker + GitHub Actions (Imran0603/cloudex-app-factory) with live build progress & 1-tap APK download\n• Interactive Polls, Native Charts/Graphs, Flowcharts (Carta Alir) & Document Templates in AI Chat: Works across API-key, Cloud, and Local On-Device AI with 1-tap export to PNG, PDF, and Word (.docx)\n• Universal File Generator & Export: Export any AI message, Markdown table, or generated file block directly to PDF (.pdf), Microsoft Word (.docx), Excel (.xlsx), CSV, JSON, Markdown, or code files",
+  "version": "1.0.172",
+  "versionCode": 238,
+  "releaseDate": "2026-12-31T20:05:45.408473",
+  "releaseNotes": "• 14 Offline Local Neural Voices (Male & Female for All 7 Languages): Every language (BM, EN, ZH, KO, JA, TH, AR) now includes selectable Perempuan & Lelaki neural voices with native Male/Female packs (Amy/Ryan, Dii/Kareem, Kokoro Alpha/Kumo) and natural pitch-tuned voices\n• Full Multi-Frame Video Understanding: Cloud Vision AI now receives all 3 extracted video keyframes (start, middle, end) + offline OCR, and Local Vision models analyze video frames directly\n• Includes Stop Generation, Edit Sent Messages, Regenerate AI Replies, Max-Optimized Local AI Engine, Voice Live Screen & Cloud APK Factory",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "348.3 MB",
-  "apkSha256": "22b33856d2b04802acab97cfc1b0d02526c2a00ce0e66ef85a550b6e520305aa"
+  "fileSize": "348.4 MB",
+  "apkSha256": "a9839975d376eaa4f35d86b3292ac26873e1f9ae730564f3c7f87d166bb26af1"
 }
