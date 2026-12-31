@@ -274,6 +274,229 @@ class AiToolEcosystemService {
     }
   }
 
+  /// Installs a custom AI skill directly when the user pastes:
+  /// - an `npx skills add owner/repo` (or `npx ...`) command
+  /// - a GitHub link (`https://github.com/owner/repo` or `.../SKILL.md`)
+  /// - a Hugging Face link (`https://huggingface.co/owner/repo`)
+  /// - or attaches a `SKILL.md` file in chat.
+  Future<AiToolDefinition?> tryInstallSkillFromChat({
+    required String prompt,
+    String? attachedFileName,
+    String? attachedFileText,
+    void Function(String status)? onStatus,
+  }) async {
+    await ensureLoaded();
+    final trimmed = prompt.trim();
+    final lower = trimmed.toLowerCase();
+
+    // Case A: User attached a SKILL.md / *.skill.md file directly
+    if (attachedFileName != null &&
+        attachedFileText != null &&
+        attachedFileText.trim().isNotEmpty &&
+        (attachedFileName.toLowerCase().contains('skill') ||
+            RegExp(r'\b(pasang|install|tambah|guna)\s+skill\b',
+                    caseSensitive: false)
+                .hasMatch(lower))) {
+      return _registerSkillFromMarkdown(
+        markdown: attachedFileText,
+        fallbackName: attachedFileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+        source: 'user_file',
+        referenceUrl: null,
+      );
+    }
+
+    // Case B: User pasted an `npx skills add <owner/repo>` or `npx ...` skill command
+    final npxMatch = RegExp(
+      r'npx\s+(?:skills\s+add\s+|antislop-ai|@?[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)\s*([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)?',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
+    if (npxMatch != null) {
+      final repoFromArg = npxMatch.group(1)?.trim();
+      final repoInCmd = RegExp(r'([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)')
+          .firstMatch(trimmed.replaceFirst(RegExp(r'^.*?npx\s+'), ''))
+          ?.group(1);
+      final slug = repoFromArg ?? repoInCmd;
+      if (slug != null && !slug.startsWith('@')) {
+        onStatus?.call('Memasang skill dari GitHub ($slug)...');
+        return _fetchAndRegisterGithubSkill(slug);
+      }
+    }
+
+    // Case C: User pasted a GitHub or Hugging Face URL with skill/install intent (or direct SKILL.md URL)
+    final urlMatch =
+        RegExp(r'https?://[^\s<>"]+', caseSensitive: false).firstMatch(trimmed);
+    if (urlMatch != null) {
+      final url = urlMatch.group(0)!.replaceAll(RegExp(r'[),.;]+$'), '');
+      final isSkillUrl = url.toLowerCase().contains('skill.md') ||
+          RegExp(r'\b(skill|pasang|install|tambah|guna|import)\b',
+                  caseSensitive: false)
+              .hasMatch(lower);
+      if (!isSkillUrl) return null;
+
+      // Raw file URL directly
+      if (url.contains('raw.githubusercontent.com') ||
+          url.contains('/resolve/main/')) {
+        onStatus?.call('Memuat turun fail skill...');
+        try {
+          final res = await http
+              .get(Uri.parse(url))
+              .timeout(const Duration(seconds: 8));
+          if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+            final name = url.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
+            return await _registerSkillFromMarkdown(
+              markdown: res.body,
+              fallbackName: name.isEmpty ? 'Custom Skill' : name,
+              source: url.contains('huggingface.co') ? 'hf_user' : 'github_user',
+              referenceUrl: url,
+            );
+          }
+        } catch (_) {}
+      }
+
+      // GitHub repo or blob URL
+      final ghBlob = RegExp(
+        r'github\.com/([^/\s]+)/([^/\s]+)/blob/([^/\s]+)/(.+)',
+        caseSensitive: false,
+      ).firstMatch(url);
+      if (ghBlob != null) {
+        final rawUrl =
+            'https://raw.githubusercontent.com/${ghBlob.group(1)}/${ghBlob.group(2)}/${ghBlob.group(3)}/${ghBlob.group(4)}';
+        onStatus?.call('Memuat turun skill dari GitHub...');
+        try {
+          final res = await http
+              .get(Uri.parse(rawUrl))
+              .timeout(const Duration(seconds: 8));
+          if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+            return await _registerSkillFromMarkdown(
+              markdown: res.body,
+              fallbackName: ghBlob.group(2)!,
+              source: 'github_user',
+              referenceUrl: url,
+            );
+          }
+        } catch (_) {}
+      }
+
+      final ghRepo = RegExp(
+        r'github\.com/([^/\s]+)/([^/\s#?]+)',
+        caseSensitive: false,
+      ).firstMatch(url);
+      if (ghRepo != null) {
+        final slug = '${ghRepo.group(1)}/${ghRepo.group(2)!.replaceAll('.git', '')}';
+        onStatus?.call('Memasang skill dari GitHub ($slug)...');
+        return _fetchAndRegisterGithubSkill(slug);
+      }
+
+      // Hugging Face model / dataset / space URL
+      final hfRepo = RegExp(
+        r'huggingface\.co/(?:datasets/|spaces/)?([^/\s]+)/([^/\s#?]+)',
+        caseSensitive: false,
+      ).firstMatch(url);
+      if (hfRepo != null) {
+        final isDataset = url.contains('/datasets/');
+        final slug = '${hfRepo.group(1)}/${hfRepo.group(2)}';
+        final prefix = isDataset ? 'datasets/$slug' : slug;
+        onStatus?.call('Memasang skill dari Hugging Face ($slug)...');
+        for (final file in const ['SKILL.md', 'README.md']) {
+          try {
+            final rawUrl = 'https://huggingface.co/$prefix/resolve/main/$file';
+            final res = await http
+                .get(Uri.parse(rawUrl))
+                .timeout(const Duration(seconds: 8));
+            if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+              return await _registerSkillFromMarkdown(
+                markdown: res.body,
+                fallbackName: hfRepo.group(2)!,
+                source: 'hf_user',
+                referenceUrl: url,
+              );
+            }
+          } catch (_) {}
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<AiToolDefinition?> _fetchAndRegisterGithubSkill(String slug) async {
+    for (final candidate in [
+      'https://raw.githubusercontent.com/$slug/main/SKILL.md',
+      'https://raw.githubusercontent.com/$slug/master/SKILL.md',
+      'https://raw.githubusercontent.com/$slug/main/README.md',
+      'https://raw.githubusercontent.com/$slug/master/README.md',
+    ]) {
+      try {
+        final res = await http
+            .get(Uri.parse(candidate))
+            .timeout(const Duration(seconds: 8));
+        if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+          return await _registerSkillFromMarkdown(
+            markdown: res.body,
+            fallbackName: slug.split('/').last,
+            source: 'github_user',
+            referenceUrl: 'https://github.com/$slug',
+          );
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  Future<AiToolDefinition> _registerSkillFromMarkdown({
+    required String markdown,
+    required String fallbackName,
+    required String source,
+    required String? referenceUrl,
+  }) async {
+    String name = fallbackName.trim();
+    String desc = 'Skill tersuai pengguna ($source).';
+    String body = markdown.trim();
+
+    // Parse optional YAML frontmatter (`name:` & `description:`)
+    final fm = RegExp(r'^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$').firstMatch(body);
+    if (fm != null) {
+      final yaml = fm.group(1) ?? '';
+      body = (fm.group(2) ?? '').trim();
+      final nameM =
+          RegExp(r'^name:\s*["\x27]?(.+?)["\x27]?\s*$', multiLine: true)
+              .firstMatch(yaml);
+      final descM =
+          RegExp(r'^description:\s*["\x27]?(.+?)["\x27]?\s*$', multiLine: true)
+              .firstMatch(yaml);
+      if (nameM != null && nameM.group(1)!.trim().isNotEmpty) {
+        name = nameM.group(1)!.trim();
+      }
+      if (descM != null && descM.group(1)!.trim().isNotEmpty) {
+        desc = descM.group(1)!.trim();
+      }
+    }
+
+    final cleanId =
+        'user_skill_${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '')}';
+    final compactPrompt =
+        body.length > 1400 ? '${body.substring(0, 1400)}\n...[ringkas]' : body;
+    final kwSet = <String>{
+      name.toLowerCase(),
+      ...name.toLowerCase().split(RegExp(r'[^a-z0-9]+')).where((w) => w.length >= 3),
+    };
+
+    final tool = AiToolDefinition(
+      id: cleanId.isEmpty ? 'user_skill_${DateTime.now().millisecondsSinceEpoch}' : cleanId,
+      name: name,
+      category: 'Skill Tersuai',
+      description: desc,
+      keywords: kwSet.toList(growable: false),
+      source: source,
+      installed: true,
+      promptTemplate: compactPrompt,
+      referenceUrl: referenceUrl,
+    );
+    _catalog[tool.id] = tool;
+    _installedIds.add(tool.id);
+    await _save();
+    return tool;
+  }
+
   /// Resolves, auto-downloads if missing, and executes the best matching tool
   /// for [userPrompt]. Returns `null` if no specialized tool is needed.
   Future<AiToolExecutionResult?> resolveAndRunToolForPrompt(
@@ -702,7 +925,7 @@ class AiToolEcosystemService {
     final repoMatch = RegExp(
       r'\b([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\b',
     ).firstMatch(prompt);
-    final headers = const {
+    const headers = {
       'Accept': 'application/vnd.github+json',
       'User-Agent': 'CloudeX-AI-Tool',
     };

@@ -482,6 +482,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       _sending = false;
       _webSearchStatus = null;
       _streamingReplyText = '';
+      _activeDocName = null;
+      _activeDocText = null;
+      _activeGeneratedFileName = null;
+      _activeGeneratedFileContent = null;
     });
     await _loadHistory();
   }
@@ -494,6 +498,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       _sending = false;
       _webSearchStatus = null;
       _streamingReplyText = '';
+      _activeDocName = null;
+      _activeDocText = null;
+      _activeGeneratedFileName = null;
+      _activeGeneratedFileContent = null;
     });
     await _saveHistory();
   }
@@ -728,14 +736,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     // In Local-Only Offline mode:
     // - Multimodal `.litertlm` vision models (LFM3-VL, Gemma 3/4) can see ANY photo directly!
     // - Text-only local models use offline OCR for images & scanned PDFs, plus native parser for DOCX/DOC/PPTX/XLSX/PDF/TXT.
-    final canUseLocalVision =
-        att != null && att.kind == 'image' && _hub.activeLocalModelSupportsVision;
+    final canUseLocalVision = att != null &&
+        (att.kind == 'image' || att.kind == 'video') &&
+        _hub.activeLocalModelSupportsVision;
     if (_routeMode == _AiChatRouteMode.localOnly &&
         att != null &&
         !canUseLocalVision &&
         (att.textContent ?? '').trim().isEmpty) {
       SystemNoticeService.instance.show(
-        att.kind == 'image'
+        (att.kind == 'image' || att.kind == 'video')
             ? 'Guna model Vision/Cloud'
             : 'PDF tiada teks. Guna Cloud AI',
         type: SystemNoticeType.warning,
@@ -771,6 +780,44 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     try {
       await _hub.ensureInitialized();
 
+      // 1-Paste Custom Skill Installer: supports `npx skills add owner/repo`,
+      // GitHub/Hugging Face URLs, or attached `SKILL.md` files directly in chat.
+      final installedSkill =
+          await AiToolEcosystemService.instance.tryInstallSkillFromChat(
+        prompt: userMsg.text,
+        attachedFileName: att?.name,
+        attachedFileText: att?.textContent,
+        onStatus: (status) {
+          if (mounted && _conversationGen == reqGen) {
+            setState(() => _streamingReplyText = status);
+          }
+        },
+      );
+      if (installedSkill != null) {
+        if (!mounted || _conversationGen != reqGen) return null;
+        final confirmMsg = _AiChatMessage(
+          id: 'ai_skill_${DateTime.now().microsecondsSinceEpoch}',
+          isUser: false,
+          text:
+              'Skill baharu **${installedSkill.name}** berjaya dipasang dan diaktifkan untuk semua AI (Cloud & Local)!\n\n'
+              '- **Kategori:** ${installedSkill.category}\n'
+              '- **Sumber:** `${installedSkill.source}`\n'
+              '- **Penerangan:** ${installedSkill.description}\n'
+              '- **Kata kunci auto-aktif:** `${installedSkill.keywords.take(5).join('`, `')}`\n\n'
+              'Skill ini disimpan secara ringan pada peranti anda. Terus taip arahan berkaitan untuk menggunakannya sekarang.',
+          modelBadge: 'Skill Installer',
+          createdAt: DateTime.now(),
+        );
+        setState(() {
+          _messages.add(confirmMsg);
+          _sending = false;
+          _streamingReplyText = '';
+        });
+        await _saveHistory();
+        _scrollToBottom();
+        return confirmMsg.text;
+      }
+
       final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
       final hasCloudBackend =
           _hub.core.vault.budgetConfig.connectionMode !=
@@ -796,7 +843,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           _activeDocText != null &&
           _activeDocText!.isNotEmpty &&
           RegExp(
-            r'\b(pdf|fail|dokumen|ringkas|ringkasan|rumus|baca|isi|kandungan|bahagian|soalan|tajuk|maksud|terang|jelas|tadi|itu|ni|tu|file|summary|summarize|document)\b',
+            r'\b(pdf|fail|dokumen|ringkas|ringkasan|rumus|baca|isi|kandungan|bahagian|soalan|tajuk|maksud|terang|jelas|tadi|file|summary|summarize|document)\b',
             caseSensitive: false,
           ).hasMatch(expandedUserText);
 
@@ -816,7 +863,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       } else if (_activeGeneratedFileName != null &&
           _activeGeneratedFileContent != null &&
           RegExp(
-            r'\b(betul|betulkan|ubah|tukar|tambah|buang|edit|baikit|baiki|perbaiki|fix|update|revise|salah|fail|pdf|word|docx|json|csv|tadi|tu|ni)\b',
+            r'\b(betul|betulkan|ubah|tukar|tambah|buang|edit|baikit|baiki|perbaiki|fix|update|revise|salah|fail|pdf|word|docx|json|csv|tadi)\b',
             caseSensitive: false,
           ).hasMatch(expandedUserText)) {
         final maxGenChars = isLocalTarget ? 2200 : 12000;

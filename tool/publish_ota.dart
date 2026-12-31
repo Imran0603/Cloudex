@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Live GitHub, Hugging Face & HTTP API Skills + CLI Command Mastery (140+ AI Tools): Both Cloud AI and Local AI can now query live GitHub repos/commits/search, search live Hugging Face models & datasets, ping live HTTP API endpoints, and generate exact CLI commands for gh, git, huggingface-cli, npx wrangler (Cloudflare Workers/D1/R2), firebase, flutter/adb/gradle, docker/linux/nginx, curl, and OWASP security audits\n'
-    '• Advanced Creative 3D/2D, Game & Motion Video Studio: Three.js 3D/WebGL, 2D Canvas 60fps Physics Games, 2D/3D Motion Video (.webm export), GLSL Shaders, SVG Designer, Beatmaker & 16:9 Slides\n'
-    '• Includes 14 Male/Female Offline Neural Voices, 3-Frame Video Vision, Stop/Edit/Regenerate Chat Controls, Max-Optimized Local AI & Dedicated Voice Live Screen';
+    '• 1-Paste Custom AI Skill Installer in Chat: Paste any GitHub repo/file link, Hugging Face link, `npx skills add owner/repo` command, or attach a `SKILL.md` file directly in CloudeX AI Chat to install & activate custom skills for both Cloud AI and Local AI\n'
+    '• Full AI System Audit & Bug Fixes: Fixed cross-session PDF/file memory leakage on new/switched chats, enabled Local Vision models to analyze videos directly in Local-Only mode, eliminated false-positive file/doc context hijacking on everyday Malay messages ("ni"/"tu"/"itu"), and fixed async try-block warnings\n'
+    '• Includes 140+ AI Tools (Live GitHub/HF/API Ping + DevOps CLI Mastery), Advanced 3D Three.js/2D Game/Motion Video Studio, 14 Male/Female Offline Neural Voices & Stop/Edit/Regenerate Chat Controls';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
