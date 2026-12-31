@@ -1,9 +1,9 @@
 {
-  "version": "1.0.131",
-  "versionCode": 197,
-  "releaseDate": "2026-12-31T02:49:45.300763",
-  "releaseNotes": "• Real Liquid Glass Fix for Flagship & Flagship-Killer Phones: Fixes Android TRIM_MEMORY_UI_HIDDEN (20) being misread as critical OOM on app-switch (which was stripping Real Liquid Glass into Skia Compatibility / grey translucent mode), improves GPU/CPU detection for Snapdragon 8s/8 Gen & Dimensity 8300/8400/9xxx (Mali-G615/G720/Immortalis, SELinux-hidden cpufreq, 1500ms EGL probe timeout), allows balanced -> high recovery, and fixes LiquidGlassShader.init() retry\n• Includes Cloudflare Workers AI in AI Core (Auto-Synced with CRP), upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, and Instant Incoming Call Overlay",
+  "version": "1.0.132",
+  "versionCode": 198,
+  "releaseDate": "2026-12-31T03:03:15.694225",
+  "releaseNotes": "• CloudeX Task 2.0 Overhaul: Streamlined from 12 cluttered tabs into 5 clear workspaces (Today, Tasks, Calendar, Projects, Focus) + AppBar Tools sheet (Inbox, Automation, Archive & Trash, Cloud Sync). Adds a real interactive Monthly Calendar grid with task dots & per-day scheduling, Eisenhower 2x2 Priority Matrix, 1-tap Starter Templates (Study Sprint, Daily Habit Routine, Project Launch), expandable Project workspaces with inline tasks, and a visual 7-Day Activity bar chart in Focus Studio\n• Includes Real Liquid Glass Flagship/Flagship-Killer Fix (TRIM_MEMORY_UI_HIDDEN fix), Cloudflare Workers AI in AI Core (Auto-Synced with CRP), and Music Studio low-spec real cover colors",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
   "fileSize": "147.6 MB",
-  "apkSha256": "5971f7d60fa04a5dd2703402d9bee49446c1b6aab6f1aa4fa79ed3cb2d02eff9"
+  "apkSha256": "27b89938aae67c121415684486ff938f7baa6f913b6c4a174d727c885f479d07"
 }

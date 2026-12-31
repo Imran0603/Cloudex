@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.131",
-  "latestCode": 197,
+  "latest": "1.0.132",
+  "latestCode": 198,
   "versions": [
+    {
+      "version": "1.0.132",
+      "versionCode": 198,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• CloudeX Task 2.0 Overhaul: Streamlined from 12 cluttered tabs into 5 clear workspaces (Today, Tasks, Calendar, Projects, Focus) + AppBar Tools sheet (Inbox, Automation, Archive & Trash, Cloud Sync). Adds a real interactive Monthly Calendar grid with task dots & per-day scheduling, Eisenhower 2x2 Priority Matrix, 1-tap Starter Templates (Study Sprint, Daily Habit Routine, Project Launch), expandable Project workspaces with inline tasks, and a visual 7-Day Activity bar chart in Focus Studio\n• Includes Real Liquid Glass Flagship/Flagship-Killer Fix (TRIM_MEMORY_UI_HIDDEN fix), Cloudflare Workers AI in AI Core (Auto-Synced with CRP), and Music Studio low-spec real cover colors",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "147.6 MB",
+      "apkSha256": "27b89938aae67c121415684486ff938f7baa6f913b6c4a174d727c885f479d07"
+    },
     {
       "version": "1.0.131",
       "versionCode": 197,
