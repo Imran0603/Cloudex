@@ -1,6 +1,8 @@
 # Keep Google MediaPipe Tasks GenAI JNI & Protobuf classes for On-Device Local AI
 -keep class com.google.mediapipe.tasks.genai.** { *; }
--dontwarn com.google.protobuf.Internal$ProtoMethodMayReturnNull
--dontwarn com.google.protobuf.Internal$ProtoNonnullApi
--dontwarn com.google.protobuf.ProtoPresenceBits
+
+# Suppress R8 missing-class warnings for optional MediaPipe vision/image & protobuf annotations
 -dontwarn com.google.protobuf.**
+-dontwarn com.google.mediapipe.framework.image.**
+-dontwarn com.google.mediapipe.tasks.core.**
+-dontwarn com.google.mediapipe.**
