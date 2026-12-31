@@ -73,23 +73,71 @@ class AiWebSource {
       );
 }
 
+class AiRichMediaCard {
+  /// photo | video | music | location | file | link
+  final String type;
+  final String title;
+  final String subtitle;
+  final String url;
+  final String? thumbnailUrl;
+  final String? fileId;
+  final double? lat;
+  final double? lng;
+
+  const AiRichMediaCard({
+    required this.type,
+    required this.title,
+    this.subtitle = '',
+    this.url = '',
+    this.thumbnailUrl,
+    this.fileId,
+    this.lat,
+    this.lng,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'title': title,
+        if (subtitle.isNotEmpty) 'subtitle': subtitle,
+        if (url.isNotEmpty) 'url': url,
+        if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
+          'thumbnailUrl': thumbnailUrl,
+        if (fileId != null && fileId!.isNotEmpty) 'fileId': fileId,
+        if (lat != null) 'lat': lat,
+        if (lng != null) 'lng': lng,
+      };
+
+  factory AiRichMediaCard.fromJson(Map<String, dynamic> j) => AiRichMediaCard(
+        type: (j['type'] ?? 'link').toString(),
+        title: (j['title'] ?? '').toString(),
+        subtitle: (j['subtitle'] ?? '').toString(),
+        url: (j['url'] ?? '').toString(),
+        thumbnailUrl: j['thumbnailUrl']?.toString(),
+        fileId: j['fileId']?.toString(),
+        lat: (j['lat'] as num?)?.toDouble(),
+        lng: (j['lng'] as num?)?.toDouble(),
+      );
+}
+
 class AiWebSearchResult {
   final String query;
   final bool deep;
   final DateTime fetchedAt;
   final List<AiWebSource> sources;
+  final List<AiRichMediaCard> media;
 
   const AiWebSearchResult({
     required this.query,
     required this.deep,
     required this.fetchedAt,
     required this.sources,
+    this.media = const [],
   });
 
   /// Formats web search results into a compact, token-budgeted context block
   /// optimized for both small on-device Local AI models and large Cloud LLMs.
   String buildContextForAi({required bool compact}) {
-    if (sources.isEmpty) return '';
+    if (sources.isEmpty && media.isEmpty) return '';
     final maxSources = compact ? 3 : 5;
     final maxSnippetChars = compact ? 180 : 320;
     final maxExcerptChars = compact ? 360 : 900;
@@ -118,6 +166,19 @@ class AiWebSearchResult {
       if (buf.length >= maxTotalChars) break;
     }
 
+    if (media.isNotEmpty && buf.length < maxTotalChars - 120) {
+      final locs = media.where((m) => m.type == 'location').take(2);
+      for (final loc in locs) {
+        buf.writeln(
+          'Lokasi Peta: ${loc.title} (${loc.subtitle}) · Koordinat: ${loc.lat?.toStringAsFixed(5)}, ${loc.lng?.toStringAsFixed(5)}',
+        );
+      }
+      final vids = media.where((m) => m.type == 'video').take(2);
+      for (final v in vids) {
+        buf.writeln('Video YouTube Dilampirkan: ${v.title}');
+      }
+    }
+
     final text = buf.toString().trim();
     return text.length > maxTotalChars
         ? '${text.substring(0, maxTotalChars)}...'
@@ -126,9 +187,9 @@ class AiWebSearchResult {
 }
 
 /// Advanced Multi-Source Live Web Search & Webpage Reader client for CloudeX AI.
-/// Calls `POST https://cloudex.bytex.work/api/ai/web-search` (DuckDuckGo +
-/// Google News MY + Wikipedia MS/EN + Deep Webpage Reader) with smart intent
-/// detection, query optimization, 10-minute cache, and silent offline fallback.
+/// Calls `POST https://cloudex.bytex.work/api/ai/web-search` (Tavily + Brave +
+/// Bing + DuckDuckGo + Google News MY + OpenStreetMap Nominatim + Deep Webpage Reader)
+/// with smart intent detection, query optimization, 10-minute cache, and silent offline fallback.
 class AiWebSearchService {
   AiWebSearchService._();
   static final AiWebSearchService instance = AiWebSearchService._();
@@ -151,6 +212,22 @@ class AiWebSearchService {
     return u;
   }
 
+  /// Detects if the user is asking for a map/location/address.
+  static bool shouldSearchLocation(String prompt) {
+    final lower = prompt.toLowerCase();
+    return RegExp(
+      r'\b(lokasi|location|alamat|address|peta|map|maps|di mana|kat mana|where is|arah|direction|directions|dekat|berdekatan|nearby|koordinat|gps)\b',
+    ).hasMatch(lower);
+  }
+
+  /// Detects if the user explicitly wants photos/images (still enabled by default on Tavily).
+  static bool shouldSearchPhotos(String prompt) {
+    final lower = prompt.toLowerCase();
+    return RegExp(
+      r'\b(gambar|foto|photo|photos|image|images|pic|picture|tunjuk|rupa|design|wallpaper|video|youtube|mv|trailer)\b',
+    ).hasMatch(lower);
+  }
+
   /// Smartly decides whether [prompt] benefits from live internet search
   /// when the user is in `Web: Auto` mode.
   static bool shouldAutoSearch(String prompt) {
@@ -167,9 +244,9 @@ class AiWebSearchService {
       return false;
     }
 
-    // Explicit web search / live info / factual / news / price / weather triggers
+    // Explicit web search / live info / factual / news / price / weather / media / location triggers
     return RegExp(
-      r'\b(cari|search|google|internet|web|online|berita|news|terkini|terbaru|latest|today|hari ini|sekarang|semasa|cuaca|weather|harga|price|tukaran|kurs|usd|myr|rm|saham|crypto|bitcoin|siapa|who is|apa itu|what is|bila|when|di mana|where|spesifikasi|spec|specs|review|banding|compare|resepi|recipe|jadual|skor|score|keputusan|result|result bola|bola sepak|fakta|sejarah|2025|2026|2027|versi terbaru|release)\b',
+      r'\b(cari|search|google|internet|web|online|berita|news|terkini|terbaru|latest|today|hari ini|sekarang|semasa|cuaca|weather|harga|price|tukaran|kurs|usd|myr|rm|saham|crypto|bitcoin|siapa|who is|apa itu|what is|bila|when|di mana|kat mana|where|lokasi|location|alamat|address|peta|map|maps|dekat|gambar|foto|photo|image|video|youtube|trailer|mv|link|pautan|spesifikasi|spec|specs|review|banding|compare|resepi|recipe|jadual|skor|score|keputusan|result|result bola|bola sepak|fakta|sejarah|2025|2026|2027|versi terbaru|release)\b',
     ).hasMatch(lower);
   }
 
@@ -179,7 +256,7 @@ class AiWebSearchService {
     var q = rawPrompt.replaceAll(_urlRegex, ' ').trim();
     q = q.replaceFirst(
       RegExp(
-        r'^(tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|search|google|semak|check|tengok|carikan info)\s+(di\s+(internet|web|google)\s+)?(info\s+terkini\s+)?(tentang|pasal|mengenai|about|for)?\s*[:\-]*\s*',
+        r'^(tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|tunjuk(?:kan)?|bagi|search|google|semak|check|tengok|carikan info)\s+(di\s+(internet|web|google)\s+)?(info\s+terkini\s+)?(tentang|pasal|mengenai|about|for)?\s*[:\-]*\s*',
         caseSensitive: false,
       ),
       '',
@@ -202,8 +279,11 @@ class AiWebSearchService {
     final cleanQuery = optimizeQuery(prompt);
     if (cleanQuery.isEmpty && targetUrl == null) return null;
 
+    final includeLocation = shouldSearchLocation(prompt);
+    const includePhotos = true;
+
     final cacheKey =
-        '${deep ? "D" : "S"}|${targetUrl ?? ""}|${cleanQuery.toLowerCase()}';
+        '${deep ? "D" : "S"}|${includeLocation ? "L" : ""}|${targetUrl ?? ""}|${cleanQuery.toLowerCase()}';
     final cached = _cache[cacheKey];
     if (cached != null &&
         DateTime.now().difference(cached.fetchedAt) <
@@ -225,6 +305,8 @@ class AiWebSearchService {
               'deep': deep,
               'maxResults': maxResults,
               'lang': 'ms',
+              'includeLocation': includeLocation,
+              'includePhotos': includePhotos,
             }),
           )
           .timeout(Duration(seconds: deep ? 9 : 6));
@@ -232,21 +314,33 @@ class AiWebSearchService {
       if (res.statusCode != 200) return null;
       final decoded = jsonDecode(res.body);
       if (decoded is! Map || decoded['ok'] != true) return null;
-      final rawSources = decoded['sources'];
-      if (rawSources is! List || rawSources.isEmpty) return null;
 
-      final sources = rawSources
-          .whereType<Map>()
-          .map((m) => AiWebSource.fromJson(Map<String, dynamic>.from(m)))
-          .where((s) => s.title.isNotEmpty && s.url.isNotEmpty)
-          .toList(growable: false);
-      if (sources.isEmpty) return null;
+      final rawSources = decoded['sources'];
+      final sources = rawSources is List
+          ? rawSources
+              .whereType<Map>()
+              .map((m) => AiWebSource.fromJson(Map<String, dynamic>.from(m)))
+              .where((s) => s.title.isNotEmpty && s.url.isNotEmpty)
+              .toList(growable: false)
+          : const <AiWebSource>[];
+
+      final rawMedia = decoded['media'];
+      final media = rawMedia is List
+          ? rawMedia
+              .whereType<Map>()
+              .map((m) => AiRichMediaCard.fromJson(Map<String, dynamic>.from(m)))
+              .where((c) => c.title.isNotEmpty)
+              .toList(growable: false)
+          : const <AiRichMediaCard>[];
+
+      if (sources.isEmpty && media.isEmpty) return null;
 
       final result = AiWebSearchResult(
         query: cleanQuery.isNotEmpty ? cleanQuery : (targetUrl ?? ''),
         deep: deep,
         fetchedAt: DateTime.now(),
         sources: sources,
+        media: media,
       );
       if (_cache.length >= 25) {
         _cache.remove(_cache.keys.first);

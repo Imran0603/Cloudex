@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Full KaTeX / LaTeX & Complete Markdown Renderer in CloudeX AI Chat: Upgraded AiRichMessageRenderer (powered by Flutter\'s KaTeX engine flutter_math_fork) to render all KaTeX/LaTeX math blocks ($$...$$, \\[...\\], $...$, \\(...\\), \\begin{align/equation/cases/pmatrix}, ```math/katex/latex, and chemistry \\ce{H2O})\n'
-    '• Full Text Formatting & RTL Support: Added Markdown tables, blockquotes, horizontal dividers, bold+italic (***), strikethrough (~~), clickable [links](url), copyable code blocks, and automatic Arabic right-to-left (RTL) text layout';
+    '• Rich Multimedia AI Chat Cards (Photos, Videos, Music, Locations, Cloud Files & Links): Upgraded /api/ai/web-search and CloudeX AI Chat to embed interactive cards directly in replies — real web photos (Tavily/Brave), YouTube video cards with thumbnails, 1-tap playable Music Studio song cards, OpenStreetMap/Google Maps location cards, and privacy-safe public Cloud Storage file cards\n'
+    '• Clean ChatGPT + iOS Media Strip (Zero AI Slop): Added AiRichMediaStrip with horizontal photo/video galleries, 1-tap Music Studio playback, and direct map/file actions';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

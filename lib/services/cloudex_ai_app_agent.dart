@@ -690,6 +690,154 @@ class CloudexAiAppAgent {
       message: aiMessage,
     );
   }
+
+  /// Collects privacy-safe in-app rich media cards (Music Studio tracks &
+  /// public Cloud Storage files — never Private Vault or Trash) relevant to
+  /// [userPrompt] so CloudeX AI can embed interactive cards directly in chat.
+  List<AiRichMediaCard> collectRichAppMediaCards({
+    required String userPrompt,
+    CloudState? cloudState,
+  }) {
+    final lower = userPrompt.toLowerCase();
+    final cards = <AiRichMediaCard>[];
+    final seenIds = <String>{};
+
+    final wantMusic = RegExp(
+      r'\b(lagu|muzik|music|song|songs|track|tracks|audio|mp3|playlist|studio|mainkan|play|dengar|listen)\b',
+    ).hasMatch(lower);
+    final wantFiles = RegExp(
+      r'\b(fail|file|files|dokumen|document|pdf|docx|xlsx|cloud|storage|simpanan|folder|cari fail|fail saya|my file|my files)\b',
+    ).hasMatch(lower);
+
+    if (!wantMusic && !wantFiles) return const [];
+
+    const stopWords = {
+      'tolong', 'boleh', 'sila', 'cari', 'carikan', 'tunjuk', 'tunjukkan',
+      'bagi', 'mainkan', 'play', 'dengar', 'listen', 'lagu', 'muzik', 'music',
+      'song', 'songs', 'track', 'audio', 'playlist', 'studio', 'fail', 'file',
+      'files', 'dokumen', 'document', 'cloud', 'storage', 'saya', 'aku', 'my',
+      'yang', 'ada', 'dalam', 'di', 'kat', 'untuk', 'dengan', 'the', 'and',
+      'for', 'find', 'show', 'open', 'buka', 'please', 'nak', 'mahu',
+    };
+    final tokens = lower
+        .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length >= 2 && !stopWords.contains(w))
+        .toList();
+
+    bool matchesTokens(String haystack) {
+      if (tokens.isEmpty) return true;
+      final h = haystack.toLowerCase();
+      return tokens.any((t) => h.contains(t));
+    }
+
+    // 1. Music Studio tracks (playlist + public audio files in Cloud Storage)
+    if (wantMusic) {
+      final music = BytexAudioPlaybackService.instance;
+      final candidates = <dynamic>[
+        if (music.currentTrack != null) music.currentTrack!,
+        ...music.playlist,
+      ];
+      if (cloudState != null) {
+        for (final f in cloudState.publicActiveFiles) {
+          final isAudio = f.mimeType.startsWith('audio/') ||
+              const {'mp3', 'm4a', 'flac', 'wav', 'aac', 'ogg', 'opus'}
+                  .contains(f.extension.toLowerCase());
+          if (isAudio) candidates.add(f);
+        }
+      }
+      int added = 0;
+      for (final f in candidates) {
+        if (added >= 3) break;
+        final id = f.id as String;
+        if (seenIds.contains('music:$id')) continue;
+        final name = f.filename as String;
+        if (!matchesTokens(name)) continue;
+        seenIds.add('music:$id');
+        final cleanTitle = name.replaceFirst(RegExp(r'\.[^.]+$'), '');
+        final dur = (f.formattedDuration as String).trim();
+        final sub = dur.isNotEmpty && dur != '0:00'
+            ? 'Music Studio · $dur'
+            : 'Music Studio · ${f.formattedSize}';
+        cards.add(
+          AiRichMediaCard(
+            type: 'music',
+            title: cleanTitle,
+            subtitle: sub,
+            url: f.downloadUrl as String,
+            thumbnailUrl: f.thumbnailUrl as String?,
+            fileId: id,
+          ),
+        );
+        added++;
+      }
+    }
+
+    // 2. Public Cloud Storage files (never Private Vault or Trash)
+    if (wantFiles && cloudState != null) {
+      int added = 0;
+      for (final f in cloudState.publicActiveFiles) {
+        if (added >= 3) break;
+        if (seenIds.contains('file:${f.id}')) continue;
+        final hay = '${f.filename} ${f.path} ${f.extension} ${f.aiSummary ?? ''}';
+        if (!matchesTokens(hay)) continue;
+        seenIds.add('file:${f.id}');
+        final extLabel =
+            f.extension.isEmpty ? 'FILE' : f.extension.toUpperCase();
+        cards.add(
+          AiRichMediaCard(
+            type: 'file',
+            title: f.filename,
+            subtitle: '${f.formattedSize} · $extLabel',
+            url: f.downloadUrl,
+            thumbnailUrl: f.thumbnailUrl,
+            fileId: f.id,
+          ),
+        );
+        added++;
+      }
+    }
+
+    return cards;
+  }
+
+  /// Plays a Music Studio track card directly from CloudeX AI Chat.
+  Future<bool> playMusicCardById(
+    String fileId, {
+    CloudState? cloudState,
+  }) async {
+    final music = BytexAudioPlaybackService.instance;
+    final playlist = music.playlist;
+    for (final f in playlist) {
+      if (f.id == fileId) {
+        await music.playTrack(
+          track: f,
+          playlist: playlist,
+          token: cloudState?.hfToken,
+        );
+        return true;
+      }
+    }
+    if (cloudState != null) {
+      final audioFiles = cloudState.publicActiveFiles
+          .where((f) =>
+              f.mimeType.startsWith('audio/') ||
+              const {'mp3', 'm4a', 'flac', 'wav', 'aac', 'ogg', 'opus'}
+                  .contains(f.extension.toLowerCase()))
+          .toList();
+      for (final f in audioFiles) {
+        if (f.id == fileId) {
+          await music.playTrack(
+            track: f,
+            playlist: audioFiles,
+            token: cloudState.hfToken,
+          );
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 }
 
 /// Lightweight, 100% offline recursive-descent arithmetic evaluator

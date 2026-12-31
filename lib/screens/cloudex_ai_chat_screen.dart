@@ -18,6 +18,7 @@ import '../services/local_document_text_extractor.dart';
 import '../services/local_neural_tts_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/ai_rich_media_strip.dart';
 import '../widgets/ai_rich_message_renderer.dart';
 import 'ai_core_settings_screen.dart';
 
@@ -34,6 +35,7 @@ class _AiChatMessage {
   final bool fromCache;
   final int feedback; // 0 = none, 1 = thumbs up, -1 = thumbs down
   final List<AiWebSource> webSources;
+  final List<AiRichMediaCard> mediaCards;
   final DateTime createdAt;
 
   const _AiChatMessage({
@@ -47,6 +49,7 @@ class _AiChatMessage {
     this.fromCache = false,
     this.feedback = 0,
     this.webSources = const [],
+    this.mediaCards = const [],
     required this.createdAt,
   });
 
@@ -61,6 +64,7 @@ class _AiChatMessage {
         fromCache: fromCache,
         feedback: feedback ?? this.feedback,
         webSources: webSources,
+        mediaCards: mediaCards,
         createdAt: createdAt,
       );
 
@@ -76,6 +80,8 @@ class _AiChatMessage {
         'feedback': feedback,
         if (webSources.isNotEmpty)
           'webSources': webSources.map((s) => s.toJson()).toList(),
+        if (mediaCards.isNotEmpty)
+          'mediaCards': mediaCards.map((c) => c.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -93,6 +99,13 @@ class _AiChatMessage {
             ? (j['webSources'] as List)
                 .whereType<Map>()
                 .map((m) => AiWebSource.fromJson(Map<String, dynamic>.from(m)))
+                .toList(growable: false)
+            : const [],
+        mediaCards: (j['mediaCards'] is List)
+            ? (j['mediaCards'] as List)
+                .whereType<Map>()
+                .map((m) =>
+                    AiRichMediaCard.fromJson(Map<String, dynamic>.from(m)))
                 .toList(growable: false)
             : const [],
         createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()) ??
@@ -679,6 +692,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
       // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
       List<AiWebSource> usedWebSources = const [];
+      final usedMediaCards = <AiRichMediaCard>[
+        ...CloudexAiAppAgent.instance.collectRichAppMediaCards(
+          userPrompt: userMsg.text,
+          cloudState: cloudState,
+        ),
+      ];
       final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
           (_webMode == AiWebSearchMode.auto &&
               !hasExtractedText &&
@@ -690,7 +709,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           setState(() {
             _webSearchStatus = isDeep
                 ? 'Deep Research: membaca halaman web...'
-                : 'Mencari di web (Bing · DuckDuckGo · Berita)...';
+                : 'Mencari di web (Tavily · Brave · Berita)...';
           });
         }
         final webResult = await AiWebSearchService.instance.search(
@@ -701,8 +720,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         if (mounted) {
           setState(() => _webSearchStatus = null);
         }
-        if (webResult != null && webResult.sources.isNotEmpty) {
+        if (webResult != null &&
+            (webResult.sources.isNotEmpty || webResult.media.isNotEmpty)) {
           usedWebSources = webResult.sources;
+          usedMediaCards.addAll(webResult.media);
           final webCtx = webResult.buildContextForAi(compact: isLocalTarget);
           if (webCtx.isNotEmpty) {
             promptBody = '$webCtx\n\nSoalan pengguna: $promptBody';
@@ -715,6 +736,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final effectiveHistory = (isLocalTarget &&
               (hasExtractedText ||
                   usedWebSources.isNotEmpty ||
+                  usedMediaCards.isNotEmpty ||
                   dictCtx.isNotEmpty))
           ? const <Map<String, String>>[]
           : historyTurns;
@@ -774,7 +796,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         bypassCache: hasExtractedText ||
             usedWebSources.isNotEmpty ||
             liveAppCtx.isNotEmpty ||
-            dictCtx.isNotEmpty,
+            dictCtx.isNotEmpty ||
+            usedMediaCards.isNotEmpty,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
                 'gemini',
@@ -824,6 +847,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         latencyMs: res.latencyMs,
         fromCache: fromCache,
         webSources: usedWebSources,
+        mediaCards: usedMediaCards,
         createdAt: DateTime.now(),
       );
 
@@ -1739,6 +1763,41 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               height: 1.54,
             ),
           ),
+          if (msg.mediaCards.isNotEmpty)
+            AiRichMediaStrip(
+              cards: msg.mediaCards,
+              isDark: palette.isDark,
+              textColor: palette.primaryText,
+              secondaryText: palette.secondaryText,
+              accentColor: palette.primaryAccent,
+              onOpenUrl: _openExternalUrl,
+              onPlayMusic: (card) async {
+                CloudState? cs;
+                try {
+                  cs = context.read<CloudState>();
+                } catch (_) {}
+                if (card.fileId != null && card.fileId!.isNotEmpty) {
+                  final ok = await CloudexAiAppAgent.instance
+                      .playMusicCardById(card.fileId!, cloudState: cs);
+                  if (ok) {
+                    SystemNoticeService.instance.show('Lagu dimainkan');
+                    return;
+                  }
+                }
+                if (card.url.isNotEmpty) {
+                  await _openExternalUrl(card.url);
+                } else {
+                  SystemNoticeService.instance.show('Lagu tiada');
+                }
+              },
+              onOpenFile: (card) async {
+                if (card.url.isNotEmpty) {
+                  await _openExternalUrl(card.url);
+                } else {
+                  SystemNoticeService.instance.show('Fail di Cloud Storage');
+                }
+              },
+            ),
           if (msg.webSources.isNotEmpty) ...[
             const SizedBox(height: 12),
             SizedBox(

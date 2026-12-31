@@ -4082,8 +4082,73 @@ async function _searchBingRss(query, limit = 6) {
   }
 }
 
-async function _searchTavily(query, apiKey, deep = false, limit = 5) {
-  if (!apiKey) return [];
+function _extractYouTubeId(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (host === 'youtu.be') {
+      const id = u.pathname.replace(/^\/+/, '').split('/')[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+      const v = u.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const m = u.pathname.match(/^\/(shorts|embed|live)\/([a-zA-Z0-9_-]{11})/);
+      if (m) return m[2];
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function _searchLocationNominatim(query) {
+  if (!query || query.length < 3) return [];
+  try {
+    const cleaned = query
+      .replace(/\b(lokasi|alamat|peta|map|maps|di mana|kat mana|dekat|arah|directions?|location|address|where is|find)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const q = cleaned.length >= 2 ? cleaned : query;
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=2&q=${encodeURIComponent(q)}`;
+    const res = await _fetchWithTimeout(
+      url,
+      {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'CloudeX-AI/1.0 (+https://cloudex.bytex.work)',
+        },
+      },
+      3500
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    const out = [];
+    for (const item of data.slice(0, 2)) {
+      const lat = Number(item?.lat);
+      const lng = Number(item?.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      const display = String(item?.display_name || '').trim();
+      const shortName = String(item?.name || '').trim() || display.split(',')[0].trim();
+      if (!shortName) continue;
+      out.push({
+        type: 'location',
+        title: shortName.slice(0, 90),
+        subtitle: display.slice(0, 140),
+        url: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+        lat,
+        lng,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function _searchTavily(query, apiKey, deep = false, limit = 5, includePhotos = true) {
+  if (!apiKey) return { results: [], images: [] };
   try {
     const res = await _fetchWithTimeout(
       'https://api.tavily.com/search',
@@ -4096,12 +4161,13 @@ async function _searchTavily(query, apiKey, deep = false, limit = 5) {
           search_depth: deep ? 'advanced' : 'basic',
           max_results: limit,
           include_answer: false,
+          include_images: includePhotos,
           exclude_domains: ['wikipedia.org', 'ms.wikipedia.org', 'en.wikipedia.org'],
         }),
       },
       5000
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { results: [], images: [] };
     const data = await res.json();
     const results = Array.isArray(data?.results) ? data.results : [];
     const out = [];
@@ -4120,14 +4186,29 @@ async function _searchTavily(query, apiKey, deep = false, limit = 5) {
         publishedAt: String(r?.published_date || ''),
       });
     }
-    return out;
+    const rawImages = Array.isArray(data?.images) ? data.images : [];
+    const images = [];
+    for (const img of rawImages) {
+      const imgUrl = typeof img === 'string' ? img.trim() : String(img?.url || '').trim();
+      const caption = typeof img === 'object' ? String(img?.description || '').trim() : '';
+      if (!_isSafePublicWebUrl(imgUrl) || _isBlockedWikiUrl(imgUrl)) continue;
+      images.push({
+        type: 'photo',
+        title: caption ? caption.slice(0, 90) : query.slice(0, 70),
+        subtitle: _safeDomain(imgUrl),
+        url: imgUrl,
+        thumbnailUrl: imgUrl,
+      });
+      if (images.length >= 4) break;
+    }
+    return { results: out, images };
   } catch {
-    return [];
+    return { results: [], images: [] };
   }
 }
 
 async function _searchBrave(query, apiKey, limit = 5) {
-  if (!apiKey) return [];
+  if (!apiKey) return { results: [], images: [] };
   try {
     const braveUrl = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${limit}&country=MY`;
     const res = await _fetchWithTimeout(
@@ -4140,10 +4221,11 @@ async function _searchBrave(query, apiKey, limit = 5) {
       },
       4500
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { results: [], images: [] };
     const data = await res.json();
     const results = Array.isArray(data?.web?.results) ? data.web.results : [];
     const out = [];
+    const images = [];
     for (const r of results) {
       const link = String(r?.url || '').trim();
       const title = _decodeHtmlEntities(r?.title || '');
@@ -4157,10 +4239,20 @@ async function _searchBrave(query, apiKey, limit = 5) {
         sourceType: 'ai_web',
         publishedAt: String(r?.age || ''),
       });
+      const thumb = String(r?.thumbnail?.src || '').trim();
+      if (thumb && _isSafePublicWebUrl(thumb) && images.length < 3) {
+        images.push({
+          type: 'photo',
+          title: title.slice(0, 90),
+          subtitle: _safeDomain(link),
+          url: link,
+          thumbnailUrl: thumb,
+        });
+      }
     }
-    return out;
+    return { results: out, images };
   } catch {
-    return [];
+    return { results: [], images: [] };
   }
 }
 
@@ -4171,6 +4263,8 @@ async function handleAiWebSearch(request, url, env = {}) {
     let deep = false;
     let maxResults = 5;
     let lang = 'ms';
+    let includeLocation = false;
+    let includePhotos = true;
 
     if (request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
@@ -4179,12 +4273,16 @@ async function handleAiWebSearch(request, url, env = {}) {
       deep = body.deep === true;
       maxResults = Math.min(8, Math.max(2, Number(body.maxResults) || 5));
       lang = body.lang === 'en' ? 'en' : 'ms';
+      includeLocation = body.includeLocation === true;
+      includePhotos = body.includePhotos !== false;
     } else {
       query = (url.searchParams.get('q') || '').trim();
       targetUrl = (url.searchParams.get('url') || '').trim();
       deep = url.searchParams.get('deep') === '1' || url.searchParams.get('deep') === 'true';
       maxResults = Math.min(8, Math.max(2, Number(url.searchParams.get('max')) || 5));
       lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ms';
+      includeLocation = url.searchParams.get('loc') === '1';
+      includePhotos = url.searchParams.get('photos') !== '0';
     }
 
     if (!query && !targetUrl) {
@@ -4192,9 +4290,20 @@ async function handleAiWebSearch(request, url, env = {}) {
     }
 
     const sources = [];
+    const media = [];
+    const seenMediaUrls = new Set();
+
+    const pushMedia = (card) => {
+      if (!card || !card.url) return;
+      const key = `${card.type}:${card.url}`;
+      if (seenMediaUrls.has(key)) return;
+      seenMediaUrls.add(key);
+      media.push(card);
+    };
 
     // 1. Direct URL Live Webpage Reader (when user pastes a link in chat)
     if (targetUrl) {
+      const ytId = _extractYouTubeId(targetUrl);
       const page = await _readWebPageExcerpt(targetUrl, deep ? 2600 : 1800);
       if (page) {
         sources.push({
@@ -4208,6 +4317,15 @@ async function handleAiWebSearch(request, url, env = {}) {
           publishedAt: '',
         });
       }
+      if (ytId) {
+        pushMedia({
+          type: 'video',
+          title: page?.title || 'Video YouTube',
+          subtitle: 'YouTube',
+          url: targetUrl,
+          thumbnailUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+        });
+      }
     }
 
     // 2. Hybrid Multi-Engine Search (ZERO Wikipedia!):
@@ -4218,19 +4336,22 @@ async function handleAiWebSearch(request, url, env = {}) {
       const braveKey = String(env.BRAVE_SEARCH_API_KEY || '').trim();
 
       const tasks = [
-        tavilyKey ? _searchTavily(query, tavilyKey, deep, maxResults) : Promise.resolve([]),
-        braveKey ? _searchBrave(query, braveKey, maxResults) : Promise.resolve([]),
+        tavilyKey
+          ? _searchTavily(query, tavilyKey, deep, maxResults, includePhotos)
+          : Promise.resolve({ results: [], images: [] }),
+        braveKey ? _searchBrave(query, braveKey, maxResults) : Promise.resolve({ results: [], images: [] }),
         _searchBingRss(query, maxResults + 3),
         _searchDuckDuckGoHtml(query, maxResults + 2),
         _searchGoogleNewsRss(query, lang, 3),
+        includeLocation ? _searchLocationNominatim(query) : Promise.resolve([]),
       ];
 
-      const [tavilyRes, braveRes, bingRes, ddgRes, newsRes] = await Promise.allSettled(tasks);
+      const [tavilyRes, braveRes, bingRes, ddgRes, newsRes, locRes] = await Promise.allSettled(tasks);
 
-      const priorityResults = [
-        ...(tavilyRes.status === 'fulfilled' ? tavilyRes.value : []),
-        ...(braveRes.status === 'fulfilled' ? braveRes.value : []),
-      ];
+      const tavilyData = tavilyRes.status === 'fulfilled' ? tavilyRes.value : { results: [], images: [] };
+      const braveData = braveRes.status === 'fulfilled' ? braveRes.value : { results: [], images: [] };
+
+      const priorityResults = [...tavilyData.results, ...braveData.results];
 
       const openWebResults = [
         ...(bingRes.status === 'fulfilled' ? bingRes.value : []),
@@ -4261,6 +4382,39 @@ async function handleAiWebSearch(request, url, env = {}) {
         });
       }
 
+      // Extract rich media cards: Location -> YouTube Videos -> Photos
+      if (locRes.status === 'fulfilled' && Array.isArray(locRes.value)) {
+        for (const loc of locRes.value.slice(0, 2)) {
+          pushMedia(loc);
+        }
+      }
+
+      let videoCount = media.filter((m) => m.type === 'video').length;
+      for (const s of merged) {
+        if (videoCount >= 3) break;
+        const ytId = _extractYouTubeId(s.url);
+        if (ytId) {
+          pushMedia({
+            type: 'video',
+            title: s.title.slice(0, 95),
+            subtitle: 'YouTube',
+            url: s.url,
+            thumbnailUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          });
+          videoCount++;
+        }
+      }
+
+      if (includePhotos) {
+        const allPhotos = [...(tavilyData.images || []), ...(braveData.images || [])];
+        let photoCount = 0;
+        for (const photo of allPhotos) {
+          if (photoCount >= 3) break;
+          pushMedia(photo);
+          photoCount++;
+        }
+      }
+
       // 3. Deep Research Mode: fetch & read actual article bodies of top 2 web pages
       if (deep && sources.length > 0) {
         const webCandidates = sources
@@ -4285,6 +4439,7 @@ async function handleAiWebSearch(request, url, env = {}) {
         deep,
         fetchedAt: new Date().toISOString(),
         sources,
+        media,
       },
       200
     );
