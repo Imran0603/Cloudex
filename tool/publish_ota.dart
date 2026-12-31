@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Universal On-Device Local AI Engine (.litertlm + .task + .bin): Added Google LiteRT-LM Android SDK (0.21.0) alongside MediaPipe Tasks GenAI so CloudeX natively runs BOTH .litertlm AND .task/.bin models offline\n'
-    '• 23 Verified Offline Models in Model Store: Restored Qwen 3 (0.6B / 1.7B / 4B), Qwen 2.5 Coder (1.5B / 3B), SmolLM3 3B, SmolLM2 (360M / 1.7B), Falcon-H1 0.5B, OLMo-2 1B, and Liquid LFM3 2B alongside Gemma 3/4/2, Phi-4 Mini, DeepSeek-R1 & TranslateGemma\n'
-    '• Updated Cloudflare Worker Shared Proxy (/api/ai/local-models/download) & Hardware-Aware Device Recommendations to support .litertlm + .task + .bin universally';
+    '• Local AI Chat Accuracy & Speed Fix: Stopped pasting old Assistant transcripts into Local AI single-turn prompts (fixes echoing previous answers / "tanya lain jawab lain"), enabled Android GPU acceleration (OpenCL) with automatic CPU fallback, and disabled slow hidden <think> monologues by default so replies drop from 60–86s to seconds\n'
+    '• Universal On-Device Local AI Engine (.litertlm + .task + .bin) with 23 Live-Verified Offline Models (Qwen 3, Qwen Coder, SmolLM3, Gemma 3/4, Phi-4 Mini, DeepSeek-R1)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

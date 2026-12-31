@@ -263,7 +263,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         att != null &&
         (att.kind == 'image' || att.kind == 'document')) {
       SystemNoticeService.instance.show(
-        'Model Local AI (.task) hanya boleh baca fail teks/kod. Tukar ke Auto atau Cloud AI untuk baca gambar/PDF.',
+        'Local AI tak sokong gambar/PDF',
         type: SystemNoticeType.warning,
       );
       return;
@@ -290,25 +290,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     try {
       await _hub.ensureInitialized();
 
-      // Build compact recent conversation context (strictly capped for Local AI KV-cache safety)
       final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
-      final maxTurns = isLocalMode ? 2 : 4;
-      final maxTurnChars = isLocalMode ? 180 : 600;
-      final recent = _messages.length > 1
-          ? _messages
-              .sublist(
-                (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1),
-                _messages.length - 1,
-              )
-              .where((m) => m.modelBadge != 'Error' && !m.text.contains(r'\n\n\n'))
-              .map((m) {
-                final clean = m.text.length > maxTurnChars
-                    ? '${m.text.substring(0, maxTurnChars)}...'
-                    : m.text;
-                return '${m.isUser ? "User" : "Assistant"}: $clean';
-              })
-              .join('\n')
-          : '';
 
       String promptBody = userMsg.text;
       if (att != null && att.kind == 'text_file' && att.textContent != null) {
@@ -320,8 +302,27 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             '${userMsg.text}\n\n--- File: ${att.name} ---\n$snippet\n--- End of File ---';
       }
 
-      if (recent.isNotEmpty) {
-        promptBody = 'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
+      // Only inject multi-turn transcript for Cloud/Auto models.
+      // Small on-device Local LLMs get confused by inline "Assistant: ..." transcripts
+      // inside a single user turn and echo the previous answer instead of replying directly.
+      if (!isLocalMode && _messages.length > 1) {
+        final recent = _messages
+            .sublist(
+              (_messages.length - 1 - 4).clamp(0, _messages.length - 1),
+              _messages.length - 1,
+            )
+            .where((m) => m.modelBadge != 'Error' && !m.text.contains(r'\n\n\n'))
+            .map((m) {
+              final clean = m.text.length > 600
+                  ? '${m.text.substring(0, 600)}...'
+                  : m.text;
+              return '${m.isUser ? "User" : "Assistant"}: $clean';
+            })
+            .join('\n');
+        if (recent.isNotEmpty) {
+          promptBody =
+              'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
+        }
       }
 
       final attachments = <AiAttachment>[
@@ -343,8 +344,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         productId: 'cloudhat_ai',
         taskId: 'ai_chat',
         taskType: taskType,
-        systemPrompt:
-            'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user.',
+        systemPrompt: isLocalMode
+            ? 'You are CloudeX AI. Answer the user question directly and briefly in the exact same language (Malay or English).'
+            : 'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user.',
         prompt: promptBody,
         attachments: attachments,
         requiredModalities: {
@@ -353,8 +355,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           if (att?.kind == 'document') AiModality.document,
         },
         preferredProviderId:
-            _routeMode == _AiChatRouteMode.localOnly ? 'local_on_device' : null,
-        localOnlyPrivacy: _routeMode == _AiChatRouteMode.localOnly,
+            isLocalMode ? 'local_on_device' : null,
+        localOnlyPrivacy: isLocalMode,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
                 'gemini',
@@ -366,7 +368,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 'custom_openai',
               }
             : null,
-        maxOutputTokens: 1024,
+        maxOutputTokens: isLocalMode ? 256 : 1024,
         temperature: 0.4,
       );
 

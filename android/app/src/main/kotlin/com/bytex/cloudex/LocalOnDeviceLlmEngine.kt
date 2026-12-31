@@ -117,15 +117,21 @@ object LocalOnDeviceLlmEngine {
                 val cleanPath = modelPath.trim()
                 val rawOutput = if (isLiteRtLmFile(cleanPath)) {
                     val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
-                    val safeSys = (systemPrompt ?: "").trim().take(600)
+                    val safeSys = (systemPrompt ?: "").trim().take(480)
                     val safeUser = prompt.trim().take(2400)
+                    val safeMaxOut = maxTokens.coerceIn(128, 512)
                     val convConfig = if (safeSys.isNotEmpty()) {
                         ConversationConfig(systemInstruction = Contents.of(safeSys))
                     } else {
                         ConversationConfig()
                     }
                     engine.createConversation(convConfig).use { conv ->
-                        conv.sendMessage(safeUser).toString()
+                        // Disable hidden <think> monologue by default so replies take seconds instead of 60-90s
+                        conv.sendMessage(
+                            text = safeUser,
+                            extraContext = mapOf("enable_thinking" to false),
+                            maxOutputToken = safeMaxOut
+                        ).toString()
                     }
                 } else {
                     // Keep MediaPipe maxTokens <= 1024 so ekv1280 mobile models never overflow KV cache
@@ -293,14 +299,30 @@ object LocalOnDeviceLlmEngine {
         }
         closeAllEnginesLocked()
 
-        val config = EngineConfig(
-            modelPath = cleanPath,
-            backend = Backend.CPU(),
-            cacheDir = appContext.cacheDir.path
-        )
-        val created = Engine(config)
-        // Store engine ONLY after initialize() succeeds (closing a failed Engine throws IllegalStateException)
-        created.initialize()
+        // Try GPU backend first (5x-10x faster on Android), then gracefully fall back to CPU
+        val created = try {
+            val gpuEngine = Engine(
+                EngineConfig(
+                    modelPath = cleanPath,
+                    backend = Backend.GPU(),
+                    cacheDir = appContext.cacheDir.path
+                )
+            )
+            gpuEngine.initialize()
+            gpuEngine
+        } catch (_: Throwable) {
+            val cpuEngine = Engine(
+                EngineConfig(
+                    modelPath = cleanPath,
+                    backend = Backend.CPU(),
+                    cacheDir = appContext.cacheDir.path
+                )
+            )
+            cpuEngine.initialize()
+            cpuEngine
+        }
+
+        // Store engine ONLY after initialize() succeeds
         litertEngine = created
         loadedModelPath = cleanPath
         return created
