@@ -1675,6 +1675,17 @@ class _AiCoreSettingsScreenState extends State<AiCoreSettingsScreen> {
               const SizedBox(height: 8),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
+                title: const Text('Auto-Pilih Model Ikut Kepandaian Task'),
+                subtitle: const Text(
+                  'Automatik pilih model terbaik untuk Coding, Reasoning, Bahasa, JSON Task & Ringkasan (Cloud API Key & Multi-Model Local AI).',
+                ),
+                value: cfg.autoRouteByTaskSpecialty,
+                onChanged: (v) => _hub.updateBudgetConfig(
+                  cfg.copyWith(autoRouteByTaskSpecialty: v),
+                ),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
                 title: const Text('Allow Paid Providers'),
                 subtitle: const Text(
                   'If off, router strictly uses free-tier or local models.',

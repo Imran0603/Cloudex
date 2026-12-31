@@ -1210,6 +1210,17 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
   /// Optional native validator checking that the model file exists & is readable.
   static Future<bool> Function(String modelPath)? localModelValidator;
 
+  /// Optional multi-model auto-selector: when the user has downloaded multiple
+  /// local `.task`/`.bin` models (e.g., Coding, Reasoning, Multilingual, Fast),
+  /// this callback picks the best downloaded model for the incoming task.
+  static Future<({String modelPath, String modelName, String reason})?>
+      Function({
+    required AiTaskType taskType,
+    required String prompt,
+    String? systemPrompt,
+    required String fallbackModelPath,
+  })? localModelAutoSelector;
+
   @override
   String get providerId => 'local_on_device';
   @override
@@ -1297,11 +1308,23 @@ class LocalOnDeviceAiAdapter extends AiProviderAdapter {
         'On-Device Local AI runtime is only available on Android devices.',
       );
     }
-    final modelPath = _resolveModelPath(credential);
+    var modelPath = _resolveModelPath(credential);
+    final autoSelector = localModelAutoSelector;
+    if (autoSelector != null) {
+      final picked = await autoSelector(
+        taskType: request.taskType,
+        prompt: request.prompt,
+        systemPrompt: request.systemPrompt,
+        fallbackModelPath: modelPath,
+      );
+      if (picked != null && picked.modelPath.trim().isNotEmpty) {
+        modelPath = picked.modelPath.trim();
+      }
+    }
     if (modelPath.isEmpty) {
       throw const AiCoreException(
         AiFailureKind.unauthorized,
-        'No local model file (.task / .bin) selected. Import a model file in AI Core Settings.',
+        'No local model file (.task / .bin) selected. Download or import a model in AI Core Settings.',
       );
     }
 

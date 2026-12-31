@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'account_service.dart';
 import 'backend_gateway_service.dart';
 import 'hf_service.dart';
+import 'local_ai_model_store.dart';
 
 /// App-level singleton host for the independent [CloudexAiCore] library.
 ///
@@ -88,6 +89,22 @@ class CloudexAiHub extends ChangeNotifier {
           },
         );
         return response ?? '';
+      };
+      LocalOnDeviceAiAdapter.localModelAutoSelector = ({
+        required AiTaskType taskType,
+        required String prompt,
+        String? systemPrompt,
+        required String fallbackModelPath,
+      }) async {
+        if (!core.vault.budgetConfig.autoRouteByTaskSpecialty) {
+          return null;
+        }
+        return LocalAiModelStore.instance.selectBestDownloadedModelForTask(
+          taskType: taskType,
+          prompt: prompt,
+          systemPrompt: systemPrompt,
+          fallbackModelPath: fallbackModelPath,
+        );
       };
     }
     try {

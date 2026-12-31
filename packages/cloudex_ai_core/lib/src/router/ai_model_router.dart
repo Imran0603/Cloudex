@@ -168,6 +168,15 @@ class AiModelRouter {
           score -= (estCost * 120.0).clamp(0.0, 25.0);
         }
 
+        // Task-specialty matching (coding, reasoning, structured JSON, fast summary, vision)
+        if (config.autoRouteByTaskSpecialty) {
+          final specialty = _specialtyBonus(req, model);
+          if (specialty.bonus != 0) {
+            score += specialty.bonus;
+            if (specialty.reason != null) reasons.add(specialty.reason!);
+          }
+        }
+
         // Health penalty
         if (health != null && !health.healthy) {
           score -= 45.0;
@@ -186,5 +195,71 @@ class AiModelRouter {
 
     candidates.sort((a, b) => b.score.compareTo(a.score));
     return candidates;
+  }
+
+  ({double bonus, String? reason}) _specialtyBonus(
+    AiRequest req,
+    AiModelSpec model,
+  ) {
+    final mid = model.modelId.toLowerCase();
+    final promptLower = '${req.systemPrompt ?? ''} ${req.prompt}'.toLowerCase();
+
+    final isCoding = req.taskType == AiTaskType.codeAnalysis ||
+        RegExp(r'\b(code|coding|bug|debug|flutter|dart|python|javascript|kotlin|sql|html|css|refactor|compile|stacktrace|function)\b')
+            .hasMatch(promptLower);
+
+    final isReasoning = req.taskType == AiTaskType.reason ||
+        req.taskType == AiTaskType.executeWorkflow ||
+        RegExp(r'\b(math|matematik|logic|logik|prove|analyze|analisis|plan my day|risk|strategy|compare)\b')
+            .hasMatch(promptLower);
+
+    final isStructured = req.requireStructuredOutput ||
+        req.taskType == AiTaskType.generateStructuredData ||
+        req.taskType == AiTaskType.generateQuiz;
+
+    final isFastLight = req.taskType == AiTaskType.summarize ||
+        req.taskType == AiTaskType.classify;
+
+    if (isCoding) {
+      if (mid.contains('claude') ||
+          mid.contains('coder') ||
+          mid.contains('gpt-4o') ||
+          mid.contains('gemini-2.5-pro') ||
+          mid.contains('llama-3.3-70b')) {
+        return (bonus: 34.0, reason: 'coding specialty match');
+      }
+    }
+
+    if (isReasoning) {
+      if (mid.contains('deepseek-r1') ||
+          mid.contains('gemini-2.5-pro') ||
+          mid.contains('claude') ||
+          mid.contains('o3') ||
+          mid.contains('llama-3.3-70b') ||
+          model.qualityTier == AiQualityTier.reasoning) {
+        return (bonus: 32.0, reason: 'reasoning specialty match');
+      }
+    }
+
+    if (isStructured) {
+      if (model.supportsStructuredOutput &&
+          (mid.contains('gemini-2.5-flash') ||
+              mid.contains('gpt-4o-mini') ||
+              mid.contains('qwen') ||
+              mid.contains('llama-3.3-70b'))) {
+        return (bonus: 24.0, reason: 'structured JSON specialty');
+      }
+    }
+
+    if (isFastLight) {
+      if (model.providerId == 'groq' ||
+          mid.contains('flash') ||
+          mid.contains('8b') ||
+          mid.contains('mini')) {
+        return (bonus: 22.0, reason: 'fast summary specialty');
+      }
+    }
+
+    return (bonus: 0.0, reason: null);
   }
 }

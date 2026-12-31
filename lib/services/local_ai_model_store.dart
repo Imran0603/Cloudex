@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:cloudex_ai_core/cloudex_ai_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -787,5 +788,100 @@ class LocalAiModelStore extends ChangeNotifier {
     }
     await CloudexAiHub.instance.unloadLocalLlm();
     notifyListeners();
+  }
+
+  /// Automatically selects the smartest downloaded local `.task`/`.bin` model
+  /// for the incoming task (Coding, Reasoning, Multilingual, Structured Task/JSON,
+  /// or Fast Summary) when the user has downloaded multiple offline models.
+  Future<({String modelPath, String modelName, String reason})?>
+      selectBestDownloadedModelForTask({
+    required AiTaskType taskType,
+    required String prompt,
+    String? systemPrompt,
+    required String fallbackModelPath,
+  }) async {
+    if (_downloadedPaths.isEmpty) {
+      await refreshDownloadedModels();
+    }
+    if (_downloadedPaths.length <= 1) return null;
+
+    final downloadedSpecs = catalog
+        .where((m) => _downloadedPaths.containsKey(m.id))
+        .toList(growable: false);
+    if (downloadedSpecs.length <= 1) return null;
+
+    final text = '${systemPrompt ?? ''} $prompt'.toLowerCase();
+
+    final isCoding = taskType == AiTaskType.codeAnalysis ||
+        RegExp(r'\b(code|coding|bug|debug|flutter|dart|python|javascript|kotlin|sql|html|css|refactor|compile|stacktrace|function|script)\b')
+            .hasMatch(text);
+
+    final isTranslate = RegExp(
+            r'\b(translate|terjemah|terjemahkan|translation|bahasa|karangan|essay|grammar|tatabahasa)\b')
+        .hasMatch(text);
+
+    final isReasoning = taskType == AiTaskType.reason ||
+        taskType == AiTaskType.executeWorkflow ||
+        RegExp(r'\b(math|matematik|logic|logik|prove|analyze|analisis|plan my day|risk|strategy|compare|step by step)\b')
+            .hasMatch(text);
+
+    final isStructured = taskType == AiTaskType.generateStructuredData ||
+        taskType == AiTaskType.generateQuiz;
+
+    final isFastLight = taskType == AiTaskType.summarize ||
+        taskType == AiTaskType.classify;
+
+    LocalAiModelSpec? pickFromCategory(LocalAiModelCategory cat,
+        {bool preferSmallest = false}) {
+      final matches =
+          downloadedSpecs.where((m) => m.category == cat).toList();
+      if (matches.isEmpty) return null;
+      matches.sort((a, b) => preferSmallest
+          ? a.intelligenceScore.compareTo(b.intelligenceScore)
+          : b.intelligenceScore.compareTo(a.intelligenceScore));
+      return matches.first;
+    }
+
+    LocalAiModelSpec? chosen;
+    String reason = 'Auto-selected local model';
+
+    if (isCoding) {
+      chosen = pickFromCategory(LocalAiModelCategory.codingTech) ??
+          pickFromCategory(LocalAiModelCategory.smartReasoning) ??
+          pickFromCategory(LocalAiModelCategory.dailyAllRounder);
+      reason = 'Auto-selected for Coding task';
+    } else if (isTranslate) {
+      chosen = pickFromCategory(LocalAiModelCategory.multilingual) ??
+          downloadedSpecs.where((m) => m.id == 'qwen25_15b').firstOrNull ??
+          pickFromCategory(LocalAiModelCategory.dailyAllRounder);
+      reason = 'Auto-selected for Translation / Language task';
+    } else if (isReasoning) {
+      chosen = pickFromCategory(LocalAiModelCategory.smartReasoning) ??
+          pickFromCategory(LocalAiModelCategory.dailyAllRounder);
+      reason = 'Auto-selected for Reasoning / Planning task';
+    } else if (isStructured) {
+      chosen = downloadedSpecs
+              .where((m) => m.id == 'qwen25_15b' || m.id == 'qwen25_3b')
+              .firstOrNull ??
+          pickFromCategory(LocalAiModelCategory.dailyAllRounder) ??
+          pickFromCategory(LocalAiModelCategory.smartReasoning);
+      reason = 'Auto-selected for Structured JSON / Task generation';
+    } else if (isFastLight) {
+      chosen = pickFromCategory(LocalAiModelCategory.ultraLight) ??
+          downloadedSpecs.where((m) => m.id == 'gemma3_1b').firstOrNull ??
+          pickFromCategory(LocalAiModelCategory.dailyAllRounder,
+              preferSmallest: true);
+      reason = 'Auto-selected fast local model for quick summary';
+    } else {
+      chosen = pickFromCategory(LocalAiModelCategory.dailyAllRounder) ??
+          pickFromCategory(LocalAiModelCategory.smartReasoning) ??
+          downloadedSpecs.first;
+      reason = 'Auto-selected balanced local model';
+    }
+
+    if (chosen == null) return null;
+    final path = _downloadedPaths[chosen.id];
+    if (path == null || path.isEmpty) return null;
+    return (modelPath: path, modelName: chosen.name, reason: reason);
   }
 }
