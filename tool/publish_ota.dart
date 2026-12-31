@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Real Liquid Glass Fix for Flagship & Flagship-Killer Phones: Fixes Android TRIM_MEMORY_UI_HIDDEN (20) being misread as critical OOM on app-switch (which was stripping Real Liquid Glass into Skia Compatibility / grey translucent mode), improves GPU/CPU detection for Snapdragon 8s/8 Gen & Dimensity 8300/8400/9xxx (Mali-G615/G720/Immortalis, SELinux-hidden cpufreq, 1500ms EGL probe timeout), allows balanced -> high recovery, and fixes LiquidGlassShader.init() retry\n'
-    '• Includes Cloudflare Workers AI in AI Core (Auto-Synced with CRP), upgraded CloudeX Task UI & swipe gestures, Music Studio low-spec real album cover colors & freeze fix, Direct Chat Notification Deep-Link, and Instant Incoming Call Overlay';
+    '• CloudeX Task 2.0 Overhaul: Streamlined from 12 cluttered tabs into 5 clear workspaces (Today, Tasks, Calendar, Projects, Focus) + AppBar Tools sheet (Inbox, Automation, Archive & Trash, Cloud Sync). Adds a real interactive Monthly Calendar grid with task dots & per-day scheduling, Eisenhower 2x2 Priority Matrix, 1-tap Starter Templates (Study Sprint, Daily Habit Routine, Project Launch), expandable Project workspaces with inline tasks, and a visual 7-Day Activity bar chart in Focus Studio\n'
+    '• Includes Real Liquid Glass Flagship/Flagship-Killer Fix (TRIM_MEMORY_UI_HIDDEN fix), Cloudflare Workers AI in AI Core (Auto-Synced with CRP), and Music Studio low-spec real cover colors';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
