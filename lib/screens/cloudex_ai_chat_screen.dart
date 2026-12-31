@@ -363,8 +363,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         taskId: 'ai_chat',
         taskType: taskType,
         systemPrompt: isLocalMode
-            ? 'You are CloudeX AI. Answer the user question directly and briefly in the exact same language (Malay or English).'
-            : 'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user.',
+            ? 'Anda ialah CloudeX AI. Jawab terus dan ringkas. Jika user guna Bahasa Melayu, wajib guna Bahasa Melayu Malaysia yang natural (guna "boleh, tak, nak, cakap, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, berbicara, membutuhkan"). Jika English, balas dalam English.'
+            : 'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay (Bahasa Melayu Malaysia: e.g. "boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian (avoid "bisa, Anda, membutuhkan, berbicara, nggak, gimana").',
         prompt: promptBody,
         attachments: attachments,
         requiredModalities: {

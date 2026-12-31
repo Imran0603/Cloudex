@@ -243,9 +243,11 @@ class AiUserBehaviorProfile {
     if (langTotal >= 2) {
       if (malayCasualCount >= malayFormalCount &&
           malayCasualCount >= englishCount) {
-        parts.add('User prefers casual Malay (BM santai)');
+        parts.add(
+            'Reply in natural Malaysian Malay (BM Malaysia santai: guna "boleh, tak, nak, macam mana", JANGAN guna Bahasa Indonesia seperti "bisa, Anda, membutuhkan, nggak")');
       } else if (malayFormalCount >= englishCount) {
-        parts.add('User prefers clear Malay');
+        parts.add(
+            'Reply in natural Malaysian Malay (Bahasa Melayu Malaysia: guna "boleh, tidak, awak, perlukan", BUKAN Bahasa Indonesia seperti "bisa, Anda, membutuhkan")');
       } else {
         parts.add('User prefers English');
       }

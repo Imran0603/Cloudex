@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Adaptive Learning AI Brain (Self-Improving from User Conversations & Behavior): Zero-token learning engine automatically adapts to your preferred language/tone (BM santai, BM kemas, English), reply length, frequent topics, and personal facts across Cloud AI & Local AI\n'
-    '• 👍 / 👎 Feedback & Dynamic Model Routing: Rate any AI reply in CloudeX AI Chat to boost models you love and demote models you dislike in AiModelRouter\n'
-    '• Encrypted Account Cloud Sync (.pc_vault): Your entire Adaptive Learning profile & Shared AI Memory now auto-sync encrypted (AES-256-GCM) with your bound CloudeX account so reinstalls & new phones restore everything automatically';
+    '• Natural Bahasa Melayu Malaysia Guardrail: AI Chat & Adaptive Persona now explicitly enforce natural Malaysian Malay ("boleh, tak, nak, awak/kau, macam mana") instead of slipping into Indonesian vocabulary ("bisa, Anda, membutuhkan, berbicara")\n'
+    '• Includes Adaptive Learning AI Brain (zero-token conversation/behavior learning + 👍/👎 router reinforcement + encrypted .pc_vault account sync) & Universal On-Device Local AI (.litertlm + .task + .bin)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
