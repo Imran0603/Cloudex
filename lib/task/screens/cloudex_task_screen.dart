@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../screens/ai_core_settings_screen.dart';
 import '../../services/account_service.dart';
@@ -40,6 +41,10 @@ enum _TaskSection {
 
 enum _TaskViewMode { list, kanban, timeline, table, workload }
 
+enum _QuickDueOption { today, tomorrow, nextWeek, none }
+
+enum _OverviewFilter { upNext, today, overdue, completed }
+
 class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
   final CloudeXTaskStore _store = CloudeXTaskStore.instance;
   final TextEditingController _searchCtrl = TextEditingController();
@@ -51,6 +56,8 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
   String _searchQuery = '';
   TaskPriority? _priorityFilter;
   TaskPriority _quickAddPriority = TaskPriority.medium;
+  _QuickDueOption _quickDueOption = _QuickDueOption.today;
+  _OverviewFilter _overviewFilter = _OverviewFilter.upNext;
 
   // Focus / Pomodoro timer state
   Timer? _focusTimer;
@@ -103,22 +110,84 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
         TaskStatus.done => TaskStatus.todo,
       };
 
+  DateTime? _resolveQuickDueDate(_QuickDueOption opt, DateTime now) {
+    return switch (opt) {
+      _QuickDueOption.today => DateTime(now.year, now.month, now.day, 23, 59),
+      _QuickDueOption.tomorrow =>
+        DateTime(now.year, now.month, now.day + 1, 23, 59),
+      _QuickDueOption.nextWeek =>
+        DateTime(now.year, now.month, now.day + 7, 23, 59),
+      _QuickDueOption.none => null,
+    };
+  }
+
   Future<void> _submitQuickTask() async {
-    final title = _quickAddCtrl.text.trim();
-    if (title.isEmpty) return;
+    var raw = _quickAddCtrl.text.trim();
+    if (raw.isEmpty) return;
+    HapticFeedback.lightImpact();
+
     final now = DateTime.now();
+    var priority = _quickAddPriority;
+    var dueOption = _quickDueOption;
+    var category = 'General';
+    final tags = <String>[];
+
+    // Lightweight natural shorthand: !urgent / !high / !low, #tag, @tomorrow / @nextweek
+    final tokens = raw.split(RegExp(r'\s+'));
+    final kept = <String>[];
+    for (final tok in tokens) {
+      final lower = tok.toLowerCase();
+      if (lower == '!urgent' || lower == '!u') {
+        priority = TaskPriority.urgent;
+      } else if (lower == '!high' || lower == '!h') {
+        priority = TaskPriority.high;
+      } else if (lower == '!med' || lower == '!medium') {
+        priority = TaskPriority.medium;
+      } else if (lower == '!low' || lower == '!l') {
+        priority = TaskPriority.low;
+      } else if (lower == '@today') {
+        dueOption = _QuickDueOption.today;
+      } else if (lower == '@tomorrow' || lower == '@tmr') {
+        dueOption = _QuickDueOption.tomorrow;
+      } else if (lower == '@nextweek' || lower == '@week') {
+        dueOption = _QuickDueOption.nextWeek;
+      } else if (tok.startsWith('#') && tok.length > 1) {
+        final cleanTag = tok.substring(1).replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
+        if (cleanTag.isNotEmpty) {
+          if (category == 'General') {
+            category = cleanTag[0].toUpperCase() + cleanTag.substring(1);
+          }
+          tags.add(cleanTag.toLowerCase());
+        }
+      } else {
+        kept.add(tok);
+      }
+    }
+
+    final title = kept.join(' ').trim();
+    if (title.isEmpty) return;
+    final dueDate = _resolveQuickDueDate(dueOption, now);
+
     await _store.addTask(TaskItem(
       id: 'task_${now.microsecondsSinceEpoch}',
       title: title,
-      priority: _quickAddPriority,
+      priority: priority,
+      category: category,
+      tags: tags,
       ownerId: _ownerId,
-      dueDate: DateTime(now.year, now.month, now.day, 23, 59),
+      dueDate: dueDate,
       createdAt: now,
       updatedAt: now,
     ));
     _quickAddCtrl.clear();
+    final dueLabel = switch (dueOption) {
+      _QuickDueOption.today => 'for today',
+      _QuickDueOption.tomorrow => 'for tomorrow',
+      _QuickDueOption.nextWeek => 'for next week',
+      _QuickDueOption.none => '',
+    };
     SystemNoticeService.instance.show(
-      'Task added for today.',
+      dueLabel.isEmpty ? 'Task added.' : 'Task added $dueLabel.',
       type: SystemNoticeType.success,
     );
   }
@@ -368,10 +437,112 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
         _ => null,
       };
 
+  String _greetingText() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  String _formattedTodayDate() {
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final now = DateTime.now();
+    return '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+  }
+
+  String _formatFriendlyDue(DateTime due, bool isCompleted) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(due.year, due.month, due.day);
+    final diff = target.difference(today).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Tomorrow';
+    if (diff == -1) return isCompleted ? 'Yesterday' : 'Overdue · 1d';
+    if (diff < -1) return isCompleted ? '${due.day}/${due.month}' : 'Overdue · ${-diff}d';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${due.day} ${months[due.month - 1]}';
+  }
+
+  Widget _buildLiveFocusBanner(AppPalette palette, Color accent) {
+    if (!_focusRunning || _section == _TaskSection.focus) {
+      return const SizedBox.shrink();
+    }
+    final mins = (_focusRemainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (_focusRemainingSeconds % 60).toString().padLeft(2, '0');
+    final linked = _focusLinkedTaskId == null
+        ? null
+        : _store.allTasks.where((t) => t.id == _focusLinkedTaskId).firstOrNull;
+    final tint = _focusIsBreak ? const Color(0xFF10B981) : accent;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => setState(() => _section = _TaskSection.focus),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: tint.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: tint.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Icon(CupertinoIcons.timer_fill, color: tint, size: 17),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  linked != null
+                      ? '${_focusIsBreak ? "Break" : "Focusing"} · ${linked.title}'
+                      : (_focusIsBreak ? 'Break timer running' : 'Focus session running'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: palette.primaryText,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$mins:$secs',
+                style: TextStyle(
+                  color: tint,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: _toggleFocusTimer,
+                child: Icon(
+                  CupertinoIcons.pause_circle_fill,
+                  color: tint,
+                  size: 22,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final accent = palette.primaryAccent;
+    // Deliberate, high-contrast CloudeX Task brand blue (avoids washed-out grey in OLED dark mode)
+    final accent =
+        palette.isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB);
 
     return AnimatedBuilder(
       animation: _store,
@@ -411,6 +582,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                   icon: Icon(CupertinoIcons.arrow_uturn_left,
                       color: palette.primaryText, size: 19),
                   onPressed: () async {
+                    HapticFeedback.selectionClick();
                     await _store.undoLastChange();
                     SystemNoticeService.instance.show(
                       'Undid last change.',
@@ -424,16 +596,16 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                     TaskAiAssistantSheet.show(context, ownerId: _ownerId),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
+                    color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: accent.withValues(alpha: 0.3)),
+                    border: Border.all(color: accent.withValues(alpha: 0.38)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(CupertinoIcons.sparkles, color: accent, size: 15),
+                      Icon(CupertinoIcons.sparkles, color: accent, size: 14),
                       const SizedBox(width: 5),
                       Text(
                         'AI Plan',
@@ -451,7 +623,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
               IconButton(
                 tooltip: 'New Task',
                 icon: Icon(CupertinoIcons.add_circled_solid,
-                    color: palette.primaryText, size: 24),
+                    color: accent, size: 26),
                 onPressed: () => TaskEditorSheet.show(
                   context,
                   ownerId: _ownerId,
@@ -465,7 +637,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
             children: [
               // Refined Icon + Badge Workspace Navigation Rail
               SizedBox(
-                height: 46,
+                height: 44,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -476,16 +648,19 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                     final selected = _section == sec;
                     final badge = _sectionBadge(sec);
                     return GestureDetector(
-                      onTap: () => setState(() => _section = sec),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _section = sec);
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                            horizontal: 13, vertical: 8),
                         decoration: BoxDecoration(
                           color: selected
                               ? accent
                               : palette.primarySurface,
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selected ? accent : palette.border,
                           ),
@@ -517,7 +692,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                               const SizedBox(width: 5),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 1),
+                                    horizontal: 5.5, vertical: 1),
                                 decoration: BoxDecoration(
                                   color: selected
                                       ? Colors.white.withValues(alpha: 0.25)
@@ -544,6 +719,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              _buildLiveFocusBanner(palette, accent),
               Expanded(child: _buildActiveSection(palette, accent)),
             ],
           ),
@@ -576,195 +752,330 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
     final stats = _store.analytics;
     final total = stats.pendingCount + stats.completedCount;
     final progress = total > 0 ? stats.completedCount / total : 0.0;
+    final streak = _store.completionStreakDays;
+    final dueToday = _store.dueTodayCount;
     final conflicts =
         TaskScheduleEngine.detectTimeBlockConflicts(_store.activeTasks);
-    final upcoming =
-        _store.activeTasks.where((t) => !t.isCompleted).take(6).toList();
+
+    final now = DateTime.now();
+    final filteredOverview = switch (_overviewFilter) {
+      _OverviewFilter.upNext =>
+        _store.activeTasks.where((t) => !t.isCompleted).take(8).toList(),
+      _OverviewFilter.today => _store.activeTasks.where((t) {
+          if (t.isCompleted || t.dueDate == null) return false;
+          final d = t.dueDate!.toLocal();
+          return d.year == now.year && d.month == now.month && d.day == now.day;
+        }).toList(),
+      _OverviewFilter.overdue =>
+        _store.activeTasks.where((t) => !t.isCompleted && t.isOverdue).toList(),
+      _OverviewFilter.completed =>
+        _store.activeTasks.where((t) => t.isCompleted).take(8).toList(),
+    };
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 36),
       children: [
-        // Hero Progress Card with Circular Ring
+        // Hero Daily Command Card
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: palette.primarySurface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: palette.border),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 84,
-                height: 84,
-                child: CustomPaint(
-                  painter: _RingProgressPainter(
-                    progress: progress,
-                    trackColor: palette.border,
-                    progressColor: accent,
-                    strokeWidth: 8,
-                  ),
-                  child: Center(
+              Row(
+                children: [
+                  Expanded(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${(progress * 100).round()}%',
-                          style: TextStyle(
-                            color: palette.primaryText,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'Done',
+                          '${_greetingText()} · ${_formattedTodayDate()}',
                           style: TextStyle(
                             color: palette.mutedText,
-                            fontSize: 10.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          total == 0
+                              ? 'Ready to plan your day'
+                              : '${stats.pendingCount} left · ${stats.completedCount} done',
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      total == 0
-                          ? 'Ready to plan your day'
-                          : '${stats.pendingCount} pending · ${stats.completedCount} completed',
-                      style: TextStyle(
-                        color: palette.primaryText,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
+                  if (streak > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(CupertinoIcons.flame_fill,
+                              color: Color(0xFFF59E0B), size: 13),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${streak}d',
+                            style: const TextStyle(
+                              color: Color(0xFFF59E0B),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: CustomPaint(
+                      painter: _RingProgressPainter(
+                        progress: progress,
+                        trackColor: palette.border,
+                        progressColor: accent,
+                        strokeWidth: 7,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${(progress * 100).round()}%',
+                              style: TextStyle(
+                                color: palette.primaryText,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              'Done',
+                              style: TextStyle(
+                                color: palette.mutedText,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Wrap(
                       spacing: 8,
-                      runSpacing: 6,
+                      runSpacing: 8,
                       children: [
+                        _miniStatBadge(
+                          palette,
+                          label: 'Today $dueToday',
+                          color: accent,
+                          onTap: () => setState(
+                              () => _overviewFilter = _OverviewFilter.today),
+                        ),
                         _miniStatBadge(
                           palette,
                           label: 'Overdue ${stats.overdueCount}',
                           color: stats.overdueCount > 0
                               ? AppSemanticColors.error
                               : palette.mutedText,
+                          onTap: () => setState(
+                              () => _overviewFilter = _OverviewFilter.overdue),
                         ),
                         _miniStatBadge(
                           palette,
                           label: 'Focus ${stats.totalFocusMinutes}m',
-                          color: accent,
+                          color: const Color(0xFF10B981),
+                          onTap: () =>
+                              setState(() => _section = _TaskSection.focus),
                         ),
                         _miniStatBadge(
                           palette,
                           label: 'Projects ${_store.projects.length}',
-                          color: const Color(0xFF10B981),
+                          color: const Color(0xFF8B5CF6),
+                          onTap: () =>
+                              setState(() => _section = _TaskSection.projects),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
 
-        // Inline Quick Capture Bar
+        // Inline Smart Quick Capture Card (with priority flag + due-date pills + shorthand)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(12, 8, 10, 10),
           decoration: BoxDecoration(
             color: palette.primarySurface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: palette.border),
           ),
-          child: Row(
+          child: Column(
             children: [
-              GestureDetector(
-                onTap: () {
-                  final vals = TaskPriority.values;
-                  setState(() {
-                    _quickAddPriority = vals[
-                        (vals.indexOf(_quickAddPriority) + 1) % vals.length];
-                  });
-                },
-                child: Tooltip(
-                  message: 'Tap to change priority',
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: _priorityColor(_quickAddPriority)
-                          .withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(8),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      final vals = TaskPriority.values;
+                      setState(() {
+                        _quickAddPriority = vals[
+                            (vals.indexOf(_quickAddPriority) + 1) % vals.length];
+                      });
+                    },
+                    child: Tooltip(
+                      message: 'Priority: ${_quickAddPriority.name}',
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: _priorityColor(_quickAddPriority)
+                              .withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          CupertinoIcons.flag_fill,
+                          size: 14,
+                          color: _priorityColor(_quickAddPriority),
+                        ),
+                      ),
                     ),
-                    child: Icon(
-                      CupertinoIcons.flag_fill,
-                      size: 14,
-                      color: _priorityColor(_quickAddPriority),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _quickAddCtrl,
+                      style: TextStyle(color: palette.primaryText, fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: 'Add a task... (try !high #work)',
+                        hintStyle:
+                            TextStyle(color: palette.mutedText, fontSize: 13.5),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                      onSubmitted: (_) => _submitQuickTask(),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _quickAddCtrl,
-                  style: TextStyle(color: palette.primaryText, fontSize: 14),
-                  decoration: InputDecoration(
-                    hintText: 'Quick add a task for today...',
-                    hintStyle:
-                        TextStyle(color: palette.mutedText, fontSize: 13.5),
-                    border: InputBorder.none,
-                    isDense: true,
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 15, vertical: 9),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: _submitQuickTask,
+                    child: const Text('Add',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
-                  onSubmitted: (_) => _submitQuickTask(),
-                ),
+                ],
               ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                ),
-                onPressed: _submitQuickTask,
-                child: const Text('Add',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final opt in _QuickDueOption.values) ...[
+                    _quickDueChip(palette, accent, opt),
+                    const SizedBox(width: 6),
+                  ],
+                ],
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
 
-        // Quick Workspace Launchers (Makes all capabilities immediately clear)
+        // Flagship AI Planner Banner (full-width so subtitle never truncates)
+        InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => TaskAiAssistantSheet.show(context, ownerId: _ownerId),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              color: palette.primarySurface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: accent.withValues(alpha: 0.32)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(CupertinoIcons.sparkles, color: accent, size: 19),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'AI Goal Planner',
+                        style: TextStyle(
+                          color: palette.primaryText,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Turn any project or deadline into step-by-step tasks',
+                        style: TextStyle(
+                          color: palette.mutedText,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(CupertinoIcons.chevron_right,
+                    color: palette.mutedText, size: 16),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Compact 2-Column Supporting Workspace Launchers
         Row(
           children: [
             _quickToolTile(
               palette,
-              icon: CupertinoIcons.sparkles,
-              color: accent,
-              title: 'AI Planner',
-              subtitle: 'Break down goals',
-              onTap: () =>
-                  TaskAiAssistantSheet.show(context, ownerId: _ownerId),
-            ),
-            const SizedBox(width: 8),
-            _quickToolTile(
-              palette,
               icon: CupertinoIcons.timer_fill,
               color: const Color(0xFF10B981),
-              title: 'Focus Mode',
-              subtitle: '25m Pomodoro',
+              title: 'Focus Timer',
+              subtitle: _focusRunning ? 'Session active' : '25m Pomodoro',
               onTap: () => setState(() => _section = _TaskSection.focus),
             ),
             const SizedBox(width: 8),
@@ -772,8 +1083,8 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
               palette,
               icon: CupertinoIcons.rectangle_split_3x1_fill,
               color: const Color(0xFF8B5CF6),
-              title: 'Kanban',
-              subtitle: 'Board view',
+              title: 'Kanban Board',
+              subtitle: 'Status columns',
               onTap: () => setState(() {
                 _section = _TaskSection.myTasks;
                 _viewMode = _TaskViewMode.kanban;
@@ -781,7 +1092,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         if (conflicts.isNotEmpty)
           Container(
@@ -816,7 +1127,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Up Next',
+              'Tasks',
               style: TextStyle(
                 color: palette.primaryText,
                 fontSize: 16,
@@ -825,24 +1136,121 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
             ),
             TextButton(
               onPressed: () => setState(() => _section = _TaskSection.myTasks),
-              child: const Text('See All'),
+              style: TextButton.styleFrom(foregroundColor: accent),
+              child: const Text('See All',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        if (upcoming.isEmpty)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _overviewFilterChip(
+                  palette, accent, _OverviewFilter.upNext, 'Up Next'),
+              const SizedBox(width: 6),
+              _overviewFilterChip(
+                  palette, accent, _OverviewFilter.today, 'Today ($dueToday)'),
+              const SizedBox(width: 6),
+              _overviewFilterChip(palette, accent, _OverviewFilter.overdue,
+                  'Overdue (${stats.overdueCount})'),
+              const SizedBox(width: 6),
+              _overviewFilterChip(palette, accent, _OverviewFilter.completed,
+                  'Done (${stats.completedCount})'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (filteredOverview.isEmpty)
           _emptyBox(
             palette,
-            title: 'Your workspace is clear',
-            subtitle:
-                'Type a task above, tap + for full details (deadlines, subtasks, recurrence), or let AI Plan break a project into tasks.',
-            actionLabel: 'Open AI Planner',
-            onAction: () =>
-                TaskAiAssistantSheet.show(context, ownerId: _ownerId),
+            accent: accent,
+            title: _overviewFilter == _OverviewFilter.overdue
+                ? 'No overdue tasks'
+                : _overviewFilter == _OverviewFilter.completed
+                    ? 'No completed tasks yet'
+                    : 'Your workspace is clear',
+            subtitle: _overviewFilter == _OverviewFilter.overdue
+                ? 'Everything is on track.'
+                : 'Type a task above, tap + for full details (deadlines, subtasks, recurrence), or use AI Goal Planner.',
+            actionLabel: _overviewFilter == _OverviewFilter.upNext
+                ? 'Open AI Planner'
+                : null,
+            onAction: _overviewFilter == _OverviewFilter.upNext
+                ? () => TaskAiAssistantSheet.show(context, ownerId: _ownerId)
+                : null,
           )
         else
-          for (final t in upcoming) _taskCard(palette, accent, t),
+          for (final t in filteredOverview) _taskCard(palette, accent, t),
       ],
+    );
+  }
+
+  Widget _quickDueChip(
+      AppPalette palette, Color accent, _QuickDueOption opt) {
+    final selected = _quickDueOption == opt;
+    final label = switch (opt) {
+      _QuickDueOption.today => 'Today',
+      _QuickDueOption.tomorrow => 'Tomorrow',
+      _QuickDueOption.nextWeek => 'Next Week',
+      _QuickDueOption.none => 'No Date',
+    };
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _quickDueOption = opt);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected
+              ? accent.withValues(alpha: 0.16)
+              : palette.secondarySurface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? accent.withValues(alpha: 0.45) : palette.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? accent : palette.mutedText,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _overviewFilterChip(
+    AppPalette palette,
+    Color accent,
+    _OverviewFilter filter,
+    String label,
+  ) {
+    final selected = _overviewFilter == filter;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _overviewFilter = filter);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? accent : palette.primarySurface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: selected ? accent : palette.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : palette.secondaryText,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     );
   }
 
@@ -850,19 +1258,23 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
     AppPalette palette, {
     required String label,
     required Color color,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -878,43 +1290,49 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
   }) {
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(15),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             color: palette.primarySurface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(15),
             border: Border.all(color: palette.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: color, size: 17),
               ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: palette.primaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.primaryText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: palette.mutedText, fontSize: 11),
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: palette.mutedText, fontSize: 11),
               ),
             ],
           ),
@@ -2102,7 +2520,7 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // SHARED TACTILE TASK CARD
+  // SHARED TACTILE TASK CARD (Swipe-to-Complete / Swipe-to-Archive + Quick Menu)
   // ---------------------------------------------------------------------------
   Widget _taskCard(
     AppPalette palette,
@@ -2114,151 +2532,314 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
     final blockers = TaskDependencyEngine.blockingTasksFor(t, _store.allTasks);
     final doneSub = t.subtasks.where((s) => s.completed).length;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 9),
-      decoration: BoxDecoration(
-        color: palette.primarySurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: t.isOverdue
-              ? AppSemanticColors.error.withValues(alpha: 0.45)
-              : palette.border,
+    return Dismissible(
+      key: ValueKey('task_card_${t.id}_${t.isCompleted}'),
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: const Color(0xFF10B981).withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: const Color(0xFF10B981).withValues(alpha: 0.4),
+          ),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            const Icon(CupertinoIcons.checkmark_circle_fill,
+                color: Color(0xFF10B981), size: 20),
+            const SizedBox(width: 8),
+            Text(
+              t.isCompleted ? 'Reopen' : 'Complete',
+              style: const TextStyle(
+                color: Color(0xFF10B981),
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () =>
-            TaskEditorSheet.show(context, existing: t, ownerId: _ownerId),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              // Left priority indicator bar
-              Container(
-                width: 4.5,
-                decoration: BoxDecoration(
-                  color: t.isCompleted ? const Color(0xFF10B981) : pColor,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    bottomLeft: Radius.circular(16),
+      secondaryBackground: Container(
+        margin: const EdgeInsets.only(bottom: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: AppSemanticColors.warning.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppSemanticColors.warning.withValues(alpha: 0.4),
+          ),
+        ),
+        alignment: Alignment.centerRight,
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Archive',
+              style: TextStyle(
+                color: AppSemanticColors.warning,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+            SizedBox(width: 8),
+            Icon(CupertinoIcons.archivebox_fill,
+                color: AppSemanticColors.warning, size: 19),
+          ],
+        ),
+      ),
+      confirmDismiss: (direction) async {
+        HapticFeedback.lightImpact();
+        if (direction == DismissDirection.startToEnd) {
+          await _store.toggleTaskCompleted(t.id);
+          SystemNoticeService.instance.show(
+            t.isCompleted ? 'Task reopened.' : 'Task completed.',
+            type: SystemNoticeType.success,
+          );
+          return false;
+        } else {
+          await _store.archiveTask(t.id);
+          SystemNoticeService.instance.show(
+            'Task archived. Tap Undo to restore.',
+            type: SystemNoticeType.info,
+          );
+          return true;
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 9),
+        decoration: BoxDecoration(
+          color: palette.primarySurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: t.isOverdue
+                ? AppSemanticColors.error.withValues(alpha: 0.45)
+                : palette.border,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () =>
+              TaskEditorSheet.show(context, existing: t, ownerId: _ownerId),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                // Left priority indicator bar
+                Container(
+                  width: 4.5,
+                  decoration: BoxDecoration(
+                    color: t.isCompleted ? const Color(0xFF10B981) : pColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
+                    ),
                   ),
                 ),
-              ),
-              // Custom circular completion toggle
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-                child: GestureDetector(
-                  onTap: () => _store.toggleTaskCompleted(t.id),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: t.isCompleted
-                          ? const Color(0xFF10B981)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
+                // Custom circular completion toggle
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _store.toggleTaskCompleted(t.id);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
                         color: t.isCompleted
                             ? const Color(0xFF10B981)
-                            : pColor,
-                        width: 2,
-                      ),
-                    ),
-                    child: t.isCompleted
-                        ? const Icon(CupertinoIcons.checkmark,
-                            size: 14, color: Colors.white)
-                        : null,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                            : Colors.transparent,
+                        shape: BoxShape.circle,
+                        border: Border.all(
                           color: t.isCompleted
-                              ? palette.mutedText
-                              : palette.primaryText,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          decoration: t.isCompleted
-                              ? TextDecoration.lineThrough
-                              : null,
+                              ? const Color(0xFF10B981)
+                              : pColor,
+                          width: 2,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          _cardChip(
-                            pColor,
-                            t.priority.name.toUpperCase(),
+                      child: t.isCompleted
+                          ? const Icon(CupertinoIcons.checkmark,
+                              size: 14, color: Colors.white)
+                          : null,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: t.isCompleted
+                                ? palette.mutedText
+                                : palette.primaryText,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            decoration: t.isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
-                          _cardChip(
-                            palette.mutedText,
-                            t.category,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            _cardChip(
+                              pColor,
+                              t.priority.name.toUpperCase(),
+                            ),
+                            _cardChip(
+                              palette.mutedText,
+                              t.category,
+                            ),
+                            if (t.dueDate != null)
+                              _cardChip(
+                                t.isOverdue
+                                    ? AppSemanticColors.error
+                                    : accent,
+                                _formatFriendlyDue(t.dueDate!, t.isCompleted),
+                              ),
+                            if (t.subtasks.isNotEmpty)
+                              _cardChip(
+                                const Color(0xFF8B5CF6),
+                                '$doneSub/${t.subtasks.length} steps',
+                              ),
+                            if (t.recurrence.frequency !=
+                                RecurrenceFrequency.none)
+                              _cardChip(
+                                const Color(0xFF0EA5E9),
+                                t.recurrence.frequency.name,
+                              ),
+                            if (blockers.isNotEmpty)
+                              _cardChip(
+                                AppSemanticColors.warning,
+                                'Blocked (${blockers.length})',
+                              ),
+                          ],
+                        ),
+                        if (t.subtasks.isNotEmpty) ...[
+                          const SizedBox(height: 7),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: doneSub / t.subtasks.length,
+                              minHeight: 3.5,
+                              backgroundColor: palette.border,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                doneSub == t.subtasks.length
+                                    ? const Color(0xFF10B981)
+                                    : accent,
+                              ),
+                            ),
                           ),
-                          if (t.dueDate != null)
-                            _cardChip(
-                              t.isOverdue
-                                  ? AppSemanticColors.error
-                                  : accent,
-                              t.dueDate!.toIso8601String().split('T').first,
-                            ),
-                          if (t.subtasks.isNotEmpty)
-                            _cardChip(
-                              const Color(0xFF8B5CF6),
-                              '$doneSub/${t.subtasks.length} steps',
-                            ),
-                          if (t.recurrence.frequency !=
-                              RecurrenceFrequency.none)
-                            _cardChip(
-                              const Color(0xFF0EA5E9),
-                              t.recurrence.frequency.name,
-                            ),
-                          if (blockers.isNotEmpty)
-                            _cardChip(
-                              AppSemanticColors.warning,
-                              'Blocked (${blockers.length})',
-                            ),
                         ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (showQuickAdvance)
+                  IconButton(
+                    tooltip: 'Advance Status',
+                    icon: Icon(CupertinoIcons.arrow_right_circle_fill,
+                        color: accent, size: 22),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      final next = _nextStatus(t.status);
+                      _store.updateTask(t.copyWith(
+                        status: next,
+                        progressPercent: next == TaskStatus.done
+                            ? 100
+                            : (next == TaskStatus.inProgress
+                                ? 50
+                                : t.progressPercent),
+                        updatedAt: DateTime.now(),
+                      ));
+                    },
+                  )
+                else
+                  PopupMenuButton<String>(
+                    tooltip: 'Quick actions',
+                    icon: Icon(CupertinoIcons.ellipsis_vertical,
+                        color: palette.mutedText, size: 18),
+                    onSelected: (action) async {
+                      HapticFeedback.selectionClick();
+                      switch (action) {
+                        case 'focus':
+                          _startFocusForTask(t);
+                          break;
+                        case 'tomorrow':
+                          final now = DateTime.now();
+                          await _store.updateTask(t.copyWith(
+                            dueDate: DateTime(
+                                now.year, now.month, now.day + 1, 23, 59),
+                            updatedAt: now,
+                          ));
+                          SystemNoticeService.instance.show(
+                            'Rescheduled to tomorrow.',
+                            type: SystemNoticeType.info,
+                          );
+                          break;
+                        case 'duplicate':
+                          await _store.duplicateTask(t.id);
+                          SystemNoticeService.instance.show(
+                            'Task duplicated.',
+                            type: SystemNoticeType.success,
+                          );
+                          break;
+                        case 'archive':
+                          await _store.archiveTask(t.id);
+                          SystemNoticeService.instance.show(
+                            'Task archived.',
+                            type: SystemNoticeType.info,
+                          );
+                          break;
+                        case 'delete':
+                          await _store.softDeleteTask(t.id);
+                          SystemNoticeService.instance.show(
+                            'Task moved to Trash.',
+                            type: SystemNoticeType.info,
+                          );
+                          break;
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      if (!t.isCompleted)
+                        const PopupMenuItem(
+                          value: 'focus',
+                          child: Text('Start Focus Session'),
+                        ),
+                      if (!t.isCompleted)
+                        const PopupMenuItem(
+                          value: 'tomorrow',
+                          child: Text('Move to Tomorrow'),
+                        ),
+                      const PopupMenuItem(
+                        value: 'duplicate',
+                        child: Text('Duplicate Task'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'archive',
+                        child: Text('Archive'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Delete',
+                            style: TextStyle(color: AppSemanticColors.error)),
                       ),
                     ],
                   ),
-                ),
-              ),
-              if (showQuickAdvance)
-                IconButton(
-                  tooltip: 'Advance Status',
-                  icon: Icon(CupertinoIcons.arrow_right_circle_fill,
-                      color: accent, size: 22),
-                  onPressed: () {
-                    final next = _nextStatus(t.status);
-                    _store.updateTask(t.copyWith(
-                      status: next,
-                      progressPercent: next == TaskStatus.done
-                          ? 100
-                          : (next == TaskStatus.inProgress ? 50 : t.progressPercent),
-                      updatedAt: DateTime.now(),
-                    ));
-                  },
-                )
-              else if (!t.isCompleted)
-                IconButton(
-                  tooltip: 'Focus on this task',
-                  icon: Icon(CupertinoIcons.timer,
-                      color: palette.mutedText, size: 19),
-                  onPressed: () => _startFocusForTask(t),
-                ),
-              const SizedBox(width: 4),
-            ],
+                const SizedBox(width: 2),
+              ],
+            ),
           ),
         ),
       ),
@@ -2290,6 +2871,8 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
     String? actionLabel,
     VoidCallback? onAction,
   }) {
+    final accent =
+        palette.isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2320,8 +2903,16 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(width: 10),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: accent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+            ),
             onPressed: onAction,
-            child: Text(actionLabel),
+            child: Text(actionLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ],
@@ -2330,11 +2921,14 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
 
   Widget _emptyBox(
     AppPalette palette, {
+    Color? accent,
     required String title,
     required String subtitle,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
+    final ctaColor = accent ??
+        (palette.isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB));
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -2363,10 +2957,20 @@ class _CloudeXTaskScreenState extends State<CloudeXTaskScreen> {
             ),
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 12),
-            FilledButton.tonal(
+            const SizedBox(height: 14),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: ctaColor,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
               onPressed: onAction,
-              child: Text(actionLabel),
+              child: Text(actionLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ],

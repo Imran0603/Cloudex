@@ -88,7 +88,7 @@ This document is the authoritative architectural and workflow map for the entire
 - **Thermal-Safe & Low-Spec Adaptive Real-Cover Fluid Backdrop (`AmbientAppleMusicBackdrop`):**
   - On `high` tier: extracts a cached `64x64` `ui.Image` from the real album cover and renders ~24 FPS slow motion on a `72x128` offscreen backdrop (`sigma: 10.5`).
   - On `balanced` tier: throttles to ~12 FPS with capped blur (`sigma: 6.5`).
-  - On `lite` / low-spec devices: 0 FPS (ticker stopped) and zero GPU offscreen blur — renders a smooth multi-stop cover-tinted ambient gradient so low-spec GPUs never freeze or force-close.
+  - On `lite` / low-spec devices: 0 FPS (ticker stopped) and zero GPU offscreen blur — decodes a tiny `24x24` cover once per song, extracts the real album palette via `extractFullAlbumPalette` (cached in `_litePaletteCache`), and renders a smooth crossfading multi-stop cover-colored ambient gradient so low-spec GPUs never freeze or force-close.
 - **Synced Lyrics Engine:**
   - Smooth active-line transitions, `(...)` instrumental countdown (for gaps >= 11s, fading dot-by-dot in the last 3s, hidden when paused), auto-hiding player controls when scrolling lyrics (reappearing smoothly on scroll), and accurate "Back to current lyrics" indicator.
 

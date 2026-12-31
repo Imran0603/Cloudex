@@ -167,6 +167,8 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   // Static LRU cache of tiny 64x64 cover ui.Images (clones are zero-copy).
   static final Map<String, ui.Image> _coverImageCache = {};
+  // Static LRU cache of extracted cover palettes for low-spec lite tier (<2 KB total).
+  static final Map<String, List<Color>> _litePaletteCache = {};
 
   late final AnimationController _fadeController;
   late final Ticker _driftTicker;
@@ -174,6 +176,7 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
 
   ui.Image? _fromImage;
   ui.Image? _toImage;
+  List<Color> _liteColors = const [];
   String? _lastCoverKey;
 
   Duration _lastTick = Duration.zero;
@@ -193,6 +196,7 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
     if (next == _renderTier) return;
     _renderTier = next;
     _syncTickerState();
+    _loadRealCoverImage();
     if (mounted) {
       setState(() {});
     }
@@ -209,9 +213,7 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
       value: 1.0,
     );
     _driftTicker = createTicker(_onTick);
-    if (_renderTier != DeviceRenderTier.lite) {
-      _loadRealCoverImage();
-    }
+    _loadRealCoverImage();
     _syncTickerState();
   }
 
@@ -294,10 +296,59 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
         setState(() {
           _fromImage = null;
           _toImage = null;
+          _liteColors = const [];
         });
       }
       prevFrom?.dispose();
       prevTo?.dispose();
+      return;
+    }
+
+    // Low-spec lite path: decode cover at tiny 24x24 ONCE per song, extract
+    // real album colors via extractFullAlbumPalette (0 GPU blur, 0 FPS ticker).
+    if (_renderTier == DeviceRenderTier.lite) {
+      final cachedPalette = _litePaletteCache[key];
+      if (cachedPalette != null) {
+        if (mounted) setState(() => _liteColors = cachedPalette);
+        return;
+      }
+      try {
+        final ImageProvider<Object> provider =
+            profile.coverPath != null && File(profile.coverPath!).existsSync()
+                ? FileImage(File(profile.coverPath!))
+                : CachedNetworkImageProvider(profile.coverUrl!);
+        final stream = ResizeImage.resizeIfNeeded(24, 24, provider)
+            .resolve(ImageConfiguration.empty);
+        late final ImageStreamListener listener;
+        listener = ImageStreamListener((info, _) async {
+          stream.removeListener(listener);
+          final img = info.image.clone();
+          try {
+            final byteData =
+                await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+            if (byteData != null) {
+              final extracted = AmbientAppleMusicBackdrop.extractFullAlbumPalette(
+                byteData.buffer.asUint8List(),
+              );
+              if (extracted.isNotEmpty) {
+                if (_litePaletteCache.length >= 32) {
+                  _litePaletteCache.remove(_litePaletteCache.keys.first);
+                }
+                _litePaletteCache[key] = extracted;
+                if (mounted && _lastCoverKey == key) {
+                  setState(() => _liteColors = extracted);
+                }
+              }
+            }
+          } catch (_) {
+          } finally {
+            img.dispose();
+          }
+        }, onError: (_, __) {
+          stream.removeListener(listener);
+        });
+        stream.addListener(listener);
+      } catch (_) {}
       return;
     }
 
@@ -354,35 +405,63 @@ class _AmbientAppleMusicBackdropState extends State<AmbientAppleMusicBackdrop>
     final fallbackB = widget.profile?.secondaryColor ?? const Color(0xFF131622);
 
     // Low-spec / lite tier: zero GPU offscreen blur, zero per-frame ticker.
-    // Uses a rich multi-stop cover-tinted gradient so low-RAM GPUs never stall.
+    // Uses real extracted cover colors from 24x24 artwork with smooth crossfade.
     if (_renderTier == DeviceRenderTier.lite) {
-      final deepBase = Color.lerp(fallbackB, Colors.black, 0.52) ?? Colors.black;
-      final midTone = Color.lerp(fallbackA, fallbackB, 0.45) ?? fallbackA;
+      final c1 = _liteColors.isNotEmpty ? _liteColors[0] : fallbackA;
+      final c2 = _liteColors.length > 1
+          ? _liteColors[1]
+          : (Color.lerp(c1, fallbackB, 0.45) ?? fallbackB);
+      final c3 = _liteColors.length > 2
+          ? _liteColors[2]
+          : (Color.lerp(c2, Colors.black, 0.42) ?? Colors.black);
+      final glowColor = _liteColors.length > 3 ? _liteColors[3] : c1;
+      final deepBottom = Color.lerp(c3, Colors.black, 0.36) ?? Colors.black;
+
       return RepaintBoundary(
-        child: DecoratedBox(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(fallbackA, Colors.black, 0.18) ?? fallbackA,
-                midTone,
-                deepBase,
+                c1,
+                c2,
+                deepBottom,
               ],
-              stops: const [0.0, 0.48, 1.0],
+              stops: const [0.0, 0.50, 1.0],
             ),
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.0, -0.35),
-                radius: 1.05,
-                colors: [
-                  fallbackA.withValues(alpha: 0.36),
-                  Colors.transparent,
-                ],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.15, -0.35),
+                    radius: 1.05,
+                    colors: [
+                      glowColor.withValues(alpha: 0.42),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
               ),
-            ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.14),
+                      Colors.black.withValues(alpha: 0.12),
+                      Colors.black.withValues(alpha: 0.40),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

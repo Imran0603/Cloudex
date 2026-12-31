@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Low-Spec Music Studio Freeze & Force-Close Fix: Eliminates the 12.5 FPS full-screen rebuild storm in MusicStudioScreen and NowPlayingSheet (isolated ValueNotifier scrubber), switches AmbientAppleMusicBackdrop to zero-blur 0-FPS gradient on lite devices, gates heavy blurs by DeviceRenderTier, moves notification artwork decode off the main thread, debounces MediaSession notification posts, and disables HyperIsland/dual-deck crossfade overhead on low-spec devices\n'
-    '• Direct Chat Notification Deep-Link: Tapping any user chat notification now jumps straight into that user\'s ChatConversationScreen with unique cloudex://chat URI routing, cold-start AccountService/peer resolution, real sender name & avatar hints, and duplicate-screen prevention\n'
-    '• Includes Instant Incoming Call Answer/Decline Screen (even when app is closed), Real Android SMS OTP, consistent Liquid Glass, Apple iOS Emojis, and Android 14-17 Screen Share fix';
+    '• CloudeX Task Upgrade (UI + Productivity): Crisp high-contrast Task brand accent, redesigned daily command hero card with greeting, date & streak badge, smart Quick Capture with inline Today/Tomorrow/Next Week chips & shorthand (!high, #work, @tomorrow), full-width AI Goal Planner banner (no truncated text), swipe-to-complete / swipe-to-archive task cards, inline subtask progress bars, friendly due dates, quick actions menu (Focus / Tomorrow / Duplicate / Archive / Delete), and a live Focus Timer banner across all tabs\n'
+    '• Music Studio Low-Spec Real Album Cover Colors: Low-spec/lite devices now extract real album cover colors at tiny 24x24 resolution (0 FPS idle, 0 GPU blur) for a vivid, smooth cover-matched gradient instead of black\n'
+    '• Includes Low-Spec Music Studio Freeze Fix, Direct Chat Notification Deep-Link, Instant Incoming Call Overlay, and Real Android SMS OTP';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

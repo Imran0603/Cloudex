@@ -65,6 +65,53 @@ class CloudeXTaskStore extends ChangeNotifier {
         focusSessions: _focusSessions,
       );
 
+  int get dueTodayCount {
+    final now = DateTime.now();
+    return activeTasks.where((t) {
+      if (t.isCompleted || t.dueDate == null) return false;
+      final d = t.dueDate!.toLocal();
+      return d.year == now.year && d.month == now.month && d.day == now.day;
+    }).length;
+  }
+
+  int get completedTodayCount {
+    final now = DateTime.now();
+    return _tasks.where((t) {
+      if (!t.isCompleted || t.isDeleted) return false;
+      final d = t.updatedAt.toLocal();
+      return d.year == now.year && d.month == now.month && d.day == now.day;
+    }).length;
+  }
+
+  int get completionStreakDays {
+    final activeDays = <String>{};
+    for (final t in _tasks) {
+      if (t.isCompleted && !t.isDeleted) {
+        final d = t.updatedAt.toLocal();
+        activeDays.add('${d.year}-${d.month}-${d.day}');
+      }
+    }
+    for (final s in _focusSessions) {
+      if (!s.isBreak) {
+        final d = s.completedAt.toLocal();
+        activeDays.add('${d.year}-${d.month}-${d.day}');
+      }
+    }
+    if (activeDays.isEmpty) return 0;
+    var cursor = DateTime.now();
+    String key(DateTime dt) => '${dt.year}-${dt.month}-${dt.day}';
+    if (!activeDays.contains(key(cursor))) {
+      cursor = cursor.subtract(const Duration(days: 1));
+      if (!activeDays.contains(key(cursor))) return 0;
+    }
+    var streak = 0;
+    while (activeDays.contains(key(cursor))) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     _loaded = true;
@@ -366,6 +413,40 @@ class CloudeXTaskStore extends ChangeNotifier {
     _pushUndoSnapshot();
     _tasks.removeWhere((t) => t.id == taskId);
     await _persistLocal();
+  }
+
+  Future<TaskItem?> duplicateTask(String taskId) async {
+    final idx = _tasks.indexWhere((t) => t.id == taskId);
+    if (idx < 0) return null;
+    final src = _tasks[idx];
+    final now = DateTime.now();
+    final copy = TaskItem(
+      id: 'task_${now.microsecondsSinceEpoch}',
+      title: '${src.title} (Copy)',
+      description: src.description,
+      priority: src.priority,
+      status: TaskStatus.todo,
+      category: src.category,
+      tags: List<String>.from(src.tags),
+      ownerId: src.ownerId,
+      projectId: src.projectId,
+      goalId: src.goalId,
+      dueDate: src.dueDate,
+      estimatedMinutes: src.estimatedMinutes,
+      recurrence: src.recurrence,
+      subtasks: src.subtasks
+          .asMap()
+          .entries
+          .map((e) => TaskSubtask(
+                id: 'sub_${now.microsecondsSinceEpoch}_${e.key}',
+                title: e.value.title,
+                completed: false,
+              ))
+          .toList(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    return addTask(copy);
   }
 
   Future<void> organizeInboxTask(
