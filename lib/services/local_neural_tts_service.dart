@@ -390,18 +390,42 @@ class LocalNeuralTtsService extends ChangeNotifier {
   }
 
   /// Auto-detects the language code (`ar`, `th`, `ko`, `ja`, `zh`, `ms`, `en`) of [text].
+  /// Handles Jawi vs Arabic, Japanese Kana vs Chinese Hanzi, short Malay greetings,
+  /// and Malaysian Malay + English (Manglish) code-switching accurately.
   static String detectLanguage(String text) {
-    if (RegExp(r'[\u0600-\u06FF]').hasMatch(text)) return 'ar';
-    if (RegExp(r'[\u0E00-\u0E7F]').hasMatch(text)) return 'th';
-    if (RegExp(r'[\uAC00-\uD7AF\u1100-\u11FF]').hasMatch(text)) return 'ko';
-    if (RegExp(r'[\u3040-\u309F\u30A0-\u30FF]').hasMatch(text)) return 'ja';
-    if (RegExp(r'[\u4E00-\u9FFF]').hasMatch(text)) return 'zh';
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return 'ms';
 
-    final lower = text.toLowerCase();
+    // Arabic script: distinguish Jawi-specific letters (چ ڠ ڤ ݢ ۏ ڽ) vs Arabic
+    if (RegExp(r'[\u0600-\u06FF]').hasMatch(trimmed)) {
+      if (RegExp(r'[\u0686\u06A0\u06A4\u06AC\u06CF\u06BD\u0762]').hasMatch(trimmed)) {
+        return 'ms';
+      }
+      return 'ar';
+    }
+    if (RegExp(r'[\u0E00-\u0E7F]').hasMatch(trimmed)) return 'th';
+    if (RegExp(r'[\uAC00-\uD7AF\u1100-\u11FF]').hasMatch(trimmed)) return 'ko';
+    if (RegExp(r'[\u3040-\u309F\u30A0-\u30FF]').hasMatch(trimmed)) return 'ja';
+    if (RegExp(r'[\u4E00-\u9FFF]').hasMatch(trimmed)) return 'zh';
+
+    final lower = trimmed.toLowerCase();
+
+    // Strong unambiguous Malaysian Malay phrases / greetings (1 hit is enough!)
+    if (RegExp(
+      r'\b(terima\s+kasih|selamat\s+(?:pagi|tengah\s+hari|petang|malam|datang)|apa\s+khabar|assalamualaikum|waalaikumussalam|macam\s+mana|tak\s+tahu|tak\s+apa|boleh\s+tolong|jom\s+\w+|kenapa|bagaimana|siapa|bila|berapa|sedang|sudah|belum|sahaja|kerana|tetapi|sekarang|semalam|esok|tolong|sila|baiklah|berjaya|gagal|semak|padam|simpan|muat\s+turun|hantar|bina|buatkan|ringkaskan|terjemah|khabar)\b',
+    ).hasMatch(lower)) {
+      return 'ms';
+    }
+
     final malayHits = RegExp(
-      r'\b(aku|kau|awak|saya|boleh|tak|tidak|yang|untuk|dengan|ini|itu|ada|dari|dalam|kepada|sahaja|macam|mana|sudah|sedang|adalah|kerana|tetapi|atau|dan|hari|terkini|ringkas|bantu)\b',
+      r'\b(aku|kau|awak|saya|kita|kami|mereka|boleh|tak|tidak|nak|mahu|yang|untuk|dengan|ini|itu|ni|tu|ada|tiada|dari|dalam|kepada|pada|di|ke|dan|atau|hari|terkini|ringkas|bantu|siap|lagi|juga|sangat|memang|kalau|bila|tapi|sebab|jadi|buat|cari|baca|tengok|tanya|jawab|kerja|fail|gambar|suara|masa|tunggu|saat|minit)\b',
     ).allMatches(lower).length;
-    if (malayHits >= 2) return 'ms';
+    final englishHits = RegExp(
+      r'\b(the|is|are|was|were|have|has|had|this|that|with|from|for|you|your|please|can|could|would|should|what|where|when|why|how|about|into|over|after|before|between|through|during|without|check|create|build|explain|summarize|translate)\b',
+    ).allMatches(lower).length;
+
+    if (malayHits >= 2 && malayHits >= englishHits) return 'ms';
+    if (malayHits >= 1 && englishHits == 0) return 'ms';
     return 'en';
   }
 

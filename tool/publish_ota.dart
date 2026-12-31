@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Real-Data 14-Subsystem E2E Audit & Critical Fixes (24/24 Automated Tests Passing): Fixed PDF RAG snippet extraction (`extractRelevantSnippet`) so oversized Page-1 paragraphs never hide matching answers on Page 2+, fixed short technical keyword scoring (`bmi`, `uuid`, `hex`, `rgb`, `sql`, `adb`, `curl`, `kwsp`, `zakat`, `svg`, `glsl`) so 20+ offline/CLI tools trigger reliably, added Malay word-order SVG/logo triggers (`logo svg`, `reka logo`) to Creative Studio, and added the `Vision` capability badge to `LFM3-VL-2B` in Local AI Model Store\n'
-    '• Includes Automatic Rolling Chat Context Compaction (Cloud & Local AI), User Hugging Face 8TB Custom Skill Backup & Auto-Restore (`CloudeX_AI/custom_skills.json`), 1-Paste GitHub/HF/npx/SKILL.md Installer, 140+ AI Tools, 14 Male/Female Offline Neural Voices & 3-Frame Video Vision';
+    '• Autonomous AI Agent Background Timer & Auto Check-Back (All AI Modes): Set background timers via chat ("set timer 30 saat untuk semak...") or AI action tags; AI pauses, runs background verification when the timer finishes, and automatically posts the verified report back into chat\n'
+    '• UI/UX Design Anti-Slop Skill, Kamus Dewan (DBP) Malay & Token-Smart Anti-Hallucination: Added `design_ui_antislop` + Studio Anti-Slop rules, upgraded voice language detection (short BM greetings, Manglish, Jawi vs Arabic, 7 languages), preserved standard English technical terms without forced translation (API, cloud, server, bug, deploy, cache, framework), and enforced zero-hallucination strict grounding without wasting API tokens';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

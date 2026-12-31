@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:cloudex/services/ai_agent_timer_service.dart';
 import 'package:cloudex/services/ai_apk_factory_service.dart';
 import 'package:cloudex/services/ai_chat_sessions_service.dart';
 import 'package:cloudex/services/ai_context_compactor_service.dart';
@@ -395,6 +396,76 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       expect(LocalDocumentTextExtractor.isSupportedDocument('minit.docx'), isTrue);
       final extracted = LocalDocumentTextExtractor.extractText(docxBytes, 'minit.docx');
       expect(extracted, contains('Pelancaran CloudeX dijadualkan pada 15 Mei'));
+    });
+  });
+
+  group('15. Design UI/UX & Zero AI-Slop Skill', () {
+    test('triggers design_ui_antislop skill and injects Anti-Slop directive in Studio', () async {
+      final svc = AiToolEcosystemService.instance;
+      await svc.ensureLoaded();
+      final res = await svc.resolveAndRunToolForPrompt('tolong design ui dashboard moden tanpa ai slop');
+      expect(res, isNotNull);
+      expect(res!.tool.id, equals('design_ui_antislop'));
+      expect(res.contextOutput, contains('WCAG'));
+
+      final studioInst = AiWebBuilderService.buildStudioSystemInstruction('buat web dashboard jualan');
+      expect(studioInst, contains('ANTI-SLOP'));
+    });
+  });
+
+  group('16. Advanced Voice & Multi-Language Detection (7 Langs + Jawi + Manglish)', () {
+    test('accurately classifies short BM greetings, Manglish, Jawi, Arabic, JA, ZH, KO, TH, EN', () {
+      expect(LocalNeuralTtsService.detectLanguage('Selamat pagi'), equals('ms'));
+      expect(LocalNeuralTtsService.detectLanguage('Terima kasih banyak'), equals('ms'));
+      expect(LocalNeuralTtsService.detectLanguage('tolong deploy API server ni ke cloudflare'), equals('ms'));
+      expect(LocalNeuralTtsService.detectLanguage('ساي سوك ماكن ناسي لمق چمڤور'), equals('ms')); // Jawi
+      expect(LocalNeuralTtsService.detectLanguage('مرحبا كيف حالك اليوم'), equals('ar'));
+      expect(LocalNeuralTtsService.detectLanguage('こんにちは世界'), equals('ja'));
+      expect(LocalNeuralTtsService.detectLanguage('你好世界'), equals('zh'));
+      expect(LocalNeuralTtsService.detectLanguage('안녕하세요 반갑습니다'), equals('ko'));
+      expect(LocalNeuralTtsService.detectLanguage('สวัสดีครับ'), equals('th'));
+      expect(LocalNeuralTtsService.detectLanguage('Please summarize this document clearly'), equals('en'));
+    });
+  });
+
+  group('17. Kamus Dewan (DBP) Malay & Zero Forced Tech Translations', () {
+    test('replaces awkward forced translations back to standard English tech terms', () {
+      const raw = 'Sistem ini membaiki pepijat perisian pada antaramuka pengaturcaraan aplikasi dan awan pengkomputeran serta rangka kerja perisian.';
+      final polished = MalayShortformNormalizer.polishLocalAiReply(raw);
+      expect(polished, contains('bug'));
+      expect(polished, contains('API'));
+      expect(polished, contains('cloud computing'));
+      expect(polished, contains('framework'));
+    });
+  });
+
+  group('18. Autonomous AI Agent Background Timer & Check-Back', () {
+    test('parses natural BM/EN timer prompts, AI action tags, and executes real callback', () async {
+      final parsed = AiAgentTimerService.parseTimerRequest(
+        'set timer 30 saat untuk semak https://cloudex.bytex.work/api/ota/version',
+      );
+      expect(parsed, isNotNull);
+      expect(parsed!.duration.inSeconds, equals(30));
+      expect(parsed.url, equals('https://cloudex.bytex.work/api/ota/version'));
+
+      final fromTag = AiAgentTimerService.parseActionTag(
+        'Baik saya tunggu dulu. [[CX_ACTION:agent_timer|15|Semak status build APK]]',
+      );
+      expect(fromTag, isNotNull);
+      expect(fromTag!.duration.inSeconds, equals(15));
+      expect(fromTag.task, equals('Semak status build APK'));
+
+      String? receivedReport;
+      AiAgentTimerService.instance.scheduleTimer(
+        duration: const Duration(milliseconds: 60),
+        taskDescription: 'Semak tugasan latar belakang',
+        onCompleted: (job, report) async {
+          receivedReport = report;
+        },
+      );
+      await Future.delayed(const Duration(milliseconds: 160));
+      expect(receivedReport, isNotNull);
+      expect(receivedReport, contains('Semak tugasan latar belakang'));
     });
   });
 }

@@ -209,7 +209,28 @@ class MalayShortformNormalizer {
           .replaceAll(RegExp(r'\bbanget\b'), 'sangat')
           .replaceAll(RegExp(r'\bmembutuhkan\b'), 'perlukan')
           .replaceAll(RegExp(r'\bberbicara\b'), 'bercakap')
-          .replaceAll(RegExp(r'\bmenghafaskan\b'), 'memahami');
+          .replaceAll(RegExp(r'\bmenghafaskan\b'), 'memahami')
+          // Fix awkward AI forced-translations of standard English tech terms (DBP/industry usage)
+          .replaceAll(
+            RegExp(r'\bantara\s?muka\s+pengaturcaraan\s+aplikasi\b', caseSensitive: false),
+            'API',
+          )
+          .replaceAll(
+            RegExp(r'\bpepijat\s+perisian\b', caseSensitive: false),
+            'bug',
+          )
+          .replaceAll(
+            RegExp(r'\bpepijat\s+kod\b', caseSensitive: false),
+            'bug kod',
+          )
+          .replaceAll(
+            RegExp(r'\bawan\s+pengkomputeran\b', caseSensitive: false),
+            'cloud computing',
+          )
+          .replaceAll(
+            RegExp(r'\brangka\s+kerja\s+perisian\b', caseSensitive: false),
+            'framework',
+          );
     }
     return parts.join('```').trim();
   }

@@ -87,6 +87,7 @@ class AiWebBuilderService {
         'MOD SHADER GLSL / VISUAL SVG: Jika shader/simulasi, bina WebGL2/Canvas masa nyata dengan slider parameter interaktif; jika SVG/logo/poster, jana SVG vektor tajam dengan butang "Muat Turun SVG" & "Muat Turun PNG".',
       if (wantsAudioOrSlides)
         'MOD AUDIO SYNTH / SLIDE PEMBENTANGAN: Jika audio/beatmaker, guna Web Audio API dengan sequencer interaktif & kawalan BPM; jika slide pembentangan, bina dek slide 16:9 boleh leret (swipe + kekunci anak panah) dengan nombor halaman & mod cetak PDF.',
+      'PERATURAN REKA BENTUK ANTI-SLOP (WAJIB): Gunakan hierarki tipografi yang jelas (maksimum 2 gaya fon), palet warna berdisiplin dengan 1 warna aksen utama dan kontras WCAG >= 4.5:1, jarak/margin yang kemas, sasaran sentuh telefon >= 44px, sifar limpahan melintang (no horizontal overflow), dan teks sebenar yang ringkas. DILARANG menggunakan gradien ungu/neon generik AI-slop, kad 3-kolum berulang dengan ikon bulat generik, "Lorem ipsum", atau ayat iklan kosong.',
     ];
 
     return [

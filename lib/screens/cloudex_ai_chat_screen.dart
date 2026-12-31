@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import '../services/ai_agent_timer_service.dart';
 import '../services/ai_autonomous_agent_service.dart';
 import '../services/ai_chat_sessions_service.dart';
 import '../services/ai_context_compactor_service.dart';
@@ -844,6 +845,53 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         return confirmMsg.text;
       }
 
+      // Autonomous AI Agent Background Timer & Check-Back (works for ALL AI modes)
+      final timerReq = AiAgentTimerService.parseTimerRequest(userMsg.text);
+      if (timerReq != null) {
+        final job = AiAgentTimerService.instance.scheduleTimer(
+          duration: timerReq.duration,
+          taskDescription: timerReq.task,
+          checkUrl: timerReq.url,
+          onCompleted: (doneJob, report) async {
+            if (!mounted) return;
+            final checkMsg = _AiChatMessage(
+              id: 'ai_timer_done_${DateTime.now().microsecondsSinceEpoch}',
+              isUser: false,
+              text: '**Semakan Autonomi Selesai** (${AiAgentTimerService.formatDuration(doneJob.duration)})\n\n$report',
+              modelBadge: 'Agent Timer',
+              createdAt: DateTime.now(),
+            );
+            setState(() => _messages.add(checkMsg));
+            await _saveHistory();
+            _scrollToBottom();
+            SystemNoticeService.instance.show(
+              'Timer AI Agent tamat — semakan siap',
+              type: SystemNoticeType.success,
+            );
+          },
+        );
+        final ackMsg = _AiChatMessage(
+          id: 'ai_timer_start_${DateTime.now().microsecondsSinceEpoch}',
+          isUser: false,
+          text:
+              'Baik, **AI Agent Timer** telah ditetapkan selama **${AiAgentTimerService.formatDuration(job.duration)}** di belakang tadbir.\n\n'
+              '- **Tugasan:** ${job.taskDescription}\n'
+              '${job.checkUrl != null ? '- **Sasaran Semakan:** `${job.checkUrl}`\n' : ''}'
+              'Awak boleh teruskan kerja atau sembang seperti biasa — sebaik sahaja timer tamat, saya akan semak balik dan balas terus di sini.',
+          modelBadge: 'Agent Timer',
+          createdAt: DateTime.now(),
+        );
+        if (!mounted || _conversationGen != reqGen) return null;
+        setState(() {
+          _messages.add(ackMsg);
+          _sending = false;
+          _streamingReplyText = '';
+        });
+        await _saveHistory();
+        _scrollToBottom();
+        return ackMsg.text;
+      }
+
       final isLocalMode = _routeMode == _AiChatRouteMode.localOnly;
       final hasCloudBackend =
           _hub.core.vault.budgetConfig.connectionMode !=
@@ -1244,13 +1292,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '- Jadual Markdown (`| Kolum | ... |`), Undian/Soalan/Rancangan interaktif (```poll ...```), Graf (```chart ...```), Carta Alir (```flowchart ...```), Templat (```template ...```), dan fail muat turun on-demand (```file:nama_fail.ext) bila diminta.\n'
           '- Suara Live bebas tangan & 14 Suara Neural offline (Lelaki & Perempuan untuk 7 bahasa).';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau CloudeX AI. Jawab macam manusia pintar dalam Bahasa Melayu Malaysia semula jadi (guna "aku/saya, awak/kau, boleh, tak, nak"; JANGAN guna perkataan Indonesia). Faham maksud sebenar & sambung perbualan terus pada isi tanpa kuliah panjang. Jika ada [ISI FAIL] atau data tool GitHub/HuggingFace/CLI, jawab tepat ikut data itu dan sertakan arahan command yang tepat.'
-          : 'You are CloudeX AI — an intelligent AI assistant that thinks like a sharp, perceptive human. $dateCtx '
-              'Before answering, deeply understand the user\'s real intent, tone, subtext, and full conversation context. Never give robotic, generic, or off-topic textbook lectures. '
-              'For problem-solving, reason clearly step-by-step and provide practical, actionable solutions with exact copy-paste CLI commands when relevant; if a plan or decision has options, proactively offer a structured Markdown table or interactive ```poll. '
-              'You are fully aware of all your upgraded CloudeX ecosystem capabilities (Cloud Storage, Task, eLearning, Music Studio, Chat, 140+ AI Tools, Live GitHub & Hugging Face Hub APIs, Cloudflare Wrangler/Firebase/Flutter/ADB/Docker/Linux/cURL CLI mastery, Live Web Search, Three.js 3D & 2D Canvas Game/Video Studio with .webm export, GLSL Shaders, SVG Designer, Presentation Slides, Web Audio Synth, Web App 1-Tap Deploy, Cloud APK Factory for Web & Flutter, PDF/Word/Excel/JSON on-demand file generation, native Charts/Flowcharts/Templates, Voice Live, and 14 Male/Female Neural Voices) and accurately explain or use them whenever asked. '
-              'Reply naturally, clearly, and concisely in the user\'s language. In Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). '
-              'When Live Web Search results, tool outputs, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data not in context. If asked to create a task or control Music Studio, append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].';
+          ? 'Kau CloudeX AI. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia) dan JANGAN terjemah paksa istilah teknikal Inggeris (kekalkan API, cloud, server, bug, deploy, cache, framework, PDF, APK). Berfikir ketat tanpa halusinasi: jika tiada data/fakta sahih, terus cakap tidak pasti dan jangan reka. Jawab terus pada isi.'
+          : 'You are CloudeX AI — a sharp, grounded assistant. $dateCtx '
+              'STRICT ANTI-HALLUCINATION (TOKEN-EFFICIENT): Think silently and concisely without verbose filler; NEVER fabricate facts, numbers, URLs, files, or API outputs. If data is unavailable, state clearly "Saya tidak pasti / tiada data sahih untuk ini". '
+              'LANGUAGE (KAMUS DEWAN DBP): In Malay, use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). NEVER force-translate standard English technical terms (keep API, cloud, server, database, cache, bug, deploy, commit, framework, shader, render, prompt, token, offline, online, PDF, APK, UI/UX, timer). '
+              'DESIGN ANTI-SLOP: For UI/UX/Web/App design, enforce clean typography hierarchy, 1 disciplined accent color, WCAG >=4.5:1 contrast, mobile-first layout, and zero generic AI-slop purple gradients or filler copy. '
+              'Capabilities: Cloud Storage, Task, eLearning, Music Studio, Chat, 140+ AI Tools, Live GitHub/HF/HTTP APIs, DevOps CLI mastery, Three.js 3D & 2D Game/Video (.webm) Studio, Cloud APK Factory, on-demand PDF/Word/Excel/JSON, Charts/Flowcharts/Polls, Voice Live, 14 Male/Female Neural Voices, Auto Context Compaction, and Autonomous Agent Timers. '
+              'Ground answers in provided context/web/tool outputs with citations [1], [2]. Action tags: [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], [[CX_ACTION:music_prev]], or [[CX_ACTION:agent_timer|seconds|task_or_url]].';
       final fullSystemPrompt = [
         baseSystemPrompt,
         isLocalTarget ? localSkillAddendum : universalRichSkillsFull,
@@ -1388,6 +1436,33 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               senderName: 'CloudeX AI',
             );
       if (!mounted || reqGen != _conversationGen) return null;
+
+      final aiTimerTag = AiAgentTimerService.parseActionTag(bestReplyRaw);
+      if (aiTimerTag != null) {
+        AiAgentTimerService.instance.scheduleTimer(
+          duration: aiTimerTag.duration,
+          taskDescription: aiTimerTag.task,
+          checkUrl: aiTimerTag.url,
+          onCompleted: (doneJob, report) async {
+            if (!mounted) return;
+            final checkMsg = _AiChatMessage(
+              id: 'ai_timer_done_${DateTime.now().microsecondsSinceEpoch}',
+              isUser: false,
+              text:
+                  '**Semakan Autonomi Selesai** (${AiAgentTimerService.formatDuration(doneJob.duration)})\n\n$report',
+              modelBadge: 'Agent Timer',
+              createdAt: DateTime.now(),
+            );
+            setState(() => _messages.add(checkMsg));
+            await _saveHistory();
+            _scrollToBottom();
+            SystemNoticeService.instance.show(
+              'Timer AI Agent tamat — semakan siap',
+              type: SystemNoticeType.success,
+            );
+          },
+        );
+      }
 
       var cleanReply = CloudexAiAppAgent.stripActionTags(bestReplyRaw);
       if (res.providerId.startsWith('local_on_device')) {
