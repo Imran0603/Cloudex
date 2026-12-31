@@ -548,6 +548,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         final tmpDir = await getTemporaryDirectory();
         String? primaryFramePath;
         Uint8List? primaryFrameBytes;
+        final extraFrames = <String>[];
         final ocrSnippets = <String>[];
         for (final tsMs in const [800, 3000, 6500]) {
           try {
@@ -563,9 +564,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             if (framePath == null) continue;
             final frameFile = File(framePath);
             if (!await frameFile.exists()) continue;
+            final fBytes = await frameFile.readAsBytes();
             if (primaryFramePath == null) {
               primaryFramePath = framePath;
-              primaryFrameBytes = await frameFile.readAsBytes();
+              primaryFrameBytes = fBytes;
+            } else {
+              extraFrames.add(base64Encode(fBytes));
             }
             final frameOcr = (await _hub.ocrImageOffline(framePath)).trim();
             if (frameOcr.isNotEmpty && !ocrSnippets.contains(frameOcr)) {
@@ -583,7 +587,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         }
         final sizeMb = (fileLen / (1024 * 1024)).toStringAsFixed(1);
         final videoCtx = [
-          'Maklumat video: "$name" ($sizeMb MB). Bingkai utama video telah diekstrak untuk analisis visual.',
+          'Maklumat video: "$name" ($sizeMb MB). ${1 + extraFrames.length} bingkai visual video (awal/tengah/akhir) telah diekstrak untuk analisis keseluruhan.',
           if (ocrSnippets.isNotEmpty)
             'Teks/sarikata yang dikesan dalam video:\n${ocrSnippets.join('\n')}',
         ].join('\n\n');
@@ -594,6 +598,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             mimeType: 'image/jpeg',
             kind: 'video',
             base64Data: base64Encode(primaryFrameBytes!),
+            extraBase64Frames: extraFrames,
             textContent: videoCtx,
           );
         });
