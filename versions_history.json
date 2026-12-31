@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.144",
-  "latestCode": 210,
+  "latest": "1.0.158",
+  "latestCode": 224,
   "versions": [
+    {
+      "version": "1.0.158",
+      "versionCode": 224,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• CloudeX AI Chat ChatGPT + iOS Redesign (Zero AI Slop): Clean centered iOS model & web selector sheet, borderless editorial AI responses, neutral iOS user bubbles, floating ChatGPT-style composer capsule with inline Web globe toggle, dynamic Send/Voice Live button, and monochrome citation cards\n• Fixed Local AI PDF Refusal & Web Search Echo: Extracted PDF/DOCX text is now placed first with explicit anti-refusal framing, fresh focused context isolates new file/web queries from old refusal turns, and incomplete quick-tool prefixes no longer fire blank web searches",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "272.7 MB",
+      "apkSha256": "c1b30b505a8e8e9ba5288d600c3a1cd814fb94b137916628f2a640717bbd295b"
+    },
     {
       "version": "1.0.144",
       "versionCode": 210,

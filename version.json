@@ -1,9 +1,9 @@
 {
-  "version": "1.0.144",
-  "versionCode": 210,
-  "releaseDate": "2026-12-31T06:23:33.449357",
-  "releaseNotes": "• Universal On-Device Local AI Engine (.litertlm + .task + .bin): Added Google LiteRT-LM Android SDK (0.21.0) alongside MediaPipe Tasks GenAI so CloudeX natively runs BOTH .litertlm AND .task/.bin models offline\n• 23 Verified Offline Models in Model Store: Restored Qwen 3 (0.6B / 1.7B / 4B), Qwen 2.5 Coder (1.5B / 3B), SmolLM3 3B, SmolLM2 (360M / 1.7B), Falcon-H1 0.5B, OLMo-2 1B, and Liquid LFM3 2B alongside Gemma 3/4/2, Phi-4 Mini, DeepSeek-R1 & TranslateGemma\n• Updated Cloudflare Worker Shared Proxy (/api/ai/local-models/download) & Hardware-Aware Device Recommendations to support .litertlm + .task + .bin universally",
+  "version": "1.0.158",
+  "versionCode": 224,
+  "releaseDate": "2026-12-31T17:32:54.457434",
+  "releaseNotes": "• CloudeX AI Chat ChatGPT + iOS Redesign (Zero AI Slop): Clean centered iOS model & web selector sheet, borderless editorial AI responses, neutral iOS user bubbles, floating ChatGPT-style composer capsule with inline Web globe toggle, dynamic Send/Voice Live button, and monochrome citation cards\n• Fixed Local AI PDF Refusal & Web Search Echo: Extracted PDF/DOCX text is now placed first with explicit anti-refusal framing, fresh focused context isolates new file/web queries from old refusal turns, and incomplete quick-tool prefixes no longer fire blank web searches",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "242.5 MB",
-  "apkSha256": "e5590db9b2536eeffe2c1ecbba20e69d1623ddd06efee75347f9cb9c469165f5"
+  "fileSize": "272.7 MB",
+  "apkSha256": "c1b30b505a8e8e9ba5288d600c3a1cd814fb94b137916628f2a640717bbd295b"
 }
