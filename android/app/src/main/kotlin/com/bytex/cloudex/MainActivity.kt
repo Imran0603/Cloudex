@@ -161,6 +161,12 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                 }
             }
 
+        // CloudeX AI Device Agent (Live GPS Location + Safe Android Phone Control)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/device_agent")
+            .setMethodCallHandler { call, result ->
+                DeviceAgentController.handle(this, call, result)
+            }
+
         // On-Device Local AI (MediaPipe Tasks GenAI .task / .bin offline LLM)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bytex.cloudex/local_llm")
             .setMethodCallHandler { call, result ->

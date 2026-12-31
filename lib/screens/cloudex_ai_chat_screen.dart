@@ -9,7 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import '../services/ai_autonomous_agent_service.dart';
+import '../services/ai_chat_sessions_service.dart';
+import '../services/ai_device_control_service.dart';
+import '../services/ai_image_gen_service.dart';
 import '../services/ai_language_dictionary_service.dart';
+import '../services/ai_mcp_client_service.dart';
 import '../services/ai_recursive_self_improvement_service.dart';
 import '../services/ai_tool_ecosystem_service.dart';
 import '../services/ai_web_search_service.dart';
@@ -20,6 +25,8 @@ import '../services/local_document_text_extractor.dart';
 import '../services/local_neural_tts_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/ai_autonomous_hub_sheet.dart';
+import '../widgets/ai_canvas_sheet.dart';
 import '../widgets/ai_rich_media_strip.dart';
 import '../widgets/ai_rich_message_renderer.dart';
 import '../widgets/ai_tools_rsi_sheet.dart';
@@ -146,7 +153,6 @@ class CloudexAiChatScreen extends StatefulWidget {
 }
 
 class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
-  static const _historyPrefsKey = 'cloudex_ai_chat_history_v1';
 
   final CloudexAiHub _hub = CloudexAiHub.instance;
   final TextEditingController _inputCtrl = TextEditingController();
@@ -397,37 +403,72 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
   Future<void> _loadHistory() async {
     try {
+      final sessions = AiChatSessionsService.instance;
+      await sessions.ensureLoaded();
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_historyPrefsKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          if (mounted) {
-            setState(() {
-              _messages
-                ..clear()
-                ..addAll(decoded
-                    .whereType<Map>()
-                    .map((m) => _AiChatMessage.fromJson(
-                        Map<String, dynamic>.from(m))));
-            });
+      final key = sessions.storageKeyForSession(sessions.activeSessionId);
+      final raw = prefs.getString(key);
+      if (mounted) {
+        setState(() {
+          _messages.clear();
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              _messages.addAll(decoded
+                  .whereType<Map>()
+                  .map((m) =>
+                      _AiChatMessage.fromJson(Map<String, dynamic>.from(m))));
+            }
           }
-        }
+        });
       }
     } catch (_) {}
   }
 
   Future<void> _saveHistory() async {
     try {
+      final sessions = AiChatSessionsService.instance;
+      await sessions.ensureLoaded();
       final prefs = await SharedPreferences.getInstance();
       final trimmed = _messages.length > 60
           ? _messages.sublist(_messages.length - 60)
           : _messages;
+      final key = sessions.storageKeyForSession(sessions.activeSessionId);
       await prefs.setString(
-        _historyPrefsKey,
+        key,
         jsonEncode(trimmed.map((m) => m.toJson()).toList()),
       );
+      final firstUser = _messages
+          .where((m) => m.isUser && m.text.trim().isNotEmpty)
+          .firstOrNull;
+      await sessions.updateActiveSessionMeta(
+        firstUserPrompt: firstUser?.text ?? '',
+        messageCount: trimmed.length,
+      );
     } catch (_) {}
+  }
+
+  Future<void> _switchSession(String sessionId) async {
+    _conversationGen++;
+    await AiChatSessionsService.instance.selectSession(sessionId);
+    setState(() {
+      _sending = false;
+      _webSearchStatus = null;
+      _streamingReplyText = '';
+    });
+    await _loadHistory();
+  }
+
+  Future<void> _startNewSession() async {
+    _conversationGen++;
+    await AiChatSessionsService.instance.createNewSession();
+    setState(() {
+      _messages.clear();
+      _sending = false;
+      _webSearchStatus = null;
+      _streamingReplyText = '';
+    });
+    await _saveHistory();
   }
 
   void _scrollToBottom() {
@@ -693,6 +734,47 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         promptBody = '$liveAppCtx\n\n$promptBody';
       }
 
+      // 0. Fast-path Text-to-Image generation ("lukis ...", "jana gambar ...")
+      final imagePrompt = AiImageGenService.extractImagePrompt(userMsg.text);
+      if (imagePrompt != null && att == null) {
+        if (mounted) {
+          setState(() => _webSearchStatus = 'Menjana gambar AI (Flux)...');
+        }
+        final imgRes =
+            await AiImageGenService.instance.generateImage(imagePrompt);
+        if (mounted && reqGen == _conversationGen && imgRes != null) {
+          final imgMsg = _AiChatMessage(
+            id: 'a_${DateTime.now().microsecondsSinceEpoch}',
+            isUser: false,
+            text:
+                'Siap! Ini gambar yang dijana untuk **"${imgRes.prompt}"**.\nTekan pada gambar untuk simpan atau kongsi.',
+            modelBadge: 'Cloudflare AI · ${imgRes.model}',
+            mediaCards: [imgRes.card],
+            createdAt: DateTime.now(),
+          );
+          setState(() {
+            _messages.add(imgMsg);
+            _sending = false;
+            _webSearchStatus = null;
+          });
+          _scrollToBottom();
+          await _saveHistory();
+          return;
+        }
+        if (mounted) setState(() => _webSearchStatus = null);
+      }
+
+      // Personal Cloud Storage RAG Knowledge Base (pinned public files only)
+      await AiAutonomousAgentService.instance.ensureLoaded();
+      final ragCtx = AiAutonomousAgentService.instance.buildPersonalRagContext(
+        userPrompt: userMsg.text,
+        cloudState: cloudState,
+        compact: isLocalTarget,
+      );
+      if (ragCtx.isNotEmpty) {
+        promptBody = '$ragCtx\n\n$promptBody';
+      }
+
       // 7-Language Hybrid Cloud + Offline Dictionary (BM, EN, ZH, KO, JA, TH, AR)
       final dictCtx = await AiLanguageDictionaryService.instance
           .buildDictionaryContextIfNeeded(userMsg.text);
@@ -700,21 +782,57 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         promptBody = '$dictCtx\n\n$promptBody';
       }
 
-      // 120+ AI Tool Ecosystem — Auto-resolve, auto-download from HF/Web if missing, and execute!
       final usedMediaCards = <AiRichMediaCard>[
         ...CloudexAiAppAgent.instance.collectRichAppMediaCards(
           userPrompt: userMsg.text,
           cloudState: cloudState,
         ),
       ];
+      List<AiWebSource> usedWebSources = const [];
       String? usedToolBadge;
-      final toolResult = await AiToolEcosystemService.instance
-          .resolveAndRunToolForPrompt(
-        userMsg.text,
-        onStatus: (status) {
-          if (mounted) setState(() => _webSearchStatus = status);
+
+      // Autonomous Multi-Step Agent (compound tasks, Morning Briefing, Automations)
+      final multiPlan =
+          await AiAutonomousAgentService.instance.tryRunMultiStepAgent(
+        prompt: userMsg.text,
+        cloudState: cloudState,
+        onStatus: (s) {
+          if (mounted) setState(() => _webSearchStatus = s);
         },
       );
+      if (multiPlan != null) {
+        promptBody = '${multiPlan.aggregatedContext}\n\n$promptBody';
+        usedMediaCards.addAll(multiPlan.mediaCards);
+        usedWebSources = multiPlan.webSources;
+        usedToolBadge = 'Agent (${multiPlan.steps.length} langkah)';
+      } else {
+        // Single-step Native GPS Location & Safe Android Phone Control
+        final deviceOutcome =
+            await AiDeviceControlService.instance.tryHandlePrompt(userMsg.text);
+        if (deviceOutcome != null) {
+          promptBody = '${deviceOutcome.contextForAi}\n\n$promptBody';
+          usedMediaCards.addAll(deviceOutcome.mediaCards);
+          usedToolBadge = deviceOutcome.actionSummary;
+        }
+
+        // Connected MCP Servers (JSON-RPC 2.0 tools/call)
+        final mcpOutput = await AiMcpClientService.instance
+            .tryInvokeMatchingMcpTool(userMsg.text);
+        if (mcpOutput != null) {
+          promptBody = '$mcpOutput\n\n$promptBody';
+          usedToolBadge ??= 'MCP';
+        }
+      }
+
+      // 120+ AI Tool Ecosystem — Auto-resolve, auto-download from HF/Web if missing, and execute!
+      final toolResult = multiPlan != null
+          ? null
+          : await AiToolEcosystemService.instance.resolveAndRunToolForPrompt(
+              userMsg.text,
+              onStatus: (status) {
+                if (mounted) setState(() => _webSearchStatus = status);
+              },
+            );
       if (toolResult != null) {
         promptBody = '${toolResult.contextOutput}\n\n$promptBody';
         usedMediaCards.addAll(toolResult.mediaCards);
@@ -722,17 +840,18 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             ? 'Tool +${toolResult.tool.name}'
             : 'Tool: ${toolResult.tool.name}';
         if (toolResult.autoDownloaded && mounted) {
-          SystemNoticeService.instance.show('Tool dipasang: ${toolResult.tool.name}');
+          SystemNoticeService.instance
+              .show('Tool dipasang: ${toolResult.tool.name}');
         }
       }
 
       // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
-      List<AiWebSource> usedWebSources = const [];
-      final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
-          (_webMode == AiWebSearchMode.auto &&
-              !hasExtractedText &&
-              dictCtx.isEmpty &&
-              AiWebSearchService.shouldAutoSearch(userMsg.text));
+      final shouldSearchWeb = multiPlan == null &&
+          (_webMode == AiWebSearchMode.deepResearch ||
+              (_webMode == AiWebSearchMode.auto &&
+                  !hasExtractedText &&
+                  dictCtx.isEmpty &&
+                  AiWebSearchService.shouldAutoSearch(userMsg.text)));
       if (shouldSearchWeb) {
         final isDeep = _webMode == AiWebSearchMode.deepResearch;
         if (mounted) {
@@ -1423,6 +1542,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         actions: [
           Center(
             child: LiquidGlassCircleButton(
+              icon: CupertinoIcons.bolt_horizontal_circle,
+              size: 36,
+              iconSize: 17,
+              onTap: () => AiAutonomousHubSheet.show(
+                context,
+                onRunPrompt: (p) => _sendMessage(p),
+                onSelectSession: _switchSession,
+                onCreateNewSession: _startNewSession,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Center(
+            child: LiquidGlassCircleButton(
               icon: CupertinoIcons.square_grid_2x2,
               size: 36,
               iconSize: 17,
@@ -1439,16 +1572,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 icon: CupertinoIcons.square_pencil,
                 size: 36,
                 iconSize: 17,
-                onTap: () async {
-                  _conversationGen++;
-                  setState(() {
-                    _messages.clear();
-                    _sending = false;
-                    _webSearchStatus = null;
-                    _streamingReplyText = '';
-                  });
-                  await _saveHistory();
-                },
+                onTap: _startNewSession,
               ),
             ),
             const SizedBox(width: 6),
@@ -1787,6 +1911,38 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     if (mounted) setState(() {});
                   },
                 ),
+                LiquidGlassPill(
+                  label: 'Automasi & MCP',
+                  icon: CupertinoIcons.bolt_horizontal_circle,
+                  selected: false,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  onTap: () => AiAutonomousHubSheet.show(
+                    context,
+                    initialTab: 0,
+                    onRunPrompt: (p) => _sendMessage(p),
+                    onSelectSession: _switchSession,
+                    onCreateNewSession: _startNewSession,
+                  ),
+                ),
+                LiquidGlassPill(
+                  label: 'Sejarah Chat',
+                  icon: CupertinoIcons.chat_bubble_2,
+                  selected: false,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  onTap: () => AiAutonomousHubSheet.show(
+                    context,
+                    initialTab: 3,
+                    onRunPrompt: (p) => _sendMessage(p),
+                    onSelectSession: _switchSession,
+                    onCreateNewSession: _startNewSession,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 22),
@@ -2053,6 +2209,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                       type: SystemNoticeType.info,
                     );
                   },
+                ),
+                _actionIcon(
+                  icon: CupertinoIcons.doc_richtext,
+                  color: palette.mutedText,
+                  onTap: () => AiCanvasSheet.show(
+                    context,
+                    content: msg.text,
+                    title: 'AI Canvas',
+                  ),
                 ),
                 _actionIcon(
                   icon: msg.feedback == 1

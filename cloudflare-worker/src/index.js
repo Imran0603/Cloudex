@@ -2064,6 +2064,9 @@ export default {
     if (request.method === 'POST' && url.pathname === '/api/ai/tools/discover') {
       return handleAiToolsDiscover(request, env);
     }
+    if (request.method === 'POST' && url.pathname === '/api/ai/image-gen') {
+      return handleAiImageGen(request, env);
+    }
 
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
@@ -4672,6 +4675,59 @@ async function handleAiToolsDiscover(request, env = {}) {
     );
   }
 }
+
+async function handleAiImageGen(request, env = {}) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const prompt = String(body.prompt || '').trim().slice(0, 500);
+    if (prompt.length < 3) {
+      return jsonResponse({ ok: false, error: 'Prompt gambar terlalu pendek.' }, 400);
+    }
+    if (!env.AI || typeof env.AI.run !== 'function') {
+      return jsonResponse({ ok: false, error: 'Cloudflare Workers AI tidak aktif.' }, 503);
+    }
+
+    // Try Flux-1 Schnell first (fast & high quality), fallback to SDXL
+    try {
+      const fluxRes = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
+        prompt,
+        num_steps: 4,
+      });
+      if (fluxRes && typeof fluxRes.image === 'string' && fluxRes.image.length > 100) {
+        return jsonResponse(
+          { ok: true, model: 'flux-1-schnell', imageBase64: fluxRes.image },
+          200
+        );
+      }
+    } catch {}
+
+    const sdxl = await env.AI.run('@cf/stabilityai/stable-diffusion-xl-base-1.0', {
+      prompt,
+    });
+    if (sdxl instanceof ReadableStream || sdxl instanceof Uint8Array || sdxl instanceof ArrayBuffer) {
+      const bytes = sdxl instanceof ReadableStream
+        ? new Uint8Array(await new Response(sdxl).arrayBuffer())
+        : new Uint8Array(sdxl);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return jsonResponse(
+        { ok: true, model: 'sdxl-base-1.0', imageBase64: btoa(binary) },
+        200
+      );
+    }
+
+    return jsonResponse({ ok: false, error: 'Gagal menjana gambar AI.' }, 502);
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Image generation failed') },
+      500
+    );
+  }
+}
+
 
 
 

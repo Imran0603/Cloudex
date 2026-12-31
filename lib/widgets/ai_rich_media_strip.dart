@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import '../services/ai_web_search_service.dart';
 
 /// Clean ChatGPT + iOS native rich multimedia card strip rendered inside
@@ -98,10 +100,18 @@ class AiRichMediaStrip extends StatelessWidget {
         itemBuilder: (context, index) {
           final p = photos[index];
           final imgUrl = p.thumbnailUrl ?? p.url;
+          final isLocalFile = imgUrl.startsWith('file://');
+          final localPath = isLocalFile ? imgUrl.substring(7) : '';
           return GestureDetector(
-            onTap: p.url.isNotEmpty ? () => onOpenUrl(p.url) : null,
+            onTap: () {
+              if (isLocalFile && localPath.isNotEmpty) {
+                Share.shareXFiles([XFile(localPath)], text: p.title);
+              } else if (p.url.isNotEmpty) {
+                onOpenUrl(p.url);
+              }
+            },
             child: Container(
-              width: 168,
+              width: isLocalFile ? 220 : 168,
               decoration: BoxDecoration(
                 color: surface,
                 borderRadius: BorderRadius.circular(14),
@@ -114,28 +124,42 @@ class AiRichMediaStrip extends StatelessWidget {
                   Expanded(
                     child: SizedBox(
                       width: double.infinity,
-                      child: CachedNetworkImage(
-                        imageUrl: imgUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(
-                          color: surface,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            CupertinoIcons.photo,
-                            size: 22,
-                            color: secondaryText,
-                          ),
-                        ),
-                        errorWidget: (_, __, ___) => Container(
-                          color: surface,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            CupertinoIcons.photo,
-                            size: 22,
-                            color: secondaryText,
-                          ),
-                        ),
-                      ),
+                      child: isLocalFile
+                          ? Image.file(
+                              File(localPath),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: surface,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  CupertinoIcons.photo,
+                                  size: 22,
+                                  color: secondaryText,
+                                ),
+                              ),
+                            )
+                          : CachedNetworkImage(
+                              imageUrl: imgUrl,
+                              fit: BoxFit.cover,
+                              placeholder: (_, __) => Container(
+                                color: surface,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  CupertinoIcons.photo,
+                                  size: 22,
+                                  color: secondaryText,
+                                ),
+                              ),
+                              errorWidget: (_, __, ___) => Container(
+                                color: surface,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  CupertinoIcons.photo,
+                                  size: 22,
+                                  color: secondaryText,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
                   Padding(

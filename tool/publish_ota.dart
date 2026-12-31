@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Advanced Recursive Self-Improvement (RSI) Engine: Real-time reply quality scoring (Malaysian Malay fidelity, grounding, clarity), bounded self-critique refinement, autonomous rule distillation from user feedback & corrections, and encrypted .pc_vault sync\n'
-    '• 120+ AI Tools Ecosystem & Autonomous Tool Downloader: 120 categorized tools across 12 domains with offline deterministic executors (BMI, Loan EMI, SHA-256, Base64, UUID, Password, HEX/RGB, Binary, QR Code, etc.), Hugging Face Public Library sync (/api/ai/tools/catalog), and autonomous Live Web Tool Discovery (/api/ai/tools/discover)\n'
-    '• Adaptive Liquid Glass AI Chat UI: Upgraded CloudeX AI Chat top bar, floating composer capsule, empty state, and Tools/RSI sheet with adaptive Liquid Glass';
+    '• Autonomous Multi-Step AI Agent, Automations & Morning Briefing: Execute compound multi-step requests, 1-tap workflows (Ringkasan Pagi, Mod Fokus, Rutin Malam, Nearby Plan), and custom automations\n'
+    '• Real MCP Client (JSON-RPC 2.0) + Live GPS Location & Safe Android Phone Control: Connect remote MCP servers (initialize/tools/list/tools/call), access live GPS + Nominatim reverse geocoding, and control flashlight, volume, alarms/timers, installed apps, settings panels & battery status via native DeviceAgentController.kt\n'
+    '• Text-to-Image (Flux/SDXL), Multi-Session Chat History, AI Canvas & Personal Cloud RAG: Draw/generate AI images directly in chat, manage pinned multi-session chat threads, open/edit/export replies in Liquid Glass AI Canvas, and pin public Cloud Storage files as Personal RAG Knowledge Base';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
