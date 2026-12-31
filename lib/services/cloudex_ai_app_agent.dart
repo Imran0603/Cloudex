@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../models/messenger_models.dart';
 import '../task/services/task_store.dart';
 import 'account_service.dart';
+import 'ai_web_search_service.dart';
 import 'bytex_audio_playback_service.dart';
 import 'cloud_state.dart';
 import 'cloudex_ai_hub.dart';
@@ -592,6 +593,16 @@ class CloudexAiAppAgent {
       compact: false,
     );
 
+    // 3. Advanced Multi-Source Web Search & Live Webpage Reader (auto-triggered for live info/URLs)
+    AiWebSearchResult? webResult;
+    if (AiWebSearchService.shouldAutoSearch(question)) {
+      webResult = await AiWebSearchService.instance.search(
+        prompt: question,
+        deep: AiWebSearchService.extractFirstUrl(question) != null,
+        maxResults: 4,
+      );
+    }
+
     final fullPrompt = StringBuffer()
       ..writeln('=== Perbualan Chat "${threadPeer.displayName}" ===')
       ..writeln(chatBuf.toString().trim().isEmpty
@@ -602,6 +613,14 @@ class CloudexAiAppAgent {
       fullPrompt
         ..writeln()
         ..writeln(appCtx);
+    }
+    if (webResult != null && webResult.sources.isNotEmpty) {
+      final webCtx = webResult.buildContextForAi(compact: false);
+      if (webCtx.isNotEmpty) {
+        fullPrompt
+          ..writeln()
+          ..writeln(webCtx);
+      }
     }
     fullPrompt
       ..writeln()
@@ -615,8 +634,9 @@ class CloudexAiAppAgent {
           taskId: 'cx_ai_chat_mention',
           taskType: AiTaskType.generateText,
           systemPrompt:
-              'Anda ialah @CX-AI, pembantu pintar rasmi dalam CloudeX yang mempunyai akses penuh kepada chat ini dan ekosistem CloudeX (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings). '
+              'Anda ialah @CX-AI, pembantu pintar rasmi dalam CloudeX yang mempunyai akses penuh kepada chat ini, ekosistem CloudeX (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings), dan Carian Web Terkini. '
               'Jawab dalam Bahasa Melayu Malaysia yang natural (guna "boleh, tak, nak, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, membutuhkan") atau English jika user guna English. '
+              'Jika ada Hasil Carian Internet Terkini, gunakan fakta tersebut dan rujuk [1], [2]. '
               'JANGAN mereka-reka fakta atau mesej yang tiada dalam konteks chat/app. '
               'Jika user suruh buat tindakan app, anda boleh tambah tag di hujung jawapan: [[CX_ACTION:create_task|Tajuk Task]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], atau [[CX_ACTION:music_prev]].',
           prompt: fullPrompt.toString(),
@@ -635,7 +655,10 @@ class CloudexAiAppAgent {
       final cleanBody = stripActionTags(res.text);
       final actionFooter =
           actions.isEmpty ? '' : '\n\n${actions.join('\n')}';
-      replyText = '✨ @CX-AI\n$cleanBody$actionFooter';
+      final sourcesFooter = (webResult != null && webResult.sources.isNotEmpty)
+          ? '\n\n🌐 Sumber:\n${webResult.sources.take(3).map((s) => '[${s.index}] ${s.title} (${s.domain})\n${s.url}').join('\n')}'
+          : '';
+      replyText = '✨ @CX-AI\n$cleanBody$actionFooter$sourcesFooter';
     } catch (e) {
       replyText =
           '✨ @CX-AI\nMaaf, AI belum sedia buat masa ini. Sila pastikan sekurang-kurangnya satu penyedia AI (Cloud API atau Local AI) aktif di AI Core Settings.';

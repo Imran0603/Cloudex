@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Local AI Offline Pro Suite (4 Major Upgrades): True Multimodal Vision via Google LiteRT-LM visionBackend + Content.ImageFile (LFM3-VL, Gemma 3/4 can see any photo offline), Live Token-by-Token Streaming (like ChatGPT/Gemini via Android EventChannel), Hands-Free Voice-to-Voice Live Mode (continuous offline talk loop), and Expanded Offline Music Studio lyrics/mood, Cloud Storage folder breakdown, & CloudeX Learn syllabus tutoring\n'
-    '• Local AI now streams live word-by-word, sees images natively with vision models, talks hands-free, and assists across Cloud, Learn, Music, Task, and Chat 100% offline';
+    '• Advanced Multi-Source Live Web Search & Deep Research for Local AI & Cloud AI: Added /api/ai/web-search on Cloudflare Worker (parallel DuckDuckGo Web + Google News Malaysia RSS + Wikipedia MS/EN + SSRF-safe Live Webpage Reader)\n'
+    '• CloudeX AI Chat & @CX-AI now feature 3 Web Modes (🌐 Web: Auto, 🔎 Deep Research reading full web articles, 📴 Web: Off), automatic URL reading when links are pasted, live searching indicators, and clickable Source Citation Cards ([1], [2], [3]) with silent offline fallback';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

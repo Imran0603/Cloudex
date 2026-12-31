@@ -2038,6 +2038,16 @@ export default {
       });
     }
 
+    // Advanced Multi-Source AI Web Search & Live Webpage Reader
+    // Powers Local AI & Cloud AI with real-time DuckDuckGo Web + Google News (MY) +
+    // Wikipedia (MS/EN) + Deep Webpage Text Extraction (SSRF-protected).
+    if (
+      (request.method === 'POST' || request.method === 'GET') &&
+      url.pathname === '/api/ai/web-search'
+    ) {
+      return handleAiWebSearch(request, url);
+    }
+
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
       isCloudearnHost &&
@@ -3764,3 +3774,362 @@ export default {
     return jsonResponse({ ok: false, error: 'Route not found' }, 404);
   },
 };
+
+// ---------------------------------------------------------------------------
+// Advanced Multi-Source AI Web Search & Live Webpage Reader
+// ---------------------------------------------------------------------------
+
+function _isSafePublicWebUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function _decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => {
+      const code = Number(n);
+      return Number.isFinite(code) && code > 0 && code < 0x10ffff
+        ? String.fromCodePoint(code)
+        : ' ';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function _stripHtmlToText(html, maxChars = 1400) {
+  const cleaned = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const text = _decodeHtmlEntities(cleaned);
+  return text.length > maxChars ? `${text.slice(0, maxChars).trim()}...` : text;
+}
+
+function _extractHtmlTitle(html) {
+  const m = String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  return m ? _decodeHtmlEntities(m[1]).slice(0, 140) : '';
+}
+
+function _safeDomain(rawUrl) {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+async function _fetchWithTimeout(targetUrl, options = {}, timeoutMs = 4000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(targetUrl, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function _readWebPageExcerpt(targetUrl, maxChars = 1200) {
+  if (!_isSafePublicWebUrl(targetUrl)) return null;
+  try {
+    const res = await _fetchWithTimeout(
+      targetUrl,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+        },
+        redirect: 'follow',
+      },
+      3800
+    );
+    if (!res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('text/html') && !ct.includes('text/plain') && !ct.includes('xml')) {
+      return null;
+    }
+    const raw = (await res.text()).slice(0, 160000);
+    const title = _extractHtmlTitle(raw) || _safeDomain(targetUrl);
+    const excerpt = _stripHtmlToText(raw, maxChars);
+    if (excerpt.length < 40) return null;
+    return { title, url: targetUrl, domain: _safeDomain(targetUrl), excerpt };
+  } catch {
+    return null;
+  }
+}
+
+async function _searchDuckDuckGoHtml(query, limit = 5) {
+  try {
+    const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+    const res = await _fetchWithTimeout(
+      ddgUrl,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+          Accept: 'text/html',
+        },
+      },
+      4200
+    );
+    if (!res.ok) return [];
+    const html = await res.text();
+    const out = [];
+    const blockRe =
+      /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/div>)?/gi;
+    let match;
+    while ((match = blockRe.exec(html)) !== null && out.length < limit) {
+      let href = _decodeHtmlEntities(match[1]);
+      if (href.startsWith('//')) href = `https:${href}`;
+      try {
+        const u = new URL(href);
+        const uddg = u.searchParams.get('uddg');
+        if (uddg) href = uddg;
+      } catch {}
+      if (!_isSafePublicWebUrl(href)) continue;
+      const title = _stripHtmlToText(match[2], 140);
+      const snippet = _stripHtmlToText(match[3] || match[4] || '', 300);
+      if (!title) continue;
+      out.push({
+        title,
+        url: href,
+        domain: _safeDomain(href),
+        snippet,
+        sourceType: 'web',
+        publishedAt: '',
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function _searchGoogleNewsRss(query, lang = 'ms', limit = 4) {
+  try {
+    const isMs = lang === 'ms';
+    const hl = isMs ? 'ms' : 'en-MY';
+    const ceid = isMs ? 'MY:ms' : 'MY:en';
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=MY&ceid=${encodeURIComponent(ceid)}`;
+    const res = await _fetchWithTimeout(
+      rssUrl,
+      { headers: { 'User-Agent': 'CloudeX-AI-Search/1.0' } },
+      3800
+    );
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const out = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null && out.length < limit) {
+      const block = m[1];
+      const titleM = block.match(/<title>([\s\S]*?)<\/title>/i);
+      const linkM = block.match(/<link>([\s\S]*?)<\/link>/i);
+      const pubM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+      const srcM = block.match(/<source[^>]*>([\s\S]*?)<\/source>/i);
+      const title = _decodeHtmlEntities(
+        (titleM ? titleM[1] : '').replace(/<!\[CDATA\[|\]\]>/g, '')
+      );
+      const link = _decodeHtmlEntities(linkM ? linkM[1] : '');
+      const pubDate = _decodeHtmlEntities(pubM ? pubM[1] : '');
+      const srcName = _decodeHtmlEntities(srcM ? srcM[1] : 'Google News');
+      if (!title || !_isSafePublicWebUrl(link)) continue;
+      out.push({
+        title,
+        url: link,
+        domain: srcName || _safeDomain(link),
+        snippet: pubDate ? `${srcName} (${pubDate})` : srcName,
+        sourceType: 'news',
+        publishedAt: pubDate,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function _searchWikipedia(query, lang = 'ms') {
+  const tryWiki = async (wikiLang) => {
+    try {
+      const apiUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&utf8=1&format=json`;
+      const res = await _fetchWithTimeout(
+        apiUrl,
+        { headers: { 'User-Agent': 'CloudeX-AI-Search/1.0 (https://cloudex.bytex.work)' } },
+        3200
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      const hit = data?.query?.search?.[0];
+      if (!hit || !hit.title) return null;
+      const sumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`;
+      const sumRes = await _fetchWithTimeout(
+        sumUrl,
+        { headers: { 'User-Agent': 'CloudeX-AI-Search/1.0 (https://cloudex.bytex.work)' } },
+        3200
+      );
+      if (!sumRes.ok) return null;
+      const sum = await sumRes.json();
+      const extract = String(sum?.extract || '').trim();
+      if (extract.length < 30) return null;
+      const pageUrl =
+        sum?.content_urls?.desktop?.page ||
+        `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(hit.title)}`;
+      return {
+        title: `${sum.title || hit.title} (Wikipedia ${wikiLang.toUpperCase()})`,
+        url: pageUrl,
+        domain: `${wikiLang}.wikipedia.org`,
+        snippet: extract.slice(0, 420),
+        sourceType: 'wiki',
+        publishedAt: '',
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const first = await tryWiki(lang === 'en' ? 'en' : 'ms');
+  if (first) return [first];
+  const fallback = await tryWiki(lang === 'en' ? 'ms' : 'en');
+  return fallback ? [fallback] : [];
+}
+
+async function handleAiWebSearch(request, url) {
+  try {
+    let query = '';
+    let targetUrl = '';
+    let deep = false;
+    let maxResults = 5;
+    let lang = 'ms';
+
+    if (request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      query = String(body.query || '').trim();
+      targetUrl = String(body.targetUrl || '').trim();
+      deep = body.deep === true;
+      maxResults = Math.min(8, Math.max(2, Number(body.maxResults) || 5));
+      lang = body.lang === 'en' ? 'en' : 'ms';
+    } else {
+      query = (url.searchParams.get('q') || '').trim();
+      targetUrl = (url.searchParams.get('url') || '').trim();
+      deep = url.searchParams.get('deep') === '1' || url.searchParams.get('deep') === 'true';
+      maxResults = Math.min(8, Math.max(2, Number(url.searchParams.get('max')) || 5));
+      lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ms';
+    }
+
+    if (!query && !targetUrl) {
+      return jsonResponse({ ok: false, error: 'Missing query or targetUrl.' }, 400);
+    }
+
+    const sources = [];
+
+    // 1. Direct URL Live Webpage Reader (when user pastes a link in chat)
+    if (targetUrl) {
+      const page = await _readWebPageExcerpt(targetUrl, deep ? 2600 : 1800);
+      if (page) {
+        sources.push({
+          index: 1,
+          title: page.title,
+          url: page.url,
+          domain: page.domain,
+          snippet: page.excerpt.slice(0, 320),
+          pageExcerpt: page.excerpt,
+          sourceType: 'page',
+          publishedAt: '',
+        });
+      }
+    }
+
+    // 2. Parallel Multi-Source Meta-Search (DuckDuckGo + Google News MY + Wikipedia)
+    if (query) {
+      const [ddgRes, newsRes, wikiRes] = await Promise.allSettled([
+        _searchDuckDuckGoHtml(query, maxResults + 2),
+        _searchGoogleNewsRss(query, lang, 3),
+        _searchWikipedia(query, lang),
+      ]);
+
+      const merged = [
+        ...(wikiRes.status === 'fulfilled' ? wikiRes.value : []),
+        ...(ddgRes.status === 'fulfilled' ? ddgRes.value : []),
+        ...(newsRes.status === 'fulfilled' ? newsRes.value : []),
+      ];
+
+      const seenUrls = new Set(sources.map((s) => s.url));
+      const seenTitles = new Set(sources.map((s) => s.title.toLowerCase()));
+      for (const item of merged) {
+        if (sources.length >= maxResults) break;
+        const normUrl = item.url.replace(/\/+$/, '');
+        const normTitle = item.title.toLowerCase();
+        if (seenUrls.has(normUrl) || seenTitles.has(normTitle)) continue;
+        seenUrls.add(normUrl);
+        seenTitles.add(normTitle);
+        sources.push({
+          index: sources.length + 1,
+          ...item,
+        });
+      }
+
+      // 3. Deep Research Mode: fetch & read actual article bodies of top 2 web pages
+      if (deep && sources.length > 0) {
+        const webCandidates = sources
+          .filter((s) => s.sourceType === 'web' && !s.pageExcerpt)
+          .slice(0, 2);
+        const deepReads = await Promise.allSettled(
+          webCandidates.map((s) => _readWebPageExcerpt(s.url, 950))
+        );
+        for (let i = 0; i < webCandidates.length; i++) {
+          const r = deepReads[i];
+          if (r.status === 'fulfilled' && r.value && r.value.excerpt) {
+            webCandidates[i].pageExcerpt = r.value.excerpt;
+          }
+        }
+      }
+    }
+
+    return jsonResponse(
+      {
+        ok: true,
+        query,
+        deep,
+        fetchedAt: new Date().toISOString(),
+        sources,
+      },
+      200
+    );
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Web search failed') },
+      500
+    );
+  }
+}
+

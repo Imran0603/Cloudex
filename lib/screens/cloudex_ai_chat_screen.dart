@@ -10,6 +10,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import '../services/ai_web_search_service.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
@@ -30,6 +31,7 @@ class _AiChatMessage {
   final int? latencyMs;
   final bool fromCache;
   final int feedback; // 0 = none, 1 = thumbs up, -1 = thumbs down
+  final List<AiWebSource> webSources;
   final DateTime createdAt;
 
   const _AiChatMessage({
@@ -42,6 +44,7 @@ class _AiChatMessage {
     this.latencyMs,
     this.fromCache = false,
     this.feedback = 0,
+    this.webSources = const [],
     required this.createdAt,
   });
 
@@ -55,6 +58,7 @@ class _AiChatMessage {
         latencyMs: latencyMs,
         fromCache: fromCache,
         feedback: feedback ?? this.feedback,
+        webSources: webSources,
         createdAt: createdAt,
       );
 
@@ -68,6 +72,8 @@ class _AiChatMessage {
         if (latencyMs != null) 'latencyMs': latencyMs,
         'fromCache': fromCache,
         'feedback': feedback,
+        if (webSources.isNotEmpty)
+          'webSources': webSources.map((s) => s.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -81,6 +87,12 @@ class _AiChatMessage {
         latencyMs: (j['latencyMs'] as num?)?.toInt(),
         fromCache: j['fromCache'] == true,
         feedback: (j['feedback'] as num?)?.toInt() ?? 0,
+        webSources: (j['webSources'] is List)
+            ? (j['webSources'] as List)
+                .whereType<Map>()
+                .map((m) => AiWebSource.fromJson(Map<String, dynamic>.from(m)))
+                .toList(growable: false)
+            : const [],
         createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()) ??
             DateTime.now(),
       );
@@ -123,17 +135,23 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
 
+  static const MethodChannel _urlLauncherChannel =
+      MethodChannel('com.bytex.cloudex/audio_player');
+
   final List<_AiChatMessage> _messages = [];
   _AiChatRouteMode _routeMode = _AiChatRouteMode.auto;
+  AiWebSearchMode _webMode = AiWebSearchMode.auto;
   _PendingAttachment? _pendingAttachment;
   bool _sending = false;
   bool _listening = false;
   bool _voiceLiveMode = false;
   String? _speakingMsgId;
+  String? _webSearchStatus;
   String _streamingReplyText = '';
   StreamSubscription<Map<String, dynamic>>? _localStreamSub;
 
   static const _quickTools = <({String label, String prefix})>[
+    (label: '🌐 Cari Web', prefix: 'Cari di internet info terkini tentang: '),
     (label: '📝 Ringkas', prefix: 'Ringkaskan teks/fail ini secara padat: '),
     (label: '🌐 Terjemah', prefix: 'Terjemahkan ke Bahasa Melayu Malaysia yang natural: '),
     (label: '✅ Jadi Task', prefix: 'Buat task daripada ini: '),
@@ -141,6 +159,34 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     (label: '💻 Semak Kod', prefix: 'Semak & baiki kod ini: '),
     (label: '✉️ Draf', prefix: 'Tulis draf mesej sopan dalam BM Malaysia untuk: '),
   ];
+
+  void _cycleWebMode() {
+    setState(() {
+      switch (_webMode) {
+        case AiWebSearchMode.auto:
+          _webMode = AiWebSearchMode.deepResearch;
+          break;
+        case AiWebSearchMode.deepResearch:
+          _webMode = AiWebSearchMode.offline;
+          break;
+        case AiWebSearchMode.offline:
+          _webMode = AiWebSearchMode.auto;
+          break;
+      }
+    });
+    final msg = switch (_webMode) {
+      AiWebSearchMode.auto => 'Carian Web: Auto',
+      AiWebSearchMode.deepResearch => 'Deep Research aktif',
+      AiWebSearchMode.offline => 'Mod 100% Offline',
+    };
+    SystemNoticeService.instance.show(msg, type: SystemNoticeType.info);
+  }
+
+  Future<void> _openExternalUrl(String url) async {
+    try {
+      await _urlLauncherChannel.invokeMethod('openExternalUrl', {'url': url});
+    } catch (_) {}
+  }
 
   static const _starterPrompts = [
     'Hai! Kenalkan diri kau dan model apa yang aktif sekarang.',
@@ -561,6 +607,37 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         promptBody = '$liveAppCtx\n\n$promptBody';
       }
 
+      // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
+      List<AiWebSource> usedWebSources = const [];
+      final shouldSearchWeb = _webMode == AiWebSearchMode.deepResearch ||
+          (_webMode == AiWebSearchMode.auto &&
+              AiWebSearchService.shouldAutoSearch(userMsg.text));
+      if (shouldSearchWeb) {
+        final isDeep = _webMode == AiWebSearchMode.deepResearch;
+        if (mounted) {
+          setState(() {
+            _webSearchStatus = isDeep
+                ? 'Deep Research: membaca halaman web...'
+                : 'Mencari di web (DuckDuckGo · Berita · Wiki)...';
+          });
+        }
+        final webResult = await AiWebSearchService.instance.search(
+          prompt: userMsg.text,
+          deep: isDeep,
+          maxResults: isDeep ? 5 : 4,
+        );
+        if (mounted) {
+          setState(() => _webSearchStatus = null);
+        }
+        if (webResult != null && webResult.sources.isNotEmpty) {
+          usedWebSources = webResult.sources;
+          final webCtx = webResult.buildContextForAi(compact: isLocalMode);
+          if (webCtx.isNotEmpty) {
+            promptBody = '$webCtx\n\n$promptBody';
+          }
+        }
+      }
+
       // Only attach raw binary base64 (image / scanned PDF) when NOT using Local AI text extraction
       final sendBinaryAttachment =
           !isLocalMode && att != null && att.base64Data != null;
@@ -587,8 +664,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         taskId: 'ai_chat',
         taskType: taskType,
         systemPrompt: isLocalMode
-            ? 'Kau ialah CloudeX AI, pembantu mesra dan santai dalam Bahasa Melayu Malaysia (guna "aku/kau" atau "saya/awak", elak Bahasa Indonesia). Balas secara natural, ringkas dan membantu.'
-            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings). Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
+            ? 'Kau ialah CloudeX AI, pembantu mesra dan santai dalam Bahasa Melayu Malaysia (guna "aku/kau" atau "saya/awak", elak Bahasa Indonesia). Balas secara natural, ringkas dan membantu. Jika ada Hasil Carian Internet Terkini di atas, jawab berdasarkan fakta terkini itu dan sebut nombor sumber [1], [2].'
+            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings) and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
         prompt: promptBody,
         conversationHistory: historyTurns,
         attachments: attachments,
@@ -613,8 +690,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 'custom_openai',
               }
             : null,
-        maxOutputTokens: isLocalMode ? 256 : 1024,
-        temperature: isLocalMode ? 0.7 : 0.45,
+        maxOutputTokens: isLocalMode ? 320 : 1024,
+        temperature: isLocalMode ? 0.65 : 0.45,
       );
 
       final res = await _hub.core.execute(req);
@@ -644,9 +721,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         id: 'a_${DateTime.now().microsecondsSinceEpoch}',
         isUser: false,
         text: finalReplyText,
-        modelBadge: '${res.providerId} · $displayModel',
+        modelBadge: usedWebSources.isNotEmpty
+            ? '${res.providerId} · $displayModel · 🌐 Web'
+            : '${res.providerId} · $displayModel',
         latencyMs: res.latencyMs,
         fromCache: fromCache,
+        webSources: usedWebSources,
         createdAt: DateTime.now(),
       );
 
@@ -654,6 +734,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         setState(() {
           _messages.add(aiMsg);
           _sending = false;
+          _webSearchStatus = null;
           _streamingReplyText = '';
         });
         _scrollToBottom();
@@ -675,6 +756,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         setState(() {
           _messages.add(errMsg);
           _sending = false;
+          _webSearchStatus = null;
           _streamingReplyText = '';
         });
         _scrollToBottom();
@@ -807,6 +889,20 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                   onTap: () =>
                       setState(() => _routeMode = _AiChatRouteMode.cloudOnly),
                 ),
+                const SizedBox(width: 8),
+                _modePill(
+                  palette,
+                  label: switch (_webMode) {
+                    AiWebSearchMode.auto => '🌐 Web: Auto',
+                    AiWebSearchMode.deepResearch => '🔎 Deep Research',
+                    AiWebSearchMode.offline => '📴 Web: Off',
+                  },
+                  selected: _webMode != AiWebSearchMode.offline,
+                  color: _webMode == AiWebSearchMode.deepResearch
+                      ? const Color(0xFFF59E0B)
+                      : const Color(0xFF0EA5E9),
+                  onTap: _cycleWebMode,
+                ),
               ],
             ),
           ),
@@ -878,13 +974,22 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                                       const CupertinoActivityIndicator(
                                           radius: 8),
                                       const SizedBox(width: 10),
-                                      Text(
-                                        _routeMode == _AiChatRouteMode.localOnly
-                                            ? 'Local AI sedang berfikir (offline)...'
-                                            : 'CloudeX AI sedang menjana jawapan...',
-                                        style: TextStyle(
-                                          color: palette.secondaryText,
-                                          fontSize: 12.5,
+                                      Flexible(
+                                        child: Text(
+                                          _webSearchStatus ??
+                                              (_routeMode ==
+                                                      _AiChatRouteMode.localOnly
+                                                  ? 'Local AI sedang berfikir...'
+                                                  : 'CloudeX AI sedang menjana jawapan...'),
+                                          style: TextStyle(
+                                            color: _webSearchStatus != null
+                                                ? const Color(0xFF0EA5E9)
+                                                : palette.secondaryText,
+                                            fontSize: 12.5,
+                                            fontWeight: _webSearchStatus != null
+                                                ? FontWeight.w700
+                                                : FontWeight.normal,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -1231,6 +1336,88 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 height: 1.42,
               ),
             ),
+            if (!isUser && msg.webSources.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 46,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: msg.webSources.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  itemBuilder: (_, idx) {
+                    final src = msg.webSources[idx];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => _openExternalUrl(src.url),
+                      child: Container(
+                        width: 175,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: palette.background.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: const Color(0xFF0EA5E9)
+                                .withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 4, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF0EA5E9)
+                                        .withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    '[${src.index}] ${src.badgeLabel}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF0EA5E9),
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    src.domain,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.mutedText,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              src.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.primaryText,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
             if (!isUser && msg.modelBadge != null) ...[
               const SizedBox(height: 8),
               Row(
