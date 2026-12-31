@@ -7,8 +7,11 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• AI Web & App Builder + Instant 1-Tap Live Deploy: Ask CloudeX AI to build any website, web app, game, or dashboard (4096-token HTML/CSS/JS output) and deploy it live in 1 tap to https://cloudex.bytex.work/apps/<slug> backed by Cloudflare D1\n'
-    '• Comprehensive AI Chat & Agent Bug Audit (8 Fixes): Fixed AppBar overflow on 360dp phones, eliminated duplicate task creation in Multi-Step Agent, fixed false-positive agent/GPS triggers on normal sentences containing "dan", added active Android 11+ GPS single-fix fallback, fixed CloudState async-gap read, and unified palette.isDark theme handling';
+    '• AI Web & App Builder + 1-Tap Live Deploy: Build websites, web apps, games & dashboards (4096-token HTML/CSS/JS) and deploy live in 1 tap to cloudex.bytex.work/apps/<slug>\n'
+    '• Autonomous Multi-Step Agent, MCP Client, GPS & Phone Control, Flux Image Gen, Multi-Session, Canvas & Cloud RAG\n'
+    '• Recursive Self-Improvement, 120+ AI Tools Auto-Downloader (HF+Web) & Liquid Glass AI Chat with rich multimedia cards (photos, videos, music, locations, cloud files)\n'
+    '• Full KaTeX/LaTeX, Chemistry, Tables, Blockquotes, Arabic RTL renderer & 7-Language Offline Neural Voices (sherpa_onnx) + Hybrid Dictionary\n'
+    '• 20+ Critical AI Chat, Local LLM & Agent Fixes (including Android LiteRT-LM temperature forwarding, AppBar overflow, GPS fallback & duplicate task prevention)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

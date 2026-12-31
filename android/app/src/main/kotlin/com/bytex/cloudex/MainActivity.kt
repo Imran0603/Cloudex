@@ -189,6 +189,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                         val systemPrompt = call.argument<String>("systemPrompt")
                         val rawHistory = call.argument<List<Map<String, Any?>>>("history")
                         val imagePath = call.argument<String>("imagePath")
+                        val temperature = (call.argument<Number>("temperature"))?.toDouble() ?: 0.72
                         val maxTokens = call.argument<Int>("maxTokens") ?: 1024
                         LocalOnDeviceLlmEngine.generate(
                             this,
@@ -197,6 +198,7 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
                             systemPrompt,
                             rawHistory,
                             imagePath,
+                            temperature,
                             maxTokens,
                             result
                         )

@@ -135,6 +135,7 @@ object LocalOnDeviceLlmEngine {
         systemPrompt: String?,
         history: List<Map<String, Any?>>?,
         imagePath: String?,
+        temperature: Double = 0.72,
         maxTokens: Int,
         result: MethodChannel.Result
     ) {
@@ -152,7 +153,7 @@ object LocalOnDeviceLlmEngine {
                         rawTrim.take(1950) + "\n...\n" + rawTrim.takeLast(600)
                     }
                     val safeMaxOut = maxTokens.coerceIn(128, 1024)
-                    val safeTemp = temperature.toFloat().coerceIn(0.1f, 1.2f)
+                    val safeTemp = temperature.coerceIn(0.1, 1.2)
 
                     // Build real native multi-turn initialMessages (like ChatGPT/Gemini)
                     val initialMsgs = mutableListOf<Message>()
