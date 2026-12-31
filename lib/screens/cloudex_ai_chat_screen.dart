@@ -1,0 +1,902 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:cloudex_ai_core/cloudex_ai_core.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/cloudex_ai_hub.dart';
+import '../services/system_notice_service.dart';
+import '../theme/app_tokens.dart';
+import 'ai_core_settings_screen.dart';
+
+enum _AiChatRouteMode { auto, localOnly, cloudOnly }
+
+class _AiChatMessage {
+  final String id;
+  final bool isUser;
+  final String text;
+  final String? attachmentName;
+  final String? attachmentType; // image | document | text_file
+  final String? modelBadge;
+  final int? latencyMs;
+  final bool fromCache;
+  final DateTime createdAt;
+
+  const _AiChatMessage({
+    required this.id,
+    required this.isUser,
+    required this.text,
+    this.attachmentName,
+    this.attachmentType,
+    this.modelBadge,
+    this.latencyMs,
+    this.fromCache = false,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'isUser': isUser,
+        'text': text,
+        if (attachmentName != null) 'attachmentName': attachmentName,
+        if (attachmentType != null) 'attachmentType': attachmentType,
+        if (modelBadge != null) 'modelBadge': modelBadge,
+        if (latencyMs != null) 'latencyMs': latencyMs,
+        'fromCache': fromCache,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory _AiChatMessage.fromJson(Map<String, dynamic> j) => _AiChatMessage(
+        id: (j['id'] ?? '').toString(),
+        isUser: j['isUser'] == true,
+        text: (j['text'] ?? '').toString(),
+        attachmentName: j['attachmentName']?.toString(),
+        attachmentType: j['attachmentType']?.toString(),
+        modelBadge: j['modelBadge']?.toString(),
+        latencyMs: (j['latencyMs'] as num?)?.toInt(),
+        fromCache: j['fromCache'] == true,
+        createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()) ??
+            DateTime.now(),
+      );
+}
+
+class _PendingAttachment {
+  final String name;
+  final String path;
+  final String mimeType;
+  final String kind; // image | document | text_file
+  final String? textContent;
+  final String? base64Data;
+
+  const _PendingAttachment({
+    required this.name,
+    required this.path,
+    required this.mimeType,
+    required this.kind,
+    this.textContent,
+    this.base64Data,
+  });
+}
+
+/// Dedicated CloudeX AI Chat screen integrated directly inside CloudeX Chat.
+/// Supports Auto (Smart Specialty), 100% Offline Local AI, and Cloud AI,
+/// with Shared AI Brain memory, token-saving cache, and file/image attachments.
+class CloudexAiChatScreen extends StatefulWidget {
+  const CloudexAiChatScreen({super.key});
+
+  @override
+  State<CloudexAiChatScreen> createState() => _CloudexAiChatScreenState();
+}
+
+class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
+  static const _historyPrefsKey = 'cloudex_ai_chat_history_v1';
+
+  final CloudexAiHub _hub = CloudexAiHub.instance;
+  final TextEditingController _inputCtrl = TextEditingController();
+  final ScrollController _scrollCtrl = ScrollController();
+
+  final List<_AiChatMessage> _messages = [];
+  _AiChatRouteMode _routeMode = _AiChatRouteMode.auto;
+  _PendingAttachment? _pendingAttachment;
+  bool _sending = false;
+
+  static const _starterPrompts = [
+    'Hai! Kenalkan diri kau dan model apa yang aktif sekarang.',
+    'Susun jadual produktif untuk hari ini secara ringkas.',
+    'Tulis contoh fungsi Flutter yang bersih untuk simpan data.',
+    'Terjemahkan: "CloudeX helps me organize files, chat, and tasks in one place." ke BM.',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _hub.ensureInitialized();
+    _loadHistory();
+  }
+
+  @override
+  void dispose() {
+    _inputCtrl.dispose();
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_historyPrefsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          if (mounted) {
+            setState(() {
+              _messages
+                ..clear()
+                ..addAll(decoded
+                    .whereType<Map>()
+                    .map((m) => _AiChatMessage.fromJson(
+                        Map<String, dynamic>.from(m))));
+            });
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final trimmed = _messages.length > 60
+          ? _messages.sublist(_messages.length - 60)
+          : _messages;
+      await prefs.setString(
+        _historyPrefsKey,
+        jsonEncode(trimmed.map((m) => m.toJson()).toList()),
+      );
+    } catch (_) {}
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollCtrl.hasClients) {
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent + 120,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _pickAttachment() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        allowMultiple: false,
+      );
+      final file = picked?.files.firstOrNull;
+      final path = file?.path?.trim() ?? '';
+      if (path.isEmpty) return;
+
+      final name = file?.name ?? path.split('/').last;
+      final lower = name.toLowerCase();
+      final ioFile = File(path);
+      final bytes = await ioFile.readAsBytes();
+
+      // Limit attachment size to 8MB for safety
+      if (bytes.length > 8 * 1024 * 1024) {
+        SystemNoticeService.instance.show(
+          'Fail terlalu besar (maksimum 8 MB untuk analisis AI).',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+
+      if (lower.endsWith('.jpg') ||
+          lower.endsWith('.jpeg') ||
+          lower.endsWith('.png') ||
+          lower.endsWith('.webp')) {
+        final mime = lower.endsWith('.png')
+            ? 'image/png'
+            : (lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+        setState(() {
+          _pendingAttachment = _PendingAttachment(
+            name: name,
+            path: path,
+            mimeType: mime,
+            kind: 'image',
+            base64Data: base64Encode(bytes),
+          );
+        });
+        return;
+      }
+
+      if (lower.endsWith('.pdf')) {
+        setState(() {
+          _pendingAttachment = _PendingAttachment(
+            name: name,
+            path: path,
+            mimeType: 'application/pdf',
+            kind: 'document',
+            base64Data: base64Encode(bytes),
+          );
+        });
+        return;
+      }
+
+      // Text / code / markdown / JSON / CSV files — readable by BOTH Cloud & Local AI!
+      final text = utf8.decode(bytes, allowMalformed: true);
+      if (text.trim().isEmpty) {
+        SystemNoticeService.instance.show(
+          'Fail kosong atau format binari tidak disokong.',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      setState(() {
+        _pendingAttachment = _PendingAttachment(
+          name: name,
+          path: path,
+          mimeType: 'text/plain',
+          kind: 'text_file',
+          textContent: text,
+        );
+      });
+    } catch (e) {
+      SystemNoticeService.instance.show(
+        'Gagal lampirkan fail: $e',
+        type: SystemNoticeType.error,
+      );
+    }
+  }
+
+  Future<void> _sendMessage([String? presetText]) async {
+    if (_sending) return;
+    final rawText = (presetText ?? _inputCtrl.text).trim();
+    final att = _pendingAttachment;
+    if (rawText.isEmpty && att == null) return;
+
+    // Warn honestly if user tries to send an image/PDF in Local-Only Offline mode
+    if (_routeMode == _AiChatRouteMode.localOnly &&
+        att != null &&
+        (att.kind == 'image' || att.kind == 'document')) {
+      SystemNoticeService.instance.show(
+        'Model Local AI (.task) hanya boleh baca fail teks/kod. Tukar ke Auto atau Cloud AI untuk baca gambar/PDF.',
+        type: SystemNoticeType.warning,
+      );
+      return;
+    }
+
+    _inputCtrl.clear();
+    final userMsg = _AiChatMessage(
+      id: 'u_${DateTime.now().microsecondsSinceEpoch}',
+      isUser: true,
+      text: rawText.isEmpty ? 'Analisis lampiran ini.' : rawText,
+      attachmentName: att?.name,
+      attachmentType: att?.kind,
+      createdAt: DateTime.now(),
+    );
+
+    setState(() {
+      _messages.add(userMsg);
+      _pendingAttachment = null;
+      _sending = true;
+    });
+    _scrollToBottom();
+    await _saveHistory();
+
+    try {
+      await _hub.ensureInitialized();
+
+      // Build compact recent conversation context (last 4 messages)
+      final recent = _messages.length > 1
+          ? _messages
+              .sublist((_messages.length - 5).clamp(0, _messages.length - 1),
+                  _messages.length - 1)
+              .map((m) => '${m.isUser ? "User" : "Assistant"}: ${m.text}')
+              .join('\n')
+          : '';
+
+      String promptBody = userMsg.text;
+      if (att != null && att.kind == 'text_file' && att.textContent != null) {
+        final maxChars = _routeMode == _AiChatRouteMode.localOnly ? 3000 : 12000;
+        final snippet = att.textContent!.length > maxChars
+            ? '${att.textContent!.substring(0, maxChars)}\n...[truncated]'
+            : att.textContent!;
+        promptBody =
+            '${userMsg.text}\n\n--- File: ${att.name} ---\n$snippet\n--- End of File ---';
+      }
+
+      if (recent.isNotEmpty) {
+        promptBody = 'Recent conversation:\n$recent\n\nCurrent message:\n$promptBody';
+      }
+
+      final attachments = <AiAttachment>[
+        if (att != null && att.base64Data != null)
+          AiAttachment(
+            mimeType: att.mimeType,
+            base64Data: att.base64Data!,
+            filename: att.name,
+          ),
+      ];
+
+      final taskType = att?.kind == 'image'
+          ? AiTaskType.analyzeImage
+          : (att?.kind == 'document'
+              ? AiTaskType.analyzeDocument
+              : AiTaskType.generateText);
+
+      final req = AiRequest(
+        productId: 'cloudhat_ai',
+        taskId: 'ai_chat',
+        taskType: taskType,
+        systemPrompt:
+            'You are CloudeX AI inside CloudeX Chat. Reply clearly, accurately, and concisely in the same language as the user.',
+        prompt: promptBody,
+        attachments: attachments,
+        requiredModalities: {
+          AiModality.text,
+          if (att?.kind == 'image') AiModality.image,
+          if (att?.kind == 'document') AiModality.document,
+        },
+        preferredProviderId:
+            _routeMode == _AiChatRouteMode.localOnly ? 'local_on_device' : null,
+        localOnlyPrivacy: _routeMode == _AiChatRouteMode.localOnly,
+        allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
+            ? const {
+                'gemini',
+                'cloudflare_ai',
+                'openai',
+                'anthropic',
+                'groq',
+                'openrouter',
+                'custom_openai',
+              }
+            : null,
+        maxOutputTokens: 1024,
+        temperature: 0.4,
+      );
+
+      final res = await _hub.core.execute(req);
+      final fromCache = res.providerId.contains('(cached)') || res.latencyMs == 0;
+      final aiMsg = _AiChatMessage(
+        id: 'a_${DateTime.now().microsecondsSinceEpoch}',
+        isUser: false,
+        text: res.text,
+        modelBadge: '${res.providerId} · ${res.modelId}',
+        latencyMs: res.latencyMs,
+        fromCache: fromCache,
+        createdAt: DateTime.now(),
+      );
+
+      if (mounted) {
+        setState(() {
+          _messages.add(aiMsg);
+          _sending = false;
+        });
+        _scrollToBottom();
+        await _saveHistory();
+      }
+    } catch (e) {
+      if (mounted) {
+        final errMsg = _AiChatMessage(
+          id: 'e_${DateTime.now().microsecondsSinceEpoch}',
+          isUser: false,
+          text:
+              'Gagal mendapat jawapan AI: ${e.toString().replaceFirst('AiCoreException(', '').replaceFirst('): ', ' — ')}\n\nTip: Semak provider / model aktif dalam AI Core Settings (ikon gear di atas).',
+          modelBadge: 'Error',
+          createdAt: DateTime.now(),
+        );
+        setState(() {
+          _messages.add(errMsg);
+          _sending = false;
+        });
+        _scrollToBottom();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final accent = palette.primaryAccent;
+    const localColor = Color(0xFF10B981);
+
+    return Scaffold(
+      backgroundColor: palette.background,
+      appBar: AppBar(
+        backgroundColor: palette.background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [accent, localColor],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: const Icon(
+                CupertinoIcons.sparkles,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'CloudeX AI',
+                    style: TextStyle(
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16.5,
+                    ),
+                  ),
+                  Text(
+                    'Shared Brain · Cloud & Offline Local AI',
+                    style: TextStyle(
+                      color: palette.mutedText,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'AI Core Settings',
+            icon: Icon(CupertinoIcons.slider_horizontal_3,
+                color: palette.primaryText, size: 20),
+            onPressed: () => Navigator.push(
+              context,
+              CupertinoPageRoute(builder: (_) => const AiCoreSettingsScreen()),
+            ),
+          ),
+          if (_messages.isNotEmpty)
+            IconButton(
+              tooltip: 'Kosongkan Chat',
+              icon: Icon(CupertinoIcons.trash,
+                  color: palette.mutedText, size: 19),
+              onPressed: () async {
+                setState(() => _messages.clear());
+                await _saveHistory();
+              },
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Mode selector bar
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+            child: Row(
+              children: [
+                _modePill(
+                  palette,
+                  label: '✨ Auto (Smart)',
+                  selected: _routeMode == _AiChatRouteMode.auto,
+                  color: accent,
+                  onTap: () => setState(() => _routeMode = _AiChatRouteMode.auto),
+                ),
+                const SizedBox(width: 8),
+                _modePill(
+                  palette,
+                  label: '📱 Local AI (Offline)',
+                  selected: _routeMode == _AiChatRouteMode.localOnly,
+                  color: localColor,
+                  onTap: () =>
+                      setState(() => _routeMode = _AiChatRouteMode.localOnly),
+                ),
+                const SizedBox(width: 8),
+                _modePill(
+                  palette,
+                  label: '☁️ Cloud AI (Gambar & PDF)',
+                  selected: _routeMode == _AiChatRouteMode.cloudOnly,
+                  color: const Color(0xFF6366F1),
+                  onTap: () =>
+                      setState(() => _routeMode = _AiChatRouteMode.cloudOnly),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: palette.border),
+          Expanded(
+            child: _messages.isEmpty
+                ? _buildEmptyState(palette, accent)
+                : ListView.builder(
+                    controller: _scrollCtrl,
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
+                    itemCount: _messages.length + (_sending ? 1 : 0),
+                    itemBuilder: (_, idx) {
+                      if (idx == _messages.length) {
+                        return Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: palette.secondarySurface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: palette.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const CupertinoActivityIndicator(radius: 8),
+                                const SizedBox(width: 10),
+                                Text(
+                                  _routeMode == _AiChatRouteMode.localOnly
+                                      ? 'Local AI sedang berfikir (offline)...'
+                                      : 'CloudeX AI sedang menjana jawapan...',
+                                  style: TextStyle(
+                                    color: palette.secondaryText,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                      return _buildBubble(palette, accent, _messages[idx]);
+                    },
+                  ),
+          ),
+          if (_pendingAttachment != null)
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: palette.secondarySurface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent.withValues(alpha: 0.45)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    _pendingAttachment!.kind == 'image'
+                        ? CupertinoIcons.photo_fill
+                        : CupertinoIcons.doc_text_fill,
+                    size: 16,
+                    color: accent,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _pendingAttachment!.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.primaryText,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(CupertinoIcons.xmark_circle_fill,
+                        size: 18, color: palette.mutedText),
+                    onPressed: () => setState(() => _pendingAttachment = null),
+                  ),
+                ],
+              ),
+            ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              decoration: BoxDecoration(
+                color: palette.primarySurface,
+                border: Border(top: BorderSide(color: palette.border)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: 'Lampirkan Fail Teks / Kod / Gambar / PDF',
+                    icon: Icon(CupertinoIcons.plus_circle_fill,
+                        color: accent, size: 28),
+                    onPressed: _sending ? null : _pickAttachment,
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _inputCtrl,
+                      minLines: 1,
+                      maxLines: 4,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      decoration: InputDecoration(
+                        hintText: _routeMode == _AiChatRouteMode.localOnly
+                            ? 'Tanya Local AI (100% offline)...'
+                            : 'Tanya CloudeX AI atau lampirkan fail/gambar...',
+                        hintStyle: TextStyle(
+                          color: palette.mutedText,
+                          fontSize: 13.5,
+                        ),
+                        isDense: true,
+                        filled: true,
+                        fillColor: palette.secondarySurface,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide(color: palette.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide(color: palette.border),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton.filled(
+                    style: IconButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: _sending ? null : () => _sendMessage(),
+                    icon: const Icon(CupertinoIcons.arrow_up, size: 18),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _modePill(
+    AppPalette palette, {
+    required String label,
+    required bool selected,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      selectedColor: color,
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : palette.primaryText,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+      onSelected: (_) => onTap(),
+    );
+  }
+
+  Widget _buildEmptyState(AppPalette palette, Color accent) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+      children: [
+        Center(
+          child: Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [accent, const Color(0xFF10B981)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(
+              CupertinoIcons.sparkles,
+              color: Colors.white,
+              size: 30,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'CloudeX AI Chat',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: palette.primaryText,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Uji AI Cloud API Key, Hosted Gateway, atau Local AI Offline terus di sini. Semua AI kongsi satu otak memori & cache jimat token.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: palette.secondaryText,
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 18),
+        for (final prompt in _starterPrompts)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _sendMessage(prompt),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: palette.secondarySurface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: palette.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(CupertinoIcons.chat_bubble_text_fill,
+                        size: 16, color: accent),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        prompt,
+                        style: TextStyle(
+                          color: palette.primaryText,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildBubble(
+    AppPalette palette,
+    Color accent,
+    _AiChatMessage msg,
+  ) {
+    final isUser = msg.isUser;
+    return Align(
+      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.84,
+        ),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+        decoration: BoxDecoration(
+          color: isUser ? accent : palette.secondarySurface,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: Radius.circular(isUser ? 18 : 5),
+            bottomRight: Radius.circular(isUser ? 5 : 18),
+          ),
+          border: isUser ? null : Border.all(color: palette.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (msg.attachmentName != null) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      msg.attachmentType == 'image'
+                          ? CupertinoIcons.photo
+                          : CupertinoIcons.doc_text,
+                      size: 13,
+                      color: isUser ? Colors.white : accent,
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        msg.attachmentName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isUser ? Colors.white : palette.primaryText,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            SelectableText(
+              msg.text,
+              style: TextStyle(
+                color: isUser ? Colors.white : palette.primaryText,
+                fontSize: 13.5,
+                height: 1.42,
+              ),
+            ),
+            if (!isUser && msg.modelBadge != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      msg.fromCache
+                          ? '⚡ Cache Hit · 0 tokens · 0ms'
+                          : '${msg.modelBadge}${msg.latencyMs != null ? ' · ${msg.latencyMs}ms' : ''}',
+                      style: TextStyle(
+                        color: msg.fromCache
+                            ? const Color(0xFF10B981)
+                            : palette.mutedText,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: msg.text));
+                      SystemNoticeService.instance.show(
+                        'Disalin ke papan klip.',
+                        type: SystemNoticeType.info,
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(CupertinoIcons.doc_on_doc,
+                          size: 14, color: palette.mutedText),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () async {
+                      await _hub.addSharedMemory(
+                        topic: 'CloudeX AI Chat',
+                        content: msg.text.length > 220
+                            ? '${msg.text.substring(0, 220)}...'
+                            : msg.text,
+                        pinned: false,
+                      );
+                      SystemNoticeService.instance.show(
+                        'Disimpan ke Memori Otak AI Kongsi!',
+                        type: SystemNoticeType.success,
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Icon(CupertinoIcons.pin_fill,
+                          size: 14, color: accent),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Hotfix On-Device Local AI Activation: Fixed AiCoreException(ssrfBlocked) when activating downloaded .task / .bin offline models or saving raw Cloudflare Account IDs inside AI Core Vault\n'
-    '• Includes Unified Shared AI Brain & Token-Saving Cache, Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI), On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy), and CloudeX Task AI Assistant 2.1';
+    '• Built-In CloudeX AI Chat (Pinned inside CloudeX Chat): Chat directly with Auto (Smart), 100% Offline Local AI, or Cloud AI — attach text/code files (readable offline & online) or images/PDFs (Cloud Vision), see live model & 0ms cache badges, and pin any answer straight to your Shared AI Brain memory\n'
+    '• Includes On-Device Local AI ssrfBlocked hotfix, Unified Shared AI Brain & Token-Saving Cache, Smart Task-Specialty Auto-Routing, 22-Model Offline Store + Shared HF Proxy, and CloudeX Task AI Assistant 2.1';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

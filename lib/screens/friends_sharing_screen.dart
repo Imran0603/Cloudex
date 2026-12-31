@@ -24,6 +24,7 @@ import '../widgets/liquid_glass.dart';
 import '../widgets/adaptive_layout.dart';
 import 'bot_maker_screen.dart';
 import 'chat_conversation_screen.dart';
+import 'cloudex_ai_chat_screen.dart';
 import 'messages_settings_screen.dart';
 import 'new_chat_and_group_screen.dart';
 import 'webrtc_call_screen.dart';
@@ -2537,44 +2538,148 @@ class _FriendsSharingScreenState extends State<FriendsSharingScreen>
         return b.updatedAtMs.compareTo(a.updatedAtMs);
       });
 
-    if (inbox.isEmpty && archivedThreads.isEmpty) {
+    Widget buildPinnedAiChatTile() {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 32),
-        child: Center(
-          child: Column(
-            children: [
-              Icon(
-                CupertinoIcons.chat_bubble_2,
-                color: palette.secondaryText,
-                size: 38,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Navigator.of(context).push(
+            CupertinoPageRoute(builder: (_) => const CloudexAiChatScreen()),
+          ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            decoration: BoxDecoration(
+              color: palette.groupedSurface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: palette.blueAction.withValues(alpha: 0.35),
+                width: 0.9,
               ),
-              const SizedBox(height: 12),
-              Text(
-                _inboxFilter == 'all'
-                    ? 'No Messages Yet'
-                    : 'No ${_inboxFilter[0].toUpperCase()}${_inboxFilter.substring(1)} Chats',
-                style: TextStyle(
-                  color: palette.primaryText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF3B82F6), Color(0xFF10B981)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.sparkles,
+                    color: Colors.white,
+                    size: 21,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _inboxFilter == 'all'
-                    ? 'Search above by ID or username, or create a group chat or invite link.'
-                    : 'Chats matching this filter appear here.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: palette.secondaryText, fontSize: 13.5),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'CloudeX AI',
+                            style: TextStyle(
+                              color: palette.primaryText,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 1.5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981)
+                                  .withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Text(
+                              'CLOUD & OFFLINE',
+                              style: TextStyle(
+                                color: Color(0xFF10B981),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Chat dengan AI, baca fail/gambar, atau uji Local AI offline',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: palette.secondaryText,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  CupertinoIcons.chevron_right,
+                  color: palette.secondaryText,
+                  size: 15,
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
+    if (inbox.isEmpty && archivedThreads.isEmpty) {
+      return Column(
+        children: [
+          if (_inboxFilter == 'all') buildPinnedAiChatTile(),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 32),
+            child: Center(
+              child: Column(
+                children: [
+                  Icon(
+                    CupertinoIcons.chat_bubble_2,
+                    color: palette.secondaryText,
+                    size: 38,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _inboxFilter == 'all'
+                        ? 'No Messages Yet'
+                        : 'No ${_inboxFilter[0].toUpperCase()}${_inboxFilter.substring(1)} Chats',
+                    style: TextStyle(
+                      color: palette.primaryText,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _inboxFilter == 'all'
+                        ? 'Search above by ID or username, or create a group chat or invite link.'
+                        : 'Chats matching this filter appear here.',
+                    textAlign: TextAlign.center,
+                    style:
+                        TextStyle(color: palette.secondaryText, fontSize: 13.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       children: [
+        if (_inboxFilter == 'all') buildPinnedAiChatTile(),
         if (_inboxFilter == 'all' && archivedThreads.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
