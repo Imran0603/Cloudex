@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.132",
-  "latestCode": 198,
+  "latest": "1.0.137",
+  "latestCode": 203,
   "versions": [
+    {
+      "version": "1.0.137",
+      "versionCode": 203,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Unified Shared AI Brain & Token-Saving Cache: All AI providers (Cloud API keys & On-Device Local AI) now share ONE unified memory store (pinned & relevant facts auto-injected without repeating yourself) PLUS a cross-provider 24h response cache that reuses identical answers at 0 tokens & 0ms latency with live tokens-saved stats\n• Smart AI Task-Specialty Auto-Routing (Cloud API Keys & Multi-Model Local AI) + On-Device AI Model Store 2.0 (22+ Offline Models + Search + Shared HF Proxy) + CloudeX Task AI Assistant 2.1",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "182.7 MB",
+      "apkSha256": "5d226f74060e8bbf8028fada3f9526bccf3ebb5153a60c72f284f30a54a2eeed"
+    },
     {
       "version": "1.0.132",
       "versionCode": 198,
