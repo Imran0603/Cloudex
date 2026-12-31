@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.137",
-  "latestCode": 203,
+  "latest": "1.0.139",
+  "latestCode": 205,
   "versions": [
+    {
+      "version": "1.0.139",
+      "versionCode": 205,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Built-In CloudeX AI Chat (Pinned inside CloudeX Chat): Chat directly with Auto (Smart), 100% Offline Local AI, or Cloud AI — attach text/code files (readable offline & online) or images/PDFs (Cloud Vision), see live model & 0ms cache badges, and pin any answer straight to your Shared AI Brain memory\n• Includes On-Device Local AI ssrfBlocked hotfix, Unified Shared AI Brain & Token-Saving Cache, Smart Task-Specialty Auto-Routing, 22-Model Offline Store + Shared HF Proxy, and CloudeX Task AI Assistant 2.1",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "182.9 MB",
+      "apkSha256": "a09839308c8010062d0aefa40ce1fbfd8c8510256ae6a679a27139e50a5f61ff"
+    },
     {
       "version": "1.0.137",
       "versionCode": 203,
