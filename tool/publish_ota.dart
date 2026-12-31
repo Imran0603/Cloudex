@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• @CX-AI in Any CloudeX Chat: Tag @CX-AI (or tap the ✨ sparkle icon in the composer) inside any 1-on-1 or group chat to summarize conversations, read shared text/code files, ask questions, or chat directly in-thread\n'
-    '• Full-App CloudeX AI Access (CloudexAiAppAgent): Both Cloud AI & Local AI now have live, privacy-safe access to your Cloud Storage (public files), CloudeX Task (view & create tasks), eLearning (courses, XP, streak), Music Studio (now playing + pause/resume/next/prev controls), Chat, and Settings — with strict anti-hallucination guardrails';
+    '• Local AI Parrot-Loop & Robotic Reply Fix: Replaced overly strict negative system prompt with natural Malaysian Malay persona, added LiteRT-LM SamplerConfig (topK=40, topP=0.92, temp=0.72), deduplicated repeated assistant turns, and displayed the real active local model filename in chat badges\n'
+    '• Includes @CX-AI in-chat mention + Full-App CloudeX AI Agent (Cloud, Task, eLearning, Music Studio, Chat, Settings) & Native Multi-Turn Memory';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

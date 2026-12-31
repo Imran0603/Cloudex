@@ -324,9 +324,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
 
       // Build clean structured multi-turn history so BOTH Cloud AI and Local AI
-      // remember the conversation (LiteRT-LM uses native Message.user/Message.model turns!)
-      final maxTurns = isLocalMode ? 6 : 8;
-      final maxTurnChars = isLocalMode ? 220 : 600;
+      // remember the conversation — deduplicating identical repeated assistant
+      // lines so small local models never lock into a parrot loop!
+      final maxTurns = isLocalMode ? 4 : 8;
+      final maxTurnChars = isLocalMode ? 200 : 600;
       final historyTurns = <Map<String, String>>[];
       if (_messages.length > 1) {
         final slice = _messages
@@ -338,10 +339,18 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 m.modelBadge != 'Error' &&
                 !m.text.contains(r'\n\n\n') &&
                 m.text.trim().isNotEmpty);
+        String? lastAssistantText;
         for (final m in slice) {
           final clean = m.text.trim().length > maxTurnChars
               ? '${m.text.trim().substring(0, maxTurnChars)}...'
               : m.text.trim();
+          if (!m.isUser) {
+            if (lastAssistantText != null &&
+                clean.toLowerCase() == lastAssistantText.toLowerCase()) {
+              continue; // skip duplicate parrot turns
+            }
+            lastAssistantText = clean;
+          }
           historyTurns.add({
             'role': m.isUser ? 'user' : 'assistant',
             'text': clean,
@@ -393,8 +402,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         taskId: 'ai_chat',
         taskType: taskType,
         systemPrompt: isLocalMode
-            ? 'Anda ialah CloudeX AI dengan akses ekosistem CloudeX (Cloud, Task, eLearning, Music, Chat, Settings). Jawab terus, jujur dan ringkas. JANGAN mereka-reka fakta yang tiada. Jika Bahasa Melayu, wajib guna Bahasa Melayu Malaysia (guna "boleh, tak, nak, cakap, awak/kau", BUKAN Bahasa Indonesia seperti "bisa, Anda, berbicara, membutuhkan").'
-            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings). Reply clearly, accurately, and concisely in the same language as the user. NEVER fabricate or invent facts, files, tasks, or past messages that are not in the provided context — say honestly if something is unknown. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
+            ? 'Kau ialah CloudeX AI, pembantu mesra dan santai dalam Bahasa Melayu Malaysia (guna "aku/kau" atau "saya/awak", elak Bahasa Indonesia). Balas secara natural, ringkas dan membantu.'
+            : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings). Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].',
         prompt: promptBody,
         conversationHistory: historyTurns,
         attachments: attachments,
@@ -418,7 +427,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               }
             : null,
         maxOutputTokens: isLocalMode ? 256 : 1024,
-        temperature: 0.35,
+        temperature: isLocalMode ? 0.7 : 0.45,
       );
 
       final res = await _hub.core.execute(req);
@@ -434,11 +443,21 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ? cleanReply
           : '$cleanReply\n\n${actions.join('\n')}';
       final fromCache = res.providerId.contains('(cached)') || res.latencyMs == 0;
+      String displayModel = res.modelId;
+      if (res.providerId.startsWith('local_on_device')) {
+        final localCred = _hub.core.vault.allCredentials
+            .where((c) => c.providerId == 'local_on_device' && c.isEnabled)
+            .firstOrNull;
+        final rawPath = (localCred?.customEndpoint ?? localCred?.apiKey ?? '').trim();
+        if (rawPath.isNotEmpty) {
+          displayModel = rawPath.split('/').last;
+        }
+      }
       final aiMsg = _AiChatMessage(
         id: 'a_${DateTime.now().microsecondsSinceEpoch}',
         isUser: false,
         text: finalReplyText,
-        modelBadge: '${res.providerId} · ${res.modelId}',
+        modelBadge: '${res.providerId} · $displayModel',
         latencyMs: res.latencyMs,
         fromCache: fromCache,
         createdAt: DateTime.now(),

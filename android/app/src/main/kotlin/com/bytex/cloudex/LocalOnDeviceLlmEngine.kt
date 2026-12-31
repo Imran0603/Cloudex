@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -140,7 +141,12 @@ object LocalOnDeviceLlmEngine {
 
                     val convConfig = ConversationConfig(
                         systemInstruction = if (safeSys.isNotEmpty()) Contents.of(safeSys) else null,
-                        initialMessages = initialMsgs
+                        initialMessages = initialMsgs,
+                        samplerConfig = SamplerConfig(
+                            topK = 40,
+                            topP = 0.92,
+                            temperature = 0.72
+                        )
                     )
                     engine.createConversation(convConfig).use { conv ->
                         // Disable hidden <think> monologue by default so replies take seconds instead of 60-90s
