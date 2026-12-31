@@ -1,9 +1,9 @@
 {
-  "version": "1.0.158",
-  "versionCode": 224,
-  "releaseDate": "2026-12-31T17:32:54.457434",
-  "releaseNotes": "• CloudeX AI Chat ChatGPT + iOS Redesign (Zero AI Slop): Clean centered iOS model & web selector sheet, borderless editorial AI responses, neutral iOS user bubbles, floating ChatGPT-style composer capsule with inline Web globe toggle, dynamic Send/Voice Live button, and monochrome citation cards\n• Fixed Local AI PDF Refusal & Web Search Echo: Extracted PDF/DOCX text is now placed first with explicit anti-refusal framing, fresh focused context isolates new file/web queries from old refusal turns, and incomplete quick-tool prefixes no longer fire blank web searches",
+  "version": "1.0.165",
+  "versionCode": 231,
+  "releaseDate": "2026-12-31T19:02:28.154514",
+  "releaseNotes": "• AI Web & App Builder + 1-Tap Live Deploy: Build websites, web apps, games & dashboards (4096-token HTML/CSS/JS) and deploy live in 1 tap to cloudex.bytex.work/apps/<slug>\n• Autonomous Multi-Step Agent, MCP Client, GPS & Phone Control, Flux Image Gen, Multi-Session, Canvas & Cloud RAG\n• Recursive Self-Improvement, 120+ AI Tools Auto-Downloader (HF+Web) & Liquid Glass AI Chat with rich multimedia cards (photos, videos, music, locations, cloud files)\n• Full KaTeX/LaTeX, Chemistry, Tables, Blockquotes, Arabic RTL renderer & 7-Language Offline Neural Voices (sherpa_onnx) + Hybrid Dictionary\n• 20+ Critical AI Chat, Local LLM & Agent Fixes (including Android LiteRT-LM temperature forwarding, AppBar overflow, GPS fallback & duplicate task prevention)",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
-  "fileSize": "272.7 MB",
-  "apkSha256": "c1b30b505a8e8e9ba5288d600c3a1cd814fb94b137916628f2a640717bbd295b"
+  "fileSize": "347.8 MB",
+  "apkSha256": "437d5a546c1b82f3b43b06c3f4316886072418204b27e3af4be6b0d8ce0d4f37"
 }

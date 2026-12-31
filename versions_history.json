@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.158",
-  "latestCode": 224,
+  "latest": "1.0.165",
+  "latestCode": 231,
   "versions": [
+    {
+      "version": "1.0.165",
+      "versionCode": 231,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• AI Web & App Builder + 1-Tap Live Deploy: Build websites, web apps, games & dashboards (4096-token HTML/CSS/JS) and deploy live in 1 tap to cloudex.bytex.work/apps/<slug>\n• Autonomous Multi-Step Agent, MCP Client, GPS & Phone Control, Flux Image Gen, Multi-Session, Canvas & Cloud RAG\n• Recursive Self-Improvement, 120+ AI Tools Auto-Downloader (HF+Web) & Liquid Glass AI Chat with rich multimedia cards (photos, videos, music, locations, cloud files)\n• Full KaTeX/LaTeX, Chemistry, Tables, Blockquotes, Arabic RTL renderer & 7-Language Offline Neural Voices (sherpa_onnx) + Hybrid Dictionary\n• 20+ Critical AI Chat, Local LLM & Agent Fixes (including Android LiteRT-LM temperature forwarding, AppBar overflow, GPS fallback & duplicate task prevention)",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "347.8 MB",
+      "apkSha256": "437d5a546c1b82f3b43b06c3f4316886072418204b27e3af4be6b0d8ce0d4f37"
+    },
     {
       "version": "1.0.158",
       "versionCode": 224,
