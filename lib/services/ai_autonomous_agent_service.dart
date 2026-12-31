@@ -304,14 +304,32 @@ class AiAutonomousAgentService {
     required void Function(String status) onStatus,
   }) async {
     final lower = prompt.toLowerCase();
-    final hasCompoundJoiner = RegExp(
-      r'\b(dan|lepas tu|kemudian|lalu|serta|and then|then|also|jalankan)\b',
-    ).hasMatch(lower);
     final isBriefing = RegExp(
       r'\b(ringkasan pagi|morning briefing|mod fokus|rutin malam|automasi|automation)\b',
     ).hasMatch(lower);
 
-    if (!hasCompoundJoiner && !isBriefing) return null;
+    // Count distinct actionable intents so normal sentences containing "dan"
+    // (e.g. "apa itu X dan Y") NEVER false-trigger multi-step agent or GPS!
+    int actionIntentCount = 0;
+    final wantsDevice = RegExp(
+      r'\b(volume|lampu suluh|flashlight|alarm|penggera|timer|pemasa|buka whatsapp|buka youtube|buka wifi|bateri|lokasi aku|lokasi saya|berdekatan aku)\b',
+    ).hasMatch(lower);
+    final wantsApp = RegExp(
+      r'\b(buat task|tambah task|siapkan task|pause lagu|henti lagu|mainkan lagu|next lagu|susun .*task)\b',
+    ).hasMatch(lower);
+    final wantsWeb = RegExp(
+      r'\b(cari di web|cari di internet|cuaca|berita|berdekatan aku|kafe terbaik|peta|google maps)\b',
+    ).hasMatch(lower);
+    final wantsTool = RegExp(
+      r'\b(kira bmi|pinjaman|emi|password|uuid|sha256|base64|qr code|kod qr|pomodoro)\b',
+    ).hasMatch(lower);
+
+    if (wantsDevice) actionIntentCount++;
+    if (wantsApp) actionIntentCount++;
+    if (wantsWeb) actionIntentCount++;
+    if (wantsTool) actionIntentCount++;
+
+    if (!isBriefing && actionIntentCount < 2) return null;
 
     final steps = <AiAgentStepLog>[];
     final contextParts = <String>[];
@@ -330,52 +348,59 @@ class AiAutonomousAgentService {
       ));
     }
 
-    // Step 2: Device Control & GPS Location
-    onStatus('Agent [2/4]: Semak lokasi GPS & kawalan telefon...');
-    final deviceOutcome =
-        await AiDeviceControlService.instance.tryHandlePrompt(prompt);
-    if (deviceOutcome != null) {
-      contextParts.add(deviceOutcome.contextForAi);
-      mediaCards.addAll(deviceOutcome.mediaCards);
-      steps.add(AiAgentStepLog(
-        title: 'Kawalan Telefon / GPS',
-        success: true,
-        detail: deviceOutcome.actionSummary,
-      ));
+    // Step 2: Device Control & GPS Location (only when requested or briefing)
+    if (wantsDevice || isBriefing) {
+      onStatus('Agent [2/4]: Semak lokasi GPS & kawalan telefon...');
+      final deviceOutcome =
+          await AiDeviceControlService.instance.tryHandlePrompt(prompt);
+      if (deviceOutcome != null) {
+        contextParts.add(deviceOutcome.contextForAi);
+        mediaCards.addAll(deviceOutcome.mediaCards);
+        steps.add(AiAgentStepLog(
+          title: 'Kawalan Telefon / GPS',
+          success: true,
+          detail: deviceOutcome.actionSummary,
+        ));
+      }
     }
 
     // Step 3: 120+ Tool Ecosystem & MCP Server Call
-    onStatus('Agent [3/4]: Jalankan Tools & MCP...');
-    final toolRes =
-        await AiToolEcosystemService.instance.resolveAndRunToolForPrompt(prompt);
-    if (toolRes != null) {
-      contextParts.add(toolRes.contextOutput);
-      mediaCards.addAll(toolRes.mediaCards);
-      steps.add(AiAgentStepLog(
-        title: toolRes.tool.name,
-        success: true,
-        detail: toolRes.autoDownloaded ? 'Auto-pasang & laksana' : 'Dilaksana',
-      ));
-    }
-    final mcpOut = await AiMcpClientService.instance.tryInvokeMatchingMcpTool(prompt);
-    if (mcpOut != null) {
-      contextParts.add(mcpOut);
-      steps.add(const AiAgentStepLog(
-        title: 'MCP Remote Tool',
-        success: true,
-        detail: 'Data diterima dari pelayan MCP',
-      ));
+    if (wantsTool || lower.contains('mcp')) {
+      onStatus('Agent [3/4]: Jalankan Tools & MCP...');
+      final toolRes = await AiToolEcosystemService.instance
+          .resolveAndRunToolForPrompt(prompt);
+      if (toolRes != null) {
+        contextParts.add(toolRes.contextOutput);
+        mediaCards.addAll(toolRes.mediaCards);
+        steps.add(AiAgentStepLog(
+          title: toolRes.tool.name,
+          success: true,
+          detail: toolRes.autoDownloaded ? 'Auto-pasang & laksana' : 'Dilaksana',
+        ));
+      }
+      final mcpOut =
+          await AiMcpClientService.instance.tryInvokeMatchingMcpTool(prompt);
+      if (mcpOut != null) {
+        contextParts.add(mcpOut);
+        steps.add(const AiAgentStepLog(
+          title: 'MCP Remote Tool',
+          success: true,
+          detail: 'Data diterima dari pelayan MCP',
+        ));
+      }
     }
 
     // Step 4: Live Web Search if location/nearby/weather/news needed
-    if (AiWebSearchService.shouldAutoSearch(prompt) ||
-        lower.contains('cuaca') ||
-        lower.contains('berdekatan')) {
+    if (wantsWeb || isBriefing) {
       onStatus('Agent [4/4]: Carian web & peta langsung...');
       var searchPrompt = prompt;
-      final loc = await AiDeviceControlService.instance.getCurrentLocation();
-      if (loc != null && loc.city.isNotEmpty && !lower.contains(loc.city.toLowerCase())) {
-        searchPrompt = '$prompt ${loc.city} Malaysia';
+      if (lower.contains('berdekatan') || lower.contains('cuaca') || lower.contains('lokasi aku')) {
+        final loc = await AiDeviceControlService.instance.getCurrentLocation();
+        if (loc != null &&
+            loc.city.isNotEmpty &&
+            !lower.contains(loc.city.toLowerCase())) {
+          searchPrompt = '$prompt ${loc.city} Malaysia';
+        }
       }
       final web = await AiWebSearchService.instance.search(
         prompt: searchPrompt,
@@ -394,16 +419,18 @@ class AiAutonomousAgentService {
     }
 
     // Also run any direct Music/Task app actions inside compound prompt
-    final appActions = await CloudexAiAppAgent.instance
-        .executeDirectOrTaggedActions(
-      userPrompt: prompt,
-      aiReply: '',
-      threadId: 'cloudex_ai_agent',
-      senderName: 'CloudeX Agent',
-    );
-    for (final act in appActions) {
-      steps.add(AiAgentStepLog(title: 'Tindakan App', success: true, detail: act));
-      contextParts.add('Tindakan App Dilaksana: $act');
+    if (wantsApp || isBriefing) {
+      final appActions = await CloudexAiAppAgent.instance
+          .executeDirectOrTaggedActions(
+        userPrompt: prompt,
+        aiReply: '',
+        threadId: 'cloudex_ai_agent',
+        senderName: 'CloudeX Agent',
+      );
+      for (final act in appActions) {
+        steps.add(AiAgentStepLog(title: 'Tindakan App', success: true, detail: act));
+        contextParts.add('Tindakan App Dilaksana: $act');
+      }
     }
 
     if (steps.isEmpty) return null;

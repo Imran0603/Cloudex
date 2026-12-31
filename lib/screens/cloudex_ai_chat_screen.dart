@@ -17,6 +17,7 @@ import '../services/ai_language_dictionary_service.dart';
 import '../services/ai_mcp_client_service.dart';
 import '../services/ai_recursive_self_improvement_service.dart';
 import '../services/ai_tool_ecosystem_service.dart';
+import '../services/ai_web_builder_service.dart';
 import '../services/ai_web_search_service.dart';
 import '../services/cloud_state.dart';
 import '../services/cloudex_ai_app_agent.dart';
@@ -639,6 +640,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       createdAt: DateTime.now(),
     );
 
+    CloudState? cloudState;
+    try {
+      cloudState = context.read<CloudState>();
+    } catch (_) {}
+
     final reqGen = _conversationGen;
     setState(() {
       _messages.add(userMsg);
@@ -721,10 +727,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
 
       // Inject live CloudeX Full-App Context when user asks about Cloud, Task, Learn, Music, Chat, or Settings
-      CloudState? cloudState;
-      try {
-        cloudState = context.read<CloudState>();
-      } catch (_) {}
       final liveAppCtx = await CloudexAiAppAgent.instance.buildLiveAppContext(
         userPrompt: userMsg.text,
         cloudState: cloudState,
@@ -927,16 +929,19 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
       final rsi = AiRecursiveSelfImprovementService.instance;
       final rsiRulesBlock = rsi.buildSystemPromptAddendum(compact: isLocalTarget);
+      final isWebBuilder = AiWebBuilderService.isWebBuilderPrompt(userMsg.text);
       final baseSystemPrompt = isLocalTarget
           ? 'Kau ialah CloudeX AI, pembantu mesra dan ringkas dalam Bahasa Melayu Malaysia (elak Bahasa Indonesia). Fahami konteks soalan pengguna dengan tepat dan jawab terus tanpa mengulang jawapan lama. Jika teks fail/PDF, kamus, tool, atau hasil carian internet sudah diberi, jawab terus berdasarkannya.'
           : 'You are CloudeX AI with full access to the CloudeX ecosystem (Cloud Storage, Task, eLearning, Music Studio, Chat, Settings), 120+ AI Tools, and Live Web Search. Reply naturally, clearly, and concisely in the same language as the user. When replying in Malay, strictly use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). When Live Web Search results, tool outputs, dictionary lookups, or extracted file text are provided, ground your answer in them and cite sources like [1], [2]. Do not invent files, tasks, or data that are not in context. If asked to create a task or control Music Studio, you may append [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], or [[CX_ACTION:music_prev]].';
-      final fullSystemPrompt = rsiRulesBlock.isEmpty
-          ? baseSystemPrompt
-          : '$baseSystemPrompt\n\n$rsiRulesBlock';
+      final fullSystemPrompt = [
+        baseSystemPrompt,
+        if (isWebBuilder) AiWebBuilderService.webBuilderSystemInstruction,
+        if (rsiRulesBlock.isNotEmpty) rsiRulesBlock,
+      ].join('\n\n');
 
       final req = AiRequest(
         productId: 'cloudhat_ai',
-        taskId: 'ai_chat',
+        taskId: isWebBuilder ? 'ai_web_builder' : 'ai_chat',
         taskType: taskType,
         systemPrompt: fullSystemPrompt,
         prompt: promptBody,
@@ -956,6 +961,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
             liveAppCtx.isNotEmpty ||
             dictCtx.isNotEmpty ||
             toolResult != null ||
+            isWebBuilder ||
             usedMediaCards.isNotEmpty,
         allowedProviderIds: _routeMode == _AiChatRouteMode.cloudOnly
             ? const {
@@ -968,8 +974,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                 'custom',
               }
             : null,
-        maxOutputTokens: isLocalTarget ? 320 : 1024,
-        temperature: isLocalTarget ? 0.65 : 0.45,
+        maxOutputTokens: isLocalTarget ? 320 : (isWebBuilder ? 4096 : 1024),
+        temperature: isLocalTarget ? 0.65 : (isWebBuilder ? 0.35 : 0.45),
       );
 
       final res = await _hub.core.execute(req);
@@ -978,7 +984,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       // Recursive Self-Improvement (RSI) Self-Critique & Bounded Refinement Pass
       String bestReplyRaw = res.text;
       bool rsiRefined = false;
-      if (rsi.isEnabled && bestReplyRaw.trim().isNotEmpty) {
+      if (rsi.isEnabled && !isWebBuilder && bestReplyRaw.trim().isNotEmpty) {
         final isMalay = RegExp(
           r'\b(apa|siapa|mana|bila|macam|boleh|tak|nak|saya|aku|kau|tolong|cari|buat|kira|terjemah|bagaimana|kenapa|berapa)\b',
           caseSensitive: false,
@@ -994,7 +1000,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           isMalayPrompt: isMalay,
         );
         int? refinedScore;
-        // Run 1 bounded recursive refinement pass when Cloud AI or Local AI trips a rubric
+        // Run 1 bounded recursive refinement pass when Cloud AI trips a rubric
         if (eval.needsRefinement && !isLocalTarget) {
           try {
             if (mounted) {
@@ -1042,13 +1048,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         );
       }
 
-      final actions = await CloudexAiAppAgent.instance
-          .executeDirectOrTaggedActions(
-        userPrompt: userMsg.text,
-        aiReply: bestReplyRaw,
-        threadId: 'cloudex_ai_chat',
-        senderName: 'CloudeX AI',
-      );
+      // Avoid double-executing direct actions already executed by Multi-Step Agent
+      final actions = multiPlan != null
+          ? const <String>[]
+          : await CloudexAiAppAgent.instance.executeDirectOrTaggedActions(
+              userPrompt: userMsg.text,
+              aiReply: bestReplyRaw,
+              threadId: 'cloudex_ai_chat',
+              senderName: 'CloudeX AI',
+            );
       final cleanReply = CloudexAiAppAgent.stripActionTags(bestReplyRaw);
       final finalReplyText = actions.isEmpty
           ? cleanReply
@@ -1474,7 +1482,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = palette.isDark;
     final subtleSurface =
         isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
     final hairline =
@@ -1492,12 +1500,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        leadingWidth: 54,
+        titleSpacing: 6,
+        leadingWidth: 52,
         leading: Center(
           child: LiquidGlassCircleButton(
             icon: CupertinoIcons.back,
-            size: 38,
-            iconSize: 18,
+            size: 36,
+            iconSize: 17,
             onTap: () => Navigator.maybePop(context),
           ),
         ),
@@ -1505,29 +1514,37 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           onTap: () => _showModePickerSheet(palette),
           blur: 18,
           borderRadius: BorderRadius.circular(20),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           tintColor: isDark
               ? const Color(0xFF1A1F2E).withValues(alpha: 0.56)
               : Colors.white.withValues(alpha: 0.72),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'CloudeX AI',
-                style: TextStyle(
-                  color: palette.primaryText,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14.5,
-                  letterSpacing: -0.2,
+              Flexible(
+                child: Text(
+                  'CloudeX AI',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: palette.primaryText,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(
-                '$_engineShortLabel · $_webShortLabel',
-                style: TextStyle(
-                  color: palette.mutedText,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  '$_engineShortLabel · $_webShortLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: palette.mutedText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(width: 3),
@@ -1556,29 +1573,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           const SizedBox(width: 6),
           Center(
             child: LiquidGlassCircleButton(
-              icon: CupertinoIcons.square_grid_2x2,
-              size: 36,
-              iconSize: 17,
-              onTap: () async {
-                await AiToolsRsiSheet.show(context);
-                if (mounted) setState(() {});
-              },
-            ),
-          ),
-          const SizedBox(width: 6),
-          if (_messages.isNotEmpty) ...[
-            Center(
-              child: LiquidGlassCircleButton(
-                icon: CupertinoIcons.square_pencil,
-                size: 36,
-                iconSize: 17,
-                onTap: _startNewSession,
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
-          Center(
-            child: LiquidGlassCircleButton(
               icon: CupertinoIcons.slider_horizontal_3,
               size: 36,
               iconSize: 17,
@@ -1590,7 +1584,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
         ],
       ),
       body: Column(
@@ -2217,8 +2211,52 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     context,
                     content: msg.text,
                     title: 'AI Canvas',
+                    onOpenUrl: _openExternalUrl,
                   ),
                 ),
+                if (AiWebBuilderService.extractHtmlFromReply(msg.text) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: GestureDetector(
+                      onTap: () async {
+                        final html =
+                            AiWebBuilderService.extractHtmlFromReply(msg.text);
+                        if (html == null) return;
+                        SystemNoticeService.instance.show('Menyiar web app...');
+                        final app = await AiWebBuilderService.instance
+                            .deployLiveWebApp(html: html);
+                        if (app != null) {
+                          SystemNoticeService.instance
+                              .show('Live: ${app.slug}');
+                          await _openExternalUrl(app.url);
+                        } else {
+                          SystemNoticeService.instance
+                              .show('Gagal deploy web');
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.primaryAccent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: palette.primaryAccent.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Text(
+                          'Deploy Live',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: palette.primaryAccent,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 _actionIcon(
                   icon: msg.feedback == 1
                       ? CupertinoIcons.hand_thumbsup_fill

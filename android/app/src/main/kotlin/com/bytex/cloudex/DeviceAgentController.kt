@@ -139,6 +139,37 @@ object DeviceAgentController {
                     "provider" to (best.provider ?: "gps")
                 )
             )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val activeProvider = when {
+                lm.isProviderEnabled(LocationManager.FUSED_PROVIDER) -> LocationManager.FUSED_PROVIDER
+                lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                else -> null
+            }
+            if (activeProvider == null) {
+                result.success(mapOf("ok" to false, "error" to "Lokasi/GPS telefon tidak dihidupkan."))
+                return
+            }
+            try {
+                @Suppress("MissingPermission")
+                lm.getCurrentLocation(activeProvider, null, activity.mainExecutor) { loc ->
+                    if (loc != null) {
+                        result.success(
+                            mapOf(
+                                "ok" to true,
+                                "lat" to loc.latitude,
+                                "lng" to loc.longitude,
+                                "accuracy" to loc.accuracy.toDouble(),
+                                "provider" to (loc.provider ?: activeProvider)
+                            )
+                        )
+                    } else {
+                        result.success(mapOf("ok" to false, "error" to "GPS tiada isyarat buat masa ini."))
+                    }
+                }
+            } catch (_: Exception) {
+                result.success(mapOf("ok" to false, "error" to "Gagal membaca GPS."))
+            }
         } else {
             result.success(mapOf("ok" to false, "error" to "GPS sedang mencari isyarat. Pastikan Lokasi dihidupkan."))
         }

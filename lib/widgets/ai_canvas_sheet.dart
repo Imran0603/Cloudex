@@ -4,33 +4,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../services/ai_web_builder_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import 'ai_rich_message_renderer.dart';
 import 'liquid_glass.dart';
 
 /// Clean Adaptive Liquid Glass Canvas Editor & Live Preview for long AI drafts,
-/// code, documents, and KaTeX notes with 1-tap Copy & File Export.
+/// code, documents, and KaTeX notes with 1-tap Copy, File Export & Live Web Deploy.
 class AiCanvasSheet extends StatefulWidget {
   final String initialContent;
   final String title;
+  final void Function(String url)? onOpenUrl;
 
   const AiCanvasSheet({
     super.key,
     required this.initialContent,
     this.title = 'AI Canvas',
+    this.onOpenUrl,
   });
 
   static Future<void> show(
     BuildContext context, {
     required String content,
     String title = 'AI Canvas',
+    void Function(String url)? onOpenUrl,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AiCanvasSheet(initialContent: content, title: title),
+      builder: (_) => AiCanvasSheet(
+        initialContent: content,
+        title: title,
+        onOpenUrl: onOpenUrl,
+      ),
     );
   }
 
@@ -41,6 +49,8 @@ class AiCanvasSheet extends StatefulWidget {
 class _AiCanvasSheetState extends State<AiCanvasSheet> {
   late final TextEditingController _ctrl;
   bool _previewMode = true;
+  bool _deploying = false;
+  String? _liveUrl;
 
   @override
   void initState() {
@@ -54,16 +64,41 @@ class _AiCanvasSheetState extends State<AiCanvasSheet> {
     super.dispose();
   }
 
+  Future<void> _deployLive() async {
+    if (_deploying) return;
+    final html = AiWebBuilderService.extractHtmlFromReply(_ctrl.text) ??
+        (_ctrl.text.toLowerCase().contains('<html') ? _ctrl.text : null);
+    if (html == null) {
+      SystemNoticeService.instance.show('Tiada kod HTML untuk deploy');
+      return;
+    }
+    setState(() => _deploying = true);
+    final deployed = await AiWebBuilderService.instance.deployLiveWebApp(
+      html: html,
+      title: widget.title,
+    );
+    if (mounted) {
+      setState(() {
+        _deploying = false;
+        _liveUrl = deployed?.url;
+      });
+      if (deployed != null) {
+        SystemNoticeService.instance.show('Web live di cloudex.bytex.work');
+      } else {
+        SystemNoticeService.instance.show('Gagal deploy web app');
+      }
+    }
+  }
+
   Future<void> _exportFile() async {
     try {
       final dir = await getTemporaryDirectory();
       final ts = DateTime.now().millisecondsSinceEpoch;
       final content = _ctrl.text;
-      final isHtml = content.toLowerCase().contains('<html') ||
-          content.toLowerCase().contains('<!doctype html');
-      final ext = isHtml ? 'html' : 'md';
+      final html = AiWebBuilderService.extractHtmlFromReply(content);
+      final ext = html != null ? 'html' : 'md';
       final file = File('${dir.path}/cloudex_canvas_$ts.$ext');
-      await file.writeAsString(content, flush: true);
+      await file.writeAsString(html ?? content, flush: true);
       await Share.shareXFiles([XFile(file.path)], text: widget.title);
     } catch (_) {
       SystemNoticeService.instance.show('Gagal eksport Canvas');
@@ -74,6 +109,9 @@ class _AiCanvasSheetState extends State<AiCanvasSheet> {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final isDark = palette.isDark;
+    final hasHtml =
+        AiWebBuilderService.extractHtmlFromReply(_ctrl.text) != null ||
+            _ctrl.text.toLowerCase().contains('<html');
     final sheetBg = isDark
         ? const Color(0xFF12141A).withValues(alpha: 0.94)
         : const Color(0xFFF7F8FA).withValues(alpha: 0.95);
@@ -119,6 +157,35 @@ class _AiCanvasSheetState extends State<AiCanvasSheet> {
                         ),
                       ),
                     ),
+                    if (hasHtml) ...[
+                      GestureDetector(
+                        onTap: _deployLive,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white : Colors.black,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: _deploying
+                              ? CupertinoActivityIndicator(
+                                  radius: 7,
+                                  color: isDark ? Colors.black : Colors.white,
+                                )
+                              : Text(
+                                  'Deploy Live',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? Colors.black : Colors.white,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     LiquidGlassCircleButton(
                       icon: CupertinoIcons.doc_on_doc,
                       size: 36,
@@ -138,6 +205,55 @@ class _AiCanvasSheetState extends State<AiCanvasSheet> {
                   ],
                 ),
               ),
+              if (_liveUrl != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                  child: GestureDetector(
+                    onTap: () => widget.onOpenUrl?.call(_liveUrl!),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.primaryAccent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: palette.primaryAccent),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.globe,
+                            size: 16,
+                            color: palette.primaryAccent,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _liveUrl!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: palette.primaryText,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Buka',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: palette.primaryAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: Container(

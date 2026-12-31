@@ -2067,6 +2067,12 @@ export default {
     if (request.method === 'POST' && url.pathname === '/api/ai/image-gen') {
       return handleAiImageGen(request, env);
     }
+    if (request.method === 'POST' && url.pathname === '/api/ai/web-builder/deploy') {
+      return handleAiWebAppDeploy(request, env);
+    }
+    if (request.method === 'GET' && url.pathname.startsWith('/apps/')) {
+      return handleServeDeployedApp(url, env);
+    }
 
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
     if (
@@ -4727,6 +4733,86 @@ async function handleAiImageGen(request, env = {}) {
     );
   }
 }
+
+async function _ensureDeployedAppsTable(db) {
+  await db
+    .prepare(
+      'CREATE TABLE IF NOT EXISTS ai_deployed_apps (slug TEXT PRIMARY KEY, title TEXT NOT NULL, html TEXT NOT NULL, created_at TEXT NOT NULL)'
+    )
+    .run();
+}
+
+async function handleAiWebAppDeploy(request, env = {}) {
+  try {
+    if (!env.CLOUD_INDEX_DB) {
+      return jsonResponse({ ok: false, error: 'Database hosting tidak tersedia.' }, 503);
+    }
+    const body = await request.json().catch(() => ({}));
+    const title = String(body.title || 'CloudeX AI Web App').trim().slice(0, 90);
+    const html = String(body.html || '').trim();
+    if (html.length < 30) {
+      return jsonResponse({ ok: false, error: 'Kod HTML terlalu pendek.' }, 400);
+    }
+    if (html.length > 350000) {
+      return jsonResponse({ ok: false, error: 'Saiz kod HTML melebihi had 350 KB.' }, 413);
+    }
+
+    const baseSlug = String(body.slug || title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36);
+    const suffix = Math.random().toString(36).slice(2, 7);
+    const slug = `${baseSlug || 'app'}-${suffix}`;
+
+    await _ensureDeployedAppsTable(env.CLOUD_INDEX_DB);
+    await env.CLOUD_INDEX_DB.prepare(
+      'INSERT OR REPLACE INTO ai_deployed_apps (slug, title, html, created_at) VALUES (?, ?, ?, ?)'
+    )
+      .bind(slug, title, html, new Date().toISOString())
+      .run();
+
+    const liveUrl = `https://cloudex.bytex.work/apps/${slug}`;
+    return jsonResponse({ ok: true, slug, title, url: liveUrl }, 200);
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Deploy failed') },
+      500
+    );
+  }
+}
+
+async function handleServeDeployedApp(url, env = {}) {
+  try {
+    if (!env.CLOUD_INDEX_DB) {
+      return new Response('Hosting database unavailable', { status: 503 });
+    }
+    const slug = url.pathname.replace(/^\/apps\//, '').replace(/\/+$/, '').trim();
+    if (!/^[a-z0-9-]{3,64}$/.test(slug)) {
+      return new Response('Invalid app URL', { status: 400 });
+    }
+    await _ensureDeployedAppsTable(env.CLOUD_INDEX_DB);
+    const row = await env.CLOUD_INDEX_DB.prepare(
+      'SELECT title, html FROM ai_deployed_apps WHERE slug = ?'
+    )
+      .bind(slug)
+      .first();
+    if (!row || !row.html) {
+      return new Response('App tidak ditemui (404)', { status: 404 });
+    }
+    return new Response(String(row.html), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+        'X-Powered-By': 'CloudeX AI Web Builder',
+      },
+    });
+  } catch {
+    return new Response('Gagal memuatkan web app', { status: 500 });
+  }
+}
+
 
 
 

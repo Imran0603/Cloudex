@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Autonomous Multi-Step AI Agent, Automations & Morning Briefing: Execute compound multi-step requests, 1-tap workflows (Ringkasan Pagi, Mod Fokus, Rutin Malam, Nearby Plan), and custom automations\n'
-    '• Real MCP Client (JSON-RPC 2.0) + Live GPS Location & Safe Android Phone Control: Connect remote MCP servers (initialize/tools/list/tools/call), access live GPS + Nominatim reverse geocoding, and control flashlight, volume, alarms/timers, installed apps, settings panels & battery status via native DeviceAgentController.kt\n'
-    '• Text-to-Image (Flux/SDXL), Multi-Session Chat History, AI Canvas & Personal Cloud RAG: Draw/generate AI images directly in chat, manage pinned multi-session chat threads, open/edit/export replies in Liquid Glass AI Canvas, and pin public Cloud Storage files as Personal RAG Knowledge Base';
+    '• AI Web & App Builder + Instant 1-Tap Live Deploy: Ask CloudeX AI to build any website, web app, game, or dashboard (4096-token HTML/CSS/JS output) and deploy it live in 1 tap to https://cloudex.bytex.work/apps/<slug> backed by Cloudflare D1\n'
+    '• Comprehensive AI Chat & Agent Bug Audit (8 Fixes): Fixed AppBar overflow on 360dp phones, eliminated duplicate task creation in Multi-Step Agent, fixed false-positive agent/GPS triggers on normal sentences containing "dan", added active Android 11+ GPS single-fix fallback, fixed CloudState async-gap read, and unified palette.isDark theme handling';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
