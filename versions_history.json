@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.172",
-  "latestCode": 238,
+  "latest": "1.0.174",
+  "latestCode": 240,
   "versions": [
+    {
+      "version": "1.0.174",
+      "versionCode": 240,
+      "releaseDate": "2026-12-31",
+      "releaseNotes": "• Live GitHub, Hugging Face & HTTP API Skills + CLI Command Mastery (140+ AI Tools): Both Cloud AI and Local AI can now query live GitHub repos/commits/search, search live Hugging Face models & datasets, ping live HTTP API endpoints, and generate exact CLI commands for gh, git, huggingface-cli, npx wrangler (Cloudflare Workers/D1/R2), firebase, flutter/adb/gradle, docker/linux/nginx, curl, and OWASP security audits\n• Advanced Creative 3D/2D, Game & Motion Video Studio: Three.js 3D/WebGL, 2D Canvas 60fps Physics Games, 2D/3D Motion Video (.webm export), GLSL Shaders, SVG Designer, Beatmaker & 16:9 Slides\n• Includes 14 Male/Female Offline Neural Voices, 3-Frame Video Vision, Stop/Edit/Regenerate Chat Controls, Max-Optimized Local AI & Dedicated Voice Live Screen",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.5 MB",
+      "apkSha256": "14765c974bfbb07124e6aa467cfb4e788ad7d26d820df2015fcaebb188e3b9d8"
+    },
     {
       "version": "1.0.172",
       "versionCode": 238,
