@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• 14 Offline Local Neural Voices (Male & Female for All 7 Languages): Every language (BM, EN, ZH, KO, JA, TH, AR) now includes selectable Perempuan & Lelaki neural voices with native Male/Female packs (Amy/Ryan, Dii/Kareem, Kokoro Alpha/Kumo) and natural pitch-tuned voices\n'
-    '• Full Multi-Frame Video Understanding: Cloud Vision AI now receives all 3 extracted video keyframes (start, middle, end) + offline OCR, and Local Vision models analyze video frames directly\n'
-    '• Includes Stop Generation, Edit Sent Messages, Regenerate AI Replies, Max-Optimized Local AI Engine, Voice Live Screen & Cloud APK Factory';
+    '• Advanced Creative 3D/2D, Game & Motion Video Studio: Added specialized AI skills for Three.js 3D/WebGL (PBR + OrbitControls), 2D Canvas 60fps Physics Games (Web Audio SFX + mobile touch controls), 2D/3D Motion Video Maker with built-in .webm recording (9:16 & 16:9), GLSL Shaders, SVG Logo/Poster Designer, Web Audio Synth/Beatmaker, and 16:9 Presentation Slides\n'
+    '• 12 New Built-In Skills (130+ Total AI Tools): Added Physics/Science Simulators, SQL/Database & API Architect, Regex/Big-O Optimizer, and Malaysia Finance/Zakat/KWSP Planner — all deployable live or compilable to APK\n'
+    '• Includes 14 Male/Female Offline Neural Voices, 3-Frame Video Vision, Stop/Edit/Regenerate Chat Controls, Max-Optimized Local AI & Dedicated Voice Live Screen';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

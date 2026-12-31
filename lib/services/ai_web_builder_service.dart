@@ -50,8 +50,51 @@ class AiWebBuilderService {
   static bool isWebBuilderPrompt(String prompt) {
     final lower = prompt.toLowerCase();
     return RegExp(
-      r'\b(buat\s+web|bina\s+web|buat\s+website|bina\s+website|buat\s+app|bina\s+app|build\s+(?:a\s+)?(?:web|app|site)|create\s+(?:a\s+)?(?:web|app|website)|landing\s+page|web\s+app|game\s+html|dashboard\s+html|deploy\s+web)\b',
+      r'\b(buat\s+web|bina\s+web|buat\s+website|bina\s+website|buat\s+app|bina\s+app|build\s+(?:a\s+)?(?:web|app|site|game|3d|2d|video|animation|shader|slide)|create\s+(?:a\s+)?(?:web|app|website|game|3d|2d|video|animation|shader|slide)|landing\s+page|web\s+app|game\s+html|buat\s+game|bina\s+game|game\s+2d|game\s+3d|three\.?js|webgl|glsl|shader|canvas\s+2d|animasi\s+2d|animasi\s+3d|buat\s+video|bina\s+video|video\s+animasi|motion\s+graphics|visual\s+3d|visual\s+2d|simulasi|simulation|svg\s+logo|poster\s+svg|beatmaker|synth|synthesizer|slide\s+pembentangan|presentation\s+slides|dashboard\s+html|deploy\s+web)\b',
     ).hasMatch(lower);
+  }
+
+  /// Builds a specialized, production-grade Creative Studio instruction tailored
+  /// to whether the user asked for Three.js 3D, 2D Game/Physics, Motion Video (.webm),
+  /// GLSL Shader / SVG Visual, Web Audio Synth, Interactive Slides, or Web App.
+  static String buildStudioSystemInstruction(String prompt) {
+    final lower = prompt.toLowerCase();
+    final wants3d = RegExp(
+      r'\b(three\.?js|3d|webgl|orbit|pbr|cube|planet|solar|kereta\s+3d|dunia\s+3d|model\s+3d)\b',
+    ).hasMatch(lower);
+    final wantsVideo = RegExp(
+      r'\b(buat\s+video|bina\s+video|video\s+animasi|motion\s+graphics|reel|shorts|tiktok|intro\s+video|explainer\s+video|webm|animasi\s+2d|animasi\s+3d)\b',
+    ).hasMatch(lower);
+    final wantsGame = RegExp(
+      r'\b(game|permainan|arcade|shooter|platformer|flappy|snake|racing|puzzle|rpg|2d\s+game|3d\s+game)\b',
+    ).hasMatch(lower);
+    final wantsShaderOrSvg = RegExp(
+      r'\b(glsl|shader|fractal|generative\s+art|svg|logo|poster|infografik|simulasi|simulation)\b',
+    ).hasMatch(lower);
+    final wantsAudioOrSlides = RegExp(
+      r'\b(synth|synthesizer|beatmaker|drum\s+machine|lo-?fi|muzik\s+web|slide|pembentangan|presentation|pitch\s+deck)\b',
+    ).hasMatch(lower);
+
+    final addons = <String>[
+      if (wants3d)
+        'MOD 3D THREE.JS (ADVANCED): Guna <script type="importmap"> dengan "three": "https://unpkg.com/three@0.170.0/build/three.module.js" dan "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/". '
+            'Sertakan OrbitControls, pencahayaan 3-titik + bayang (PCFSoftShadowMap), bahan PBR (MeshStandardMaterial), DPR <= 2 responsif, touch-action: none untuk sentuhan telefon, serta butang Reset Kamera.',
+      if (wantsGame)
+        'MOD GAME 2D/3D (ADVANCED): Bina gelung permainan 60fps dengan delta-time (clamped <= 0.05s), fizik & perlanggaran tepat, kesan zarah (particles) + screen shake, bunyi kesan prosedur Web Audio API (tiada pautan MP3 rosak), HUD skor & rekod tertinggi (localStorage), butang Mula/Jeda/Main Semula, serta kawalan sentuh telefon (on-screen D-pad/butang) + papan kekunci.',
+      if (wantsVideo)
+        'MOD STUDIO VIDEO ANIMASI (.WEBM): Bina adegan animasi berasaskan garis masa (timeline) yang lancar dalam <canvas> 2D atau Three.js 3D dengan butang Main/Jeda, pelaras garis masa, suis nisbah 9:16 (Shorts/Reels) & 16:9 (YouTube), kesan bunyi Web Audio API, dan WAJIB sertakan butang "Rekod & Muat Turun Video (.webm)" menggunakan canvas.captureStream(30) + MediaRecorder (mimeType video/webm) yang terus memuat turun fail .webm!',
+      if (wantsShaderOrSvg)
+        'MOD SHADER GLSL / VISUAL SVG: Jika shader/simulasi, bina WebGL2/Canvas masa nyata dengan slider parameter interaktif; jika SVG/logo/poster, jana SVG vektor tajam dengan butang "Muat Turun SVG" & "Muat Turun PNG".',
+      if (wantsAudioOrSlides)
+        'MOD AUDIO SYNTH / SLIDE PEMBENTANGAN: Jika audio/beatmaker, guna Web Audio API dengan sequencer interaktif & kawalan BPM; jika slide pembentangan, bina dek slide 16:9 boleh leret (swipe + kekunci anak panah) dengan nombor halaman & mod cetak PDF.',
+    ];
+
+    return [
+      'APABILA pengguna minta bina website, web app, visual 2D/3D, Three.js, shader, game, slide, atau video animasi: '
+          'hasilkan SATU fail HTML lengkap yang terus boleh dijalankan dalam blok ```html ... ``` bermula dengan <!DOCTYPE html> (CSS moden responsif telefon & desktop, JS bersih tanpa dependensi rosak).',
+      ...addons,
+      'Selepas blok kod, beri ringkasan pendek cara guna dan maklumkan pengguna boleh tekan "Deploy Live" (terus hidup di cloudex.bytex.work) atau "Bina APK (Cloud)" di bawah.',
+    ].join('\n');
   }
 
   static const String webBuilderSystemInstruction =

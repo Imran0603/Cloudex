@@ -779,6 +779,20 @@ class AiToolEcosystemService {
       t('memory_recall', 'Otak Memori Kongsi AI', 'AI & Self-Improvement', 'Ingat fakta & keutamaan pengguna merentas semua AI.', ['memori', 'ingat'], installed: true),
       t('prompt_optimizer', 'Pengoptimum Prompt AI', 'AI & Self-Improvement', 'Tukar arahan ringkas kepada prompt berketepatan tinggi.', ['optimum prompt', 'prompt']),
       t('model_auto_router', 'Penghala Model AI Pintar', 'AI & Self-Improvement', 'Pilih model Cloud atau Local terbaik ikut tugasan.', ['auto router', 'pilih model'], installed: true),
+
+      // 13. Studio 3D, 2D, Video, Game & Kejuruteraan (12)
+      t('studio_threejs_3d', 'Studio 3D Three.js & WebGL', 'Studio Kreatif & Game', 'Bina adegan 3D interaktif, model PBR, kamera OrbitControls & game 3D.', ['three.js', 'threejs', '3d', 'webgl'], installed: true),
+      t('studio_2d_game', 'Enjin Game 2D Canvas & Fizik', 'Studio Kreatif & Game', 'Bina permainan 2D 60fps dengan fizik, zarah, Web Audio SFX & kawalan sentuh.', ['game 2d', 'buat game', 'bina game', 'canvas 2d'], installed: true),
+      t('studio_video_maker', 'Penjana Video Animasi 2D/3D (.webm)', 'Studio Kreatif & Game', 'Bina animasi garis masa 9:16/16:9 dengan eksport video .webm terus dari canvas.', ['buat video', 'bina video', 'video animasi', 'motion graphics', 'webm'], installed: true),
+      t('studio_glsl_shader', 'Studio Shader GLSL & Visual Generatif', 'Studio Kreatif & Game', 'Jana shader WebGL2 masa nyata, fraktal & seni generatif interaktif.', ['glsl', 'shader', 'fractal', 'visual generatif'], installed: true),
+      t('studio_svg_designer', 'Pereka Logo, Poster & Infografik SVG', 'Studio Kreatif & Game', 'Bina grafik vektor SVG tajam dengan muat turun SVG/PNG.', ['svg', 'logo svg', 'poster', 'infografik'], installed: true),
+      t('studio_slides_deck', 'Pembina Slide Pembentangan 16:9', 'Studio Kreatif & Game', 'Bina dek slide interaktif boleh leret dengan sokongan cetak PDF.', ['slide', 'pembentangan', 'presentation', 'pitch deck'], installed: true),
+      t('studio_music_synth', 'Synth Web Audio & Beatmaker', 'Studio Kreatif & Game', 'Bina mesin dram, synthesizer & sequencer muzik interaktif terus di web.', ['beatmaker', 'synth', 'drum machine', 'lofi'], installed: true),
+      t('studio_physics_sim', 'Simulator Fizik, Matematik & Kimia', 'Studio Kreatif & Game', 'Bina simulasi interaktif 2D/3D dengan pelaras parameter langsung.', ['simulasi', 'simulation', 'fizik 2d', 'fizik 3d'], installed: true),
+      t('studio_apk_factory', 'Kilang APK Cloud (Web & Flutter)', 'Kejuruteraan & Kewangan', 'Kompilasi Web App atau projek Flutter penuh jadi APK Android di Cloud.', ['buat apk', 'bina apk', 'apk flutter'], installed: true),
+      t('dev_sql_architect', 'Arkitek Pangkalan Data SQL & API', 'Kejuruteraan & Kewangan', 'Reka skema SQLite/D1/PostgreSQL, indeks & spesifikasi REST/JSON API.', ['sql', 'schema', 'database', 'api spec'], installed: true),
+      t('dev_regex_optimizer', 'Penyahpepijat Regex & Algoritma', 'Kejuruteraan & Kewangan', 'Bina, uji & terangkan ungkapan biasa (Regex) serta analisis kerumitan Big-O.', ['regex', 'algoritma', 'big o', 'optimasi kod'], installed: true),
+      t('finance_my_planner', 'Kalkulator Kewangan, Pinjaman & Zakat MY', 'Kejuruteraan & Kewangan', 'Kira ansuran rumah/kereta, KWSP, zakat pendapatan & pelan bajet Malaysia.', ['zakat', 'kwsp', 'epf', 'ansuran', 'pinjaman', 'bajet'], installed: true),
     ];
   }
 }
