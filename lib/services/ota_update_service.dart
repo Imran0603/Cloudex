@@ -65,8 +65,8 @@ class OtaUpdateService {
   static const String systemPublicApkUrl =
       'https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk';
 
-  static int _cachedVersionCode = 207;
-  static String _cachedVersionName = '1.0.141';
+  static int _cachedVersionCode = 208;
+  static String _cachedVersionName = '1.0.142';
 
   static int get currentVersionCode => _cachedVersionCode;
   static String get currentVersionName => _cachedVersionName;
@@ -371,8 +371,8 @@ class OtaUpdateService {
     if (st.isActive && st.release != null) {
       final pct = (st.progress * 100).round();
       final msg = st.phase == OtaDownloadPhase.waitingForNetwork
-          ? 'OTA v${st.release!.version} dijeda ($pct%) · Menunggu internet...'
-          : 'OTA v${st.release!.version} dimuat turun di latar belakang ($pct%)...';
+          ? 'OTA dijeda ($pct%)'
+          : 'OTA $pct%';
       SystemNoticeService.instance.show(
         msg,
         type: st.phase == OtaDownloadPhase.waitingForNetwork
@@ -439,7 +439,7 @@ class OtaUpdateService {
       }
       if (background) {
         SystemNoticeService.instance.show(
-          'OTA v${release.version} sedang dimuat turun di latar belakang.',
+          'Muat turun OTA...',
           type: SystemNoticeType.info,
         );
       }
@@ -651,7 +651,7 @@ class OtaUpdateService {
                 lastNotifiedPct = pct;
                 if (_inBackgroundMode) {
                   SystemNoticeService.instance.show(
-                    'OTA v${release.version}: $pct% ($recMb / $totMb MB)',
+                    'OTA $pct% · ${recMb}MB',
                     type: SystemNoticeType.progress,
                     progress: ratio,
                     persistent: true,
@@ -727,7 +727,7 @@ class OtaUpdateService {
             );
             if (_inBackgroundMode) {
               SystemNoticeService.instance.show(
-                'OTA v${release.version} dijeda ($pct%) · Menunggu internet kembali...',
+                'OTA dijeda ($pct%)',
                 type: SystemNoticeType.warning,
                 progress: ratio > 0 ? ratio : null,
                 persistent: true,
@@ -747,7 +747,7 @@ class OtaUpdateService {
                 );
                 if (_inBackgroundMode) {
                   SystemNoticeService.instance.show(
-                    'Internet kembali · Menyambung OTA v${release.version} ($pct%)...',
+                    'Sambung OTA ($pct%)',
                     type: SystemNoticeType.progress,
                     progress: ratio > 0 ? ratio : null,
                     persistent: true,
@@ -847,7 +847,7 @@ class OtaUpdateService {
       );
       if (_inBackgroundMode) {
         SystemNoticeService.instance.show(
-          'OTA v${release.version} siap dimuat turun! Membuka pemasang...',
+          'OTA siap · Memasang...',
           type: SystemNoticeType.success,
         );
       }

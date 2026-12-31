@@ -33,6 +33,15 @@ class SystemNoticeService {
   Timer? _dismissTimer;
   int _seq = 0;
 
+  static String _compactCapsuleText(String raw) {
+    var text = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // Strip noisy Dart/SDK exception prefixes so capsule stays crisp
+    text = text
+        .replaceFirst(RegExp(r'^(Bad state|Exception|StateError):\s*'), '')
+        .replaceFirst(RegExp(r'^AiCoreException\([^)]+\):\s*'), '');
+    return text;
+  }
+
   void show(
     String message, {
     SystemNoticeType type = SystemNoticeType.info,
@@ -45,7 +54,7 @@ class SystemNoticeService {
     _seq++;
     current.value = SystemNotice(
       id: _seq,
-      message: message,
+      message: _compactCapsuleText(message),
       type: type,
       icon: icon,
       progress: progress,

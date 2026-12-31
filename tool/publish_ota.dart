@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Hardware-Aware Local AI Recommendations: On-Device AI Model Store now inspects your real device RAM, CPU cores & performance tier (DevicePerformanceService) to auto-recommend the smartest safe models for your phone ("★ Untuk Phone Ini" default tab + "★ SESUAI PHONE INI" & "⚠️ BERAT" RAM warning badges)\n'
-    '• Includes On-Device Local AI Stability Fix (ChatML/Gemma/Llama native templates + KV-cache crash guard), Built-In CloudeX AI Chat, Unified Shared AI Brain & Token-Saving Cache, and Smart Task-Specialty Auto-Routing';
+    '• Clean Short Capsule Notices: Shortened all OTA & system capsule messages (e.g. "OTA 95% · 172.9MB", "OTA dijeda", "OTA siap") and auto-stripped verbose exception prefixes so capsule pills never cut off with "..."\n'
+    '• Includes Hardware-Aware Local AI Recommendations (DevicePerformanceService), On-Device Local AI Stability Fix (ChatML/Gemma/Llama native templates + KV-cache crash guard), Built-In CloudeX AI Chat, and Unified Shared AI Brain & Token-Saving Cache';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
