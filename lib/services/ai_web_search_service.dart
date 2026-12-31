@@ -40,8 +40,8 @@ class AiWebSource {
     switch (sourceType) {
       case 'news':
         return 'Berita';
-      case 'wiki':
-        return 'Wiki';
+      case 'ai_web':
+        return 'AI Web';
       case 'page':
         return 'Pautan';
       default:

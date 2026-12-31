@@ -2038,14 +2038,14 @@ export default {
       });
     }
 
-    // Advanced Multi-Source AI Web Search & Live Webpage Reader
-    // Powers Local AI & Cloud AI with real-time DuckDuckGo Web + Google News (MY) +
-    // Wikipedia (MS/EN) + Deep Webpage Text Extraction (SSRF-protected).
+    // Advanced Multi-Source AI Web Search & Live Webpage Reader (No Wikipedia)
+    // Priority #1: Tavily / Brave Search (if API keys set in Worker Secrets)
+    // Priority #2 (Zero-Key, Always Active): Bing Full Web + DuckDuckGo + Google News (MY) + Deep Webpage Reader
     if (
       (request.method === 'POST' || request.method === 'GET') &&
       url.pathname === '/api/ai/web-search'
     ) {
-      return handleAiWebSearch(request, url);
+      return handleAiWebSearch(request, url, env);
     }
 
     // Standalone Cloudearn Web App Routing (https://cloudearn.bytex.work)
@@ -3978,52 +3978,184 @@ async function _searchGoogleNewsRss(query, lang = 'ms', limit = 4) {
   }
 }
 
-async function _searchWikipedia(query, lang = 'ms') {
-  const tryWiki = async (wikiLang) => {
-    try {
-      const apiUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&utf8=1&format=json`;
-      const res = await _fetchWithTimeout(
-        apiUrl,
-        { headers: { 'User-Agent': 'CloudeX-AI-Search/1.0 (https://cloudex.bytex.work)' } },
-        3200
-      );
-      if (!res.ok) return null;
-      const data = await res.json();
-      const hit = data?.query?.search?.[0];
-      if (!hit || !hit.title) return null;
-      const sumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`;
-      const sumRes = await _fetchWithTimeout(
-        sumUrl,
-        { headers: { 'User-Agent': 'CloudeX-AI-Search/1.0 (https://cloudex.bytex.work)' } },
-        3200
-      );
-      if (!sumRes.ok) return null;
-      const sum = await sumRes.json();
-      const extract = String(sum?.extract || '').trim();
-      if (extract.length < 30) return null;
-      const pageUrl =
-        sum?.content_urls?.desktop?.page ||
-        `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(hit.title)}`;
-      return {
-        title: `${sum.title || hit.title} (Wikipedia ${wikiLang.toUpperCase()})`,
-        url: pageUrl,
-        domain: `${wikiLang}.wikipedia.org`,
-        snippet: extract.slice(0, 420),
-        sourceType: 'wiki',
-        publishedAt: '',
-      };
-    } catch {
-      return null;
-    }
-  };
-
-  const first = await tryWiki(lang === 'en' ? 'en' : 'ms');
-  if (first) return [first];
-  const fallback = await tryWiki(lang === 'en' ? 'ms' : 'en');
-  return fallback ? [fallback] : [];
+function _isBlockedWikiUrl(rawUrl) {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return (
+      host === 'wikipedia.org' ||
+      host.endsWith('.wikipedia.org') ||
+      host === 'wikimedia.org' ||
+      host.endsWith('.wikimedia.org') ||
+      host === 'wiktionary.org' ||
+      host.endsWith('.wiktionary.org')
+    );
+  } catch {
+    return false;
+  }
 }
 
-async function handleAiWebSearch(request, url) {
+function _domainQualityScore(domain) {
+  const d = String(domain || '').toLowerCase();
+  if (d.endsWith('.gov.my') || d.endsWith('.gov') || d.endsWith('.edu.my') || d.endsWith('.edu')) {
+    return 30;
+  }
+  if (
+    d.includes('bernama.com') ||
+    d.includes('bharian.com.my') ||
+    d.includes('astroawani.com') ||
+    d.includes('thestar.com.my') ||
+    d.includes('nst.com.my') ||
+    d.includes('malaymail.com') ||
+    d.includes('hmetro.com.my') ||
+    d.includes('utusan.com.my') ||
+    d.includes('reuters.com') ||
+    d.includes('bbc.com') ||
+    d.includes('developer.') ||
+    d.includes('docs.') ||
+    d.includes('github.com') ||
+    d.includes('stackoverflow.com') ||
+    d.endsWith('.org')
+  ) {
+    return 18;
+  }
+  return 5;
+}
+
+async function _searchBingRss(query, limit = 6) {
+  try {
+    const bingUrl = `https://www.bing.com/search?q=${encodeURIComponent(query)}&format=rss&mkt=ms-MY&setlang=ms`;
+    const res = await _fetchWithTimeout(
+      bingUrl,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+          Accept: 'application/rss+xml, application/xml, text/xml;q=0.9',
+        },
+      },
+      4200
+    );
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const out = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null && out.length < limit) {
+      const block = m[1];
+      const titleM = block.match(/<title>([\s\S]*?)<\/title>/i);
+      const linkM = block.match(/<link>([\s\S]*?)<\/link>/i);
+      const descM = block.match(/<description>([\s\S]*?)<\/description>/i);
+      const pubM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+      const title = _decodeHtmlEntities(
+        (titleM ? titleM[1] : '').replace(/<!\[CDATA\[|\]\]>/g, '')
+      );
+      const link = _decodeHtmlEntities(
+        (linkM ? linkM[1] : '').replace(/<!\[CDATA\[|\]\]>/g, '')
+      );
+      const snippet = _stripHtmlToText(
+        (descM ? descM[1] : '').replace(/<!\[CDATA\[|\]\]>/g, ''),
+        320
+      );
+      const pubDate = _decodeHtmlEntities(pubM ? pubM[1] : '');
+      if (!title || !_isSafePublicWebUrl(link) || _isBlockedWikiUrl(link)) continue;
+      out.push({
+        title,
+        url: link,
+        domain: _safeDomain(link),
+        snippet,
+        sourceType: 'web',
+        publishedAt: pubDate,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function _searchTavily(query, apiKey, deep = false, limit = 5) {
+  if (!apiKey) return [];
+  try {
+    const res = await _fetchWithTimeout(
+      'https://api.tavily.com/search',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          api_key: apiKey,
+          query,
+          search_depth: deep ? 'advanced' : 'basic',
+          max_results: limit,
+          include_answer: false,
+          exclude_domains: ['wikipedia.org', 'ms.wikipedia.org', 'en.wikipedia.org'],
+        }),
+      },
+      5000
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const results = Array.isArray(data?.results) ? data.results : [];
+    const out = [];
+    for (const r of results) {
+      const link = String(r?.url || '').trim();
+      const title = String(r?.title || '').trim();
+      const content = String(r?.content || '').trim();
+      if (!title || !_isSafePublicWebUrl(link) || _isBlockedWikiUrl(link)) continue;
+      out.push({
+        title,
+        url: link,
+        domain: _safeDomain(link),
+        snippet: content.slice(0, 320),
+        pageExcerpt: deep ? content.slice(0, 950) : undefined,
+        sourceType: 'ai_web',
+        publishedAt: String(r?.published_date || ''),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function _searchBrave(query, apiKey, limit = 5) {
+  if (!apiKey) return [];
+  try {
+    const braveUrl = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${limit}&country=MY`;
+    const res = await _fetchWithTimeout(
+      braveUrl,
+      {
+        headers: {
+          Accept: 'application/json',
+          'X-Subscription-Token': apiKey,
+        },
+      },
+      4500
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const results = Array.isArray(data?.web?.results) ? data.web.results : [];
+    const out = [];
+    for (const r of results) {
+      const link = String(r?.url || '').trim();
+      const title = _decodeHtmlEntities(r?.title || '');
+      const desc = _stripHtmlToText(r?.description || '', 320);
+      if (!title || !_isSafePublicWebUrl(link) || _isBlockedWikiUrl(link)) continue;
+      out.push({
+        title,
+        url: link,
+        domain: _safeDomain(link),
+        snippet: desc,
+        sourceType: 'ai_web',
+        publishedAt: String(r?.age || ''),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function handleAiWebSearch(request, url, env = {}) {
   try {
     let query = '';
     let targetUrl = '';
@@ -4069,24 +4201,46 @@ async function handleAiWebSearch(request, url) {
       }
     }
 
-    // 2. Parallel Multi-Source Meta-Search (DuckDuckGo + Google News MY + Wikipedia)
+    // 2. Hybrid Multi-Engine Search (ZERO Wikipedia!):
+    //    Priority #1: Tavily AI Search / Brave Search (auto-active if secrets set)
+    //    Priority #2 (Zero-Key, Always Active): Bing Full Web + DuckDuckGo Web + Google News Malaysia
     if (query) {
-      const [ddgRes, newsRes, wikiRes] = await Promise.allSettled([
+      const tavilyKey = String(env.TAVILY_API_KEY || '').trim();
+      const braveKey = String(env.BRAVE_SEARCH_API_KEY || '').trim();
+
+      const tasks = [
+        tavilyKey ? _searchTavily(query, tavilyKey, deep, maxResults) : Promise.resolve([]),
+        braveKey ? _searchBrave(query, braveKey, maxResults) : Promise.resolve([]),
+        _searchBingRss(query, maxResults + 3),
         _searchDuckDuckGoHtml(query, maxResults + 2),
         _searchGoogleNewsRss(query, lang, 3),
-        _searchWikipedia(query, lang),
-      ]);
-
-      const merged = [
-        ...(wikiRes.status === 'fulfilled' ? wikiRes.value : []),
-        ...(ddgRes.status === 'fulfilled' ? ddgRes.value : []),
-        ...(newsRes.status === 'fulfilled' ? newsRes.value : []),
       ];
+
+      const [tavilyRes, braveRes, bingRes, ddgRes, newsRes] = await Promise.allSettled(tasks);
+
+      const priorityResults = [
+        ...(tavilyRes.status === 'fulfilled' ? tavilyRes.value : []),
+        ...(braveRes.status === 'fulfilled' ? braveRes.value : []),
+      ];
+
+      const openWebResults = [
+        ...(bingRes.status === 'fulfilled' ? bingRes.value : []),
+        ...(ddgRes.status === 'fulfilled' ? ddgRes.value : []),
+      ]
+        .filter((item) => !_isBlockedWikiUrl(item.url))
+        .sort((a, b) => _domainQualityScore(b.domain) - _domainQualityScore(a.domain));
+
+      const newsResults = (newsRes.status === 'fulfilled' ? newsRes.value : []).filter(
+        (item) => !_isBlockedWikiUrl(item.url)
+      );
+
+      const merged = [...priorityResults, ...openWebResults, ...newsResults];
 
       const seenUrls = new Set(sources.map((s) => s.url));
       const seenTitles = new Set(sources.map((s) => s.title.toLowerCase()));
       for (const item of merged) {
         if (sources.length >= maxResults) break;
+        if (_isBlockedWikiUrl(item.url)) continue;
         const normUrl = item.url.replace(/\/+$/, '');
         const normTitle = item.title.toLowerCase();
         if (seenUrls.has(normUrl) || seenTitles.has(normTitle)) continue;
@@ -4101,7 +4255,7 @@ async function handleAiWebSearch(request, url) {
       // 3. Deep Research Mode: fetch & read actual article bodies of top 2 web pages
       if (deep && sources.length > 0) {
         const webCandidates = sources
-          .filter((s) => s.sourceType === 'web' && !s.pageExcerpt)
+          .filter((s) => (s.sourceType === 'web' || s.sourceType === 'ai_web') && !s.pageExcerpt)
           .slice(0, 2);
         const deepReads = await Promise.allSettled(
           webCandidates.map((s) => _readWebPageExcerpt(s.url, 950))

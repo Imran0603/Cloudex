@@ -618,7 +618,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           setState(() {
             _webSearchStatus = isDeep
                 ? 'Deep Research: membaca halaman web...'
-                : 'Mencari di web (DuckDuckGo · Berita · Wiki)...';
+                : 'Mencari di web (Bing · DuckDuckGo · Berita)...';
           });
         }
         final webResult = await AiWebSearchService.instance.search(

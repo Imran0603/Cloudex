@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Advanced Multi-Source Live Web Search & Deep Research for Local AI & Cloud AI: Added /api/ai/web-search on Cloudflare Worker (parallel DuckDuckGo Web + Google News Malaysia RSS + Wikipedia MS/EN + SSRF-safe Live Webpage Reader)\n'
-    '• CloudeX AI Chat & @CX-AI now feature 3 Web Modes (🌐 Web: Auto, 🔎 Deep Research reading full web articles, 📴 Web: Off), automatic URL reading when links are pasted, live searching indicators, and clickable Source Citation Cards ([1], [2], [3]) with silent offline fallback';
+    '• Upgraded Hybrid Web Search Engine (Zero Wikipedia): Completely removed & blocked wikipedia.org/wikimedia.org across all AI search results and upgraded /api/ai/web-search to full-index Bing Web + DuckDuckGo + Google News Malaysia + Deep Webpage Reader with authoritative domain ranking (.gov.my, .edu, major news, official docs)\n'
+    '• Added automatic Priority #1 support for Tavily AI Search & Brave Search on Cloudflare Worker, ready out of the box for all CloudeX Local AI & Cloud AI users';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
