@@ -615,7 +615,7 @@ final class IosMusicStudioEngine: NSObject {
         let event = CHHapticEvent(eventType: .hapticTransient, parameters: [intParam, sharpParam], relativeTime: 0)
         do {
             let pattern = try CHHapticPattern(events: [event], parameters: [])
-            let player = try engine.makePlayer(withPattern: pattern)
+            let player = try engine.makePlayer(with: pattern)
             try player.start(atTime: CHHapticTimeImmediate)
         } catch {}
     }

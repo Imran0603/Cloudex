@@ -10,6 +10,10 @@ on:
       - 'shaders/**'
       - 'pubspec.yaml'
 
+concurrency:
+  group: ios-ipa-build
+  cancel-in-progress: true
+
 jobs:
   build_ios:
     name: Build iOS App (macOS + Xcode)

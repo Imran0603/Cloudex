@@ -24,7 +24,7 @@ permissions:
 
 concurrency:
   group: android-ota-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build_and_publish:
@@ -134,5 +134,6 @@ jobs:
           git add version.json versions_history.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(ota): sync version.json and versions_history.json [skip ci]"
-            git push origin HEAD:main
+            git pull --rebase origin main || { git rebase --abort; exit 0; }
+            git push origin HEAD:main || true
           fi
