@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.183",
-  "latestCode": 249,
+  "latest": "1.0.184",
+  "latestCode": 250,
   "versions": [
+    {
+      "version": "1.0.184",
+      "versionCode": 250,
+      "releaseDate": "2027-01-01",
+      "releaseNotes": "• Interactive Live Preview Inside AI Chat (Artifacts Mode): Whenever Cloud AI or Local AI generates any HTML web app, website, 2D/3D game, Three.js scene, Canvas animation, or SVG design, it now renders immediately as a live playable/usable widget right inside the chat bubble (`▶ Guna` / `</> Kod` toggle, Reload & Fullscreen mode)\n• Deployed Web App Blank-Screen Auto-Heal (`/apps/<slug>`): Automatically heals broken Three.js r150+ CDN links, injects missing `THREE` / `importmap` & mobile viewport tags, wraps bare SVG/HTML fragments, and adds a lightweight JS error banner so deployed links never show a silent white screen",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.8 MB",
+      "apkSha256": "86593b01b97000fedeed9ae50d6b6dc0fc51c69c53eb3f0e514865250e6ce1ec"
+    },
     {
       "version": "1.0.183",
       "versionCode": 249,

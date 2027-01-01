@@ -1,9 +1,9 @@
 {
-  "version": "1.0.183",
-  "versionCode": 249,
-  "releaseDate": "2027-01-01T06:51:33.247206",
-  "releaseNotes": "• Voice & Live Voice Permanent Fix (All Android / HyperOS Phones): Replaced unreliable Google SpeechRecognizer with CloudeX Native Android MediaRecorder + Cloudflare Workers AI Whisper (`@cf/openai/whisper-large-v3-turbo` via `/api/ai/transcribe`) supporting all 7 languages (BM, EN, 中文, 한국어, 日本語, ไทย, عربي + Manglish)\n• Real-Time Reactive Voice Orb & Silence Auto-Send: Live Voice now reads live microphone amplitude every 120ms, auto-sends after 1.9s of silence, and works reliably on Xiaomi/HyperOS without \"Tiada suara dikesan\" failures",
+  "version": "1.0.184",
+  "versionCode": 250,
+  "releaseDate": "2027-01-01T07:21:16.476234",
+  "releaseNotes": "• Interactive Live Preview Inside AI Chat (Artifacts Mode): Whenever Cloud AI or Local AI generates any HTML web app, website, 2D/3D game, Three.js scene, Canvas animation, or SVG design, it now renders immediately as a live playable/usable widget right inside the chat bubble (`▶ Guna` / `</> Kod` toggle, Reload & Fullscreen mode)\n• Deployed Web App Blank-Screen Auto-Heal (`/apps/<slug>`): Automatically heals broken Three.js r150+ CDN links, injects missing `THREE` / `importmap` & mobile viewport tags, wraps bare SVG/HTML fragments, and adds a lightweight JS error banner so deployed links never show a silent white screen",
   "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
   "fileSize": "348.8 MB",
-  "apkSha256": "07bf28e3d18da86f946de45ba8519b319685d6600482cdad1ba49ba28977973b"
+  "apkSha256": "86593b01b97000fedeed9ae50d6b6dc0fc51c69c53eb3f0e514865250e6ce1ec"
 }
