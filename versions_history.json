@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.178",
-  "latestCode": 244,
+  "latest": "1.0.179",
+  "latestCode": 245,
   "versions": [
+    {
+      "version": "1.0.179",
+      "versionCode": 245,
+      "releaseDate": "2027-01-01",
+      "releaseNotes": "• All 150+ AI Skills Activated + Polyglot Coding Mastery (All Programming Languages): Fixed silent null drop in `AiToolEcosystemService.resolveAndRunToolForPrompt` so ALL 150+ catalog skills now actively inject into both Cloud AI and Local AI, and added 5 dedicated Polyglot Coding skills (Python, Dart/Flutter, JS/TS, Java, Kotlin, Swift, C/C++/C#, Go, Rust, PHP, Ruby, SQL, Bash, Lua, R, Solidity + Debugger, Refactor, Backend API & Mobile Native)\n• Full 7-Language Voice & Live Voice + Modern PDF OCR Fix: Upgraded `AiVoiceLiveScreen` and inline chat mic to detect all 7 languages (Auto 7B, BM, EN, 中文, 한국어, 日本語, ไทย, العربية), and added `LocalDocumentTextExtractor.looksLikeReadableText` so modern CID/Type0-font PDFs automatically run 6-page offline Android OCR instead of feeding unreadable glyph text to AI",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.8 MB",
+      "apkSha256": "82f87a6f28508423d39c5071efa62ac95543946e85ba0b53d466683cda60234b"
+    },
     {
       "version": "1.0.178",
       "versionCode": 244,
