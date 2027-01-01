@@ -252,9 +252,9 @@ class AiWebSearchService {
       return false;
     }
 
-    // Trigger ONLY on genuine live external-world / explicit internet search queries
+    // Trigger on genuine live external-world / explicit internet search queries
     return RegExp(
-      r'\b(cari\s+(?:di\s+)?(?:internet|web|google)|search\s+(?:the\s+)?(?:web|online|google)|google\s+\w+|berita\s+(?:terkini|hari\s+ini|malaysia|semasa)|latest\s+news|breaking\s+news|cuaca|weather|harga\s+\w+|price\s+of|tukaran\s+mata\s+wang|kurs\s+|usd\s+to\s+myr|myr\s+to\s+|saham|crypto|bitcoin|btc|eth|skor\s+bola|keputusan\s+bola|match\s+score|siapa\s+(?:perdana\s+menteri|presiden|ceo|pemenang)|who\s+is\s+(?:the\s+)?(?:pm|president|ceo)|versi\s+terbaru|latest\s+release|youtube\s+video|trailer\s+\w+)\b',
+      r'\b(cari\s+(?:di\s+)?(?:internet|web|google)|cari\s+(?:maklumat|info|pasal|tentang|mengenai|lagu|link|pautan|berita|fakta|lirik|filem|movie|biodata|sejarah|review|spesifikasi|spec)|carikan\s+\w+|search\s+(?:the\s+)?(?:web|online|google|for|about)|look\s+up\s+\w+|find\s+(?:info|link|details|lyrics|song)|google\s+\w+|berita\s+(?:terkini|hari\s+ini|malaysia|semasa)|latest\s+news|breaking\s+news|cuaca|weather|harga\s+\w+|price\s+of|tukaran\s+mata\s+wang|kurs\s+|usd\s+to\s+myr|myr\s+to\s+|saham|crypto|bitcoin|btc|eth|skor\s+bola|keputusan\s+bola|match\s+score|siapa\s+(?:perdana\s+menteri|presiden|ceo|pemenang)|who\s+is\s+(?:the\s+)?(?:pm|president|ceo)|versi\s+terbaru|latest\s+release|youtube\s+video|trailer\s+\w+)\b',
     ).hasMatch(lower);
   }
 
@@ -264,7 +264,7 @@ class AiWebSearchService {
     var q = rawPrompt.replaceAll(_urlRegex, ' ').trim();
     q = q.replaceFirst(
       RegExp(
-        r'^(tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|tunjuk(?:kan)?|bagi|search|google|semak|check|tengok|carikan info)\s+(di\s+(internet|web|google)\s+)?(info\s+terkini\s+)?(tentang|pasal|mengenai|about|for)?\s*[:\-]*\s*',
+        r'^(?:cuba\s+(?:kau\s+|awak\s+)?|tolong\s+|boleh\s+|sila\s+)?(cari(?:kan)?|tunjuk(?:kan)?|bagi|search|google|semak|check|tengok)\s+(?:di\s+(?:internet|web|google)\s+)?(?:maklumat\s+|info\s+(?:terkini\s+)?|link\s+|pautan\s+)?(?:tentang|pasal|mengenai|about|for)?\s*[:\-]*\s*',
         caseSensitive: false,
       ),
       '',

@@ -7,9 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Three.js 3D Module Specifier Permanent Fix (`esm.sh`): Automatically rewrites bare `three`, `/three`, and `unpkg`/`jsdelivr` Three.js & `OrbitControls.js` imports to `https://esm.sh/three@0.170.0` (both inline in chat and on deployed `cloudex.bytex.work/apps/...`), permanently eliminating `Failed to resolve module specifier "three"` errors\n'
-    '• Smarter Follow-Up Repair & Context Awareness: Both Local AI and Cloud AI now remember the exact HTML/Game/Web artifact they just built, collapse bulky HTML blocks in chat history into clean summaries, and immediately regenerate fixed runnable code when you report errors ("xboleh guna", "repair balik", or attach an error screenshot)\n'
-    '• Direct Keyboard Image Paste in AI Chat: Paste screenshots/images directly from Gboard, HyperOS/Xiaomi, or Samsung keyboard clipboard straight into the typing box with automatic offline OCR';
+    '• Action-First Problem-Solving AI (No Passing the Buck): Both Local AI and Cloud AI now strictly solve problems directly instead of telling users to install packages or visit websites themselves, and never repeat hollow promises or identical paragraphs on follow-ups ("ya", "ya cari", "masih sama")\n'
+    '• Smart Live Web Search for "cari maklumat / cari lagu / cari link" & Follow-Up "ya cari": Automatically triggers real live web search on explicit Malay/English info requests AND resolves short confirmations ("ya cari", "ya") back to the previous topic so AI delivers accurate real facts and links instead of hallucinating';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

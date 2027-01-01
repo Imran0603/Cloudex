@@ -639,6 +639,19 @@ import { OrbitControls } from 'https://unpkg.com/three@0.170.0/examples/jsm/cont
       expect(healedModule, contains("from 'https://esm.sh/three@0.170.0'"));
       expect(healedModule, contains("from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'"));
       expect(healedModule, isNot(contains("from '/three'")));
+
+      expect(
+        AiWebSearchService.shouldAutoSearch('cuba kau cari maklumat lagu justin bieber Ghost'),
+        isTrue,
+      );
+      expect(
+        AiWebSearchService.optimizeQuery('cuba kau cari maklumat lagu justin bieber Ghost'),
+        equals('lagu justin bieber Ghost'),
+      );
+      expect(
+        AiWebSearchService.shouldAutoSearch('cari skill coding python'),
+        isFalse,
+      );
     });
   });
 }

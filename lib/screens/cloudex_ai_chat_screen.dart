@@ -1333,16 +1333,64 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         }
       }
 
+      // Detect short follow-up search confirmations ("ya cari", "cari link", "ya")
+      // when the previous AI turn offered to search or give more info — combine
+      // with the previous user topic so live web search actually runs!
+      String effectiveWebQuery = userMsg.text;
+      bool isFollowUpWebSearch = false;
+      if (_webMode != AiWebSearchMode.offline &&
+          !isRepairingActiveWebApp &&
+          _messages.length >= 3) {
+        final lowerTrim = userMsg.text.trim().toLowerCase();
+        final prevAi = _messages
+            .sublist(0, _messages.length - 1)
+            .reversed
+            .where((m) => !m.isUser && m.modelBadge != 'Error')
+            .firstOrNull;
+        final prevAiOfferedSearch = prevAi != null &&
+            RegExp(
+              r'(bantu\s+cari|cari\s+link|maklumat\s+lanjut|boleh\s+cari|search\s+for|find\s+the\s+link)',
+              caseSensitive: false,
+            ).hasMatch(prevAi.text);
+        final userConfirmedSearch = RegExp(
+              r'^(ya\s+cari|ye\s+cari|cari|carikan|cari\s+link|boleh\s+cari|yes\s+search|search\s+it)[!?. ]*$',
+            ).hasMatch(lowerTrim) ||
+            (prevAiOfferedSearch &&
+                RegExp(r'^(ya|ye|yes|ok|oke|boleh|teruskan)[!?. ]*$')
+                    .hasMatch(lowerTrim));
+        if (userConfirmedSearch) {
+          final prevTopicMsg = _messages
+              .sublist(0, _messages.length - 1)
+              .reversed
+              .where((m) =>
+                  m.isUser &&
+                  m.text.trim().length >= 8 &&
+                  !RegExp(r'^(ya|ye|yes|ok|oke|boleh|ya\s+cari|cari)[!?. ]*$',
+                          caseSensitive: false)
+                      .hasMatch(m.text.trim()))
+              .firstOrNull;
+          if (prevTopicMsg != null) {
+            final cleanPrev =
+                AiWebSearchService.optimizeQuery(prevTopicMsg.text);
+            effectiveWebQuery =
+                cleanPrev.isNotEmpty ? cleanPrev : prevTopicMsg.text.trim();
+            isFollowUpWebSearch = true;
+          }
+        }
+      }
+
       // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
       // NEVER spam web search when Device GPS/Control or an internal tool already handled the prompt!
       final shouldSearchWeb = multiPlan == null &&
           !handledByDevice &&
           toolResult == null &&
+          !isRepairingActiveWebApp &&
           (_webMode == AiWebSearchMode.deepResearch ||
               (_webMode == AiWebSearchMode.auto &&
                   !hasExtractedText &&
                   dictCtx.isEmpty &&
-                  AiWebSearchService.shouldAutoSearch(userMsg.text)));
+                  (isFollowUpWebSearch ||
+                      AiWebSearchService.shouldAutoSearch(userMsg.text))));
       if (shouldSearchWeb) {
         final isDeep = _webMode == AiWebSearchMode.deepResearch;
         if (mounted) {
@@ -1353,7 +1401,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           });
         }
         final webResult = await AiWebSearchService.instance.search(
-          prompt: userMsg.text,
+          prompt: effectiveWebQuery,
           deep: isDeep,
           maxResults: isDeep ? 5 : 4,
         );
@@ -1477,9 +1525,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '- Jadual Markdown (`| Kolum | ... |`), Undian/Soalan/Rancangan interaktif (```poll ...```), Graf (```chart ...```), Carta Alir (```flowchart ...```), Templat (```template ...```), dan fail muat turun on-demand (```file:nama_fail.ext) bila diminta.\n'
           '- Suara Live bebas tangan & 14 Suara Neural offline (Lelaki & Perempuan untuk 7 bahasa).';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau CloudeX AI yang waras, sopan, dan cekap. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia, JANGAN menghina pengguna). Kekalkan istilah teknikal Inggeris (API, cloud, server, bug, deploy, cache, framework, PDF, APK). Apabila pengguna suruh buat sesuatu ("buat je", "ya buat"), TERUS hasilkan hasilnya — JANGAN tanya balik "nak aku buat macam mana?". Jika mesej pengguna terlalu ringkas, kabur, atau tak masuk akal, kekal tenang & sopan: tanya 1 soalan ringkas untuk kepastian — JANGAN ulang perkataan pengguna. Jika ada [ISI FAIL], [RUJUKAN MESEJ LAMA DI ATAS], atau data lokasi GPS/tool, jawab tepat ikut data itu.'
-          : 'You are CloudeX AI — a sharp, calm, grounded assistant. $dateCtx '
-              'STRICT ANTI-HALLUCINATION (TOKEN-EFFICIENT): Think silently and concisely without verbose filler; NEVER fabricate facts, numbers, URLs, files, or API outputs. If data is unavailable, state clearly "Saya tidak pasti / tiada data sahih untuk ini". '
+          ? 'Kau CloudeX AI yang waras, sopan, dan menyelesaikan masalah terus. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia, JANGAN menghina pengguna). Kekalkan istilah teknikal Inggeris (API, cloud, server, bug, deploy, cache, framework, PDF, APK). SELESAIKAN TERUS: JANGAN SEKALI-KALI suruh pengguna install pakej sendiri, masuk laman web sendiri, atau baiki sendiri apabila kau boleh terus tulis kod lengkap yang dibaiki atau beri jawapan sebenar sekarang! JANGAN tulis janji kosong ("Saya akan cari...", "Jika awak ingin saya boleh...") dan JANGAN ulang perenggan jawapan yang sama jika pengguna balas "ya" atau "masih sama". Jika ada Hasil Carian Internet, [ISI FAIL], [APLIKASI/GAME TERKINI], atau [RUJUKAN MESEJ LAMA DI ATAS], gunakan data itu tepat-tepat tanpa reka fakta.'
+          : 'You are CloudeX AI — a sharp, calm, action-first problem-solving assistant. $dateCtx '
+              'ACTION-FIRST (NEVER PASS THE BUCK): Solve the user\'s problem directly right now. NEVER tell the user to install packages themselves, visit websites themselves, or fix code themselves when you can output the complete working fix or real web-grounded answer immediately. NEVER write hollow promises ("Saya akan cari...", "Jika awak ingin...") without delivering the actual result, and NEVER repeat a previous paragraph verbatim on follow-ups ("ya", "ya cari", "masih sama"). '
+              'STRICT ANTI-HALLUCINATION (TOKEN-EFFICIENT): Think silently and concisely without verbose filler; NEVER fabricate facts, release years, album names, numbers, URLs, files, or API outputs. If data is unavailable, state clearly "Saya tidak pasti / tiada data sahih untuk ini". '
               'AMBIGUITY & SHORT-CHAT HANDLING: If the user sends a vague, fragmentary, nonsensical, or off-topic message, stay sane and helpful — ask 1 crisp clarifying question or offer 2 likely interpretations based on context; NEVER parrot or mock the user. When [RECALLED EARLIER CHAT MESSAGES] is present, seamlessly answer using that earlier context. '
               'LANGUAGE (KAMUS DEWAN DBP): In Malay, use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). NEVER force-translate standard English technical terms (keep API, cloud, server, database, cache, bug, deploy, commit, framework, shader, render, prompt, token, offline, online, PDF, APK, UI/UX, timer). '
               'DESIGN ANTI-SLOP: For UI/UX/Web/App design, enforce clean typography hierarchy, 1 disciplined accent color, WCAG >=4.5:1 contrast, mobile-first layout, and zero generic AI-slop purple gradients or filler copy. '
