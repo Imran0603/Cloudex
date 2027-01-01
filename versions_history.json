@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.180",
-  "latestCode": 246,
+  "latest": "1.0.182",
+  "latestCode": 248,
   "versions": [
+    {
+      "version": "1.0.182",
+      "versionCode": 248,
+      "releaseDate": "2027-01-01",
+      "releaseNotes": "• Anthropic-Style Live Self-Introspection & Tool Search Tool (All AI Modes): Both Cloud AI and Local AI now inspect their real live catalog (`150+` skills across 15 categories), active model, exact system access, and honest limits via `buildSelfIntrospectionSnapshot`, and support `\"cari/pasang/download skill ...\"` directly without opening irrelevant web search\n• CloudeX eLearning 1-Tap AI Tutor: Added a dedicated `AI Tutor` button directly in the `CloudeX Learn` (`LearningHubScreen`) Subject header, connecting students immediately to unified Cloud + Local AI with live course, XP & `keyNotes` context",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.8 MB",
+      "apkSha256": "85bc42df12fcde63ee25475685e6995b716bbaba0e91edb34a686fd70eaf9633"
+    },
     {
       "version": "1.0.180",
       "versionCode": 246,
