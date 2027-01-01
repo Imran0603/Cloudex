@@ -119,4 +119,66 @@ class AiContextCompactorService {
         '$trimmed\n'
         '[END COMPACTED MEMORY — Keep continuity with these earlier points.]';
   }
+
+  /// Big-tech Episodic Recall: when a user jumps back to ask about an OLDER
+  /// message way higher up in the chat (outside the active 6–8 turn window),
+  /// retrieves the exact top matching older turns by keyword overlap.
+  static String recallRelevantOlderTurns({
+    required List<Map<String, String>> olderTurns,
+    required String currentQuery,
+    required bool isLocal,
+  }) {
+    if (olderTurns.isEmpty) return '';
+    final stopWords = const {
+      'yang', 'dan', 'atau', 'untuk', 'dengan', 'dari', 'dalam', 'pada',
+      'apa', 'mana', 'bila', 'siapa', 'macam', 'boleh', 'tidak', 'tak',
+      'nak', 'aku', 'kau', 'saya', 'awak', 'ini', 'itu', 'tadi', 'atas',
+      'pasal', 'tentang', 'the', 'and', 'for', 'with', 'that', 'this',
+      'what', 'about', 'from', 'earlier', 'above',
+    };
+    final tokens = currentQuery
+        .toLowerCase()
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((t) => t.length >= 3 && !stopWords.contains(t))
+        .toSet();
+    if (tokens.isEmpty) return '';
+
+    final scored = <({int index, int score, String role, String text})>[];
+    for (int i = 0; i < olderTurns.length; i++) {
+      final t = olderTurns[i];
+      final text = (t['text'] ?? '').trim();
+      if (text.isEmpty) continue;
+      final lower = text.toLowerCase();
+      int score = 0;
+      for (final tok in tokens) {
+        if (lower.contains(tok)) score += tok.length >= 5 ? 3 : 2;
+      }
+      if (score >= 3) {
+        scored.add((
+          index: i,
+          score: score,
+          role: (t['role'] ?? 'user').toLowerCase(),
+          text: text,
+        ));
+      }
+    }
+    if (scored.isEmpty) return '';
+    scored.sort((a, b) => b.score.compareTo(a.score));
+
+    final maxItems = isLocal ? 2 : 3;
+    final maxPerItem = isLocal ? 180 : 320;
+    final picked = scored.take(maxItems).toList()
+      ..sort((a, b) => a.index.compareTo(b.index));
+
+    final lines = picked.map((item) {
+      final clipped = item.text.length > maxPerItem
+          ? '${item.text.substring(0, maxPerItem)}...'
+          : item.text;
+      return '- ${item.role == 'user' ? 'Pengguna' : 'AI'}: $clipped';
+    }).join('\n');
+
+    return isLocal
+        ? '[RUJUKAN MESEJ LAMA DI ATAS]\n$lines\n[TAMAT RUJUKAN]'
+        : '[RECALLED EARLIER CHAT MESSAGES MATCHING USER QUERY]\n$lines\n[END RECALLED MESSAGES]';
+  }
 }

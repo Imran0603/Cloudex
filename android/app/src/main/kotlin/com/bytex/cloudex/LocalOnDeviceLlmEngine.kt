@@ -144,23 +144,24 @@ object LocalOnDeviceLlmEngine {
                 val cleanPath = modelPath.trim()
                 val rawOutput = if (isLiteRtLmFile(cleanPath)) {
                     val engine = ensureLiteRtLoadedLocked(context.applicationContext, cleanPath)
-                    val safeSys = (systemPrompt ?: "").trim().take(1400)
+                    val safeSys = (systemPrompt ?: "").trim().take(1600)
                     val rawTrim = prompt.trim()
-                    // Preserve BOTH leading context (extracted PDF/file text) AND trailing user question if > 3600 chars
-                    val safeUser = if (rawTrim.length <= 3600) {
+                    // Preserve BOTH leading context (extracted PDF/file text) AND trailing user question if > 4800 chars
+                    val safeUser = if (rawTrim.length <= 4800) {
                         rawTrim
                     } else {
-                        rawTrim.take(2800) + "\n...\n" + rawTrim.takeLast(750)
+                        rawTrim.take(3600) + "\n...\n" + rawTrim.takeLast(1100)
                     }
-                    val safeMaxOut = maxTokens.coerceIn(128, 1024)
-                    val safeTemp = temperature.coerceIn(0.1, 1.2)
+                    val safeMaxOut = maxTokens.coerceIn(192, 1536)
+                    // Official Qwen3/LiteRT anti-loop rule: avoid greedy decoding (< 0.48) which causes endless repetition!
+                    val safeTemp = temperature.coerceIn(0.48, 1.05)
 
                     // Build real native multi-turn initialMessages (like ChatGPT/Gemini)
                     val initialMsgs = mutableListOf<Message>()
                     if (!history.isNullOrEmpty()) {
                         for (turn in history.takeLast(8)) {
                             val role = (turn["role"] ?: "").toString().lowercase()
-                            val text = (turn["text"] ?: "").toString().trim().take(420)
+                            val text = (turn["text"] ?: "").toString().trim().take(480)
                             if (text.isEmpty()) continue
                             if (role == "user") {
                                 initialMsgs.add(Message.user(text))
@@ -174,8 +175,8 @@ object LocalOnDeviceLlmEngine {
                         systemInstruction = if (safeSys.isNotEmpty()) Contents.of(safeSys) else null,
                         initialMessages = initialMsgs,
                         samplerConfig = SamplerConfig(
-                            topK = 40,
-                            topP = 0.92,
+                            topK = 24,
+                            topP = 0.88,
                             temperature = safeTemp
                         )
                     )

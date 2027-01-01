@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Major Local AI Intelligence, Anti-Loop & Politeness Fixes: Stopped Local AI from looping ("nak aku buat macam mana?") or echoing past refusals/insults ("Tolol" / "keperluan keamalan"), isolated fresh PDF uploads from old chat history, auto-promoted ```json poll/chart blocks into real interactive Poll & Chart cards, and added direct-action 3D/mini-game triggers ("buat 3d box")\n'
-    '• Fixed Web Search Spam & Android Microphone Permission: Stopped `Web: Auto` from spamming unrelated web results when Device GPS/Control or internal skills already handled the prompt, and explicitly requested Android runtime `RECORD_AUDIO` permission before starting Voice & Live Voice (7 languages)';
+    '• Official Qwen3/LiteRT Anti-Loop Sampling & 2x Local AI Token Capacity: Fixed greedy-decoding repetition loops on Qwen3-1.7B/4B by switching to official non-greedy anti-loop sampling (temperature 0.68 chat / 0.55 structured, topK=24, topP=0.88) and doubled Local AI output/input capacity (768–1536 output tokens, 4800-char prompt cap)\n'
+    '• Big-Tech Episodic Chat Recall & Sane Ambiguity Handling: Added `AiContextCompactorService.recallRelevantOlderTurns` so asking back about an old topic 20+ messages higher up automatically retrieves the exact matching older turn, plus calm clarifying handling for short/vague/nonsensical messages';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

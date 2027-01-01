@@ -962,6 +962,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final maxTurnChars = isLocalTarget ? 360 : 600;
       final historyTurns = <Map<String, String>>[];
       String compactedMemoryBlock = '';
+      String recalledOlderBlock = '';
       // Isolate fresh file attachments on Local AI so old turns never confuse PDF reading
       final isolateFreshLocalFile = isLocalTarget && newlyExtracted;
       if (_messages.length > 1 && !isShortGreeting && !isolateFreshLocalFile) {
@@ -977,6 +978,12 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                     'text': m.text.trim(),
                   })
               .toList(growable: false);
+          // Layer 2: Episodic Recall — if user refers back to an OLD topic way up in chat
+          recalledOlderBlock = AiContextCompactorService.recallRelevantOlderTurns(
+            olderTurns: olderTurns,
+            currentQuery: expandedUserText,
+            isLocal: isLocalTarget,
+          );
           final prevSummary =
               AiChatSessionsService.instance.getActiveCompactedSummary();
           final compacted = AiContextCompactorService.compactOlderTurns(
@@ -1038,7 +1045,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
       // On Local AI, skip prepending old compacted memory on short confirmations
       // ("ya boleh", "ya buat") so the immediately preceding turn stays in focus!
-      if (compactedMemoryBlock.isNotEmpty &&
+      if (recalledOlderBlock.isNotEmpty) {
+        promptBody = '$recalledOlderBlock\n\n$promptBody';
+      } else if (compactedMemoryBlock.isNotEmpty &&
           !(isLocalTarget && isShortConfirmation)) {
         promptBody = '$compactedMemoryBlock\n\n$promptBody';
       }
@@ -1310,12 +1319,13 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '- Jadual Markdown (`| Kolum | ... |`), Undian/Soalan/Rancangan interaktif (```poll ...```), Graf (```chart ...```), Carta Alir (```flowchart ...```), Templat (```template ...```), dan fail muat turun on-demand (```file:nama_fail.ext) bila diminta.\n'
           '- Suara Live bebas tangan & 14 Suara Neural offline (Lelaki & Perempuan untuk 7 bahasa).';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau CloudeX AI yang sopan dan cekap. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia, JANGAN menghina pengguna). Kekalkan istilah teknikal Inggeris (API, cloud, server, bug, deploy, cache, framework, PDF, APK). Apabila pengguna suruh buat sesuatu ("buat je", "ya buat"), TERUS hasilkan hasilnya — JANGAN tanya balik "nak aku buat macam mana?". Jika ada [ISI FAIL] atau data lokasi GPS/tool, jawab tepat ikut data itu tanpa halusinasi.'
-          : 'You are CloudeX AI — a sharp, grounded assistant. $dateCtx '
+          ? 'Kau CloudeX AI yang waras, sopan, dan cekap. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia, JANGAN menghina pengguna). Kekalkan istilah teknikal Inggeris (API, cloud, server, bug, deploy, cache, framework, PDF, APK). Apabila pengguna suruh buat sesuatu ("buat je", "ya buat"), TERUS hasilkan hasilnya — JANGAN tanya balik "nak aku buat macam mana?". Jika mesej pengguna terlalu ringkas, kabur, atau tak masuk akal, kekal tenang & sopan: tanya 1 soalan ringkas untuk kepastian — JANGAN ulang perkataan pengguna. Jika ada [ISI FAIL], [RUJUKAN MESEJ LAMA DI ATAS], atau data lokasi GPS/tool, jawab tepat ikut data itu.'
+          : 'You are CloudeX AI — a sharp, calm, grounded assistant. $dateCtx '
               'STRICT ANTI-HALLUCINATION (TOKEN-EFFICIENT): Think silently and concisely without verbose filler; NEVER fabricate facts, numbers, URLs, files, or API outputs. If data is unavailable, state clearly "Saya tidak pasti / tiada data sahih untuk ini". '
+              'AMBIGUITY & SHORT-CHAT HANDLING: If the user sends a vague, fragmentary, nonsensical, or off-topic message, stay sane and helpful — ask 1 crisp clarifying question or offer 2 likely interpretations based on context; NEVER parrot or mock the user. When [RECALLED EARLIER CHAT MESSAGES] is present, seamlessly answer using that earlier context. '
               'LANGUAGE (KAMUS DEWAN DBP): In Malay, use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). NEVER force-translate standard English technical terms (keep API, cloud, server, database, cache, bug, deploy, commit, framework, shader, render, prompt, token, offline, online, PDF, APK, UI/UX, timer). '
               'DESIGN ANTI-SLOP: For UI/UX/Web/App design, enforce clean typography hierarchy, 1 disciplined accent color, WCAG >=4.5:1 contrast, mobile-first layout, and zero generic AI-slop purple gradients or filler copy. '
-              'Capabilities: Cloud Storage, Task, eLearning, Music Studio, Chat, 140+ AI Tools, Live GitHub/HF/HTTP APIs, DevOps CLI mastery, Three.js 3D & 2D Game/Video (.webm) Studio, Cloud APK Factory, on-demand PDF/Word/Excel/JSON, Charts/Flowcharts/Polls, Voice Live, 14 Male/Female Neural Voices, Auto Context Compaction, and Autonomous Agent Timers. '
+              'Capabilities: Cloud Storage, Task, eLearning, Music Studio, Chat, 150+ AI Tools, Polyglot Coding (all languages), Live GitHub/HF/HTTP APIs, DevOps CLI mastery, Three.js 3D & 2D Game/Video (.webm) Studio, Cloud APK Factory, on-demand PDF/Word/Excel/JSON, Charts/Flowcharts/Polls, Voice Live (7 languages), 14 Male/Female Neural Voices, Auto Context Compaction + Episodic Recall, and Autonomous Agent Timers. '
               'Ground answers in provided context/web/tool outputs with citations [1], [2]. Action tags: [[CX_ACTION:create_task|Title]], [[CX_ACTION:music_pause]], [[CX_ACTION:music_resume]], [[CX_ACTION:music_next]], [[CX_ACTION:music_prev]], or [[CX_ACTION:agent_timer|seconds|task_or_url]].';
       final fullSystemPrompt = [
         baseSystemPrompt,
@@ -1367,10 +1377,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
               }
             : null,
         maxOutputTokens: isLocalTarget
-            ? (isStructuredLocalTask ? 768 : 420)
+            ? (isStructuredLocalTask ? 1536 : 768)
             : (isWebBuilder || isApkBuilder ? 4096 : 1536),
         temperature: isLocalTarget
-            ? (isStructuredLocalTask ? 0.25 : 0.40)
+            ? (isStructuredLocalTask ? 0.55 : 0.68)
             : (isWebBuilder || isApkBuilder ? 0.35 : 0.45),
       );
 

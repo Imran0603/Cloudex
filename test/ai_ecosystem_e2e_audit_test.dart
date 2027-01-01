@@ -563,4 +563,26 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       expect(compacted.toLowerCase(), isNot(contains('tolol')));
     });
   });
+
+  group('23. Big-Tech Episodic Recall (Callback to Old Chat Messages Higher Up)', () {
+    test('retrieves exact older turn from 20 messages ago when user asks back about it', () {
+      final olderTurns = <Map<String, String>>[
+        {'role': 'user', 'text': 'Bajet projek rumah pintar aku ialah RM4500 guna ESP32.'},
+        {'role': 'assistant', 'text': 'Baik, kita catat bajet RM4500 untuk projek ESP32.'},
+        for (int i = 0; i < 12; i++) ...[
+          {'role': 'user', 'text': 'Sembang topik lain ke-$i tentang cuaca dan makanan.'},
+          {'role': 'assistant', 'text': 'Menarik! Saya faham tentang topik ke-$i.'},
+        ],
+      ];
+
+      final recalled = AiContextCompactorService.recallRelevantOlderTurns(
+        olderTurns: olderTurns,
+        currentQuery: 'eh pasal bajet ESP32 kat atas tadi berapa?',
+        isLocal: true,
+      );
+      expect(recalled, contains('[RUJUKAN MESEJ LAMA DI ATAS]'));
+      expect(recalled, contains('RM4500'));
+      expect(recalled, contains('ESP32'));
+    });
+  });
 }
