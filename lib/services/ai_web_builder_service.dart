@@ -103,24 +103,191 @@ class AiWebBuilderService {
       'hasilkan SATU fail HTML lengkap yang terus boleh dijalankan dalam blok ```html ... ``` bermula dengan <!DOCTYPE html> (sertakan CSS moden responsif dan JS di dalamnya, tiada dependensi luaran yang rosak). '
       'Selepas blok kod, beri ringkasan pendek cara guna dan maklumkan pengguna boleh tekan butang "Deploy Live" di bawah untuk terus terbitkan ke URL cloudex.bytex.work.';
 
-  /// Extracts a complete HTML document from an AI reply if present.
+  /// Returns true when a fenced code block can be rendered live in the inline
+  /// interactive WebView preview right inside the chat bubble (HTML apps, 2D/3D
+  /// games, Three.js, Canvas animations, web designs, SVG graphics).
+  static bool isRunnablePreviewCode(String code, {String? lang}) {
+    final trimmed = code.trim();
+    if (trimmed.length < 24) return false;
+    final l = (lang ?? '').trim().toLowerCase();
+    if (l == 'html' || l == 'htm' || l == 'svg') {
+      return trimmed.contains('<') && trimmed.contains('>');
+    }
+    if (l.isEmpty || l == 'xml') {
+      final lower = trimmed.toLowerCase();
+      if (lower.startsWith('<!doctype html') ||
+          lower.startsWith('<html') ||
+          lower.startsWith('<svg')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Auto-heals AI-generated HTML / SVG / Three.js / Canvas / Game code so it
+  /// renders reliably both inside CloudeX inline chat preview and on
+  /// `https://cloudex.bytex.work/apps/<slug>` (never a silent blank screen).
+  static String prepareRunnableHtml(String rawCode, {String? lang}) {
+    var html = rawCode.trim();
+    if (html.isEmpty) return html;
+    final l = (lang ?? '').trim().toLowerCase();
+
+    // 1. Wrap bare SVG into a centered responsive HTML5 shell.
+    if ((l == 'svg' || RegExp(r'^<svg[\s>]', caseSensitive: false).hasMatch(html)) &&
+        !RegExp(r'<html[\s>]', caseSensitive: false).hasMatch(html)) {
+      html = '''<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Visual SVG CloudeX</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:#0b1020;display:flex;align-items:center;justify-content:center;overflow:hidden}
+svg{max-width:94vw;max-height:94vh;width:auto;height:auto}
+</style>
+</head>
+<body>$html</body>
+</html>''';
+    } else if (!RegExp(r'<html[\s>]', caseSensitive: false).hasMatch(html) &&
+        !RegExp(r'<!doctype', caseSensitive: false).hasMatch(html)) {
+      // 2. Wrap HTML/Canvas/JS fragments cleanly.
+      html = '''<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Pratonton CloudeX AI</title>
+<style>
+html,body{margin:0;padding:0;min-height:100vh;background:#0b1020;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+</style>
+</head>
+<body>$html</body>
+</html>''';
+    }
+
+    // 3. Auto-close truncated tags if a small local model hit token limit.
+    final openScripts =
+        RegExp(r'<script\b', caseSensitive: false).allMatches(html).length;
+    final closeScripts =
+        RegExp(r'<\/script>', caseSensitive: false).allMatches(html).length;
+    if (openScripts > closeScripts) {
+      html = '$html\n</script>';
+    }
+    if (RegExp(r'<body\b', caseSensitive: false).hasMatch(html) &&
+        !RegExp(r'<\/body>', caseSensitive: false).hasMatch(html)) {
+      html = '$html\n</body>';
+    }
+    if (RegExp(r'<html\b', caseSensitive: false).hasMatch(html) &&
+        !RegExp(r'<\/html>', caseSensitive: false).hasMatch(html)) {
+      html = '$html\n</html>';
+    }
+
+    // 4. Fix broken Three.js r150+ UMD three.min.js URLs (removed in r150 -> 404).
+    html = html.replaceAll(
+      RegExp(
+        r'''https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm|cdnjs\.cloudflare\.com\/ajax\/libs)\/three(?:@|\/)(?:0\.1[5-9]\d|0\.[2-9]\d\d|r?1[5-9]\d)[^"']*three(?:\.min)?\.js''',
+        caseSensitive: false,
+      ),
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    );
+    html = html.replaceAll(
+      RegExp(
+        r'''https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@(?:0\.1[5-9]\d|0\.[2-9]\d\d)[^"']*examples\/js\/controls\/OrbitControls\.js''',
+        caseSensitive: false,
+      ),
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+    );
+
+    // 5. Auto-inject importmap if ES module imports 'three' without one.
+    final usesModuleThree = RegExp(
+      r'''from\s+['"]three(?:\/addons\/[^'"]*)?['"]''',
+      caseSensitive: false,
+    ).hasMatch(html);
+    final hasImportMap = RegExp(
+      r'''type\s*=\s*['"]importmap['"]''',
+      caseSensitive: false,
+    ).hasMatch(html);
+    if (usesModuleThree && !hasImportMap) {
+      const importMapTag =
+          '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>\n';
+      html = RegExp(r'<head[^>]*>', caseSensitive: false).hasMatch(html)
+          ? html.replaceFirstMapped(
+              RegExp(r'<head[^>]*>', caseSensitive: false),
+              (m) => '${m.group(0)}\n$importMapTag',
+            )
+          : '$importMapTag$html';
+    }
+
+    // 6. Auto-inject global THREE r128 if code calls THREE.* without loading three.
+    final usesGlobalThree = RegExp(
+      r'\bTHREE\.(?:Scene|WebGLRenderer|PerspectiveCamera|BoxGeometry|Clock|Mesh)\b',
+    ).hasMatch(html);
+    final loadsThreeScript = RegExp(
+      r'three(?:\.min|\.module)?\.js',
+      caseSensitive: false,
+    ).hasMatch(html);
+    if (usesGlobalThree && !loadsThreeScript && !usesModuleThree) {
+      final needsOrbit = RegExp(r'\bOrbitControls\b').hasMatch(html);
+      final threeTags =
+          '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n'
+          '${needsOrbit ? '<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>\n' : ''}';
+      html = RegExp(r'<head[^>]*>', caseSensitive: false).hasMatch(html)
+          ? html.replaceFirstMapped(
+              RegExp(r'<head[^>]*>', caseSensitive: false),
+              (m) => '${m.group(0)}\n$threeTags',
+            )
+          : '$threeTags$html';
+    }
+
+    // 7. Ensure mobile viewport meta exists.
+    if (!RegExp(r'''name\s*=\s*['"]viewport['"]''', caseSensitive: false)
+            .hasMatch(html) &&
+        RegExp(r'<head[^>]*>', caseSensitive: false).hasMatch(html)) {
+      html = html.replaceFirstMapped(
+        RegExp(r'<head[^>]*>', caseSensitive: false),
+        (m) =>
+            '${m.group(0)}\n<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">',
+      );
+    }
+
+    // 8. Lightweight runtime error banner so broken JS never shows a blank screen.
+    if (!html.contains('__cloudexErrOverlay')) {
+      const errScript =
+          "<script>(function(){if(window.__cloudexErrOverlay)return;window.__cloudexErrOverlay=1;function show(m){var d=document.getElementById('cx-err');if(!d){d=document.createElement('div');d.id='cx-err';d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:999999;background:rgba(127,29,29,.95);color:#fef2f2;padding:8px 10px;border-radius:10px;font:11.5px/1.4 monospace;border:1px solid #f87171;max-height:35vh;overflow:auto';document.body&&document.body.appendChild(d)}d.textContent='Ralat JS: '+m}window.addEventListener('error',function(e){show(e.message||'Script error')});window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Promise rejected'))});})();</script>";
+      if (RegExp(r'<\/head>', caseSensitive: false).hasMatch(html)) {
+        html = html.replaceFirst(
+          RegExp(r'<\/head>', caseSensitive: false),
+          '$errScript\n</head>',
+        );
+      } else {
+        html = '$errScript\n$html';
+      }
+    }
+
+    return html;
+  }
+
+  /// Extracts a complete runnable HTML document from an AI reply if present
+  /// (supports full HTML, HTML fragments, and standalone SVG blocks).
   static String? extractHtmlFromReply(String reply) {
     final fenced = RegExp(
-      r'```(?:html|htm)\s*\n([\s\S]*?)```',
+      r'```(html|htm|svg)\s*\n([\s\S]*?)```',
       caseSensitive: false,
     ).firstMatch(reply);
     if (fenced != null) {
-      final code = fenced.group(1)?.trim() ?? '';
-      if (code.toLowerCase().contains('<html') ||
-          code.toLowerCase().contains('<!doctype')) {
-        return code;
+      final lang = fenced.group(1)?.trim().toLowerCase() ?? 'html';
+      final code = fenced.group(2)?.trim() ?? '';
+      if (isRunnablePreviewCode(code, lang: lang)) {
+        return prepareRunnableHtml(code, lang: lang);
       }
     }
     final raw = RegExp(
       r'(<!DOCTYPE\s+html[\s\S]*?<\/html>)',
       caseSensitive: false,
     ).firstMatch(reply);
-    if (raw != null) return raw.group(1)?.trim();
+    if (raw != null) {
+      return prepareRunnableHtml(raw.group(1)!.trim(), lang: 'html');
+    }
     return null;
   }
 
@@ -170,10 +337,11 @@ class AiWebBuilderService {
   }) async {
     await ensureLoaded();
     try {
+      final healedHtml = prepareRunnableHtml(html, lang: 'html');
       final resolvedTitle =
           (title != null && title.trim().isNotEmpty)
               ? title.trim()
-              : extractTitleFromHtml(html);
+              : extractTitleFromHtml(healedHtml);
       final baseUrl = BackendGatewayService.instance.cloudflareWorkerUrl
           .replaceAll(RegExp(r'/+$'), '');
       final res = await http
@@ -182,7 +350,7 @@ class AiWebBuilderService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({
               'title': resolvedTitle,
-              'html': html,
+              'html': healedHtml,
             }),
           )
           .timeout(const Duration(seconds: 12));

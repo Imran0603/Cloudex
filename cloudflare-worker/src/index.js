@@ -4751,6 +4751,80 @@ async function _ensureDeployedAppsTable(db) {
     .run();
 }
 
+function _autoHealDeployedHtml(rawHtml) {
+  let html = String(rawHtml || '').trim();
+  if (!html) return html;
+
+  // Wrap bare SVG into a centered responsive HTML document
+  if (/^<svg[\s>]/i.test(html) && !/<html[\s>]/i.test(html)) {
+    html = `<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>html,body{margin:0;width:100%;height:100%;background:#0b1020;display:flex;align-items:center;justify-content:center;overflow:hidden}svg{max-width:94vw;max-height:94vh;height:auto;width:auto}</style>
+</head><body>${html}</body></html>`;
+  } else if (!/<html[\s>]/i.test(html) && !/<!doctype/i.test(html)) {
+    html = `<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>html,body{margin:0;padding:0;min-height:100vh;background:#0b1020;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}</style>
+</head><body>${html}</body></html>`;
+  }
+
+  // Fix removed Three.js r150+ UMD three.min.js URLs that return 404 and cause blank white screens
+  html = html.replace(
+    /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm|cdnjs\.cloudflare\.com\/ajax\/libs)\/three(?:@|\/)(?:0\.1[5-9]\d|0\.[2-9]\d\d|r?1[5-9]\d)[^"']*three(?:\.min)?\.js/gi,
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+  );
+  html = html.replace(
+    /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@(?:0\.1[5-9]\d|0\.[2-9]\d\d)[^"']*examples\/js\/controls\/OrbitControls\.js/gi,
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'
+  );
+
+  // Inject importmap if ES module imports 'three' without one
+  const usesModuleThree = /from\s+['"]three(?:\/addons\/[^'"]*)?['"]/i.test(html);
+  const hasImportMap = /type\s*=\s*['"]importmap['"]/i.test(html);
+  if (usesModuleThree && !hasImportMap) {
+    const importMapTag =
+      '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>\n';
+    html = /<head[^>]*>/i.test(html)
+      ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${importMapTag}`)
+      : `${importMapTag}${html}`;
+  }
+
+  // Inject global THREE r128 script if code references THREE. without importing or loading three
+  const usesGlobalThree = /\bTHREE\.(?:Scene|WebGLRenderer|PerspectiveCamera|BoxGeometry|Clock|Mesh)\b/.test(html);
+  const loadsThreeScript = /three(?:\.min|\.module)?\.js/i.test(html);
+  if (usesGlobalThree && !loadsThreeScript && !usesModuleThree) {
+    const needsOrbit = /\bOrbitControls\b/.test(html);
+    const threeTags =
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n' +
+      (needsOrbit
+        ? '<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>\n'
+        : '');
+    html = /<head[^>]*>/i.test(html)
+      ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${threeTags}`)
+      : `${threeTags}${html}`;
+  }
+
+  // Ensure viewport meta exists for mobile screens
+  if (!/name\s*=\s*['"]viewport['"]/i.test(html) && /<head[^>]*>/i.test(html)) {
+    html = html.replace(
+      /<head[^>]*>/i,
+      (m) => `${m}\n<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">`
+    );
+  }
+
+  // Inject lightweight runtime error banner so JS errors never leave a silent white screen
+  if (!html.includes('__cloudexErrOverlay')) {
+    const errScript = `<script>(function(){if(window.__cloudexErrOverlay)return;window.__cloudexErrOverlay=1;function show(m){var d=document.getElementById('cx-err');if(!d){d=document.createElement('div');d.id='cx-err';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999999;background:rgba(127,29,29,.95);color:#fef2f2;padding:10px 12px;border-radius:10px;font:12px/1.4 monospace;border:1px solid #f87171;max-height:35vh;overflow:auto';document.body&&document.body.appendChild(d)}d.textContent='Ralat JS: '+m}window.addEventListener('error',function(e){show(e.message||'Script error')});window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Promise rejected'))});})();</script>`;
+    if (/<\/head>/i.test(html)) {
+      html = html.replace(/<\/head>/i, `${errScript}\n</head>`);
+    } else {
+      html = `${errScript}\n${html}`;
+    }
+  }
+
+  return html;
+}
+
 async function handleAiWebAppDeploy(request, env = {}) {
   try {
     if (!env.CLOUD_INDEX_DB) {
@@ -4758,13 +4832,14 @@ async function handleAiWebAppDeploy(request, env = {}) {
     }
     const body = await request.json().catch(() => ({}));
     const title = String(body.title || 'CloudeX AI Web App').trim().slice(0, 90);
-    const html = String(body.html || '').trim();
-    if (html.length < 30) {
+    const rawHtml = String(body.html || '').trim();
+    if (rawHtml.length < 30) {
       return jsonResponse({ ok: false, error: 'Kod HTML terlalu pendek.' }, 400);
     }
-    if (html.length > 350000) {
+    if (rawHtml.length > 350000) {
       return jsonResponse({ ok: false, error: 'Saiz kod HTML melebihi had 350 KB.' }, 413);
     }
+    const html = _autoHealDeployedHtml(rawHtml);
 
     const baseSlug = String(body.slug || title)
       .toLowerCase()
@@ -4809,7 +4884,7 @@ async function handleServeDeployedApp(url, env = {}) {
     if (!row || !row.html) {
       return new Response('App tidak ditemui (404)', { status: 404 });
     }
-    return new Response(String(row.html), {
+    return new Response(_autoHealDeployedHtml(String(row.html)), {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',

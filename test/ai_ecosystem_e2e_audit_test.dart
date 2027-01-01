@@ -605,4 +605,29 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       expect(snap, contains('eLearning'));
     });
   });
+
+  group('25. Inline Live Web/3D/SVG Preview & Blank-Screen Auto-Heal', () {
+    test('heals broken Three.js r170 three.min.js URLs, injects missing THREE/importmap, and wraps bare SVG', () {
+      const brokenThree = '''<!DOCTYPE html>
+<html><head><title>3D Cube</title>
+<script src="https://unpkg.com/three@0.170.0/build/three.min.js"></script>
+</head><body><script>const scene = new THREE.Scene();</script></body></html>''';
+      final healed = AiWebBuilderService.prepareRunnableHtml(brokenThree, lang: 'html');
+      expect(healed, contains('cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'));
+      expect(healed, isNot(contains('three@0.170.0/build/three.min.js')));
+      expect(healed, contains('__cloudexErrOverlay'));
+
+      const missingThree = '''<!DOCTYPE html>
+<html><head><title>No Import</title></head>
+<body><script>const clock = new THREE.Clock();</script></body></html>''';
+      final healedMissing = AiWebBuilderService.prepareRunnableHtml(missingThree, lang: 'html');
+      expect(healedMissing, contains('three.js/r128/three.min.js'));
+
+      const bareSvg = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#22c55e"/></svg>';
+      expect(AiWebBuilderService.isRunnablePreviewCode(bareSvg, lang: 'svg'), isTrue);
+      final wrappedSvg = AiWebBuilderService.prepareRunnableHtml(bareSvg, lang: 'svg');
+      expect(wrappedSvg, contains('<!DOCTYPE html>'));
+      expect(wrappedSvg, contains('<circle'));
+    });
+  });
 }

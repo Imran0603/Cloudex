@@ -3,8 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import '../services/ai_web_builder_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
+import 'ai_inline_web_preview_card.dart';
 import 'ai_visual_blocks.dart';
 
 /// Full-featured ChatGPT + iOS rich text, Markdown, & KaTeX/LaTeX renderer.
@@ -81,6 +83,16 @@ class AiRichMessageRenderer extends StatelessWidget {
   Widget _buildBlock(_MsgBlock block, Color codeBg, Color hairline) {
     switch (block.kind) {
       case _BlockKind.code:
+        if (AiWebBuilderService.isRunnablePreviewCode(
+          block.content,
+          lang: block.lang,
+        )) {
+          return AiInlineWebPreviewCard(
+            rawCode: block.content,
+            lang: block.lang,
+            palette: palette,
+          );
+        }
         return Container(
           width: double.infinity,
           decoration: BoxDecoration(

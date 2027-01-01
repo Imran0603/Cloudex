@@ -135,6 +135,12 @@ class MainActivity : FlutterFragmentActivity(), MethodChannel.MethodCallHandler,
             }
         }
 
+        // Interactive Inline WebView Preview for AI-generated Web Apps, 3D Scenes, Games & SVG
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "com.bytex.cloudex/inline_web_preview",
+            InlineWebPreviewViewFactory()
+        )
+
         // MethodChannel for playback commands
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL_NAME)
             .setMethodCallHandler(this)

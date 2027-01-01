@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Voice & Live Voice Permanent Fix (All Android / HyperOS Phones): Replaced unreliable Google SpeechRecognizer with CloudeX Native Android MediaRecorder + Cloudflare Workers AI Whisper (`@cf/openai/whisper-large-v3-turbo` via `/api/ai/transcribe`) supporting all 7 languages (BM, EN, 中文, 한국어, 日本語, ไทย, عربي + Manglish)\n'
-    '• Real-Time Reactive Voice Orb & Silence Auto-Send: Live Voice now reads live microphone amplitude every 120ms, auto-sends after 1.9s of silence, and works reliably on Xiaomi/HyperOS without "Tiada suara dikesan" failures';
+    '• Interactive Live Preview Inside AI Chat (Artifacts Mode): Whenever Cloud AI or Local AI generates any HTML web app, website, 2D/3D game, Three.js scene, Canvas animation, or SVG design, it now renders immediately as a live playable/usable widget right inside the chat bubble (`▶ Guna` / `</> Kod` toggle, Reload & Fullscreen mode)\n'
+    '• Deployed Web App Blank-Screen Auto-Heal (`/apps/<slug>`): Automatically heals broken Three.js r150+ CDN links, injects missing `THREE` / `importmap` & mobile viewport tags, wraps bare SVG/HTML fragments, and adds a lightweight JS error banner so deployed links never show a silent white screen';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';
