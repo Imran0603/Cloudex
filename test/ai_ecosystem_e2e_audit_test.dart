@@ -585,4 +585,24 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       expect(recalled, contains('ESP32'));
     });
   });
+
+  group('24. Anthropic-Style Tool Search & Live Self-Introspection', () {
+    test('searches live 150+ skill catalog via "cari skill ..." and builds accurate self-introspection snapshot', () async {
+      final svc = AiToolEcosystemService.instance;
+      await svc.ensureLoaded();
+
+      final searchRes = await svc.resolveAndRunToolForPrompt('cari skill coding python');
+      expect(searchRes, isNotNull);
+      expect(searchRes!.contextOutput, contains('CARIAN KATALOG SKILL CLOUDEX'));
+      expect(searchRes.contextOutput, contains('Pakar Coding Semua Bahasa'));
+
+      final snap = svc.buildSelfIntrospectionSnapshot(
+        isLocal: true,
+        activeModelName: 'Qwen3-4B',
+      );
+      expect(snap, contains('Qwen3-4B'));
+      expect(snap, contains('Private Vault'));
+      expect(snap, contains('eLearning'));
+    });
+  });
 }

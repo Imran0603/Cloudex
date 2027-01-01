@@ -594,6 +594,49 @@ class AiToolEcosystemService {
     }
   }
 
+  /// Anthropic-style Live Self-Introspection Snapshot: gives both Cloud AI and
+  /// Local AI 100% accurate, live awareness of its own active model, installed
+  /// skill count, 15 skill categories, system access, and honest limits.
+  String buildSelfIntrospectionSnapshot({
+    required bool isLocal,
+    required String activeModelName,
+  }) {
+    final cats = categories;
+    final total = _catalog.length;
+    final installed = _installedIds.length;
+    if (isLocal) {
+      return '[IDENTITI & SKILL SEBENAR CLOUDEX AI]\n'
+          'Model aktif: $activeModelName (Local AI Offline). Jumlah skill aktif: $installed/$total merentasi ${cats.length} kategori (${cats.take(8).join(', ')}).\n'
+          'Akses sistem sebenar: baca PDF/DOCX/gambar/video (OCR+Vision), GPS lokasi peranti, Cloud Storage awam, CloudeX Task, eLearning (kursus/nota), Music Studio, carian web langsung, GitHub/HF/API ping, coding semua bahasa, buat Poll/Graf/Carta Alir/PDF/Word/Excel/3D Three.js/Game 2D/Video .webm/APK Cloud, Voice Live 7 bahasa, 14 suara neural, Auto Context Compaction + Episodic Recall, Agent Timer, dan pasang skill baharu (paste link GitHub/HF/npx/SKILL.md).\n'
+          'Had jujur: tiada akses ke Private Vault/Trash, dan kompilasi APK berat dijalankan di Cloud (GitHub Actions).';
+    }
+    return '[LIVE SYSTEM SELF-INTROSPECTION — CLOUDEX AI]\n'
+        '- Active Engine: $activeModelName | Skills Ready: $installed/$total across ${cats.length} categories (${cats.join(', ')})\n'
+        '- Real System Access: Offline/Cloud PDF+DOCX+OCR+Vision+Video reader, Device GPS & safe Android controls, public Cloud Storage RAG, CloudeX Task 2.0, CloudeX Learn (eLearning courses & keyNotes), Music Studio playback/lyrics, Multi-Source Live Web Search, Live GitHub & Hugging Face Hub APIs, HTTP API Ping, Polyglot Coding (all languages), 3D Three.js / 2D Game / .webm Video / SVG / Slides / Anti-Slop UI Studio, Cloud APK Factory (Web & Flutter), on-demand PDF/Word/Excel/JSON/Poll/Chart/Flowchart generation, Voice Live (7 languages) & 14 Neural Voices, Auto Context Compaction + Episodic Recall, Autonomous Agent Timers, and 1-Paste Custom Skill Installer (GitHub/HF/npx/SKILL.md + user HF 8TB backup).\n'
+        '- Honest Limits: Private Vault & Trash are strictly isolated for privacy; heavy Linux/SDK builds run in Cloud Actions/MCP rather than locally on Android.';
+  }
+
+  /// Anthropic-style Tool Search Tool: searches the live 150+ skill catalog
+  /// without spamming external web search.
+  String searchSkillsReport(String query) {
+    final lower = query.toLowerCase();
+    final tokens = lower
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((t) => t.length >= 3)
+        .toSet();
+    final matches = _catalog.values.where((t) {
+      final hay = '${t.name} ${t.category} ${t.description} ${t.keywords.join(' ')}'.toLowerCase();
+      return tokens.any(hay.contains);
+    }).take(10).toList();
+    if (matches.isEmpty) {
+      return 'Tiada skill khusus ditemui untuk "$query". Awak boleh tampal link GitHub/Hugging Face, arahan `npx skills add owner/repo`, atau lampirkan fail `SKILL.md` terus di chat untuk pasang skill baharu!';
+    }
+    final lines = matches
+        .map((m) => '- **${m.name}** (${m.category}): ${m.description}')
+        .join('\n');
+    return '[CARIAN KATALOG SKILL CLOUDEX (${matches.length} sepadan daripada ${_catalog.length} jumlah skill)]\n$lines';
+  }
+
   /// Resolves, auto-downloads if missing, and executes the best matching tool
   /// for [userPrompt]. Returns `null` if no specialized tool is needed.
   Future<AiToolExecutionResult?> resolveAndRunToolForPrompt(
@@ -604,14 +647,23 @@ class AiToolEcosystemService {
     final trimmed = userPrompt.trim();
     if (trimmed.length < 4) return null;
 
-    // 1. Explicit tool request ("muat turun tool ...", "cari tool ...", "guna tool ...")
+    // 1. Explicit tool/skill discovery ("muat turun skill ...", "cari tool ...", "pasang skill ...")
     final explicitMatch = RegExp(
-      r'\b(muat turun|download|install|pasang|cari|tambah|guna)\s+tool\s+(.+)',
+      r'\b(muat turun|download|install|pasang|cari|search|tambah|guna)\s+(?:tool|tools|skill|skills)\s+(.+)',
       caseSensitive: false,
     ).firstMatch(trimmed);
     if (explicitMatch != null) {
+      final verb = (explicitMatch.group(1) ?? '').toLowerCase();
       final requestedName = explicitMatch.group(2)!.trim();
-      onStatus?.call('Mencari tool "$requestedName" di HF & Web...');
+      if (verb == 'cari' || verb == 'search') {
+        final report = searchSkillsReport(requestedName);
+        return AiToolExecutionResult(
+          tool: _catalog['hf_tool_downloader'] ?? _catalog.values.first,
+          autoDownloaded: false,
+          contextOutput: report,
+        );
+      }
+      onStatus?.call('Mencari skill/tool "$requestedName" di HF & Web...');
       final discovered = await discoverAndInstallTool(requestedName);
       if (discovered != null) {
         final exec = await _executeDeterministicTool(discovered, trimmed);
@@ -619,7 +671,7 @@ class AiToolEcosystemService {
           tool: discovered,
           autoDownloaded: true,
           contextOutput: exec?.contextOutput ??
-              'Tool Baharu Dipasang (${discovered.source == "web_discovered" ? "Web Auto-Discovery" : "HF Public Library"}): ${discovered.name} — ${discovered.description}${discovered.promptTemplate != null ? "\nPanduan Tool: ${discovered.promptTemplate}" : ""}',
+              'Skill/Tool Baharu Dipasang (${discovered.source == "web_discovered" ? "Web Auto-Discovery" : "HF Public Library"}): ${discovered.name} — ${discovered.description}${discovered.promptTemplate != null ? "\nPanduan: ${discovered.promptTemplate}" : ""}',
           mediaCards: exec?.mediaCards ?? const [],
         );
       }

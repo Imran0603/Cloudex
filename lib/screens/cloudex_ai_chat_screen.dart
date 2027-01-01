@@ -1296,7 +1296,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final localSkillAddendum = <String>[
         dateCtx,
         if (asksCapabilities)
-          'Kemampuan kau dalam CloudeX: faham shortform BM, baca PDF/DOCX/gambar/video, cari internet, data langsung GitHub & Hugging Face + arahan CLI (gh, git, huggingface-cli, wrangler, firebase, flutter, adb, docker, curl), buat jadual, undian poll, graf, carta alir, templat, jana fail PDF/Word/Excel/JSON, bina Web, 3D Three.js, Game 2D/3D, Video animasi .webm, Shader GLSL, SVG, Slide, Beatmaker, APK Android, dan sembang Suara Live.',
+          AiToolEcosystemService.instance.buildSelfIntrospectionSnapshot(
+            isLocal: true,
+            activeModelName: _engineShortLabel,
+          ),
         if (wantsPoll)
           'Untuk buat undian, guna blok ```poll dengan JSON sah: {"question":"Soalan jelas","category":"Undian","multiSelect":false,"options":["Pilihan 1","Pilihan 2","Pilihan 3"]}. Guna perkataan BM sebenar yang jelas (cth Ya/Tidak).',
         if (wantsChart)

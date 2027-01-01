@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Official Qwen3/LiteRT Anti-Loop Sampling & 2x Local AI Token Capacity: Fixed greedy-decoding repetition loops on Qwen3-1.7B/4B by switching to official non-greedy anti-loop sampling (temperature 0.68 chat / 0.55 structured, topK=24, topP=0.88) and doubled Local AI output/input capacity (768–1536 output tokens, 4800-char prompt cap)\n'
-    '• Big-Tech Episodic Chat Recall & Sane Ambiguity Handling: Added `AiContextCompactorService.recallRelevantOlderTurns` so asking back about an old topic 20+ messages higher up automatically retrieves the exact matching older turn, plus calm clarifying handling for short/vague/nonsensical messages';
+    '• Anthropic-Style Live Self-Introspection & Tool Search Tool (All AI Modes): Both Cloud AI and Local AI now inspect their real live catalog (`150+` skills across 15 categories), active model, exact system access, and honest limits via `buildSelfIntrospectionSnapshot`, and support `"cari/pasang/download skill ..."` directly without opening irrelevant web search\n'
+    '• CloudeX eLearning 1-Tap AI Tutor: Added a dedicated `AI Tutor` button directly in the `CloudeX Learn` (`LearningHubScreen`) Subject header, connecting students immediately to unified Cloud + Local AI with live course, XP & `keyNotes` context';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

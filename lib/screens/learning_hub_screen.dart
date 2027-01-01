@@ -11,6 +11,7 @@ import '../theme/learn_design_system.dart';
 import '../widgets/course_join_sheets.dart';
 import 'btx_quiz_demo_lab_screen.dart';
 import 'btx_studio_screen.dart';
+import 'cloudex_ai_chat_screen.dart';
 import 'learn_analytics_screen.dart';
 import 'learn_chapter_screen.dart';
 import 'learn_management_screen.dart';
@@ -1468,6 +1469,54 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                     style: LearnTypography.largeTitle(c),
                   ),
                 ),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const CloudexAiChatScreen(),
+                        ),
+                      );
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: c.surface,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: c.divider, width: 1.0),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.sparkles,
+                                size: 15,
+                                color: c.primary,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'AI Tutor',
+                                style: TextStyle(
+                                  color: c.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
