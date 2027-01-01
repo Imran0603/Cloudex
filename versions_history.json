@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.179",
-  "latestCode": 245,
+  "latest": "1.0.180",
+  "latestCode": 246,
   "versions": [
+    {
+      "version": "1.0.180",
+      "versionCode": 246,
+      "releaseDate": "2027-01-01",
+      "releaseNotes": "• Major Local AI Intelligence, Anti-Loop & Politeness Fixes: Stopped Local AI from looping (\"nak aku buat macam mana?\") or echoing past refusals/insults (\"Tolol\" / \"keperluan keamalan\"), isolated fresh PDF uploads from old chat history, auto-promoted ```json poll/chart blocks into real interactive Poll & Chart cards, and added direct-action 3D/mini-game triggers (\"buat 3d box\")\n• Fixed Web Search Spam & Android Microphone Permission: Stopped `Web: Auto` from spamming unrelated web results when Device GPS/Control or internal skills already handled the prompt, and explicitly requested Android runtime `RECORD_AUDIO` permission before starting Voice & Live Voice (7 languages)",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.8 MB",
+      "apkSha256": "2008461ef6a3482907b792ed42fc75f3f61312c12a5d91751855d070ee9e8126"
+    },
     {
       "version": "1.0.179",
       "versionCode": 245,
