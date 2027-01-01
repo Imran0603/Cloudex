@@ -4778,12 +4778,23 @@ function _autoHealDeployedHtml(rawHtml) {
     'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'
   );
 
-  // Inject importmap if ES module imports 'three' without one
+  // Rewrite ES module Three.js & addons imports to esm.sh (which bundles internal 'three' specifiers automatically,
+  // permanently preventing "Failed to resolve module specifier 'three'" in OrbitControls.js & WebViews).
+  html = html.replace(
+    /from\s+['"](?:\/?\.?\/?three|https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@[^'"]*\/build\/three\.module(?:\.min)?\.js)['"]/gi,
+    "from 'https://esm.sh/three@0.170.0'"
+  );
+  html = html.replace(
+    /from\s+['"](?:three\/addons\/|https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@[^'"]*\/examples\/jsm\/)([^'"]+)['"]/gi,
+    "from 'https://esm.sh/three@0.170.0/examples/jsm/$1'"
+  );
+
+  // Also inject importmap at top of <head> if any module still references bare 'three'
   const usesModuleThree = /from\s+['"]three(?:\/addons\/[^'"]*)?['"]/i.test(html);
   const hasImportMap = /type\s*=\s*['"]importmap['"]/i.test(html);
   if (usesModuleThree && !hasImportMap) {
     const importMapTag =
-      '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>\n';
+      '<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.170.0","three/addons/":"https://esm.sh/three@0.170.0/examples/jsm/"}}</script>\n';
     html = /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${importMapTag}`)
       : `${importMapTag}${html}`;

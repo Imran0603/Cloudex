@@ -628,6 +628,17 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       final wrappedSvg = AiWebBuilderService.prepareRunnableHtml(bareSvg, lang: 'svg');
       expect(wrappedSvg, contains('<!DOCTYPE html>'));
       expect(wrappedSvg, contains('<circle'));
+
+      const bareModuleThree = '''<!DOCTYPE html>
+<html><head><title>3D Module</title></head><body>
+<script type="module">
+import * as THREE from '/three';
+import { OrbitControls } from 'https://unpkg.com/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+</script></body></html>''';
+      final healedModule = AiWebBuilderService.prepareRunnableHtml(bareModuleThree, lang: 'html');
+      expect(healedModule, contains("from 'https://esm.sh/three@0.170.0'"));
+      expect(healedModule, contains("from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'"));
+      expect(healedModule, isNot(contains("from '/three'")));
     });
   });
 }

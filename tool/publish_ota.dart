@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Interactive Live Preview Inside AI Chat (Artifacts Mode): Whenever Cloud AI or Local AI generates any HTML web app, website, 2D/3D game, Three.js scene, Canvas animation, or SVG design, it now renders immediately as a live playable/usable widget right inside the chat bubble (`▶ Guna` / `</> Kod` toggle, Reload & Fullscreen mode)\n'
-    '• Deployed Web App Blank-Screen Auto-Heal (`/apps/<slug>`): Automatically heals broken Three.js r150+ CDN links, injects missing `THREE` / `importmap` & mobile viewport tags, wraps bare SVG/HTML fragments, and adds a lightweight JS error banner so deployed links never show a silent white screen';
+    '• Three.js 3D Module Specifier Permanent Fix (`esm.sh`): Automatically rewrites bare `three`, `/three`, and `unpkg`/`jsdelivr` Three.js & `OrbitControls.js` imports to `https://esm.sh/three@0.170.0` (both inline in chat and on deployed `cloudex.bytex.work/apps/...`), permanently eliminating `Failed to resolve module specifier "three"` errors\n'
+    '• Smarter Follow-Up Repair & Context Awareness: Both Local AI and Cloud AI now remember the exact HTML/Game/Web artifact they just built, collapse bulky HTML blocks in chat history into clean summaries, and immediately regenerate fixed runnable code when you report errors ("xboleh guna", "repair balik", or attach an error screenshot)\n'
+    '• Direct Keyboard Image Paste in AI Chat: Paste screenshots/images directly from Gboard, HyperOS/Xiaomi, or Samsung keyboard clipboard straight into the typing box with automatic offline OCR';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

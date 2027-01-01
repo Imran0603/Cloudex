@@ -184,6 +184,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   String? _activeDocText;
   String? _activeGeneratedFileName;
   String? _activeGeneratedFileContent;
+  String? _activeGeneratedHtmlTitle;
+  String? _activeGeneratedHtmlCode;
   bool _sending = false;
   bool _listening = false;
   bool _voiceLiveMode = false;
@@ -547,6 +549,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       _activeDocText = null;
       _activeGeneratedFileName = null;
       _activeGeneratedFileContent = null;
+      _activeGeneratedHtmlTitle = null;
+      _activeGeneratedHtmlCode = null;
     });
     await _loadHistory();
   }
@@ -563,6 +567,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       _activeDocText = null;
       _activeGeneratedFileName = null;
       _activeGeneratedFileContent = null;
+      _activeGeneratedHtmlTitle = null;
+      _activeGeneratedHtmlCode = null;
     });
     await _saveHistory();
   }
@@ -782,6 +788,63 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
     }
   }
 
+  /// Handles images/screenshots pasted directly from the Android keyboard
+  /// clipboard (Gboard, Xiaomi/HyperOS Keyboard, Samsung Keyboard) into the
+  /// chat typing box, attaching them immediately with automatic offline OCR.
+  Future<void> _handleKeyboardImageInserted(
+    KeyboardInsertedContent content,
+  ) async {
+    try {
+      final bytes = content.data;
+      if (bytes == null || bytes.isEmpty) return;
+      if (bytes.length > 8 * 1024 * 1024) {
+        SystemNoticeService.instance.show(
+          'Gambar melebihi had 8 MB',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      final mime = content.mimeType.toLowerCase();
+      final ext = mime.contains('png')
+          ? 'png'
+          : (mime.contains('webp')
+              ? 'webp'
+              : (mime.contains('gif') ? 'gif' : 'jpg'));
+      final normalizedMime = ext == 'png'
+          ? 'image/png'
+          : (ext == 'webp'
+              ? 'image/webp'
+              : (ext == 'gif' ? 'image/gif' : 'image/jpeg'));
+      final tmpDir = await getTemporaryDirectory();
+      final name = 'Tampal_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      final outPath = '${tmpDir.path}/$name';
+      await File(outPath).writeAsBytes(bytes, flush: true);
+      final ocrText = await _hub.ocrImageOffline(outPath);
+      if (!mounted) return;
+      setState(() {
+        _pendingAttachment = _PendingAttachment(
+          name: name,
+          path: outPath,
+          mimeType: normalizedMime,
+          kind: 'image',
+          base64Data: base64Encode(bytes),
+          textContent: ocrText.isNotEmpty ? ocrText : null,
+        );
+      });
+      SystemNoticeService.instance.show(
+        ocrText.isNotEmpty
+            ? 'Gambar ditampal & teks diekstrak (OCR)'
+            : 'Gambar ditampal dari papan kekunci',
+        type: SystemNoticeType.success,
+      );
+    } catch (_) {
+      SystemNoticeService.instance.show(
+        'Gagal tampal gambar dari papan kekunci',
+        type: SystemNoticeType.error,
+      );
+    }
+  }
+
   Future<String?> _sendMessage([String? presetText]) async {
     if (_sending) return null;
     final rawText = (presetText ?? _inputCtrl.text).trim();
@@ -974,6 +1037,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           ).hasMatch(expandedUserText);
 
       final hasExtractedText = newlyExtracted || refersToActiveDoc;
+      final isRepairingActiveWebApp = _activeGeneratedHtmlCode != null &&
+          RegExp(
+            r'\b(xboleh|x\s+boleh|tak\s+boleh|tidak\s+boleh|tak\s+jalan|x\s+jalan|rosak|error|ralat|repair|betul|betulkan|baiki|perbaiki|fix|ubah|tukar|tambah|buang|blank|putih|crash|gagal|game\s+tu|web\s+tu|app\s+tu|3d\s+tu|design\s+tu|buatkan|buat\s+semula|cuba\s+lagi|tadi)\b',
+            caseSensitive: false,
+          ).hasMatch(expandedUserText);
       if (hasExtractedText) {
         final maxChars = isLocalTarget ? 2400 : 14000;
         final docName = newlyExtracted ? att.name : (_activeDocName ?? 'Dokumen');
@@ -984,8 +1052,23 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           maxChars: maxChars,
         );
         // Put extracted text FIRST so small local models read the actual file content
+        promptBody = isRepairingActiveWebApp
+            ? '[APLIKASI/GAME TERKINI YANG KAU BINA: "${_activeGeneratedHtmlTitle ?? 'Web App'}"]\n'
+                '${_activeGeneratedHtmlCode!.length > (isLocalTarget ? 1600 : 8000) ? '${_activeGeneratedHtmlCode!.substring(0, isLocalTarget ? 1600 : 8000)}\n...[dipendekkan]' : _activeGeneratedHtmlCode!}\n'
+                '[TAMAT KOD TERKINI]\n\n'
+                '[TEKS/RALAT DARI GAMBAR/FAIL LAMPIRAN "$docName"]\n$snippet\n[TAMAT LAMPIRAN]\n\n'
+                'ARAHAN WAJIB: Pengguna laporkan hasil di atas rosak/ralat atau minta diperbaiki. JANGAN tanya soalan balik dan JANGAN beri 1 baris cadangan sahaja — TERUS betulkan punca ralat dan hasilkan SEMULA satu fail HTML penuh yang boleh terus dijalankan dalam blok ```html ... ``` (jika Three.js 3D, guna import dari "https://esm.sh/three@0.170.0").\n'
+                'Mesej pengguna: $expandedUserText'
+            : '[ISI FAIL "$docName" YANG DILAMPIRKAN PENGGUNA]\n$snippet\n[TAMAT ISI FAIL]\n\nSoalan pengguna (jawab terus dan ringkas berdasarkan isi fail di atas sahaja; JANGAN kata tak boleh baca PDF): $expandedUserText';
+      } else if (isRepairingActiveWebApp) {
+        final maxHtmlChars = isLocalTarget ? 1800 : 10000;
+        final htmlBody = _activeGeneratedHtmlCode!.length > maxHtmlChars
+            ? '${_activeGeneratedHtmlCode!.substring(0, maxHtmlChars)}\n...[dipendekkan]'
+            : _activeGeneratedHtmlCode!;
         promptBody =
-            '[ISI FAIL "$docName" YANG DILAMPIRKAN PENGGUNA]\n$snippet\n[TAMAT ISI FAIL]\n\nSoalan pengguna (jawab terus dan ringkas berdasarkan isi fail di atas sahaja; JANGAN kata tak boleh baca PDF): $expandedUserText';
+            '[APLIKASI/GAME TERKINI YANG KAU BINA: "${_activeGeneratedHtmlTitle ?? 'Web App'}"]\n$htmlBody\n[TAMAT KOD TERKINI]\n\n'
+            'ARAHAN WAJIB: Pengguna laporkan hasil web/game/design di atas tidak boleh digunakan atau minta diubah/dibaiki. JANGAN tanya soalan balik seperti "macam mana nak test?" — TERUS betulkan punca masalah dan hasilkan SEMULA satu fail HTML lengkap yang terus boleh dimain/diguna dalam blok ```html ... ``` (jika Three.js 3D, guna import dari "https://esm.sh/three@0.170.0").\n'
+            'Mesej pengguna: $expandedUserText';
       } else if (_activeGeneratedFileName != null &&
           _activeGeneratedFileContent != null &&
           RegExp(
@@ -1016,7 +1099,8 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       String compactedMemoryBlock = '';
       String recalledOlderBlock = '';
       // Isolate fresh file attachments on Local AI so old turns never confuse PDF reading
-      final isolateFreshLocalFile = isLocalTarget && newlyExtracted;
+      final isolateFreshLocalFile =
+          isLocalTarget && newlyExtracted && !isRepairingActiveWebApp;
       if (_messages.length > 1 && !isShortGreeting && !isolateFreshLocalFile) {
         final windowStart =
             (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1);
@@ -1079,9 +1163,26 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         });
         String? lastAssistantText;
         for (final m in slice) {
-          final clean = m.text.trim().length > maxTurnChars
-              ? '${m.text.trim().substring(0, maxTurnChars)}...'
-              : m.text.trim();
+          var rawTurnText = m.text.trim();
+          // Collapse bulky HTML/SVG fences in prior assistant turns into a crisp
+          // summary so the history token window preserves actual conversation topic.
+          if (!m.isUser && rawTurnText.contains('```')) {
+            rawTurnText = rawTurnText.replaceAllMapped(
+              RegExp(r'```(?:html|htm|svg)\s*\n([\s\S]*?)```',
+                  caseSensitive: false),
+              (match) {
+                final inner = match.group(1) ?? '';
+                final t = AiWebBuilderService.extractTitleFromHtml(
+                  inner,
+                  fallback: 'Web/Game Interaktif',
+                );
+                return '[Kod HTML/Visual "$t" telah dijana]';
+              },
+            );
+          }
+          final clean = rawTurnText.length > maxTurnChars
+              ? '${rawTurnText.substring(0, maxTurnChars)}...'
+              : rawTurnText;
           if (!m.isUser) {
             if (lastAssistantText != null &&
                 clean.toLowerCase() == lastAssistantText.toLowerCase()) {
@@ -1321,7 +1422,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
 
       final rsi = AiRecursiveSelfImprovementService.instance;
       final rsiRulesBlock = rsi.buildSystemPromptAddendum(compact: isLocalTarget);
-      final isWebBuilder = AiWebBuilderService.isWebBuilderPrompt(userMsg.text);
+      final isWebBuilder =
+          AiWebBuilderService.isWebBuilderPrompt(userMsg.text) ||
+              isRepairingActiveWebApp;
       final isApkBuilder = AiApkFactoryService.isApkBuilderPrompt(userMsg.text);
       final now = DateTime.now();
       final dateCtx =
@@ -1568,6 +1671,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           _activeGeneratedFileName = fname;
           _activeGeneratedFileContent = fbody;
         }
+      }
+      // Remember latest AI-generated HTML/Game/Web/SVG artifact so natural
+      // follow-up repair requests ("xboleh guna", "repair balik", "tukar warna")
+      // immediately give the AI the exact code it just built!
+      final genHtml = AiWebBuilderService.extractHtmlFromReply(finalReplyText);
+      if (genHtml != null && genHtml.isNotEmpty) {
+        _activeGeneratedHtmlCode = genHtml;
+        _activeGeneratedHtmlTitle = AiWebBuilderService.extractTitleFromHtml(
+          genHtml,
+          fallback: 'Aplikasi/Game Terkini',
+        );
       }
 
       final fromCache = res.providerId.contains('(cached)') || res.latencyMs == 0;
@@ -2257,6 +2371,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
                         minLines: 1,
                         maxLines: 5,
                         textAlignVertical: TextAlignVertical.center,
+                        contentInsertionConfiguration:
+                            ContentInsertionConfiguration(
+                          allowedMimeTypes: const <String>[
+                            'image/png',
+                            'image/jpeg',
+                            'image/jpg',
+                            'image/webp',
+                            'image/gif',
+                          ],
+                          onContentInserted: _handleKeyboardImageInserted,
+                        ),
                         style: TextStyle(
                           color: palette.primaryText,
                           fontSize: 15.5,

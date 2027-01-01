@@ -77,8 +77,8 @@ class AiWebBuilderService {
 
     final addons = <String>[
       if (wants3d)
-        'MOD 3D THREE.JS (ADVANCED): Guna <script type="importmap"> dengan "three": "https://unpkg.com/three@0.170.0/build/three.module.js" dan "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/". '
-            'Sertakan OrbitControls, pencahayaan 3-titik + bayang (PCFSoftShadowMap), bahan PBR (MeshStandardMaterial), DPR <= 2 responsif, touch-action: none untuk sentuhan telefon, serta butang Reset Kamera.',
+        'MOD 3D THREE.JS (ADVANCED): Guna <script type="module"> dengan import terus dari "https://esm.sh/three@0.170.0" dan "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js" (ATAU <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>). JANGAN guna bare import "three" tanpa URL penuh. '
+            'Sertakan OrbitControls, pencahayaan 3-titik + bayang (PCFSoftShadowMap), bahan PBR (MeshStandardMaterial), latar gelap #0b1020, DPR <= 2 responsif, touch-action: none untuk sentuhan telefon, serta butang Reset Kamera.',
       if (wantsGame)
         'MOD GAME 2D/3D (ADVANCED): Bina gelung permainan 60fps dengan delta-time (clamped <= 0.05s), fizik & perlanggaran tepat, kesan zarah (particles) + screen shake, bunyi kesan prosedur Web Audio API (tiada pautan MP3 rosak), HUD skor & rekod tertinggi (localStorage), butang Mula/Jeda/Main Semula, serta kawalan sentuh telefon (on-screen D-pad/butang) + papan kekunci.',
       if (wantsVideo)
@@ -198,7 +198,25 @@ html,body{margin:0;padding:0;min-height:100vh;background:#0b1020;color:#f8fafc;f
       'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
     );
 
-    // 5. Auto-inject importmap if ES module imports 'three' without one.
+    // 5. Rewrite ES module Three.js & addons imports directly to esm.sh (which
+    // bundles internal 'three' specifiers inside OrbitControls.js automatically,
+    // permanently fixing "Failed to resolve module specifier 'three'" in WebViews).
+    html = html.replaceAll(
+      RegExp(
+        r'''from\s+['"](?:\/?\.?\/?three|https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@[^'"]*\/build\/three\.module(?:\.min)?\.js)['"]''',
+        caseSensitive: false,
+      ),
+      "from 'https://esm.sh/three@0.170.0'",
+    );
+    html = html.replaceAllMapped(
+      RegExp(
+        r'''from\s+['"](?:three\/addons\/|https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/three@[^'"]*\/examples\/jsm\/)([^'"]+)['"]''',
+        caseSensitive: false,
+      ),
+      (m) => "from 'https://esm.sh/three@0.170.0/examples/jsm/${m.group(1)}'",
+    );
+
+    // Also inject importmap at top of <head> if any module still references bare 'three'.
     final usesModuleThree = RegExp(
       r'''from\s+['"]three(?:\/addons\/[^'"]*)?['"]''',
       caseSensitive: false,
@@ -209,7 +227,7 @@ html,body{margin:0;padding:0;min-height:100vh;background:#0b1020;color:#f8fafc;f
     ).hasMatch(html);
     if (usesModuleThree && !hasImportMap) {
       const importMapTag =
-          '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>\n';
+          '<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.170.0","three/addons/":"https://esm.sh/three@0.170.0/examples/jsm/"}}</script>\n';
       html = RegExp(r'<head[^>]*>', caseSensitive: false).hasMatch(html)
           ? html.replaceFirstMapped(
               RegExp(r'<head[^>]*>', caseSensitive: false),
