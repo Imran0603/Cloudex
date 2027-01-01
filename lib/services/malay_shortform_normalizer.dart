@@ -230,6 +230,19 @@ class MalayShortformNormalizer {
           .replaceAll(
             RegExp(r'\brangka\s+kerja\s+perisian\b', caseSensitive: false),
             'framework',
+          )
+          // Politeness & hallucination guard: never insult the user
+          .replaceAll(
+            RegExp(r'^\s*(tolol|goblok|bego|bodoh)[,!\s?]*', caseSensitive: false),
+            'Maaf, ',
+          )
+          .replaceAll(
+            RegExp(r'\b(tolol|goblok|bego)\b', caseSensitive: false),
+            'maaf',
+          )
+          .replaceAll(
+            RegExp(r'\bkeperluan\s+keamalan\b', caseSensitive: false),
+            'privasi',
           );
     }
     return parts.join('```').trim();

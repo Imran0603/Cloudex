@@ -237,16 +237,24 @@ class AiWebSearchService {
 
     final lower = trimmed.toLowerCase();
 
-    // Skip pure greetings or short chit-chat
+    // Skip greetings, chit-chat, and short confirmations
     if (RegExp(
-      r'^(hai|hi|hello|helo|assalamualaikum|salam|ok|oke|terima kasih|thanks|tq|apa khabar)\b[!\s?.,]*$',
+      r'^(hai|hi|hello|helo|assalamualaikum|salam|ok|oke|ya|ye|terima kasih|thanks|tq|apa khabar)\b[!\s?.,]*$',
     ).hasMatch(lower)) {
       return false;
     }
 
-    // Explicit web search / live info / factual / news / price / weather / media / location triggers
+    // NEVER spam web search for questions about the AI itself, its skills,
+    // the user's own device/GPS location, or creative/coding/file tasks!
+    if (RegExp(
+      r'\b(skill|skills|kemampuan|boleh\s+buat\s+apa|what\s+can\s+you\s+do|test\s+your|my\s+location|lokasi\s+(?:aku|saya|semasa)|akses\s+location|can\s+you\s+(?:see|access)|kau\s+boleh|buat\s+(?:web|app|game|3d|2d|video|pdf|word|poll|graf|carta|logo|kod|apk)|bina\s+(?:web|app|game|3d|2d|video|apk)|tulis\s+kod|coding|debug|baca\s+pdf|read\s+this\s+pdf)\b',
+    ).hasMatch(lower)) {
+      return false;
+    }
+
+    // Trigger ONLY on genuine live external-world / explicit internet search queries
     return RegExp(
-      r'\b(cari|search|google|internet|web|online|berita|news|terkini|terbaru|latest|today|hari ini|sekarang|semasa|cuaca|weather|harga|price|tukaran|kurs|usd|myr|rm|saham|crypto|bitcoin|siapa|who is|apa itu|what is|bila|when|di mana|kat mana|where|lokasi|location|alamat|address|peta|map|maps|dekat|gambar|foto|photo|image|video|youtube|trailer|mv|link|pautan|spesifikasi|spec|specs|review|banding|compare|resepi|recipe|jadual|skor|score|keputusan|result|result bola|bola sepak|fakta|sejarah|2025|2026|2027|versi terbaru|release)\b',
+      r'\b(cari\s+(?:di\s+)?(?:internet|web|google)|search\s+(?:the\s+)?(?:web|online|google)|google\s+\w+|berita\s+(?:terkini|hari\s+ini|malaysia|semasa)|latest\s+news|breaking\s+news|cuaca|weather|harga\s+\w+|price\s+of|tukaran\s+mata\s+wang|kurs\s+|usd\s+to\s+myr|myr\s+to\s+|saham|crypto|bitcoin|btc|eth|skor\s+bola|keputusan\s+bola|match\s+score|siapa\s+(?:perdana\s+menteri|presiden|ceo|pemenang)|who\s+is\s+(?:the\s+)?(?:pm|president|ceo)|versi\s+terbaru|latest\s+release|youtube\s+video|trailer\s+\w+)\b',
     ).hasMatch(lower);
   }
 

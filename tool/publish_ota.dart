@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• All 150+ AI Skills Activated + Polyglot Coding Mastery (All Programming Languages): Fixed silent null drop in `AiToolEcosystemService.resolveAndRunToolForPrompt` so ALL 150+ catalog skills now actively inject into both Cloud AI and Local AI, and added 5 dedicated Polyglot Coding skills (Python, Dart/Flutter, JS/TS, Java, Kotlin, Swift, C/C++/C#, Go, Rust, PHP, Ruby, SQL, Bash, Lua, R, Solidity + Debugger, Refactor, Backend API & Mobile Native)\n'
-    '• Full 7-Language Voice & Live Voice + Modern PDF OCR Fix: Upgraded `AiVoiceLiveScreen` and inline chat mic to detect all 7 languages (Auto 7B, BM, EN, 中文, 한국어, 日本語, ไทย, العربية), and added `LocalDocumentTextExtractor.looksLikeReadableText` so modern CID/Type0-font PDFs automatically run 6-page offline Android OCR instead of feeding unreadable glyph text to AI';
+    '• Major Local AI Intelligence, Anti-Loop & Politeness Fixes: Stopped Local AI from looping ("nak aku buat macam mana?") or echoing past refusals/insults ("Tolol" / "keperluan keamalan"), isolated fresh PDF uploads from old chat history, auto-promoted ```json poll/chart blocks into real interactive Poll & Chart cards, and added direct-action 3D/mini-game triggers ("buat 3d box")\n'
+    '• Fixed Web Search Spam & Android Microphone Permission: Stopped `Web: Auto` from spamming unrelated web results when Device GPS/Control or internal skills already handled the prompt, and explicitly requested Android runtime `RECORD_AUDIO` permission before starting Voice & Live Voice (7 languages)';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

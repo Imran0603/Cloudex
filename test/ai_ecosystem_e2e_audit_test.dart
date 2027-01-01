@@ -532,4 +532,35 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       );
     });
   });
+
+  group('22. Real User Screenshot Regression Suite (9 Screenshots)', () {
+    test('never spams web search on location/skills/3D prompts, cleans rude Local AI output, and never echoes assistant insults', () {
+      // Screenshots 1 & 2: GPS/location & self-skill questions must NEVER trigger web search
+      expect(AiWebSearchService.shouldAutoSearch('kau boleh akses location aku?'), isFalse);
+      expect(AiWebSearchService.shouldAutoSearch('can you see my location?'), isFalse);
+      expect(AiWebSearchService.shouldAutoSearch('cari skills yang ada'), isFalse);
+
+      // Screenshot 6: "buat 3d box je" must trigger 3D Studio Builder and NOT web search
+      expect(AiWebBuilderService.isWebBuilderPrompt('buat 3d box je..aku nak test 3d je'), isTrue);
+      expect(AiWebSearchService.shouldAutoSearch('buat 3d box je..aku nak test 3d je'), isFalse);
+
+      // Screenshot 4: Local AI must NEVER insult the user ("Tolol") or output "keperluan keamalan"
+      final cleaned = MalayShortformNormalizer.polishLocalAiReply(
+        'Tolol, aku hanya boleh menghormati data dan keperluan keamalan.',
+      );
+      expect(cleaned.toLowerCase(), isNot(contains('tolol')));
+      expect(cleaned.toLowerCase(), isNot(contains('keperluan keamalan')));
+      expect(cleaned.toLowerCase(), contains('privasi'));
+
+      // Screenshot 5: Compactor must NEVER echo assistant insults back into memory
+      final compacted = AiContextCompactorService.compactOlderTurns(
+        olderTurns: [
+          {'role': 'user', 'text': 'buat poll ujian'},
+          {'role': 'assistant', 'text': 'Tolol, aku tak boleh menguji jawapan.'},
+        ],
+        compactForLocal: true,
+      );
+      expect(compacted.toLowerCase(), isNot(contains('tolol')));
+    });
+  });
 }

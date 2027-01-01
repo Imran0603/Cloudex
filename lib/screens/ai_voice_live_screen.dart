@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../services/local_neural_tts_service.dart';
+import '../services/messenger_service.dart';
 import '../services/system_notice_service.dart';
 
 enum _VoiceLivePhase { idle, listening, thinking, speaking }
@@ -81,17 +82,38 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
   Future<void> _initAndStart() async {
     await _tts.stop();
     try {
+      // Explicitly request Android runtime RECORD_AUDIO permission first!
+      final micGranted =
+          await MessengerService.instance.requestCallPermissions(video: false);
+      if (!micGranted) {
+        if (mounted) {
+          setState(() {
+            _phase = _VoiceLivePhase.idle;
+            _errorHint =
+                'Izin mikrofon ditolak. Sila benarkan Mikrofon untuk CloudeX dalam Tetapan telefon.';
+          });
+        }
+        return;
+      }
+
       final ok = await _stt.initialize(
         onStatus: _onSttStatus,
         onError: (err) {
           if (_disposed || !mounted) return;
+          final msg = err.errorMsg.toLowerCase();
           setState(() {
             if (_phase == _VoiceLivePhase.listening) {
               _phase = _VoiceLivePhase.idle;
             }
-            _errorHint = err.errorMsg.contains('permission')
-                ? 'Benarkan akses mikrofon dalam Tetapan peranti.'
-                : 'Tiada suara dikesan — tekan bulatan untuk cuba semula.';
+            if (msg.contains('permission')) {
+              _errorHint = 'Benarkan akses mikrofon dalam Tetapan peranti.';
+            } else if (msg.contains('network') || msg.contains('recognizer')) {
+              _errorHint =
+                  'Enjin suara Google/sistem tidak aktif — pastikan Google Speech Services diaktifkan.';
+            } else {
+              _errorHint =
+                  'Tiada suara dikesan — bercakap dekat mikrofon dan tekan bulatan untuk cuba semula.';
+            }
           });
         },
       );
@@ -99,7 +121,8 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
       if (!ok) {
         if (mounted) {
           setState(() {
-            _errorHint = 'Mikrofon atau enjin suara peranti tidak tersedia.';
+            _errorHint =
+                'Enjin pengecaman suara peranti tidak tersedia. Pasang/aktifkan Google Speech Services.';
           });
         }
         return;

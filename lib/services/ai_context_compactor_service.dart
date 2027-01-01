@@ -73,44 +73,30 @@ class AiContextCompactorService {
             keyFacts.add(fact);
           }
         }
-      } else {
-        // Assistant turn: extract first crisp sentence as a checkpoint
-        final firstSentence = noCode.split(RegExp(r'(?<=[.!?])\s+')).first;
-        final clipped = firstSentence.length > 95
-            ? '${firstSentence.substring(0, 95)}...'
-            : firstSentence;
-        if (clipped.length >= 16 && !checkpoints.contains(clipped)) {
-          checkpoints.add(clipped);
-        }
       }
     }
 
-    final maxGoals = compactForLocal ? 3 : 6;
+    final maxGoals = compactForLocal ? 2 : 5;
     final maxFacts = compactForLocal ? 3 : 6;
-    final maxChecks = compactForLocal ? 2 : 5;
 
     final sections = <String>[];
     if (userGoals.isNotEmpty) {
       final recentGoals = userGoals.length > maxGoals
           ? userGoals.sublist(userGoals.length - maxGoals)
           : userGoals;
-      sections.add('Topik/Permintaan awal: ${recentGoals.join(' | ')}');
+      sections.add('Topik awal pengguna: ${recentGoals.join('; ')}');
     }
     if (keyFacts.isNotEmpty) {
       final recentFacts = keyFacts.length > maxFacts
           ? keyFacts.sublist(keyFacts.length - maxFacts)
           : keyFacts;
-      sections.add('Fakta & Keputusan: ${recentFacts.join(' ; ')}');
+      sections.add('Fakta & Keputusan: ${recentFacts.join('; ')}');
     }
     if (filesMentioned.isNotEmpty) {
       sections.add('Fail/Artefak: ${filesMentioned.take(6).join(', ')}');
     }
-    if (checkpoints.isNotEmpty) {
-      final recentChecks = checkpoints.length > maxChecks
-          ? checkpoints.sublist(checkpoints.length - maxChecks)
-          : checkpoints;
-      sections.add('Ringkasan jawapan awal: ${recentChecks.join(' | ')}');
-    }
+    // Keep checkpoints unused to prevent echoing assistant refusals/loops
+    checkpoints.clear();
 
     var combined = sections.join('\n');
     if (combined.isEmpty && existingSummary != null && existingSummary.isNotEmpty) {

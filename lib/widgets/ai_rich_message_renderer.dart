@@ -399,11 +399,26 @@ class AiRichMessageRenderer extends StatelessWidget {
           ));
         }
       } else {
-        blocks.add(_MsgBlock(
-          kind: _BlockKind.code,
-          lang: lang,
-          content: (m.group(2) ?? '').trimRight(),
-        ));
+        // Smart fallback for small Local AI models that emit ```json instead of ```poll or ```chart
+        final looksLikePollJson = (lang == 'json' || lang.isEmpty) &&
+            body.startsWith('{') &&
+            body.contains('"question"') &&
+            body.contains('"options"');
+        final looksLikeChartJson = (lang == 'json' || lang.isEmpty) &&
+            body.startsWith('{') &&
+            body.contains('"labels"') &&
+            body.contains('"values"');
+        if (looksLikePollJson) {
+          blocks.add(_MsgBlock(kind: _BlockKind.poll, content: body));
+        } else if (looksLikeChartJson) {
+          blocks.add(_MsgBlock(kind: _BlockKind.chart, content: body));
+        } else {
+          blocks.add(_MsgBlock(
+            kind: _BlockKind.code,
+            lang: lang,
+            content: (m.group(2) ?? '').trimRight(),
+          ));
+        }
       }
       cursor = m.end;
     }

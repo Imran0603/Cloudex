@@ -31,6 +31,7 @@ import '../services/cloudex_ai_app_agent.dart';
 import '../services/cloudex_ai_hub.dart';
 import '../services/local_document_text_extractor.dart';
 import '../services/local_neural_tts_service.dart';
+import '../services/messenger_service.dart';
 import '../services/system_notice_service.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/ai_autonomous_hub_sheet.dart';
@@ -357,6 +358,15 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       await _neuralTts.stop();
       if (mounted && _speakingMsgId != null) {
         setState(() => _speakingMsgId = null);
+      }
+      final micGranted =
+          await MessengerService.instance.requestCallPermissions(video: false);
+      if (!micGranted) {
+        SystemNoticeService.instance.show(
+          'Benarkan akses mikrofon dalam Tetapan telefon',
+          type: SystemNoticeType.warning,
+        );
+        return;
       }
       final ok = await _stt.initialize(
         onStatus: (s) {
@@ -944,11 +954,17 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         r'^(yo|hai|hi|hello|helo|salam|assalamualaikum|bro|wey|oi|test|testing)[!?. ]*$',
         caseSensitive: false,
       ).hasMatch(userMsg.text.trim());
+      final isShortConfirmation = RegExp(
+        r'^(ya|ye|yes|ok|oke|boleh|ya\s+boleh|ya\s+buat|buat\s+je|buat\s+sahaja|teruskan|proceed|go)[!?. ]*$',
+        caseSensitive: false,
+      ).hasMatch(userMsg.text.trim());
       final maxTurns = isLocalTarget ? 6 : 8;
       final maxTurnChars = isLocalTarget ? 360 : 600;
       final historyTurns = <Map<String, String>>[];
       String compactedMemoryBlock = '';
-      if (_messages.length > 1 && !isShortGreeting) {
+      // Isolate fresh file attachments on Local AI so old turns never confuse PDF reading
+      final isolateFreshLocalFile = isLocalTarget && newlyExtracted;
+      if (_messages.length > 1 && !isShortGreeting && !isolateFreshLocalFile) {
         final windowStart =
             (_messages.length - 1 - maxTurns).clamp(0, _messages.length - 1);
         if (windowStart > 0) {
@@ -995,7 +1011,11 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           return m.modelBadge != 'Error' &&
               !m.text.contains(r'\n\n\n') &&
               !l.contains('tidak boleh baca pdf') &&
+              !l.contains('tidak boleh membaca pdf') &&
               !l.contains('cannot read pdf') &&
+              !l.contains('keperluan keamalan') &&
+              !l.contains('tolol') &&
+              !l.contains('nak aku buat macam mana') &&
               m.text.trim().isNotEmpty;
         });
         String? lastAssistantText;
@@ -1016,7 +1036,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           });
         }
       }
-      if (compactedMemoryBlock.isNotEmpty) {
+      // On Local AI, skip prepending old compacted memory on short confirmations
+      // ("ya boleh", "ya buat") so the immediately preceding turn stays in focus!
+      if (compactedMemoryBlock.isNotEmpty &&
+          !(isLocalTarget && isShortConfirmation)) {
         promptBody = '$compactedMemoryBlock\n\n$promptBody';
       }
 
@@ -1091,6 +1114,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       ];
       List<AiWebSource> usedWebSources = const [];
       String? usedToolBadge;
+      bool handledByDevice = false;
 
       // Autonomous Multi-Step Agent (compound tasks, Morning Briefing, Automations)
       final multiPlan =
@@ -1111,6 +1135,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         final deviceOutcome =
             await AiDeviceControlService.instance.tryHandlePrompt(userMsg.text);
         if (deviceOutcome != null) {
+          handledByDevice = true;
           promptBody = '${deviceOutcome.contextForAi}\n\n$promptBody';
           usedMediaCards.addAll(deviceOutcome.mediaCards);
           usedToolBadge = deviceOutcome.actionSummary;
@@ -1125,7 +1150,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         }
       }
 
-      // 120+ AI Tool Ecosystem — Auto-resolve, auto-download from HF/Web if missing, and execute!
+      // 150+ AI Tool Ecosystem — Auto-resolve, auto-download from HF/Web if missing, and execute!
       final toolResult = multiPlan != null
           ? null
           : await AiToolEcosystemService.instance.resolveAndRunToolForPrompt(
@@ -1147,7 +1172,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       }
 
       // Advanced Multi-Source Web Search & Live Webpage Reader (works for BOTH Local AI & Cloud AI!)
+      // NEVER spam web search when Device GPS/Control or an internal tool already handled the prompt!
       final shouldSearchWeb = multiPlan == null &&
+          !handledByDevice &&
+          toolResult == null &&
           (_webMode == AiWebSearchMode.deepResearch ||
               (_webMode == AiWebSearchMode.auto &&
                   !hasExtractedText &&
@@ -1249,7 +1277,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       final wantsFile = RegExp(r'\b(pdf|word|docx|excel|xlsx|json|csv|fail|file)\b')
           .hasMatch(lowerExpanded);
       final asksCapabilities = RegExp(
-        r'\b(boleh\s+buat\s+apa|apa\s+kemampuan|apa\s+skill|apa\s+fungsi|apa\s+kau\s+boleh|who\s+are\s+you|what\s+can\s+you\s+do)\b',
+        r'\b(boleh\s+buat\s+apa|apa\s+kemampuan|apa\s+skill|apa\s+fungsi|apa\s+kau\s+boleh|who\s+are\s+you|what\s+can\s+you\s+do|what\s+you\s+can\s+do|your\s+skills|have\s+many\s+skills|explore\s+your\s+skills|senarai\s+skill)\b',
       ).hasMatch(lowerExpanded);
       final isStructuredLocalTask =
           hasExtractedText || wantsPoll || wantsChart || wantsFlowchart || wantsTemplate || wantsFile || isWebBuilder || isApkBuilder;
@@ -1282,7 +1310,7 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           '- Jadual Markdown (`| Kolum | ... |`), Undian/Soalan/Rancangan interaktif (```poll ...```), Graf (```chart ...```), Carta Alir (```flowchart ...```), Templat (```template ...```), dan fail muat turun on-demand (```file:nama_fail.ext) bila diminta.\n'
           '- Suara Live bebas tangan & 14 Suara Neural offline (Lelaki & Perempuan untuk 7 bahasa).';
       final baseSystemPrompt = isLocalTarget
-          ? 'Kau CloudeX AI. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia) dan JANGAN terjemah paksa istilah teknikal Inggeris (kekalkan API, cloud, server, bug, deploy, cache, framework, PDF, APK). Berfikir ketat tanpa halusinasi: jika tiada data/fakta sahih, terus cakap tidak pasti dan jangan reka. Jawab terus pada isi.'
+          ? 'Kau CloudeX AI yang sopan dan cekap. Jawab ikut Bahasa Melayu Malaysia (Kamus Dewan DBP: "boleh, tak, nak, awak/kau"; JANGAN Indonesia, JANGAN menghina pengguna). Kekalkan istilah teknikal Inggeris (API, cloud, server, bug, deploy, cache, framework, PDF, APK). Apabila pengguna suruh buat sesuatu ("buat je", "ya buat"), TERUS hasilkan hasilnya — JANGAN tanya balik "nak aku buat macam mana?". Jika ada [ISI FAIL] atau data lokasi GPS/tool, jawab tepat ikut data itu tanpa halusinasi.'
           : 'You are CloudeX AI — a sharp, grounded assistant. $dateCtx '
               'STRICT ANTI-HALLUCINATION (TOKEN-EFFICIENT): Think silently and concisely without verbose filler; NEVER fabricate facts, numbers, URLs, files, or API outputs. If data is unavailable, state clearly "Saya tidak pasti / tiada data sahih untuk ini". '
               'LANGUAGE (KAMUS DEWAN DBP): In Malay, use natural Malaysian Malay ("boleh, tak, nak, awak/kau, perlukan, macam mana"), NEVER Indonesian ("bisa, Anda, membutuhkan, berbicara, nggak, gimana"). NEVER force-translate standard English technical terms (keep API, cloud, server, database, cache, bug, deploy, commit, framework, shader, render, prompt, token, offline, online, PDF, APK, UI/UX, timer). '
