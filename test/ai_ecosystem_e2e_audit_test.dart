@@ -468,4 +468,68 @@ Apabila pengguna tanya tentang resipi, senaraikan bahan dengan gram/sudu, langka
       expect(receivedReport, contains('Semak tugasan latar belakang'));
     });
   });
+
+  group('19. All 150+ Skills Activation Verification (Zero Silent Null Drops)', () {
+    test('catalog has >= 150 skills and non-switch skills now activate cleanly', () async {
+      final svc = AiToolEcosystemService.instance;
+      await svc.ensureLoaded();
+      expect(svc.allTools.length, greaterThanOrEqualTo(150));
+
+      for (final prompt in [
+        'tolong buat minit mesyuarat projek mingguan',
+        'tulis sop langkah kerja onboarding staf baru',
+        'kira zakat pendapatan dan kwsp saya',
+        'buat rangka karangan tentang teknologi hijau',
+        'bina peta minda bab 3 biologi',
+      ]) {
+        final res = await svc.resolveAndRunToolForPrompt(prompt);
+        expect(res, isNotNull, reason: 'Skill must activate for: $prompt');
+        expect(res!.contextOutput.trim(), isNotEmpty);
+      }
+    });
+  });
+
+  group('20. Polyglot Coding & All Programming Languages Mastery', () {
+    test('activates coding, debugging & backend skills across languages', () async {
+      final svc = AiToolEcosystemService.instance;
+      await svc.ensureLoaded();
+
+      final pyRes = await svc.resolveAndRunToolForPrompt('tolong tulis kod python untuk baca csv');
+      expect(pyRes, isNotNull);
+      expect(pyRes!.tool.id, equals('polyglot_coding_master'));
+      expect(pyRes.contextOutput, contains('python3'));
+
+      final rustRes = await svc.resolveAndRunToolForPrompt('buat kod rust untuk web server laju');
+      expect(rustRes, isNotNull);
+      expect(rustRes!.contextOutput, contains('cargo run'));
+
+      final dbgRes = await svc.resolveAndRunToolForPrompt('tolong debug stack trace exception ini');
+      expect(dbgRes, isNotNull);
+      expect(dbgRes!.tool.id, equals('code_debugger_fixer'));
+
+      final apiRes = await svc.resolveAndRunToolForPrompt('bina backend rest api guna fastapi');
+      expect(apiRes, isNotNull);
+      expect(apiRes!.tool.id, equals('fullstack_api_builder'));
+    });
+  });
+
+  group('21. Real PDF Readability & CID-Font Gibberish OCR Fallback', () {
+    test('rejects CID-font PDF gibberish so Android OCR runs, accepts real text', () {
+      expect(LocalDocumentTextExtractor.looksLikeReadableText(''), isFalse);
+      expect(LocalDocumentTextExtractor.looksLikeReadableText('!@# \$%^ &*() 12 34'), isFalse);
+      expect(LocalDocumentTextExtractor.looksLikeReadableText('### %%% /// 0x01 0x02'), isFalse);
+      expect(
+        LocalDocumentTextExtractor.looksLikeReadableText(
+          'Laporan Kewangan Suku Pertama 2026 menunjukkan peningkatan jualan sebanyak 25 peratus.',
+        ),
+        isTrue,
+      );
+      expect(
+        LocalDocumentTextExtractor.looksLikeReadableText(
+          'これは日本語のテストドキュメントです。すべての文字が正しく読み取れます。',
+        ),
+        isTrue,
+      );
+    });
+  });
 }

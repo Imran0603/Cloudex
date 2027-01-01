@@ -38,13 +38,25 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
   bool _sttReady = false;
   bool _muted = false;
   bool _disposed = false;
-  String _langPref = 'ms'; // 'ms' | 'en' | 'auto'
+  String _langPref = 'auto'; // 'auto' | 'ms' | 'en' | 'zh' | 'ko' | 'ja' | 'th' | 'ar'
   String? _resolvedLocaleId;
   double _soundLevel = 0.0;
   String _liveTranscript = '';
   String _aiSubtitle = '';
   String _errorHint = '';
   Timer? _silenceCommitTimer;
+
+  static const Map<String, ({String short, String label, String primaryLocale})>
+      _voiceLanguages = {
+    'auto': (short: 'Auto 7B', label: 'Auto (Kesan 7 Bahasa)', primaryLocale: ''),
+    'ms': (short: 'BM', label: 'Bahasa Melayu (MY)', primaryLocale: 'ms-my'),
+    'en': (short: 'EN', label: 'English (US/UK)', primaryLocale: 'en-us'),
+    'zh': (short: '中文', label: '中文 (Mandarin)', primaryLocale: 'zh-cn'),
+    'ko': (short: '한국어', label: '한국어 (Korean)', primaryLocale: 'ko-kr'),
+    'ja': (short: '日本語', label: '日本語 (Japanese)', primaryLocale: 'ja-jp'),
+    'th': (short: 'ไทย', label: 'ภาษาไทย (Thai)', primaryLocale: 'th-th'),
+    'ar': (short: 'عربي', label: 'العربية (Arabic)', primaryLocale: 'ar-sa'),
+  };
 
   @override
   void initState() {
@@ -112,11 +124,13 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
     }
     try {
       final locales = await _stt.locales();
-      final prefix = _langPref == 'ms' ? 'ms' : 'en';
+      final targetPrimary =
+          _voiceLanguages[_langPref]?.primaryLocale ?? 'ms-my';
+      final prefix = _langPref;
       String? picked;
       for (final loc in locales) {
         final norm = loc.localeId.toLowerCase().replaceAll('_', '-');
-        if (norm == (prefix == 'ms' ? 'ms-my' : 'en-us')) {
+        if (norm == targetPrimary) {
           picked = loc.localeId;
           break;
         }
@@ -282,19 +296,35 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
     }
   }
 
-  Future<void> _cycleLanguage() async {
-    setState(() {
-      _langPref = _langPref == 'ms'
-          ? 'en'
-          : (_langPref == 'en' ? 'auto' : 'ms');
-    });
+  Future<void> _pickVoiceLanguage() async {
+    final chosen = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Bahasa Suara Live (7 Bahasa)'),
+        message: const Text(
+          'Pilih Auto untuk pengesanan 7 bahasa automatik, atau kunci bahasa tertentu.',
+        ),
+        actions: [
+          for (final entry in _voiceLanguages.entries)
+            CupertinoActionSheetAction(
+              isDefaultAction: entry.key == _langPref,
+              onPressed: () => Navigator.pop(ctx, entry.key),
+              child: Text(
+                '${entry.value.label}${entry.key == _langPref ? ' ✓' : ''}',
+              ),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Batal'),
+        ),
+      ),
+    );
+    if (chosen == null || chosen == _langPref || !mounted) return;
+    setState(() => _langPref = chosen);
     await _resolveLocale();
     SystemNoticeService.instance.show(
-      _langPref == 'ms'
-          ? 'Bahasa Suara: Bahasa Melayu'
-          : (_langPref == 'en'
-              ? 'Bahasa Suara: English'
-              : 'Bahasa Suara: Auto Sistem'),
+      'Bahasa Suara: ${_voiceLanguages[_langPref]?.label ?? _langPref}',
     );
     if (_phase == _VoiceLivePhase.listening) {
       await _stt.stop();
@@ -349,7 +379,7 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: _cycleLanguage,
+                    onTap: _pickVoiceLanguage,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 11, vertical: 6),
@@ -361,9 +391,7 @@ class _AiVoiceLiveScreenState extends State<AiVoiceLiveScreen>
                         ),
                       ),
                       child: Text(
-                        _langPref == 'ms'
-                            ? 'BM'
-                            : (_langPref == 'en' ? 'EN' : 'Auto'),
+                        _voiceLanguages[_langPref]?.short ?? 'Auto 7B',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,

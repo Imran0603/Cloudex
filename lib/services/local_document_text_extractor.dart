@@ -440,4 +440,25 @@ class LocalDocumentTextExtractor {
         .replaceAll(RegExp(r'\n{3,}'), '\n\n')
         .trim();
   }
+
+  /// Returns `true` if [text] looks like genuine human-readable document text
+  /// rather than CID/Type0 binary glyph gibberish from modern subsetted PDFs.
+  static bool looksLikeReadableText(String text) {
+    final trimmed = text.trim();
+    if (trimmed.length < 16) return false;
+    // Non-space-delimited scripts (Chinese, Japanese, Korean, Thai)
+    final cjkThaiCount = RegExp(
+      r'[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]',
+    ).allMatches(trimmed).length;
+    if (cjkThaiCount >= 10) return true;
+
+    final words = RegExp(
+      r'[A-Za-z\u0600-\u06FF]{2,}',
+    ).allMatches(trimmed).length;
+    if (words < 4) return false;
+    final readableChars = RegExp(
+      r'[A-Za-z0-9\s.,;:!?()\-/"\x27\u0600-\u06FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F\u3000-\u303F]',
+    ).allMatches(trimmed).length;
+    return (readableChars / trimmed.length) >= 0.58;
+  }
 }

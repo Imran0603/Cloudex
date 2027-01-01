@@ -657,11 +657,22 @@ class AiToolEcosystemService {
         tool: candidate.copyWith(installed: true),
         autoDownloaded: autoDownloaded,
         contextOutput:
-            'Tool Aktif [${candidate.name}]: ${candidate.description}\nPanduan: ${candidate.promptTemplate}',
+            '[SKILL AKTIF: ${candidate.name} (${candidate.category})]\n'
+            'Fungsi: ${candidate.description}\n'
+            'Panduan Pelaksanaan: ${candidate.promptTemplate}',
       );
     }
 
-    return null;
+    // Activate ALL remaining catalog skills (150+) so AI never silently drops
+    // a matched skill just because it has no hardcoded Dart switch executor!
+    return AiToolExecutionResult(
+      tool: candidate.copyWith(installed: true),
+      autoDownloaded: autoDownloaded,
+      contextOutput:
+          '[SKILL AKTIF: ${candidate.name} (${candidate.category})]\n'
+          'Fungsi: ${candidate.description}\n'
+          'Arahan: Laksanakan tugas pengguna secara tepat, lengkap, dan terus boleh digunakan mengikut kepakaran skill ini.',
+    );
   }
 
   static const Set<String> _genericSingleKeywords = {
@@ -1025,6 +1036,17 @@ class AiToolEcosystemService {
             contextOutput:
                 '[SKILL AUDIT KESELAMATAN & KOD (OWASP)]\n'
                 'Semak secara sistematik: (1) Kebocoran rahsia/API key dalam kod atau git, (2) SQL/NoSQL/Command Injection (guna parameterized queries), (3) XSS & CSRF (sanitasi HTML & Origin check), (4) Kawalan akses / IDOR / Firestore Rules / JWT expiry, (5) Rate limiting & saiz payload.',
+          );
+
+        case 'polyglot_coding_master':
+          return AiToolExecutionResult(
+            tool: tool,
+            autoDownloaded: false,
+            contextOutput:
+                '[SKILL PAKAR CODING SEMUA BAHASA PENGATURCARAAN]\n'
+                'Bahasa disokong penuh: Python, Dart/Flutter, JavaScript/TypeScript, Java, Kotlin, Swift, C, C++, C#, Go, Rust, PHP, Ruby, SQL, Bash/PowerShell, HTML/CSS, Lua, R, Solidity, MATLAB.\n'
+                '- Tulis kod lengkap, bersih, terus boleh jalan (tiada placeholder `// TODO` kosong), lengkap dengan pengendalian ralat & kes pinggir.\n'
+                '- Sertakan arahan terminal tepat untuk kompilasi/jalankan (`python3 main.py`, `dart run`, `node index.js`, `go run .`, `cargo run`, `gcc main.c -o app && ./app`, `javac Main.java && java Main`, `kotlinc`).',
           );
       }
     } catch (_) {}
@@ -1442,6 +1464,13 @@ class AiToolEcosystemService {
       t('linux_docker_ops', 'Linux, Bash, Nginx & Docker DevOps', 'Cloud & DevOps CLI', 'Arahan Docker/Compose, systemd, Nginx, SSH, jq, rg & pengurusan pelayan Linux.', ['docker', 'linux', 'bash', 'nginx', 'systemctl', 'ubuntu', 'terminal'], installed: true),
       t('api_curl_tester', 'Ujian API HTTP Langsung & cURL', 'Cloud & DevOps CLI', 'Ping/uji status HTTP endpoint secara langsung + jana arahan curl/REST.', ['uji api', 'test api', 'ping api', 'curl', 'http status', 'endpoint'], installed: true),
       t('security_code_audit', 'Audit Keselamatan OWASP & Kod', 'Cloud & DevOps CLI', 'Audit kebocoran rahsia, XSS, SQLi, kawalan akses & peraturan keselamatan.', ['audit keselamatan', 'security audit', 'owasp', 'xss', 'sql injection'], installed: true),
+
+      // 15. Pakar Coding & Semua Bahasa Pengaturcaraan (5)
+      t('polyglot_coding_master', 'Pakar Coding Semua Bahasa', 'Pembangun & Kod', 'Tulis, faham & jalankan kod dalam Python, Dart, JS/TS, Java, Kotlin, Swift, C/C++/C#, Go, Rust, PHP, Ruby, SQL, Bash, Lua, R & Solidity.', ['coding', 'buat kod', 'tulis kod', 'python', 'javascript', 'typescript', 'kotlin', 'swift', 'golang', 'rust', 'c++', 'java', 'php', 'ruby', 'solidity'], installed: true),
+      t('code_debugger_fixer', 'Penyahpepijat & Pembaik Bug Kod', 'Pembangun & Kod', 'Cari punca ralat/stack trace, baiki bug secara tepat & berikan langkah ujian.', ['debug', 'fix bug', 'baiki kod', 'ralat kod', 'stack trace', 'exception'], installed: true),
+      t('code_refactor_architect', 'Arkitek Kod, Refactor & Unit Test', 'Pembangun & Kod', 'Susun semula kod bersih, optimumkan kelajuan Big-O & jana unit test.', ['refactor', 'unit test', 'clean code', 'optimum kod'], installed: true),
+      t('fullstack_api_builder', 'Pembangun Backend API & Database', 'Pembangun & Kod', 'Bina REST/GraphQL API dengan Node.js, FastAPI, Go, Rust, Cloudflare Workers & SQL.', ['backend', 'rest api', 'graphql', 'fastapi', 'express', 'hono'], installed: true),
+      t('mobile_native_coder', 'Pembangun Mobile (Flutter/Kotlin/Swift)', 'Pembangun & Kod', 'Bina aplikasi Android/iOS dengan Flutter, Kotlin MethodChannel & Swift.', ['methodchannel', 'android kotlin', 'ios swift', 'mobile app'], installed: true),
     ];
   }
 }

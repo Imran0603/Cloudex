@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Autonomous AI Agent Background Timer & Auto Check-Back (All AI Modes): Set background timers via chat ("set timer 30 saat untuk semak...") or AI action tags; AI pauses, runs background verification when the timer finishes, and automatically posts the verified report back into chat\n'
-    '• UI/UX Design Anti-Slop Skill, Kamus Dewan (DBP) Malay & Token-Smart Anti-Hallucination: Added `design_ui_antislop` + Studio Anti-Slop rules, upgraded voice language detection (short BM greetings, Manglish, Jawi vs Arabic, 7 languages), preserved standard English technical terms without forced translation (API, cloud, server, bug, deploy, cache, framework), and enforced zero-hallucination strict grounding without wasting API tokens';
+    '• All 150+ AI Skills Activated + Polyglot Coding Mastery (All Programming Languages): Fixed silent null drop in `AiToolEcosystemService.resolveAndRunToolForPrompt` so ALL 150+ catalog skills now actively inject into both Cloud AI and Local AI, and added 5 dedicated Polyglot Coding skills (Python, Dart/Flutter, JS/TS, Java, Kotlin, Swift, C/C++/C#, Go, Rust, PHP, Ruby, SQL, Bash, Lua, R, Solidity + Debugger, Refactor, Backend API & Mobile Native)\n'
+    '• Full 7-Language Voice & Live Voice + Modern PDF OCR Fix: Upgraded `AiVoiceLiveScreen` and inline chat mic to detect all 7 languages (Auto 7B, BM, EN, 中文, 한국어, 日本語, ไทย, العربية), and added `LocalDocumentTextExtractor.looksLikeReadableText` so modern CID/Type0-font PDFs automatically run 6-page offline Android OCR instead of feeding unreadable glyph text to AI';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

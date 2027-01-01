@@ -375,25 +375,9 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         );
         return;
       }
-      // Match an actually installed locale (prefer ms_MY / ms, else system default)
-      String? pickedLocale;
-      try {
-        final locales = await _stt.locales();
-        for (final loc in locales) {
-          final norm = loc.localeId.toLowerCase().replaceAll('_', '-');
-          if (norm == 'ms-my') {
-            pickedLocale = loc.localeId;
-            break;
-          }
-          if (pickedLocale == null && norm.startsWith('ms')) {
-            pickedLocale = loc.localeId;
-          }
-        }
-      } catch (_) {}
-
+      // Use system multilingual auto-detection so all 7 languages (BM, EN, ZH, KO, JA, TH, AR) work naturally
       if (mounted) setState(() => _listening = true);
       await _stt.listen(
-        localeId: pickedLocale,
         listenFor: const Duration(seconds: 30),
         pauseFor: const Duration(seconds: 3),
         listenOptions: SpeechListenOptions(
@@ -676,13 +660,19 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
           LocalDocumentTextExtractor.isSupportedDocument(name)) {
         var extracted = LocalDocumentTextExtractor.extractText(bytes, name);
         final isPdf = lower.endsWith('.pdf');
-        // If PDF is a scanned image-only PDF (0 embedded text), run 100% offline Android OCR!
-        if (isPdf && extracted.isEmpty) {
+        // If PDF is scanned OR uses CID/Type0 subsetted fonts yielding unreadable gibberish,
+        // automatically run 100% offline Android PdfRenderer + ML Kit OCR!
+        if (isPdf &&
+            (extracted.isEmpty ||
+                !LocalDocumentTextExtractor.looksLikeReadableText(extracted))) {
           SystemNoticeService.instance.show(
             'Imbas teks PDF (OCR)...',
             type: SystemNoticeType.info,
           );
-          extracted = await _hub.ocrPdfOffline(path, maxPages: 3);
+          final ocrText = await _hub.ocrPdfOffline(path, maxPages: 6);
+          if (ocrText.trim().isNotEmpty) {
+            extracted = ocrText.trim();
+          }
         }
         if (!isPdf && extracted.isEmpty) {
           SystemNoticeService.instance.show(
