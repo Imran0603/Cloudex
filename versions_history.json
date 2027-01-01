@@ -1,7 +1,16 @@
 {
-  "latest": "1.0.184",
-  "latestCode": 250,
+  "latest": "1.0.186",
+  "latestCode": 252,
   "versions": [
+    {
+      "version": "1.0.186",
+      "versionCode": 252,
+      "releaseDate": "2027-01-01",
+      "releaseNotes": "• Action-First Problem-Solving AI (No Passing the Buck): Both Local AI and Cloud AI now strictly solve problems directly instead of telling users to install packages or visit websites themselves, and never repeat hollow promises or identical paragraphs on follow-ups (\"ya\", \"ya cari\", \"masih sama\")\n• Smart Live Web Search for \"cari maklumat / cari lagu / cari link\" & Follow-Up \"ya cari\": Automatically triggers real live web search on explicit Malay/English info requests AND resolves short confirmations (\"ya cari\", \"ya\") back to the previous topic so AI delivers accurate real facts and links instead of hallucinating",
+      "apkUrl": "https://huggingface.co/datasets/6002-30-90/8472916304/resolve/main/app_updates/CloudeX.apk",
+      "fileSize": "348.9 MB",
+      "apkSha256": "0f9b009c396f925e767a08895c18e2ab477113b7812614ef5b1a11124b43ed0b"
+    },
     {
       "version": "1.0.184",
       "versionCode": 250,
