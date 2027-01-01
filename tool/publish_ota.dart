@@ -7,8 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 
 const String _currentReleaseNotes =
-    '• Anthropic-Style Live Self-Introspection & Tool Search Tool (All AI Modes): Both Cloud AI and Local AI now inspect their real live catalog (`150+` skills across 15 categories), active model, exact system access, and honest limits via `buildSelfIntrospectionSnapshot`, and support `"cari/pasang/download skill ..."` directly without opening irrelevant web search\n'
-    '• CloudeX eLearning 1-Tap AI Tutor: Added a dedicated `AI Tutor` button directly in the `CloudeX Learn` (`LearningHubScreen`) Subject header, connecting students immediately to unified Cloud + Local AI with live course, XP & `keyNotes` context';
+    '• Voice & Live Voice Permanent Fix (All Android / HyperOS Phones): Replaced unreliable Google SpeechRecognizer with CloudeX Native Android MediaRecorder + Cloudflare Workers AI Whisper (`@cf/openai/whisper-large-v3-turbo` via `/api/ai/transcribe`) supporting all 7 languages (BM, EN, 中文, 한국어, 日本語, ไทย, عربي + Manglish)\n'
+    '• Real-Time Reactive Voice Orb & Silence Auto-Send: Live Voice now reads live microphone amplitude every 120ms, auto-sends after 1.9s of silence, and works reliably on Xiaomi/HyperOS without "Tiada suara dikesan" failures';
 
 Future<void> _refreshCurrentReleaseNotes() async {
   const repoId = '6002-30-90/8472916304';

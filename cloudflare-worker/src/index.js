@@ -2076,6 +2076,9 @@ export default {
     if (request.method === 'GET' && url.pathname === '/api/ai/apk-factory/status') {
       return handleAiApkFactoryStatus(request, url, env);
     }
+    if (request.method === 'POST' && url.pathname === '/api/ai/transcribe') {
+      return handleAiTranscribe(request, env);
+    }
     if (request.method === 'GET' && url.pathname.startsWith('/apps/')) {
       return handleServeDeployedApp(url, env);
     }
@@ -5043,6 +5046,66 @@ async function handleAiApkFactoryStatus(request, url, env = {}) {
     );
   }
 }
+
+async function handleAiTranscribe(request, env) {
+  if (!env.AI) {
+    return jsonResponse({ ok: false, error: 'Workers AI binding unavailable' }, 503);
+  }
+  try {
+    const body = await request.json().catch(() => ({}));
+    const audioBase64 = String(body.audioBase64 || '').trim();
+    const rawLang = String(body.language || '').trim().toLowerCase();
+    const validLangs = new Set(['ms', 'en', 'zh', 'ko', 'ja', 'th', 'ar']);
+    const language = validLangs.has(rawLang) ? rawLang : undefined;
+
+    if (!audioBase64 || audioBase64.length < 200) {
+      return jsonResponse({ ok: false, error: 'Audio payload is empty or too short' }, 400);
+    }
+    if (audioBase64.length > 14 * 1024 * 1024) {
+      return jsonResponse({ ok: false, error: 'Audio exceeds 10MB limit' }, 413);
+    }
+
+    // Primary: Whisper Large V3 Turbo (accepts base64 audio string + optional language, ultra-accurate 7-lang + Manglish)
+    try {
+      const turboInput = { audio: audioBase64 };
+      if (language) turboInput.language = language;
+      const turboRes = await env.AI.run('@cf/openai/whisper-large-v3-turbo', turboInput);
+      const text = String(turboRes?.text || '').trim();
+      if (text) {
+        return jsonResponse({
+          ok: true,
+          text,
+          language: String(turboRes?.transcription_info?.language || language || 'auto'),
+          model: 'whisper-large-v3-turbo',
+        }, 200);
+      }
+    } catch (_) {}
+
+    // Fallback: Classic @cf/openai/whisper (accepts Uint8Array byte array)
+    const binStr = atob(audioBase64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) {
+      bytes[i] = binStr.charCodeAt(i);
+    }
+    const classicRes = await env.AI.run('@cf/openai/whisper', { audio: [...bytes] });
+    const text = String(classicRes?.text || '').trim();
+    if (!text) {
+      return jsonResponse({ ok: false, error: 'No speech detected in audio' }, 200);
+    }
+    return jsonResponse({
+      ok: true,
+      text,
+      language: language || 'auto',
+      model: 'whisper',
+    }, 200);
+  } catch (e) {
+    return jsonResponse(
+      { ok: false, error: String(e?.message || e || 'Transcription failed') },
+      500
+    );
+  }
+}
+
 
 
 

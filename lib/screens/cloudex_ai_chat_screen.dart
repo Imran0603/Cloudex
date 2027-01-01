@@ -21,6 +21,7 @@ import '../services/ai_language_dictionary_service.dart';
 import '../services/ai_mcp_client_service.dart';
 import '../services/ai_recursive_self_improvement_service.dart';
 import '../services/ai_tool_ecosystem_service.dart';
+import '../services/ai_voice_transcribe_service.dart';
 import '../services/ai_apk_factory_service.dart';
 import '../services/ai_web_builder_service.dart';
 import '../services/ai_web_search_service.dart';
@@ -349,6 +350,69 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
   }
 
   Future<void> _toggleVoiceInput() async {
+    // On Android, use native MediaRecorder + Cloudflare Whisper 7-language STT
+    // so voice typing works reliably on Xiaomi/HyperOS and all Android ROMs.
+    if (Platform.isAndroid) {
+      if (_listening) {
+        if (mounted) setState(() => _listening = false);
+        SystemNoticeService.instance.show(
+          'Menyalin suara (Whisper 7 Bahasa)...',
+          type: SystemNoticeType.info,
+        );
+        final rec = await MessengerService.instance.stopVoiceRecording();
+        final path = (rec?['path'] ?? '').toString().trim();
+        if (path.isEmpty) {
+          SystemNoticeService.instance.show(
+            'Rakaman suara terlalu pendek',
+            type: SystemNoticeType.warning,
+          );
+          return;
+        }
+        final res = await AiVoiceTranscribeService.instance
+            .transcribeAudioFile(path, language: 'auto');
+        try {
+          final f = File(path);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+        if (!mounted) return;
+        if (res == null || res.text.trim().isEmpty) {
+          SystemNoticeService.instance.show(
+            'Tiada suara jelas dikesan — cuba rakam semula',
+            type: SystemNoticeType.warning,
+          );
+          return;
+        }
+        final existing = _inputCtrl.text.trim();
+        final combined =
+            existing.isEmpty ? res.text.trim() : '$existing ${res.text.trim()}';
+        _inputCtrl.value = TextEditingValue(
+          text: combined,
+          selection: TextSelection.collapsed(offset: combined.length),
+        );
+        return;
+      }
+
+      await _neuralTts.stop();
+      if (mounted && _speakingMsgId != null) {
+        setState(() => _speakingMsgId = null);
+      }
+      final started = await MessengerService.instance.startVoiceRecording();
+      if (!started) {
+        SystemNoticeService.instance.show(
+          'Benarkan akses mikrofon dalam Tetapan telefon',
+          type: SystemNoticeType.warning,
+        );
+        return;
+      }
+      if (mounted) setState(() => _listening = true);
+      SystemNoticeService.instance.show(
+        'Merakam suara... Tekan mikrofon semula untuk tamat',
+        type: SystemNoticeType.info,
+      );
+      return;
+    }
+
+    // Non-Android fallback
     if (_listening) {
       await _stt.stop();
       if (mounted) setState(() => _listening = false);
@@ -358,15 +422,6 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
       await _neuralTts.stop();
       if (mounted && _speakingMsgId != null) {
         setState(() => _speakingMsgId = null);
-      }
-      final micGranted =
-          await MessengerService.instance.requestCallPermissions(video: false);
-      if (!micGranted) {
-        SystemNoticeService.instance.show(
-          'Benarkan akses mikrofon dalam Tetapan telefon',
-          type: SystemNoticeType.warning,
-        );
-        return;
       }
       final ok = await _stt.initialize(
         onStatus: (s) {
@@ -385,13 +440,10 @@ class _CloudexAiChatScreenState extends State<CloudexAiChatScreen> {
         );
         return;
       }
-      // Use system multilingual auto-detection so all 7 languages (BM, EN, ZH, KO, JA, TH, AR) work naturally
       if (mounted) setState(() => _listening = true);
       await _stt.listen(
-        listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 3),
         listenOptions: SpeechListenOptions(
-          listenMode: ListenMode.dictation,
+          listenMode: ListenMode.confirmation,
           partialResults: true,
           cancelOnError: false,
         ),
