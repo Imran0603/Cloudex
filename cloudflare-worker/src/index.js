@@ -3798,9 +3798,10 @@ export default {
       env.ASSETS &&
       (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/web-apps/'))
     ) {
-      if (url.pathname === '/web-apps/cloudearn' || url.pathname === '/web-apps/cloudearn/') {
+      const dirMatch = url.pathname.match(/^\/web-apps\/(cloudearn|cloudex|cloudhat)\/?$/);
+      if (dirMatch) {
         const idxUrl = new URL(request.url);
-        idxUrl.pathname = '/web-apps/cloudearn/index.html';
+        idxUrl.pathname = `/web-apps/${dirMatch[1]}/index.html`;
         return env.ASSETS.fetch(new Request(idxUrl.toString(), request));
       }
       return env.ASSETS.fetch(request);

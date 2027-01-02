@@ -1,14 +1,16 @@
-/* ============================================================================
-   CloudeX Ecosystem Shared Live Backend Bridge
-   Connects CloudeX (Cloud), Cloudhat (Messenger), and Cloudearn (eLearning)
-   directly to the real production backend:
-   - Cloudflare Worker Gateway: https://cloudex.bytex.work
-   - Firebase Auth + Cloud Firestore: cloudex-bytex
-   - Hugging Face Datasets Storage + Cloudearn Course Repo (6002-30-90/5193048276)
-   ============================================================================ */
+/* CloudeX Ecosystem Shared Live Backend Bridge:
+   Cloudflare Worker Gateway (https://cloudex.bytex.work), Firebase Auth & Firestore (cloudex-bytex),
+   and Hugging Face Datasets Storage + Cloudearn Course Repo (6002-30-90/5193048276). */
 
 window.CloudeXApi = (() => {
-  const WORKER_URL = 'https://cloudex.bytex.work';
+  const IS_BYTEX_HOST =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'cloudex.bytex.work' ||
+      window.location.hostname === 'cloudearn.bytex.work');
+  const IS_LOCAL_DEV =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+  const WORKER_URL = IS_BYTEX_HOST ? window.location.origin : 'https://cloudex.bytex.work';
   const FIREBASE_PROJECT = 'cloudex-bytex';
   const FIREBASE_API_KEY = 'AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo';
   const LEARN_REPO = '6002-30-90/5193048276';
@@ -51,7 +53,76 @@ window.CloudeXApi = (() => {
     el._t = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
-  // ---- Firebase Email/Password Sign In (same account as Flutter APK) ----
+  // Firebase Email/Password Auth (shares identity with Flutter APK)
+  async function signUpWithEmail(email, password, displayName) {
+    const cleanEmail = String(email || '').trim();
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, password, returnSecureToken: true }),
+      }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Account creation failed');
+    }
+    const uid = data.localId;
+    let idToken = data.idToken;
+    const refreshToken = data.refreshToken;
+    const cleanName = String(displayName || '').trim() || cleanEmail.split('@')[0];
+    if (cleanName) {
+      try {
+        const upRes = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${FIREBASE_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken, displayName: cleanName, returnSecureToken: true }),
+          }
+        );
+        const upJson = await upRes.json().catch(() => null);
+        if (upRes.ok && upJson?.idToken) idToken = upJson.idToken;
+      } catch (_) {}
+    }
+    const cloudexId = `cdx_${uid.slice(0, 10)}`;
+    const username = cleanEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') || cloudexId;
+    const session = {
+      uid,
+      cloudexId,
+      username,
+      displayName: cleanName,
+      email: cleanEmail,
+      idToken,
+      refreshToken,
+      hfToken: '',
+      repoId: '',
+      vaultRepoId: '',
+      signedInAt: Date.now(),
+    };
+    saveSession(session);
+    return session;
+  }
+
+  async function sendPasswordResetEmail(email) {
+    const cleanEmail = String(email || '').trim();
+    if (!cleanEmail) throw new Error('Enter your CloudeX email address first.');
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: cleanEmail }),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Could not send password reset email.');
+    }
+    return true;
+  }
+
   async function signInWithEmail(email, password) {
     const res = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
@@ -121,7 +192,7 @@ window.CloudeXApi = (() => {
     return session;
   }
 
-  // ---- Direct Hugging Face Storage Connect (identical to APK Settings/Cloud Connect) ----
+  // Direct Hugging Face Storage Connect (matches APK Cloud Connect)
   async function connectHuggingFace({ hfToken, repoId, displayName }) {
     const cleanToken = hfToken.trim();
     const cleanRepo = repoId.trim();
@@ -150,7 +221,7 @@ window.CloudeXApi = (() => {
     return session;
   }
 
-  // ---- Hugging Face Cloud Storage Files ----
+  // Hugging Face Cloud Storage Files
   async function listCloudFiles(session) {
     if (!session?.repoId || !session?.hfToken) return [];
     const res = await fetch(
@@ -353,7 +424,7 @@ window.CloudeXApi = (() => {
     return true;
   }
 
-  // ---- Cloudhat Messenger Live API (Cloudflare Worker + Durable Object) ----
+  // Cloudhat Messenger Live API (Cloudflare Worker + Durable Object)
   async function messengerBootstrap(session) {
     const userId = session.cloudexId || session.uid;
     const res = await fetch(
@@ -429,7 +500,7 @@ window.CloudeXApi = (() => {
     return ws;
   }
 
-  // ---- Cloudearn Live Courses & Mastery Sync (Worker Edge Cache + HF Fallback) ----
+  // Cloudearn Live Courses & Mastery Sync (Worker Edge Cache + HF Fallback)
   function learnAuthHeaders(session) {
     const s = session || getSession();
     const h = { 'Content-Type': 'application/json' };
@@ -438,25 +509,69 @@ window.CloudeXApi = (() => {
     return h;
   }
 
+  async function readBundledLearnCourses(localIndexUrl = './assets/courses/index.json') {
+    try {
+      const idxRes = await fetch(localIndexUrl);
+      if (!idxRes.ok) return [];
+      const idxData = await idxRes.json();
+      const list = Array.isArray(idxData?.courses) ? idxData.courses : [];
+      const baseDir = localIndexUrl.replace(/\/index\.json$/i, '');
+      return list.map((c) => {
+        const id = c.id || c.courseCode || c.code;
+        return {
+          id,
+          summary: c,
+          name: id || 'course',
+          url: `${baseDir}/${encodeURIComponent(id)}.json`,
+          fallbackUrl: `${baseDir}/${encodeURIComponent(id)}.json`,
+          fromBundled: true,
+        };
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
   async function listLearnCourses() {
-    // 1. Try fast Worker edge-cached index (/api/learn/courses) first
+    const bundled = await readBundledLearnCourses('./assets/courses/index.json');
+    if (IS_LOCAL_DEV && bundled.length > 0) {
+      return bundled;
+    }
+
+    const bundledMap = new Map(bundled.map((b) => [b.id, b]));
+
+    // 1. Same-origin / Gateway edge-cached index (/api/learn/courses)
     try {
       const wRes = await fetch(`${WORKER_URL}/api/learn/courses`);
       if (wRes.ok) {
         const wData = await wRes.json();
         if (wData?.ok && Array.isArray(wData.courses) && wData.courses.length > 0) {
-          return wData.courses.map((c) => ({
-            id: c.id || c.courseCode || c.code,
-            summary: c,
-            name: c.id || c.courseCode || 'course',
-            url: `${WORKER_URL}/api/learn/course?id=${encodeURIComponent(c.id || c.courseCode || '')}`,
-            fromWorker: true,
-          }));
+          const merged = wData.courses.map((c) => {
+            const id = c.id || c.courseCode || c.code;
+            const localMatch = bundledMap.get(id);
+            bundledMap.delete(id);
+            return {
+              id,
+              summary: c,
+              name: id || 'course',
+              url: `${WORKER_URL}/api/learn/course?id=${encodeURIComponent(id || '')}`,
+              fallbackUrl: localMatch?.fallbackUrl || '',
+              fromWorker: true,
+            };
+          });
+          for (const extraLocal of bundledMap.values()) {
+            merged.push(extraLocal);
+          }
+          return merged;
         }
       }
     } catch (_) {}
 
-    // 2. Fallback directly to Hugging Face dataset tree
+    if (bundled.length > 0) {
+      return bundled;
+    }
+
+    // 2. Last-resort fallback directly to Hugging Face dataset tree
     const res = await fetch(
       `https://huggingface.co/api/datasets/${LEARN_REPO}/tree/main?recursive=true`
     );
@@ -476,18 +591,30 @@ window.CloudeXApi = (() => {
 
   async function fetchLearnCourseJson(urlOrDescriptor) {
     const url = typeof urlOrDescriptor === 'string' ? urlOrDescriptor : urlOrDescriptor.url;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Could not load course (${res.status})`);
-    const data = await res.json();
-    return data?.ok && data?.course ? data.course : data;
+    const fallbackUrl = typeof urlOrDescriptor === 'object' ? urlOrDescriptor.fallbackUrl : '';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.ok && data?.course ? data.course : data;
+    } catch (err) {
+      if (fallbackUrl && fallbackUrl !== url) {
+        const fbRes = await fetch(fallbackUrl);
+        if (fbRes.ok) {
+          const fbData = await fbRes.json();
+          return fbData?.ok && fbData?.course ? fbData.course : fbData;
+        }
+      }
+      throw err;
+    }
   }
 
   async function fetchSharedLearnQuiz(codeOrUrl) {
     const raw = String(codeOrUrl || '').trim();
     if (!raw) throw new Error('Enter a quiz code or link.');
-    const m = raw.match(/\/quiz\/([A-Za-z0-9_-]+)/);
+    const m = raw.match(/(?:\/quiz\/|[?&](?:quiz|id|code)=)([A-Za-z0-9_-]+)/);
     const code = m ? m[1] : raw.replace(/[^A-Za-z0-9_-]/g, '');
-    const res = await fetch(`${WORKER_URL}/api/learn/share-quiz?code=${encodeURIComponent(code)}`);
+    const res = await fetch(`${WORKER_URL}/api/learn/share-quiz?id=${encodeURIComponent(code)}&code=${encodeURIComponent(code)}`);
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
       throw new Error(data.error || `Quiz "${code}" not found.`);
@@ -503,7 +630,29 @@ window.CloudeXApi = (() => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) throw new Error(data.error || 'Could not share quiz.');
-    return data;
+    return { ...data, code: data.code || data.shareId };
+  }
+
+  async function submitLearnAttempt(payload, session) {
+    const res = await fetch(`${WORKER_URL}/api/learn/submit-attempt`, {
+      method: 'POST',
+      headers: learnAuthHeaders(session),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data?.ok ? data : null;
+  }
+
+  async function fetchLearnAttempts() {
+    if (IS_LOCAL_DEV) return [];
+    try {
+      const res = await fetch(`${WORKER_URL}/api/learn/attempts`);
+      if (!res.ok) return [];
+      const data = await res.json().catch(() => ({}));
+      return Array.isArray(data?.attempts) ? data.attempts : [];
+    } catch (_) {
+      return [];
+    }
   }
 
   async function syncLearnMastery(payload, session) {
@@ -541,12 +690,17 @@ window.CloudeXApi = (() => {
   }
 
   async function listLearnStudyGroups(session) {
-    const res = await fetch(`${WORKER_URL}/api/learn/study-groups`, {
-      headers: learnAuthHeaders(session),
-    });
-    if (!res.ok) return [];
-    const data = await res.json().catch(() => ({}));
-    return Array.isArray(data.groups) ? data.groups : [];
+    if (IS_LOCAL_DEV && !session) return [];
+    try {
+      const res = await fetch(`${WORKER_URL}/api/learn/study-groups`, {
+        headers: learnAuthHeaders(session),
+      });
+      if (!res.ok) return [];
+      const data = await res.json().catch(() => ({}));
+      return Array.isArray(data.groups) ? data.groups : [];
+    } catch (_) {
+      return [];
+    }
   }
 
   async function createLearnStudyGroup({ name, subjectTitle, description }, session) {
@@ -632,6 +786,8 @@ window.CloudeXApi = (() => {
     logout,
     showToast,
     signInWithEmail,
+    signUpWithEmail,
+    sendPasswordResetEmail,
     connectHuggingFace,
     listCloudFiles,
     deleteCloudFile,
@@ -652,6 +808,8 @@ window.CloudeXApi = (() => {
     fetchLearnCourseJson,
     fetchSharedLearnQuiz,
     publishSharedLearnQuiz,
+    submitLearnAttempt,
+    fetchLearnAttempts,
     syncLearnMastery,
     askLearnAiTeacher,
     listLearnStudyGroups,

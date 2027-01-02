@@ -822,27 +822,29 @@ export async function handleLearnApiRequest({
   }
 
   if (url.pathname === '/api/learn/share-quiz' && request.method === 'POST') {
-    const gate = await requireRole(['instructor', 'admin']);
-    if (!gate.ok) return gate.res;
     const body = await request.json().catch(() => null);
     if (!body || !Array.isArray(body.questions) || body.questions.length === 0) {
       return jsonResponse({ ok: false, error: 'Quiz must contain at least 1 question' }, 400);
     }
+    const roleCheck = await requireRole(['instructor', 'admin']);
+    const isStaff = Boolean(roleCheck?.ok);
+    const trimmedQuestions = isStaff ? body.questions : body.questions.slice(0, 50);
+    const requestedId = isStaff ? safeSlug(body.shareId) : '';
     const shareId =
-      safeSlug(body.shareId) ||
+      requestedId ||
       `qz_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     const now = new Date().toISOString();
     const payload = {
       shareId,
-      courseId: body.courseId || '',
-      courseTitle: body.courseTitle || '',
-      title: body.title || 'Shared CloudeX Quiz',
-      questions: body.questions,
+      courseId: String(body.courseId || '').slice(0, 80),
+      courseTitle: String(body.courseTitle || '').slice(0, 160),
+      title: String(body.title || 'Shared CloudeX Quiz').slice(0, 160),
+      questions: trimmedQuestions,
       enabled: body.enabled !== false,
-      attemptLimit: Number(body.attemptLimit || 0),
+      attemptLimit: isStaff ? Number(body.attemptLimit || 0) : 0,
       expiresAt: body.expiresAt || null,
       settings: body.settings || { shuffleQuestions: true, shuffleOptions: true, timeLimitMinutes: 0 },
-      createdBy: caller.email || caller.cloudexId || 'admin',
+      createdBy: caller.email || caller.cloudexId || (isStaff ? 'admin' : 'student'),
       createdAt: body.createdAt || now,
       updatedAt: now,
     };
@@ -855,6 +857,7 @@ export async function handleLearnApiRequest({
     );
     const idx = (await hfReadJson(repoId, token, 'learn/shared_quizzes/index.json')) || { shares: [] };
     const list = Array.isArray(idx.shares) ? [...idx.shares] : [];
+    const shareUrl = `${url.origin}/quiz/${shareId}`;
     const meta = {
       shareId,
       title: payload.title,
@@ -864,7 +867,7 @@ export async function handleLearnApiRequest({
       attemptLimit: payload.attemptLimit,
       expiresAt: payload.expiresAt,
       createdAt: payload.createdAt,
-      shareUrl: `${url.origin}/quiz/${shareId}`,
+      shareUrl,
     };
     const pos = list.findIndex((s) => s.shareId === shareId);
     if (pos >= 0) list[pos] = meta;
@@ -873,14 +876,14 @@ export async function handleLearnApiRequest({
       repoId,
       token,
       'learn/shared_quizzes/index.json',
-      JSON.stringify({ updatedAt: now, shares: list }, null, 2),
+      JSON.stringify({ updatedAt: now, shares: list.slice(0, 500) }, null, 2),
       `Update shared quizzes index (${shareId})`
     );
-    return jsonResponse({ ok: true, shareId, shareUrl: `${url.origin}/quiz/${shareId}`, meta });
+    return jsonResponse({ ok: true, shareId, code: shareId, shareUrl, meta });
   }
 
   if (url.pathname === '/api/learn/share-quiz' && request.method === 'GET') {
-    const id = safeSlug(url.searchParams.get('id'));
+    const id = safeSlug(url.searchParams.get('id') || url.searchParams.get('code'));
     if (!id) return jsonResponse({ ok: false, error: 'Missing share id' }, 400);
     const quiz = await hfReadJson(repoId, token, `learn/shared_quizzes/${id}.json`);
     if (!quiz) return jsonResponse({ ok: false, error: 'Shared quiz not found' }, 404);

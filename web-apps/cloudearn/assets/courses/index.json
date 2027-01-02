@@ -1,0 +1,115 @@
+{
+  "ok": true,
+  "courses": [
+    {
+      "id": "emk11003_c_programming",
+      "courseCode": "EMK11003",
+      "code": "EMK11003",
+      "title": {
+        "en": "EMK11003 Computer Programming (C)",
+        "ms": "EMK11003 Pengaturcaraan Komputer (C)"
+      },
+      "description": {
+        "en": "Complete UniMAP Sem 1 C Programming course built from Lectures 1–4: hardware & flowcharts, selection & loops, functions & arrays, pointers & memory tracing.",
+        "ms": "Kursus lengkap Pengaturcaraan C Sem 1 UniMAP dari Kuliah 1–4: perkakasan & carta alir, pilihan & gelung, fungsi & tatasusunan, pointer & jejak memori."
+      },
+      "category": "Computer Science & Programming",
+      "educationLevel": "Undergraduate (UniMAP)",
+      "semester": "Sem 1",
+      "academicYear": "Year 1",
+      "author": "CloudeX Official (UniMAP Sem 1)",
+      "status": "published",
+      "chapterCount": 4,
+      "questionCount": 120,
+      "updatedAt": "2026-12-09T18:00:00.000Z"
+    },
+    {
+      "id": "emk11103_eng_science",
+      "courseCode": "EMK11103",
+      "code": "EMK11103",
+      "title": {
+        "en": "EMK11103 Engineering Science",
+        "ms": "EMK11103 Sains Kejuruteraan"
+      },
+      "description": {
+        "en": "Complete UniMAP Sem 1 Engineering Science covering Chapters 1–6: units & measurements, atomic bonding & solid structure, electrical & mechanical properties, fluid mechanics & thermodynamics.",
+        "ms": "Kursus lengkap Sains Kejuruteraan Sem 1 UniMAP merangkumi Bab 1–6: unit & ukuran, ikatan atom, sifat elektrik & mekanikal bahan, mekanik bendalir & termodinamik."
+      },
+      "category": "Engineering Science",
+      "educationLevel": "Undergraduate (UniMAP)",
+      "semester": "Sem 1",
+      "academicYear": "Year 1",
+      "author": "CloudeX Official (UniMAP Sem 1)",
+      "status": "published",
+      "chapterCount": 6,
+      "questionCount": 217,
+      "updatedAt": "2026-12-09T18:00:00.000Z"
+    },
+    {
+      "id": "imq11103_eng_math1",
+      "courseCode": "IMQ11103",
+      "code": "IMQ11103",
+      "title": {
+        "en": "IMQ11103 Engineering Mathematics 1",
+        "ms": "IMQ11103 Matematik Teknologi Kejuruteraan 1"
+      },
+      "description": {
+        "en": "Step-by-step Sem 1 Engineering Mathematics with official formula sheets: Complex Numbers (Argand, Polar, Exponential), Matrices (Determinants, Inverse, Cramer's Rule), and Vectors & Geometry.",
+        "ms": "Matematik Kejuruteraan Sem 1 langkah demi langkah lengkap dengan helaian formula rasmi: Nombor Kompleks, Matriks (Penentu, Songsang, Petua Cramer) dan Vektor & Geometri."
+      },
+      "category": "Engineering Mathematics",
+      "educationLevel": "Undergraduate (UniMAP)",
+      "semester": "Sem 1",
+      "academicYear": "Year 1",
+      "author": "CloudeX Official (UniMAP Sem 1)",
+      "status": "published",
+      "chapterCount": 3,
+      "questionCount": 137,
+      "updatedAt": "2026-12-09T18:00:00.000Z"
+    },
+    {
+      "id": "emk18003_cad",
+      "courseCode": "EMK18003",
+      "code": "EMK18003",
+      "title": {
+        "en": "EMK18003 Computer Aided Drawing (CAD)",
+        "ms": "EMK18003 Lukisan Terbantu Komputer (CAD)"
+      },
+      "description": {
+        "en": "Complete UniMAP Sem 1 CAD curriculum (Lectures 1–8): engineering drawing standards, AutoCAD 2D draw/modify commands, orthographic projections, dimensioning, isometric & sectional views, assembly & 3D modeling.",
+        "ms": "Kurikulum lengkap CAD Sem 1 UniMAP (Kuliah 1–8): piawaian lukisan kejuruteraan, arahan 2D AutoCAD, unjuran ortografik, pendimensian, isometrik, keratan & pemodelan 3D."
+      },
+      "category": "Computer Aided Drawing",
+      "educationLevel": "Undergraduate (UniMAP)",
+      "semester": "Sem 1",
+      "academicYear": "Year 1",
+      "author": "CloudeX Official (UniMAP Sem 1)",
+      "status": "published",
+      "chapterCount": 8,
+      "questionCount": 270,
+      "updatedAt": "2026-12-09T18:00:00.000Z"
+    },
+    {
+      "id": "emk18103_eng_skills1",
+      "courseCode": "EMK18103",
+      "code": "EMK18103",
+      "title": {
+        "en": "EMK18103 Engineering Skills 1",
+        "ms": "EMK18103 Kemahiran Kejuruteraan 1"
+      },
+      "description": {
+        "en": "Complete practical engineering workshop & EDA course: OSH/HIRARC risk assessment, Electronics Lab Modules 1–3, OrCAD Capture/PSpice & PCB layout, SMAW Arc Welding, and Sheet Metal Forming.",
+        "ms": "Kursus amali bengkel & EDA lengkap: Keselamatan & HIRARC, Modul Makmal Elektronik 1–3, OrCAD Capture/PSpice & susun atur PCB, Kimpalan Arka SMAW, dan Pembentukan Kepingan Logam."
+      },
+      "category": "Engineering Skills & Workshop",
+      "educationLevel": "Undergraduate (UniMAP)",
+      "semester": "Sem 1",
+      "academicYear": "Year 1",
+      "author": "CloudeX Official (UniMAP Sem 1)",
+      "status": "published",
+      "chapterCount": 5,
+      "questionCount": 135,
+      "updatedAt": "2026-12-09T18:00:00.000Z"
+    }
+  ]
+}

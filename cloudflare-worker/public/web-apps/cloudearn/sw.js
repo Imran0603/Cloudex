@@ -1,9 +1,10 @@
-const CACHE_NAME = 'cloudearn-shell-v2';
+const CACHE_NAME = 'cloudearn-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/cloudearn.css',
   '/cloudearn-app.js',
   '/manifest.webmanifest',
+  '/assets/courses/index.json',
   '/shared/cloudex-tokens.css',
   '/shared/cloudex-api.js',
   '/shared/cloudex-immersive.js',

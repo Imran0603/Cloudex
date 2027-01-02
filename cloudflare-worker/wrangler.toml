@@ -20,6 +20,7 @@ FIREBASE_WEB_API_KEY = "AIzaSyA_1OiSd8B1xEHvIo19zActtqTId3daQGo"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
+html_handling = "none"
 
 [ai]
 binding = "AI"

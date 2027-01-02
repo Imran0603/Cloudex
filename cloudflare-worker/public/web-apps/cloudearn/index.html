@@ -74,7 +74,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="../shared/cloudex-tokens.css" />
   <link rel="stylesheet" href="./cloudearn.css" />
@@ -86,609 +86,761 @@
   <script defer src="./cloudearn-app.js"></script>
 </head>
 <body>
-  <a class="ce-skip-link" href="#mainContent">Skip to learning workspace</a>
+  <a class="ce-skip-link" href="#mainContent">Skip to Cloudearn content</a>
 
-  <div class="ce-shell" id="appShell">
-    <!-- Collapsible Left Sidebar Rail (>= 820px) -->
-    <aside class="ce-rail" id="desktopRail" aria-label="Primary sections">
-      <div class="ce-brand">
-        <img
-          src="../shared/cloudearn_icon.png"
-          alt="Cloudearn icon"
-          width="34"
-          height="34"
-          fetchpriority="high"
-          class="ce-brand-img"
-        />
-        <div class="ce-brand-copy">
-          <div class="ce-brand-name">Cloud<span>earn</span></div>
-          <div class="ce-brand-domain">cloudearn.bytex.work</div>
-        </div>
-        <button
-          type="button"
-          class="ce-icon-btn ce-rail-collapse"
-          id="btnCollapseRail"
-          aria-expanded="true"
-          aria-controls="desktopRail"
-          aria-label="Collapse navigation sidebar"
-          title="Collapse or expand sidebar"
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-      </div>
+  <div class="ce-app-frame" id="appShell">
+    <header class="ce-sr-only" aria-label="Application identity">
+      <h1 id="pageMainHeading">Cloudearn Learning Hub</h1>
+    </header>
 
-      <nav aria-label="Cloudearn views" class="ce-rail-nav">
-        <div class="ce-rail-sec">Learn</div>
-        <button type="button" class="ce-rail-btn active" data-nav="home" aria-current="page">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"/><polyline points="9 21.5 9 13 15 13 15 21.5"/></svg>
-          <span class="ce-rail-lbl">Home</span>
-        </button>
-        <button type="button" class="ce-rail-btn" data-nav="subject">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span class="ce-rail-lbl">Subject</span>
-        </button>
-        <button type="button" class="ce-rail-btn" data-nav="play">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          <span class="ce-rail-lbl">Play</span>
-        </button>
-        <button type="button" class="ce-rail-btn" data-nav="btx">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
-          <span class="ce-rail-lbl">BTX Studio</span>
-        </button>
-        <button type="button" class="ce-rail-btn" data-nav="profile">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-          <span class="ce-rail-lbl">Profile</span>
-        </button>
+    <main class="ce-canvas" id="mainContent">
+      <div id="catalogStatusSlot" aria-live="polite"></div>
 
-        <div class="ce-rail-sec ce-rail-sec-gap">Ecosystem</div>
-        <a class="ce-rail-btn" href="https://cloudex.bytex.work/" id="linkEcoCloudex">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
-          <span class="ce-rail-lbl">CloudeX Cloud</span>
-        </a>
-        <a class="ce-rail-btn" href="../cloudhat/index.html" id="linkEcoCloudhat">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span class="ce-rail-lbl">Cloudhat Chat</span>
-        </a>
-      </nav>
-
-      <div class="ce-rail-footer">
-        <button type="button" class="ce-rail-account" id="btnRailAccount" aria-label="CloudeX account and cloud sync">
-          <span class="ce-rail-acc-dot" id="railSyncDot" aria-hidden="true"></span>
-          <span class="ce-rail-lbl" id="railAccountLabel">Sign in to sync</span>
-        </button>
-        <div class="ce-rail-tools">
-          <button type="button" class="ce-btn-secondary ce-rail-tool-btn" id="btnRailLang" aria-label="Switch learning language">
-            <span id="railLangLabel">EN</span>
+      <!-- TAB 1: HOME (1:1 LearningHubScreen._buildHomeTab) -->
+      <section id="view-home" aria-label="Home">
+        <div class="ce-home-toprow">
+          <button type="button" class="ce-avatar-44" id="btnHomeAvatar" data-nav="profile" aria-label="Open learner profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="21" height="21" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
           </button>
-          <button type="button" class="ce-btn-secondary ce-rail-tool-btn" id="btnRailCalc" aria-label="Open scientific calculator" title="Scientific calculator">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
-          </button>
-          <button type="button" class="ce-btn-secondary ce-rail-tool-btn" id="btnRailTheme" aria-label="Toggle color theme" title="Toggle light or dark theme">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="ce-main">
-      <!-- Compact Top Utility Header -->
-      <header class="ce-topbar">
-        <div class="ce-topbar-inner">
-          <div class="ce-topbar-brand-mobile">
-            <img src="../shared/cloudearn_icon.png" alt="Cloudearn" width="28" height="28" class="ce-brand-img-sm" />
-            <span class="ce-brand-name-sm">Cloud<span>earn</span></span>
-          </div>
-          <h1 class="ce-page-h1" id="pageMainHeading">Cloudearn Learning Hub</h1>
-          <div class="ce-topbar-actions">
-            <button type="button" class="ce-search-trigger" id="btnOpenGlobalSearch" aria-label="Search subjects, subtopics, and quizzes (Ctrl+K)">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span class="ce-search-trigger-txt">Search courses or quizzes</span>
-              <kbd class="ce-kbd">Ctrl K</kbd>
-            </button>
-            <button type="button" class="ce-icon-btn" id="btnTopImportBtx" aria-label="Import BTX package" title="Import .btx, .zip, or .json course">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            </button>
-            <button type="button" class="ce-icon-btn ce-mobile-only" id="btnTopCalcMobile" aria-label="Open scientific calculator">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main class="ce-wrap" id="mainContent">
-        <!-- Global Data Status Banner (Loading / Error States - R-27) -->
-        <div id="catalogStatusSlot" aria-live="polite"></div>
-
-        <!-- TAB 1: HOME (1:1 LearningHubScreen._buildHomeTab) -->
-        <section id="view-home" aria-label="Home overview">
-          <div class="ce-home-header">
-            <button type="button" class="ce-avatar-44" data-nav="profile" id="btnHomeAvatar" aria-label="Open learner profile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="21" height="21" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-            </button>
-            <div class="ce-header-id">
-              <div class="ce-header-name" id="homeDisplayName">Student</div>
-              <div class="ce-header-badges">
-                <span class="ce-level-pill" id="homeLevelBadge">LEVEL 1</span>
-                <span class="ce-streak-pill" id="homeStreakPill" title="Daily learning streak">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2c1.8 3.6 5 5.6 5 9.8a5 5 0 0 1-10 0c0-2.5 1.4-4.5 2.7-6.1.3 1.5 1.2 2.4 2.3 2.7 0-2.3 0-4.4 0-6.4z"/></svg>
-                  <span id="homeStreakVal">1</span>d
-                </span>
-              </div>
+          <div class="ce-home-user">
+            <div class="ce-home-username" id="homeDisplayName">Student</div>
+            <div class="ce-home-userbadges">
+              <span class="ce-level-chip" id="homeLevelBadge">LEVEL 1</span>
             </div>
-            <button type="button" class="ce-join-pill" id="btnJoinCode">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/></svg>
-              <span>Join Code</span>
-            </button>
-            <button type="button" class="ce-xp-badge" data-nav="profile" aria-label="Total experience points">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span id="homeXpVal">0</span>
-              <span>XP</span>
-            </button>
+          </div>
+          <button type="button" class="ce-tactile-pill" id="btnJoinCode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/></svg>
+            <span>Join Code</span>
+          </button>
+          <button type="button" class="ce-xp-pill" id="btnHomeXp" aria-label="View XP and analytics">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span id="homeXpVal">0</span>
+            <span>XP</span>
+          </button>
+        </div>
+
+        <!-- Unified Continue / Interrupted Session ProgressCard (Glass Accent 1 of 2) -->
+        <div id="continueCardSlot"></div>
+
+        <!-- Smart Mastery Streak & Mistake Clinic Strip -->
+        <div id="homeSmartStripSlot"></div>
+
+        <!-- Enrolled Subject Strip (74x74 active / 58x58 inactive) -->
+        <div class="ce-sec-head">
+          <h2 class="ce-sec-title" id="lblEnrolledHeading">Enrolled Subject</h2>
+          <button type="button" class="ce-sec-link" id="btnViewAllEnrolled">View All</button>
+        </div>
+        <div class="ce-enrolled-strip" id="enrolledStrip" role="list" aria-labelledby="lblEnrolledHeading"></div>
+
+        <!-- Quiz Grid (2-col mobile, 3-col tablet, 4-col desktop) -->
+        <div class="ce-sec-head">
+          <div>
+            <h2 class="ce-sec-title" id="lblHomeQuizHeading">Quiz</h2>
+            <div class="ce-sec-sub" id="homeQuizSub">Select an enrolled subject to filter rounds and quizzes</div>
+          </div>
+          <button type="button" class="ce-sec-link" id="btnOpenSelectedSubject" hidden>Open Subject</button>
+        </div>
+        <div class="ce-quiz-grid" id="homeQuizGrid"></div>
+
+        <!-- Recent Learning Activity -->
+        <div id="recentActivityWrap" class="ce-recent-wrap" hidden>
+          <div class="ce-sec-head">
+            <h2 class="ce-sec-title">Recent Activity</h2>
+            <button type="button" class="ce-sec-link" id="btnHomeOpenAnalytics">Analytics</button>
+          </div>
+          <div id="recentActivityList"></div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW: ENROLLED SUBJECTS PAGE (1:1 LearningHubScreen._openEnrolledSubjectsPage) -->
+      <section id="view-enrolled-list" aria-label="Enrolled subjects" hidden>
+        <div class="ce-subappbar">
+          <button type="button" class="ce-back-btn" id="btnBackFromEnrolled" aria-label="Back to Home">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Back</span>
+          </button>
+          <h2 class="ce-subappbar-title">Enrolled Subjects</h2>
+          <button type="button" class="ce-square-btn" id="btnEnrolledBrowseAll" aria-label="Browse all subjects" title="Browse Subject Directory">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="ce-course-dir" id="enrolledListGrid"></div>
+      </section>
+
+      <!-- TAB 2: SUBJECT DIRECTORY (1:1 LearningHubScreen._buildSubjectTab + CourseCard) -->
+      <section id="view-subject" aria-label="Subject directory" hidden>
+        <div class="ce-tab-toprow">
+          <h2 class="ce-tab-bigtitle" id="lblSubjectDirTitle">Subject</h2>
+          <button type="button" class="ce-square-btn" id="btnSubjectMenu" aria-label="Open subject options menu" title="Sort, Import BTX, Search, or Join Code">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+          </button>
+        </div>
+
+        <div class="ce-pill-search-wrap">
+          <svg class="ce-pill-search-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <label for="subjectSearch" class="ce-sr-only">Find subject or enter subject code</label>
+          <input
+            type="search"
+            class="ce-pill-search-input"
+            id="subjectSearch"
+            placeholder="Find Subject or Enter Subject Code"
+            autocomplete="off"
+          />
+          <button type="button" class="ce-pill-search-clear" id="btnClearSubjectSearch" aria-label="Clear search query" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </button>
+        </div>
+
+        <div class="ce-chips" id="subjectCatChips" role="group" aria-label="Filter subjects by category">
+          <button type="button" class="ce-chip active" data-cat="All" aria-pressed="true">All</button>
+          <button type="button" class="ce-chip" data-cat="Saved" aria-pressed="false">Saved</button>
+          <button type="button" class="ce-chip" data-cat="MATH" aria-pressed="false">MATH</button>
+          <button type="button" class="ce-chip" data-cat="SCIENCE" aria-pressed="false">SCIENCE</button>
+          <button type="button" class="ce-chip" data-cat="PROGRAM" aria-pressed="false">PROGRAM</button>
+          <button type="button" class="ce-chip" data-cat="CAD" aria-pressed="false">CAD</button>
+          <button type="button" class="ce-chip" data-cat="SKILLS" aria-pressed="false">SKILLS</button>
+        </div>
+
+        <div id="savedChaptersMount"></div>
+        <div class="ce-course-dir" id="subjectDirGrid"></div>
+      </section>
+
+      <!-- LEVEL 2: SUBJECT OVERVIEW (1:1 GlassSkeuoSubjectPathView: Chapters | Library | Exam) -->
+      <section id="view-subject-detail" aria-label="Subject overview" hidden>
+        <div class="ce-subappbar">
+          <button type="button" class="ce-back-btn" id="btnBackSubjects" aria-label="Back to subjects">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Back</span>
+          </button>
+          <div class="ce-subappbar-code" id="detailCourseCode">CODE</div>
+          <button type="button" class="ce-square-btn" id="btnSubjectInfo" aria-label="Subject details and syllabus info" title="Subject Info">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.8" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <div class="ce-skeuo-card ce-subj-hero-card">
+          <div class="ce-subj-hero-top">
+            <div class="ce-subj-hero-copy">
+              <h2 class="ce-subj-hero-title" id="detailCourseTitle">Subject</h2>
+              <div class="ce-subj-hero-meta" id="detailCourseMeta">0 Chapters · 0 hrs · 0%</div>
+            </div>
+            <div class="ce-subj-hero-btns">
+              <button type="button" class="ce-enroll-action-btn" id="btnDetailToggleEnroll" aria-pressed="true">Enrolled</button>
+              <button type="button" class="ce-square-btn" id="btnDetailAiTeacher" aria-label="Ask AI Teacher about this subject" title="Ask AI Teacher">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+              </button>
+            </div>
           </div>
 
-          <!-- Interrupted Quiz Resume Banner (1:1 LearningHubScreen._resumeInterruptedQuiz) -->
-          <div id="resumeQuizBannerSlot"></div>
-
-          <!-- Continue ProgressCard (Controlled Glassmorphism Accent 1 of 2) -->
-          <div id="continueCardSlot"></div>
-
-          <!-- Enrolled Subject Horizontal Strip (74x74 selected / 58x58 unselected) -->
-          <div class="ce-sec-head">
-            <h2 class="ce-sec-title" id="lblEnrolledHeading">Enrolled Subject</h2>
-            <button type="button" class="ce-sec-action" data-nav="subject">View All Subjects</button>
+          <div class="ce-prog-row" style="margin-top:10px;margin-bottom:14px;">
+            <div class="ce-prog-track"><div class="ce-prog-fill" id="detailCourseProgFill" style="width:0%;"></div></div>
+            <span class="ce-prog-pct" id="detailCourseProgTxt">0%</span>
           </div>
-          <div class="ce-enrolled-strip" id="enrolledStrip" role="list" aria-labelledby="lblEnrolledHeading"></div>
 
-          <!-- Quiz 2/3/4-Column Grid -->
-          <div class="ce-sec-head">
+          <!-- 3-Segment Switcher: Chapters | Library | Exam -->
+          <div class="ce-seg-tablist" id="subjectDetailTablist" role="tablist" focusgroup="tablist nomemory" aria-label="Subject sections">
+            <button type="button" role="tab" id="tabBtnChapters" aria-selected="true" focusgroupstart data-panel="panelSubjectChapters">Chapters</button>
+            <button type="button" role="tab" id="tabBtnLibrary" aria-selected="false" data-panel="panelSubjectLibrary">Library</button>
+            <button type="button" role="tab" id="tabBtnExam" aria-selected="false" data-panel="panelSubjectExam">Exam</button>
+          </div>
+        </div>
+
+        <div class="ce-tabpanels">
+          <div role="tabpanel" id="panelSubjectChapters" aria-labelledby="tabBtnChapters">
+            <div class="ce-panel-inner" id="subjectChaptersContainer"></div>
+          </div>
+          <div role="tabpanel" id="panelSubjectLibrary" aria-labelledby="tabBtnLibrary" hidden="until-found">
+            <div class="ce-panel-inner" id="subjectLibraryContainer"></div>
+          </div>
+          <div role="tabpanel" id="panelSubjectExam" aria-labelledby="tabBtnExam" hidden="until-found">
+            <div class="ce-panel-inner" id="subjectExamContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL 3: DEDICATED SINGLE-CHAPTER WINDING SNAKE ROAD (1:1 GlassSkeuoSubjectPathView Chapter Path) -->
+      <section id="view-chapter-road" aria-label="Chapter learning path" hidden>
+        <div class="ce-subappbar">
+          <button type="button" class="ce-back-btn" id="btnBackToSubjectOverview" aria-label="Back to chapters">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Chapters</span>
+          </button>
+          <div class="ce-subappbar-code" id="roadAppbarTitle">Chapter 1</div>
+          <button type="button" class="ce-square-btn" id="btnBookmarkChapter" aria-label="Bookmark chapter" aria-pressed="false" title="Save chapter">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+
+        <div id="chapterRoadMount"></div>
+      </section>
+
+      <!-- DEDICATED STUDY NOTES & FORMULA READER (1:1 LearnStudyNotesScreen) -->
+      <section id="view-study-notes" aria-label="Study notes reader" hidden>
+        <div class="ce-subappbar">
+          <button type="button" class="ce-back-btn" id="btnBackFromNotes" aria-label="Back from study notes">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Back</span>
+          </button>
+          <div class="ce-subappbar-code" id="notesAppbarTitle">Ch 1 · Study Notes</div>
+          <div class="ce-subappbar-actions">
+            <button type="button" class="ce-square-btn" id="btnNotesToc" aria-label="Chapter outline" title="Outline">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+            </button>
+            <button type="button" class="ce-square-btn" id="btnNotesAudio" aria-label="Listen with audio podcast" title="Audio Podcast">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <button type="button" class="ce-square-btn" id="btnNotesAi" aria-label="Ask AI Teacher" title="Ask AI Teacher">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ce-notes-readbar"><div id="notesScrollFill" class="ce-notes-readfill"></div></div>
+        <div id="studyNotesReaderMount"></div>
+      </section>
+
+      <!-- TAB 3: PLAY (1:1 LearnPlayScreen) -->
+      <section id="view-play" aria-label="Play center and interactive labs" hidden>
+        <div class="ce-tab-toprow">
+          <h2 class="ce-tab-bigtitle">Play</h2>
+          <span class="ce-xp-pill" id="playHeaderXpPill">0 XP · Lv 1</span>
+        </div>
+
+        <!-- 3 Tactile Shortcut Tiles: Calculator | Streak | Ranking -->
+        <div class="ce-play-shortcuts">
+          <button type="button" class="ce-shortcut-tile" id="btnPlayCalc">
+            <span class="ce-shortcut-ico" style="background:rgba(88,169,242,0.16);color:var(--ce-blue);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+            </span>
+            <span>Calculator</span>
+          </button>
+          <button type="button" class="ce-shortcut-tile" id="btnPlayStreak">
+            <span class="ce-shortcut-ico" style="background:rgba(255,120,73,0.16);color:var(--ce-streak);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2c1.8 3.6 5 5.6 5 9.8a5 5 0 0 1-10 0c0-2.5 1.4-4.5 2.7-6.1.3 1.5 1.2 2.4 2.3 2.7 0-2.3 0-4.4 0-6.4z"/></svg>
+            </span>
+            <span id="playStreakTileTxt">Streak (1d)</span>
+          </button>
+          <button type="button" class="ce-shortcut-tile" id="btnPlayRanking">
+            <span class="ce-shortcut-ico" style="background:rgba(245,196,56,0.16);color:var(--ce-warning);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3a2 2 0 0 1 0 4h-3"/><path d="M7 6H4a2 2 0 0 0 0 4h3"/></svg>
+            </span>
+            <span>Ranking</span>
+          </button>
+        </div>
+
+        <!-- Subject Scope & Difficulty Filter Bars -->
+        <div class="ce-chips" id="playScopeChips" role="group" aria-label="Filter practice pool by subject"></div>
+        <div class="ce-play-filterrow">
+          <div class="ce-chips" id="playDiffChips" role="group" aria-label="Filter by difficulty" style="padding-bottom:0;flex:1;">
+            <button type="button" class="ce-chip ce-chip-sm active" data-pdiff="all" aria-pressed="true">All Levels</button>
+            <button type="button" class="ce-chip ce-chip-sm" data-pdiff="easy" aria-pressed="false">Foundation</button>
+            <button type="button" class="ce-chip ce-chip-sm" data-pdiff="medium" aria-pressed="false">Application</button>
+            <button type="button" class="ce-chip ce-chip-sm" data-pdiff="hard" aria-pressed="false">Mastery</button>
+          </div>
+          <span class="ce-qcount-badge" id="playPoolCountBadge">0 Qs</span>
+        </div>
+
+        <!-- Daily Challenge Card with Config Gear -->
+        <div class="ce-skeuo-card ce-daily-card">
+          <div class="ce-daily-copy">
+            <div class="ce-eyebrow-status" id="dailyDoneBadge">DAILY CHALLENGE</div>
+            <h3 class="ce-daily-title">Daily Goal Drill</h3>
+            <p class="ce-daily-sub" id="dailyStatusText">10 mixed questions across enrolled subjects with +100 Bonus XP.</p>
+          </div>
+          <div class="ce-daily-actions">
+            <button type="button" class="ce-square-btn" id="btnConfigDaily" aria-label="Configure Daily Goal Drill" title="Configure question count and timer">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button type="button" class="ce-btn-3d ce-btn-3d-primary" id="btnPlayDaily">Start Drill</button>
+          </div>
+        </div>
+
+        <!-- Quick Play 2x2 / 4-Column Grid + Secondary Arcade Pills -->
+        <div class="ce-sec-head">
+          <h3 class="ce-sec-title">Quick Play</h3>
+          <button type="button" class="ce-sec-link" id="btnConfigQuickPlay">Configure</button>
+        </div>
+        <div class="ce-quickplay-grid" id="quickPlayGrid">
+          <button type="button" class="ce-qp-card" data-mode="quick_drill">
+            <span class="ce-mode-ico" style="background:rgba(112,87,200,0.2);color:#C4B5FD;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <strong>Quick Drill</strong>
+            <span class="ce-mode-desc">Shuffled practice with instant step-by-step check</span>
+          </button>
+          <button type="button" class="ce-qp-card" data-mode="timed_sprint">
+            <span class="ce-mode-ico" style="background:rgba(198,106,61,0.2);color:#FDBA8C;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg></span>
+            <strong>Timed Sprint</strong>
+            <span class="ce-mode-desc">90-second speed clock (+20 XP per hit)</span>
+          </button>
+          <button type="button" class="ce-qp-card" data-mode="duel">
+            <span class="ce-mode-ico" style="background:rgba(39,184,106,0.2);color:#6EE7B7;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg></span>
+            <strong>Quiz Duel (1v1)</strong>
+            <span class="ce-mode-desc">Host or join a live shared quiz code</span>
+          </button>
+          <button type="button" class="ce-qp-card" data-mode="survival">
+            <span class="ce-mode-ico" style="background:rgba(214,40,57,0.2);color:#FF949E;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+            <strong>Survival</strong>
+            <span class="ce-mode-desc">3 hearts limit across 20 escalating questions</span>
+          </button>
+        </div>
+
+        <div class="ce-arcade-pills" id="secondaryPlayPills">
+          <button type="button" class="ce-arcade-pill" data-mode="speed_battle">Speed Battle (60s)</button>
+          <button type="button" class="ce-arcade-pill" data-mode="boss">Boss Challenge</button>
+          <button type="button" class="ce-arcade-pill" data-mode="random">Random Mix</button>
+          <button type="button" class="ce-arcade-pill" data-mode="arcade_match">Formula Match Arcade</button>
+        </div>
+
+        <!-- Hands-on Engineering Labs -->
+        <div class="ce-sec-head" style="margin-top:18px;">
+          <h3 class="ce-sec-title">Hands-on Lab</h3>
+        </div>
+        <div class="ce-skeuo-card ce-lab-launcher-card">
+          <div class="ce-lab-launcher-top">
             <div>
-              <h2 class="ce-sec-title" id="lblHomeQuizHeading">Quiz</h2>
-              <div class="ce-sec-sub" id="homeQuizSub">Select an enrolled subject to filter rounds and quizzes</div>
-            </div>
-            <button type="button" class="ce-sec-action" id="btnOpenSelectedSubject" hidden>Open Subject Path</button>
-          </div>
-          <div class="ce-quiz-grid" id="homeQuizGrid"></div>
-
-          <!-- Recent Learning Activity -->
-          <div id="recentActivityWrap" class="ce-recent-wrap" hidden>
-            <div class="ce-sec-head">
-              <h2 class="ce-sec-title">Recent Learning Activity</h2>
-              <button type="button" class="ce-sec-action" data-nav="profile">Full Analytics</button>
-            </div>
-            <div id="recentActivityList"></div>
-          </div>
-        </section>
-
-        <!-- TAB 2: SUBJECT DIRECTORY (1:1 LearningHubScreen._buildSubjectTab) -->
-        <section id="view-subject" aria-label="Subject directory" hidden>
-          <div class="ce-large-head">
-            <h2 class="ce-large-title" id="lblSubjectDirTitle">Subject</h2>
-            <div class="ce-head-controls">
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnSubjSort">Sort: Default</button>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnSubjImportBtx">Import .btx</button>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnSubjLang">EN</button>
+              <div class="ce-eyebrow-status">INTERACTIVE SIMULATORS &amp; SANDBOXES</div>
+              <strong style="font-size:16px;">Explore Interactive Engineering Labs</strong>
+              <div class="ce-sec-sub">7 Math Labs · 4 Physics &amp; Logic Simulators · 4 CodeLab &amp; CLI Tools</div>
             </div>
           </div>
-
-          <div class="ce-search-row">
-            <label for="subjectSearch" class="ce-sr-only">Find subject by name or course code</label>
-            <input
-              type="search"
-              class="ce-search-field"
-              id="subjectSearch"
-              placeholder="Find subject or enter course code (e.g. IMQ11103, EMK11003)"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="ce-chips" id="subjectCatChips" role="group" aria-label="Filter subjects by discipline">
-            <button type="button" class="ce-chip active" data-cat="All" aria-pressed="true">All</button>
-            <button type="button" class="ce-chip" data-cat="Saved" aria-pressed="false">Saved</button>
-            <button type="button" class="ce-chip" data-cat="MATH" aria-pressed="false">MATH</button>
-            <button type="button" class="ce-chip" data-cat="SCIENCE" aria-pressed="false">SCIENCE</button>
-            <button type="button" class="ce-chip" data-cat="PROGRAM" aria-pressed="false">PROGRAM</button>
-            <button type="button" class="ce-chip" data-cat="CAD" aria-pressed="false">CAD</button>
-            <button type="button" class="ce-chip" data-cat="SKILLS" aria-pressed="false">SKILLS</button>
-          </div>
-
-          <div class="ce-course-dir" id="subjectDirGrid"></div>
-        </section>
-
-        <!-- SUB-VIEW: SUBJECT PATH & MATERIALS (1:1 GlassSkeuoSubjectPathView + Winding Snake Road) -->
-        <section id="view-subject-detail" aria-label="Subject learning path" hidden>
-          <div class="ce-detail-topbar">
-            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnBackSubjects">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-              <span>Subjects</span>
-            </button>
-            <div class="ce-detail-heading">
-              <div class="ce-detail-code-row">
-                <span class="ce-code-badge" id="detailCourseCode">CODE</span>
-                <span class="ce-detail-meta" id="detailCourseMeta">0 Chapters</span>
-              </div>
-              <h2 class="ce-detail-title" id="detailCourseTitle">Subject</h2>
-            </div>
-            <div class="ce-detail-actions">
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnDetailAiTeacher">Ask AI Teacher</button>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnExportBtx" title="Download .btx package">Export .btx</button>
-            </div>
-          </div>
-
-          <!-- Accessible Subject Sub-Tabs (modern-web-guidance tabs pattern) -->
-          <div class="ce-tablist-wrap">
-            <div class="ce-tablist" id="subjectDetailTablist" role="tablist" focusgroup="tablist nomemory" aria-label="Subject sections">
-              <button type="button" role="tab" id="tabBtnPath" aria-selected="true" focusgroupstart data-panel="panelSubjectPath">Learning Path</button>
-              <button type="button" role="tab" id="tabBtnMaterials" aria-selected="false" data-panel="panelSubjectMaterials">Study Notes &amp; Formulas</button>
-              <button type="button" role="tab" id="tabBtnExams" aria-selected="false" data-panel="panelSubjectExams">Chapter Tests &amp; Final Exam</button>
-            </div>
-          </div>
-
-          <div class="ce-tabpanels">
-            <!-- Panel 1: Winding Snake Road + 5-Round Subtopic Mastery -->
-            <div role="tabpanel" id="panelSubjectPath" aria-labelledby="tabBtnPath">
-              <div class="ce-panel-inner" id="snakeRoadContainer"></div>
-            </div>
-
-            <!-- Panel 2: Structured Study Notes, KaTeX Formulas, Cheatsheet, Visual Diagrams & Read-Aloud -->
-            <div role="tabpanel" id="panelSubjectMaterials" aria-labelledby="tabBtnMaterials" hidden="until-found">
-              <div class="ce-panel-inner" id="materialsContainer"></div>
-            </div>
-
-            <!-- Panel 3: Mixed Quiz, Chapter Final Examinations & Comprehensive Final Assessment -->
-            <div role="tabpanel" id="panelSubjectExams" aria-labelledby="tabBtnExams" hidden="until-found">
-              <div class="ce-panel-inner" id="examsContainer"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: PLAY CENTER & INTERACTIVE LABS (1:1 LearnPlayScreen + MathLabs + Simulators + CodeLab) -->
-        <section id="view-play" aria-label="Play arena and engineering labs" hidden>
-          <div class="ce-large-head">
-            <h2 class="ce-large-title">Play &amp; Labs</h2>
-            <div class="ce-head-controls">
-              <label for="playDiffSelect" class="ce-sr-only">Difficulty filter</label>
-              <select id="playDiffSelect" class="ce-select-compact" aria-label="Filter practice questions by difficulty">
-                <option value="all">Difficulty: All</option>
-                <option value="easy">Basic / Foundation</option>
-                <option value="medium">Medium / Application</option>
-                <option value="hard">Hard / Mastery</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="ce-chips" id="playScopeChips" role="group" aria-label="Select subject scope for practice"></div>
-
-          <!-- Daily Goal Drill Banner -->
-          <div class="ce-daily-hero">
-            <div class="ce-daily-copy">
-              <div class="ce-eyebrow-status" id="dailyDoneBadge">DAILY GOAL DRILL</div>
-              <h3 class="ce-daily-title">Daily Mastery Drill</h3>
-              <p class="ce-daily-sub" id="dailyStatusText">10 mixed questions across enrolled subjects with +100 Bonus XP on completion.</p>
-            </div>
-            <div class="ce-daily-btns">
-              <button type="button" class="ce-btn-primary" id="btnPlayDaily">Start Daily Drill</button>
-            </div>
-          </div>
-
-          <!-- 8 Quick Play & Arcade Modes -->
-          <div class="ce-sec-head">
-            <h3 class="ce-sec-title">Practice &amp; Arcade Modes</h3>
-          </div>
-          <div class="ce-mode-grid" id="quickPlayGrid">
-            <button type="button" class="ce-mode-card ce-mode-featured" data-mode="quick_drill">
-              <span class="ce-mode-ico" style="background:rgba(112,87,200,0.2);color:#B7A6F5;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-              <strong>Quick Drill</strong>
-              <span class="ce-mode-desc">10 shuffled questions with immediate step-by-step rationale</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="timed_sprint">
-              <span class="ce-mode-ico" style="background:rgba(198,106,61,0.2);color:#EB9B73;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg></span>
-              <strong>Timed Sprint</strong>
-              <span class="ce-mode-desc">90-second speed countdown (+20 XP per answer)</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="speed_battle">
-              <span class="ce-mode-ico" style="background:rgba(245,158,11,0.2);color:#FBBF24;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
-              <strong>Speed Battle</strong>
-              <span class="ce-mode-desc">60-second rapid round with streak combo bonus</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="survival">
-              <span class="ce-mode-ico" style="background:rgba(214,40,57,0.2);color:#FF8590;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
-              <strong>Survival Mode</strong>
-              <span class="ce-mode-desc">3 hearts limit across 20 escalating questions</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="boss">
-              <span class="ce-mode-ico" style="background:rgba(197,138,53,0.2);color:#E8B768;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3a2 2 0 0 1 0 4h-3"/><path d="M7 6H4a2 2 0 0 0 0 4h3"/></svg></span>
-              <strong>Boss Challenge</strong>
-              <span class="ce-mode-desc">5 escalating stages up to exam-level mastery (+120 XP)</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="exam">
-              <span class="ce-mode-ico" style="background:rgba(71,125,184,0.2);color:#8AB9EB;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
-              <strong>Exam Simulator</strong>
-              <span class="ce-mode-desc">10-minute timed paper with full question review</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="duel">
-              <span class="ce-mode-ico" style="background:rgba(16,185,129,0.2);color:#34D399;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg></span>
-              <strong>Live Quiz Share / Duel</strong>
-              <span class="ce-mode-desc">Generate a live share code so classmates take the same set</span>
-            </button>
-            <button type="button" class="ce-mode-card" data-mode="random">
-              <span class="ce-mode-ico" style="background:rgba(56,135,107,0.2);color:#72C9A8;" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
-              <strong>Weakness &amp; Random Mix</strong>
-              <span class="ce-mode-desc">Prioritizes missed concepts blended across all subjects</span>
-            </button>
-          </div>
-
-          <!-- Study Revision & Interactive Workspaces (1:1 MathLabs + Simulators + CodeLab) -->
-          <div class="ce-sec-head">
-            <h3 class="ce-sec-title">Revision &amp; Interactive Engineering Workspaces</h3>
-          </div>
-          <div class="ce-workspace-bar" role="group" aria-label="Interactive lab workspaces">
-            <button type="button" class="ce-ws-pill active" data-ws="flashcards">Flashcards (SM-2)</button>
-            <button type="button" class="ce-ws-pill" data-ws="mistakes">Mistake Clinic (<span id="mistakeCountBadge">0</span>)</button>
-            <button type="button" class="ce-ws-pill" data-ws="mathlabs">Math &amp; Engineering Labs (7)</button>
-            <button type="button" class="ce-ws-pill" data-ws="simulators">Physics &amp; Logic Simulators (4)</button>
-            <button type="button" class="ce-ws-pill" data-ws="codelab">CodeLab &amp; CLI Studio (4)</button>
+          <div class="ce-workspace-bar" role="group" aria-label="Interactive lab categories" style="margin-top:12px;">
+            <button type="button" class="ce-ws-pill active" data-ws="mathlabs">Math Labs (7)</button>
+            <button type="button" class="ce-ws-pill" data-ws="simulators">Physics &amp; Logic (4)</button>
+            <button type="button" class="ce-ws-pill" data-ws="codelab">CodeLab &amp; CLI (4)</button>
+            <button type="button" class="ce-ws-pill" data-ws="arcade">Formula Arcade</button>
           </div>
           <div id="playLabStage" class="ce-lab-stage"></div>
-        </section>
+        </div>
 
-        <!-- TAB 4: BTX STUDIO & CREATOR PROMPT v7.3.3 (1:1 BtxStudioScreen + BtxCreatorPromptScreen) -->
-        <section id="view-btx" aria-label="BTX Studio and Creator Prompt" hidden>
-          <div class="ce-large-head">
-            <div>
-              <h2 class="ce-large-title">BTX Studio</h2>
-              <p class="ce-sec-sub">Import, validate, auto-repair, preview, and export Bytex Teaching eXchange (.btx / .zip / .json) packages.</p>
-            </div>
-            <div class="ce-head-controls">
-              <button type="button" class="ce-btn-secondary" id="btnOpenPromptLibrary">Official BTX Prompt v7.3.3</button>
-              <button type="button" class="ce-btn-primary" id="btnLaunchBtxImporter">Import .btx / .zip / .json</button>
-            </div>
+        <!-- Study & Revision 5-Row Grouped Card (1:1 LearnPlayScreen) -->
+        <div class="ce-sec-head" style="margin-top:18px;">
+          <h3 class="ce-sec-title">Study &amp; Revision</h3>
+        </div>
+        <div class="ce-grouped-card">
+          <button type="button" class="ce-grouped-row" id="btnRevFlashcards">
+            <span class="ce-row-ico" style="background:rgba(184,95,130,0.2);color:#F4A9C4;" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span class="ce-row-copy">
+              <strong>Flashcards &amp; Smart Revision</strong>
+              <span>3D flip cards with SM-2 spaced repetition intervals</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row" id="btnRevMistakes">
+            <span class="ce-row-ico" style="background:rgba(214,40,57,0.2);color:#FF8590;" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.8" fill="currentColor"/></svg></span>
+            <span class="ce-row-copy">
+              <strong>Mistake Clinic</strong>
+              <span>Remediate and clear missed quiz questions</span>
+            </span>
+            <span class="ce-row-badge" id="mistakeCountBadge">0</span>
+          </button>
+          <button type="button" class="ce-grouped-row" id="btnRevWeakTopics">
+            <span class="ce-row-ico" style="background:rgba(198,106,61,0.2);color:#FDBA8C;" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+            <span class="ce-row-copy">
+              <strong>Weak Topics &amp; Smart Revision</strong>
+              <span>Targets lowest-mastery subtopics across your courses</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row" id="btnRevFormulas">
+            <span class="ce-row-ico" style="background:rgba(197,138,53,0.2);color:#FCD34D;" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v3H9l6 5-6 5h11v3H4l7-8z"/></svg></span>
+            <span class="ce-row-copy">
+              <strong>Formula Challenge</strong>
+              <span>Focused calculation and equation application drill</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row ce-grouped-row-last" id="btnRevExamSim">
+            <span class="ce-row-ico" style="background:rgba(71,125,184,0.2);color:#93C5FD;" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <span class="ce-row-copy">
+              <strong>Exam Simulator</strong>
+              <span>Configurable timed paper with strict exam or instant mode</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+
+        <!-- My Performance 3-Card Telemetry Row -->
+        <div class="ce-sec-head" style="margin-top:18px;">
+          <h3 class="ce-sec-title">My Performance</h3>
+        </div>
+        <div class="ce-perf-3grid">
+          <div class="ce-perf-card">
+            <div class="ce-perf-val" id="perfXpVal">0</div>
+            <div class="ce-perf-lbl">Total XP</div>
           </div>
-
-          <div id="btxStudioBody"></div>
-        </section>
-
-        <!-- TAB 5: PROFILE, COMMUNITY & SETTINGS (1:1 LearnProfileScreen) -->
-        <section id="view-profile" aria-label="Learner profile and settings" hidden>
-          <div class="ce-large-head">
-            <h2 class="ce-large-title">Profile</h2>
-            <button type="button" class="ce-btn-primary ce-btn-compact" id="btnProfileAccount">CloudeX Account</button>
+          <div class="ce-perf-card">
+            <div class="ce-perf-val" id="perfAccVal">0%</div>
+            <div class="ce-perf-lbl">Accuracy</div>
           </div>
+          <div class="ce-perf-card">
+            <div class="ce-perf-val" id="perfQuizzesVal">0</div>
+            <div class="ce-perf-lbl">Quizzes</div>
+          </div>
+        </div>
+      </section>
 
-          <!-- Profile Header Card -->
-          <div class="ce-profile-hero" id="profileHeroCard">
-            <div class="ce-profile-avatar-wrap">
-              <button type="button" class="ce-profile-avatar-btn" id="btnUploadAvatar" aria-label="Change profile picture">
-                <img id="profAvatarImg" src="" alt="Learner avatar" width="68" height="68" hidden />
-                <svg id="profAvatarFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="30" height="30" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      <!-- SUB-VIEW: BTX v1.0 STUDIO (Opened from Subject Menu or Profile BTX Studio) -->
+      <section id="view-btx" aria-label="BTX Studio" hidden>
+        <div class="ce-subappbar">
+          <button type="button" class="ce-back-btn" id="btnBackFromBtx" aria-label="Back from BTX Studio">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Back</span>
+          </button>
+          <h2 class="ce-subappbar-title">BTX Studio</h2>
+          <button type="button" class="ce-square-btn" id="btnOpenPromptLibrary" aria-label="View BTX Creator Prompt v7.3.3" title="Prompt v7.3.3">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </button>
+        </div>
+        <div id="btxStudioBody"></div>
+      </section>
+
+      <!-- TAB 4: PROFILE (1:1 LearnProfileScreen) -->
+      <section id="view-profile" aria-label="Learner profile and settings" hidden>
+        <div class="ce-tab-toprow">
+          <h2 class="ce-tab-bigtitle">Profile</h2>
+          <button type="button" class="ce-tactile-pill" id="btnSyncMasteryNow">Sync Cloud</button>
+        </div>
+
+        <!-- Tactile Profile Header Card -->
+        <div class="ce-skeuo-card ce-prof-card">
+          <div class="ce-prof-top">
+            <div class="ce-prof-avatar-box">
+              <button type="button" class="ce-prof-avatar-btn" id="btnUploadAvatar" aria-label="Change profile photo">
+                <img id="profAvatarImg" src="" alt="Learner avatar" width="64" height="64" hidden />
+                <svg id="profAvatarFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                <span class="ce-prof-cam-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </span>
               </button>
               <input type="file" id="inpAvatarFile" accept="image/*" hidden />
             </div>
-            <div class="ce-profile-identity">
-              <div class="ce-eyebrow-status" id="profLevelBadge">LEVEL 1 · BEGINNER</div>
-              <h3 class="ce-profile-name" id="profName">Student</h3>
-              <div class="ce-profile-handle" id="profHandle">@student · Local session</div>
-              <div class="ce-profile-summary" id="profSummary">0 XP · 0 Quizzes · 0% Accuracy</div>
+            <div class="ce-prof-id">
+              <h3 class="ce-prof-name" id="profName">Student</h3>
+              <div class="ce-prof-handle" id="profHandle">@student</div>
             </div>
-            <div class="ce-profile-sync-actions">
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnSyncMasteryNow">Sync Cloud Progress</button>
+            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnEditProfile">Edit</button>
+          </div>
+
+          <div class="ce-prof-3stats">
+            <div class="ce-prof-stat">
+              <strong id="profEnrolledCount">0</strong>
+              <span>Enrolled</span>
+            </div>
+            <div class="ce-prof-stat">
+              <strong id="profMasteredCount">0</strong>
+              <span>Mastered</span>
+            </div>
+            <div class="ce-prof-stat">
+              <strong id="profStreakCount">1d</strong>
+              <span>Streak</span>
             </div>
           </div>
 
-          <!-- Subject Mastery & Analytics -->
-          <div class="ce-chapter-card">
-            <div class="ce-sec-head">
-              <h3 class="ce-sec-title">Performance &amp; Subject Mastery</h3>
+          <div class="ce-prof-lvlbox">
+            <div class="ce-prof-lvlhead">
+              <strong id="profLevelBadge">Level 1 · Beginner</strong>
+              <span id="profXpNextTxt">0 / 250 XP</span>
             </div>
-            <div id="profAnalyticsBody" class="ce-analytics-stack"></div>
+            <div class="ce-prog-track"><div class="ce-prog-fill" id="profXpFill" style="width:0%;background:var(--ce-primary);"></div></div>
           </div>
 
-          <!-- Community: Live Study Groups & Leaderboard -->
-          <div class="ce-chapter-card">
-            <div class="ce-tablist-wrap">
-              <div class="ce-tablist" id="communityTablist" role="tablist" focusgroup="tablist nomemory" aria-label="Community features">
-                <button type="button" role="tab" id="tabBtnGroups" aria-selected="true" focusgroupstart data-panel="panelStudyGroups">Study Groups</button>
-                <button type="button" role="tab" id="tabBtnLeaderboard" aria-selected="false" data-panel="panelLeaderboard">Leaderboard</button>
-              </div>
-            </div>
-            <div class="ce-tabpanels">
-              <div role="tabpanel" id="panelStudyGroups" aria-labelledby="tabBtnGroups">
-                <div class="ce-panel-inner" id="studyGroupsBody"></div>
-              </div>
-              <div role="tabpanel" id="panelLeaderboard" aria-labelledby="tabBtnLeaderboard" hidden="until-found">
-                <div class="ce-panel-inner" id="leaderboardBody"></div>
-              </div>
-            </div>
+          <div class="ce-prof-cta-row">
+            <button type="button" class="ce-btn-secondary" id="btnProfGroups" style="flex:1;">Study Groups</button>
+            <button type="button" class="ce-btn-3d ce-btn-3d-primary" id="btnProfAnalytics" style="flex:1;">Analytics</button>
           </div>
-
-          <!-- Grouped Settings (1:1 LearnProfileScreen) -->
-          <div class="ce-chapter-card">
-            <h3 class="ce-sec-title" style="margin-bottom:12px;">Settings &amp; BTX Tools</h3>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>Language</strong>
-                <div class="ce-setting-sub">English, Bahasa Melayu Malaysia, or Bilingual (EN + MS)</div>
-              </div>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnProfLang">English</button>
-            </div>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>Appearance</strong>
-                <div class="ce-setting-sub">Follow system preference or pin Light / Dark mode</div>
-              </div>
-              <div class="ce-seg-3" role="group" aria-label="Color theme preference">
-                <button type="button" class="ce-seg-btn" data-theme-choice="system">System</button>
-                <button type="button" class="ce-seg-btn" data-theme-choice="dark">Dark</button>
-                <button type="button" class="ce-seg-btn" data-theme-choice="light">Light</button>
-              </div>
-            </div>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>Text Size</strong>
-                <div class="ce-setting-sub">Reading notes and quiz typography scale</div>
-              </div>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnLearnTextSize">Default</button>
-            </div>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>Daily XP Goal</strong>
-                <div class="ce-setting-sub">Target daily practice threshold</div>
-              </div>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnDailyXpGoal">100 XP</button>
-            </div>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>Fluid Touch &amp; Ripple</strong>
-                <div class="ce-setting-sub">Tactile cursor glow and water-wave feedback</div>
-              </div>
-              <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnLearnFluidFx">On</button>
-            </div>
-
-            <div class="ce-setting-row">
-              <div>
-                <strong>BTX Studio &amp; Creator Prompt v7.3.3</strong>
-                <div class="ce-setting-sub">Manage .btx courses or copy official Universal AI prompt</div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="ce-btn-secondary ce-btn-compact" data-nav="btx">Open BTX Studio</button>
-                <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnCopyBtxPrompt">Prompt v7.3.3</button>
-              </div>
-            </div>
-
-            <div class="ce-setting-row ce-setting-row-last">
-              <div>
-                <strong>Mistake Clinic &amp; Local Stats</strong>
-                <div class="ce-setting-sub" id="profMistakesInfo">0 saved mistakes</div>
-              </div>
-              <button type="button" class="ce-btn-secondary ce-btn-compact ce-btn-danger-text" id="btnResetProgress">Reset Local Stats</button>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer class="ce-footer">
-        <div class="ce-footer-inner">
-          <span><strong>Cloudearn</strong> · CloudeX Learn Standalone Web (<a href="https://cloudearn.bytex.work/">cloudearn.bytex.work</a>)</span>
-          <nav aria-label="Bytex ecosystem links" class="ce-footer-links">
-            <a href="https://cloudex.bytex.work/">CloudeX Portal</a>
-            <a href="./opensearch.xml">OpenSearch</a>
-            <button type="button" class="ce-link-btn" data-nav="btx">BTX v1.0 Studio</button>
-          </nav>
         </div>
-      </footer>
-    </div>
+
+        <!-- Group 1: Settings -->
+        <div class="ce-group-label">Settings</div>
+        <div class="ce-grouped-card">
+          <div class="ce-grouped-row ce-grouped-static">
+            <span class="ce-row-copy">
+              <strong>Language</strong>
+              <span>English, Bahasa Melayu Malaysia, or Bilingual</span>
+            </span>
+            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnProfLang">English</button>
+          </div>
+          <div class="ce-grouped-row ce-grouped-static">
+            <span class="ce-row-copy">
+              <strong>Appearance</strong>
+              <span>System preference, Dark, or Light</span>
+            </span>
+            <div class="ce-seg-3" role="group" aria-label="Color theme preference">
+              <button type="button" class="ce-seg-btn" data-theme-choice="system">System</button>
+              <button type="button" class="ce-seg-btn" data-theme-choice="dark">Dark</button>
+              <button type="button" class="ce-seg-btn" data-theme-choice="light">Light</button>
+            </div>
+          </div>
+          <div class="ce-grouped-row ce-grouped-static">
+            <span class="ce-row-copy">
+              <strong>Text Size</strong>
+              <span>Notes and quiz font scale</span>
+            </span>
+            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnLearnTextSize">Default</button>
+          </div>
+          <div class="ce-grouped-row ce-grouped-static">
+            <span class="ce-row-copy">
+              <strong>Daily XP Goal</strong>
+              <span>Daily practice target</span>
+            </span>
+            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnDailyXpGoal">100 XP</button>
+          </div>
+          <div class="ce-grouped-row ce-grouped-static ce-grouped-row-last">
+            <span class="ce-row-copy">
+              <strong>Fluid Touch &amp; Water Ripple</strong>
+              <span>Tactile surface ripple feedback</span>
+            </span>
+            <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnLearnFluidFx">On</button>
+          </div>
+        </div>
+
+        <!-- Group 2: Community -->
+        <div class="ce-group-label">Community</div>
+        <div class="ce-grouped-card">
+          <button type="button" class="ce-grouped-row" id="btnOpenStudyGroupsModal">
+            <span class="ce-row-copy">
+              <strong>Study Groups</strong>
+              <span>Create or join a live course study room</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row ce-grouped-row-last" id="btnOpenLeaderboardModal">
+            <span class="ce-row-copy">
+              <strong>Leaderboard</strong>
+              <span>Compare verified XP and quiz scores</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+
+        <!-- Group 3: Account -->
+        <div class="ce-group-label">Account</div>
+        <div class="ce-grouped-card">
+          <button type="button" class="ce-grouped-row" id="btnProfileAccount">
+            <span class="ce-row-copy">
+              <strong>CloudeX Account</strong>
+              <span id="profAccountSub">Sign in or create account to sync XP and mastery</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row" id="btnBindHfDataset">
+            <span class="ce-row-copy">
+              <strong>Bind HuggingFace Dataset</strong>
+              <span id="profHfSub">Connect personal Hugging Face storage repo</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <a class="ce-grouped-row" href="https://cloudex.bytex.work/" id="linkEcoCloudex">
+            <span class="ce-row-copy">
+              <strong>CloudeX Cloud Portal</strong>
+              <span>Open cloudex.bytex.work files &amp; ecosystem</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a class="ce-grouped-row ce-grouped-row-last" href="../cloudhat/index.html" id="linkEcoCloudhat">
+            <span class="ce-row-copy">
+              <strong>Cloudhat Messenger</strong>
+              <span>Open real-time chat &amp; calls</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </a>
+        </div>
+
+        <!-- Group 4: BTX Studio -->
+        <div class="ce-group-label">BTX Studio</div>
+        <div class="ce-grouped-card">
+          <button type="button" class="ce-grouped-row" data-nav="btx">
+            <span class="ce-row-copy">
+              <strong>BTX Studio Management</strong>
+              <span>Import, validate, auto-repair, and export .btx packages</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row" id="btnCopyBtxPrompt">
+            <span class="ce-row-copy">
+              <strong>BTX Creator Prompt v7.3.3</strong>
+              <span>Copy Universal AI prompt for ChatGPT, Gemini, or Claude</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button type="button" class="ce-grouped-row ce-grouped-row-last" id="btnResetProgress">
+            <span class="ce-row-copy">
+              <strong class="ce-danger-txt">Reset Local Progress</strong>
+              <span id="profMistakesInfo">0 saved mistakes</span>
+            </span>
+            <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ce-app-footer">
+      <span>Cloudearn · CloudeX Learn (<a href="https://cloudearn.bytex.work/">cloudearn.bytex.work</a>)</span>
+      <button type="button" class="ce-footer-search-btn" id="btnFooterSearch">Search (Ctrl+K)</button>
+    </footer>
   </div>
 
-  <!-- Phone 4-Tab Floating Dock (< 820px) (Controlled Glassmorphism Accent 2 of 2) -->
-  <nav class="liquid-glass ce-dock" aria-label="Mobile primary navigation">
-    <button type="button" class="ce-dock-btn active" data-nav="home" aria-current="page">
+  <!-- FLOATING 4-TAB OPTICAL GLASS CAPSULE (1:1 LearnBottomNavigationBar - Glass Accent 2 of 2) -->
+  <nav class="liquid-glass ce-floating-dock" id="bottomNavCapsule" aria-label="Primary navigation" data-active-idx="0">
+    <span class="ce-dock-glider" id="dockGlider" aria-hidden="true"></span>
+    <button type="button" class="ce-dock-tab active" data-nav="home" data-dock-idx="0" aria-current="page">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"/><polyline points="9 21.5 9 13 15 13 15 21.5"/></svg>
       <span>Home</span>
     </button>
-    <button type="button" class="ce-dock-btn" data-nav="subject">
+    <button type="button" class="ce-dock-tab" data-nav="subject" data-dock-idx="1">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>Subject</span>
     </button>
-    <button type="button" class="ce-dock-btn" data-nav="play">
+    <button type="button" class="ce-dock-tab" data-nav="play" data-dock-idx="2">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
       <span>Play</span>
     </button>
-    <button type="button" class="ce-dock-btn" data-nav="profile">
+    <button type="button" class="ce-dock-tab" data-nav="profile" data-dock-idx="3">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
       <span>Profile</span>
     </button>
   </nav>
 
-  <!-- Fullscreen Interactive Quiz & 5-Round Mastery Engine -->
+  <!-- FULLSCREEN TACTILE QUIZ & 5-ROUND MASTERY ENGINE (1:1 LearnQuizEngineScreen) -->
   <div class="ce-quiz-overlay" id="quizOverlay" role="region" aria-label="Active quiz session" hidden>
     <header class="ce-quiz-head">
-      <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnQuitQuiz" aria-label="Save progress and exit quiz">Pause &amp; Exit</button>
+      <button type="button" class="ce-btn-secondary ce-btn-compact" id="btnQuitQuiz" aria-label="Pause and save quiz progress">Pause</button>
       <div class="ce-quiz-prog-col">
         <div class="ce-quiz-title-row">
           <span id="quizTitle" class="ce-quiz-title">Quiz</span>
-          <span id="quizRoundPill" class="ce-quiz-round-pill" hidden>R1</span>
+          <span id="quizRoundPill" class="ce-quiz-round-pill" hidden>R1/5</span>
         </div>
         <div class="ce-prog-track"><div class="ce-prog-fill" id="quizProgBar" style="width:0%;background:var(--ce-primary);"></div></div>
       </div>
       <div class="ce-quiz-hud-right">
         <span id="quizHudRight" class="ce-quiz-hud-stat"></span>
-        <button type="button" class="ce-icon-btn" id="btnQuizCalc" aria-label="Open scientific calculator" title="Calculator">
+        <button type="button" class="ce-square-btn" id="btnQuizCalc" aria-label="Open scientific calculator" title="Calculator">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
         </button>
-        <button type="button" class="ce-icon-btn" id="btnQuizAiHint" aria-label="Ask AI Teacher for concept hint" title="Ask AI Teacher">
+        <button type="button" class="ce-square-btn" id="btnQuizAiHint" aria-label="Ask AI Teacher for concept hint" title="AI Hint">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
         </button>
       </div>
     </header>
     <div class="ce-quiz-body" id="quizStage"></div>
+    <div class="ce-quiz-bottomdock" id="quizBottomDock"></div>
   </div>
 
-  <!-- NATIVE <dialog> MODALS (modern-web-guidance dialog + light-dismiss-a-dialog) -->
+  <!-- NATIVE <dialog> MODALS & SHEETS -->
 
-  <!-- 1. Winding Snake Road Subtopic Action Dialog -->
+  <!-- 1. Subject Directory 3-Dots Menu Sheet -->
+  <dialog class="ce-dialog" id="subjectMenuDialog" closedby="any" aria-labelledby="subjectMenuTitle">
+    <div class="ce-dialog-head">
+      <h1 class="ce-dialog-h1" id="subjectMenuTitle">Subject Options</h1>
+      <button type="button" class="ce-square-btn" data-close-dialog="subjectMenuDialog" aria-label="Close subject options">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="ce-form-stack">
+      <div>
+        <div class="ce-field-label">Sort Subjects</div>
+        <div class="ce-seg-3" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+          <button type="button" class="ce-seg-btn active" data-subj-sort="0">Default</button>
+          <button type="button" class="ce-seg-btn" data-subj-sort="1">Enrolled</button>
+          <button type="button" class="ce-seg-btn" data-subj-sort="2">A to Z</button>
+        </div>
+      </div>
+      <div class="ce-grouped-card" style="margin-top:4px;">
+        <button type="button" class="ce-grouped-row" id="menuActJoinCode">
+          <span class="ce-row-copy"><strong>Join Quiz or Course Code</strong><span>Enter shared quiz link, subject code, or group code</span></span>
+          <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button type="button" class="ce-grouped-row" id="menuActImportBtx">
+          <span class="ce-row-copy"><strong>Import .btx Package</strong><span>Load .btx, .zip, or course.json with auto-heal validation</span></span>
+          <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button type="button" class="ce-grouped-row" id="menuActGlobalSearch">
+          <span class="ce-row-copy"><strong>Search All Topics &amp; Formulas</strong><span>Jump across chapters and subtopics (Ctrl+K)</span></span>
+          <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button type="button" class="ce-grouped-row" id="menuActRefreshCatalog">
+          <span class="ce-row-copy"><strong>Refresh Cloud Subjects</strong><span>Re-sync catalog from CloudeX Learn repository</span></span>
+          <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button type="button" class="ce-grouped-row ce-grouped-row-last" id="menuActOpenBtxStudio">
+          <span class="ce-row-copy"><strong>BTX Studio &amp; Prompt v7.3.3</strong><span>Manage packages and copy official AI prompt</span></span>
+          <span class="ce-row-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2. Subject Info & Syllabus Sheet -->
+  <dialog class="ce-dialog ce-dialog-wide" id="subjectInfoDialog" closedby="any" aria-labelledby="subjectInfoTitle">
+    <div class="ce-dialog-head">
+      <div>
+        <div class="ce-eyebrow-status" id="subjectInfoCode">COURSE INFO</div>
+        <h1 class="ce-dialog-h1" id="subjectInfoTitle">Subject Details</h1>
+      </div>
+      <button type="button" class="ce-square-btn" data-close-dialog="subjectInfoDialog" aria-label="Close subject info">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="subjectInfoBody"></div>
+  </dialog>
+
+  <!-- 3. Winding Snake Road Subtopic Action Sheet -->
   <dialog class="ce-dialog" id="topicDialog" closedby="any" aria-labelledby="topicDialogTitle">
     <div class="ce-dialog-head">
       <div>
         <div class="ce-eyebrow-status" id="topicDialogEyebrow">TOPIC 1.1</div>
         <h1 class="ce-dialog-h1" id="topicDialogTitle">Subtopic</h1>
       </div>
-      <button type="button" class="ce-icon-btn" data-close-dialog="topicDialog" aria-label="Close topic options">
+      <button type="button" class="ce-square-btn" data-close-dialog="topicDialog" aria-label="Close topic options">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div id="topicDialogBody"></div>
   </dialog>
 
-  <!-- 2. Bite-Sized Session Set Chooser Dialog (>10 Questions) -->
+  <!-- 4. Bite-Sized Session Set Chooser Dialog (>10 Questions) -->
   <dialog class="ce-dialog" id="sessionSetDialog" closedby="any" aria-labelledby="sessionSetTitle">
     <div class="ce-dialog-head">
       <h1 class="ce-dialog-h1" id="sessionSetTitle">Choose Practice Set</h1>
-      <button type="button" class="ce-icon-btn" data-close-dialog="sessionSetDialog" aria-label="Close session chooser">
+      <button type="button" class="ce-square-btn" data-close-dialog="sessionSetDialog" aria-label="Close session chooser">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div id="sessionSetBody"></div>
   </dialog>
 
-  <!-- 3. Join Course / Shared Quiz Code Dialog -->
+  <!-- 5. Join Course / Shared Quiz / Study Group Code Dialog -->
   <dialog class="ce-dialog" id="joinCodeDialog" closedby="any" aria-labelledby="joinCodeTitle">
     <div class="ce-dialog-head">
-      <h1 class="ce-dialog-h1" id="joinCodeTitle">Open Shared Quiz or Course Code</h1>
-      <button type="button" class="ce-icon-btn" data-close-dialog="joinCodeDialog" aria-label="Close join code dialog">
+      <h1 class="ce-dialog-h1" id="joinCodeTitle">Join Quiz, Duel, or Subject Code</h1>
+      <button type="button" class="ce-square-btn" data-close-dialog="joinCodeDialog" aria-label="Close join code dialog">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <form id="formJoinCode" class="ce-form-stack">
-      <label for="inpJoinCode" class="ce-field-label">Shared Quiz Code, Subject Code, or Study Group Code</label>
-      <input id="inpJoinCode" class="ce-search-field" placeholder="e.g. IMQ11103, bytex.work/quiz/ABC123, or GRP-8492" required autofocus />
+      <label for="inpJoinCode" class="ce-field-label">Quiz Share Code, Subject Code, or Study Group Code</label>
+      <input id="inpJoinCode" class="ce-search-field" placeholder="e.g. IMQ11103, qz_abc123, or GRP-8492" required autofocus />
       <div id="joinCodeFeedback" class="ce-form-msg" aria-live="polite"></div>
       <div class="ce-dialog-actions">
         <button type="button" class="ce-btn-secondary" data-close-dialog="joinCodeDialog">Cancel</button>
-        <button type="submit" class="ce-btn-primary">Open Now</button>
+        <button type="submit" class="ce-btn-3d ce-btn-3d-primary">Open Now</button>
       </div>
     </form>
   </dialog>
 
-  <!-- 4. CloudeX Account & Hugging Face Sync Dialog -->
+  <!-- 6. CloudeX Account & Hugging Face Sync Dialog -->
   <dialog class="ce-dialog" id="authDialog" closedby="any" aria-labelledby="authDialogTitle">
     <div class="ce-dialog-head">
       <div>
         <h1 class="ce-dialog-h1" id="authDialogTitle">CloudeX Account &amp; Cloud Sync</h1>
-        <p class="ce-sec-sub">Sign in with the same CloudeX account used in the Android app to sync XP, streaks, and 5-round mastery.</p>
+        <p class="ce-sec-sub">Use the same CloudeX account as the Android app to sync XP, streaks, and 5-round mastery.</p>
       </div>
-      <button type="button" class="ce-icon-btn" data-close-dialog="authDialog" aria-label="Close account dialog">
+      <button type="button" class="ce-square-btn" data-close-dialog="authDialog" aria-label="Close account dialog">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div id="authDialogBody"></div>
   </dialog>
 
-  <!-- 5. Ask AI Teacher Assistant Dialog -->
+  <!-- 7. Ask AI Teacher Assistant Dialog -->
   <dialog class="ce-dialog ce-dialog-wide" id="aiTeacherDialog" closedby="any" aria-labelledby="aiTeacherTitle">
     <div class="ce-dialog-head">
       <div>
@@ -696,36 +848,36 @@
         <h1 class="ce-dialog-h1" id="aiTeacherTitle">Ask AI Teacher</h1>
         <div class="ce-sec-sub" id="aiTeacherContextSub">Step-by-step bilingual academic tutor</div>
       </div>
-      <button type="button" class="ce-icon-btn" data-close-dialog="aiTeacherDialog" aria-label="Close AI Teacher">
+      <button type="button" class="ce-square-btn" data-close-dialog="aiTeacherDialog" aria-label="Close AI Teacher">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="ce-chips" id="aiTeacherQuickChips">
-      <button type="button" class="ce-chip" data-ai-preset="Explain this subtopic from zero basics using a clear everyday analogy and step-by-step equations.">Explain From Zero Basics</button>
-      <button type="button" class="ce-chip" data-ai-preset="Give me one new worked example with given values, formula selection, substitution, calculation, and verification.">Extra Worked Example</button>
-      <button type="button" class="ce-chip" data-ai-preset="What are the top 3 exam mistakes students make on this topic and how do I avoid them?">Common Exam Mistakes</button>
+      <button type="button" class="ce-chip ce-chip-sm" data-ai-preset="Explain this subtopic from zero basics using a clear everyday analogy and step-by-step equations.">Zero Basics</button>
+      <button type="button" class="ce-chip ce-chip-sm" data-ai-preset="Give me one new worked example with given values, formula selection, substitution, calculation, and verification.">Worked Example</button>
+      <button type="button" class="ce-chip ce-chip-sm" data-ai-preset="What are the top 3 exam mistakes students make on this topic and how do I avoid them?">Common Mistakes</button>
     </div>
     <form id="formAiTeacher" class="ce-form-row">
       <label for="inpAiTeacherQ" class="ce-sr-only">Your question for AI Teacher</label>
       <input id="inpAiTeacherQ" class="ce-search-field" style="margin:0;flex:1;" placeholder="Ask any question about this topic or formula..." required />
-      <button type="submit" class="ce-btn-primary" id="btnAskAiSubmit">Ask</button>
+      <button type="submit" class="ce-btn-3d ce-btn-3d-primary" id="btnAskAiSubmit">Ask</button>
     </form>
     <div id="aiTeacherOutput" class="ce-ai-output" aria-live="polite">Select a quick prompt above or type your own question.</div>
   </dialog>
 
-  <!-- 6. BTX Package Import & Auto-Heal Validator Dialog -->
+  <!-- 8. BTX Package Import & Auto-Heal Validator Dialog -->
   <dialog class="ce-dialog ce-dialog-wide" id="btxImportDialog" closedby="any" aria-labelledby="btxImportTitle">
     <div class="ce-dialog-head">
       <div>
         <div class="ce-eyebrow-status">BTX v1.0 VALIDATION ENGINE 2.0</div>
         <h1 class="ce-dialog-h1" id="btxImportTitle">Import .btx / .zip / .json Course</h1>
       </div>
-      <button type="button" class="ce-icon-btn" data-close-dialog="btxImportDialog" aria-label="Close BTX importer">
+      <button type="button" class="ce-square-btn" data-close-dialog="btxImportDialog" aria-label="Close BTX importer">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="ce-btx-dropzone" id="btxDropzone">
-      <label for="inpBtxFile" class="ce-field-label" style="cursor:pointer;">Select a <code>.btx</code>, <code>.zip</code>, or <code>course.json</code> package generated by any AI</label>
+      <label for="inpBtxFile" class="ce-field-label">Select a <code>.btx</code>, <code>.zip</code>, or <code>course.json</code> package generated by any AI</label>
       <input type="file" id="inpBtxFile" accept=".btx,.zip,.json,application/zip,application/json" />
       <div class="ce-sec-sub" style="margin-top:8px;">Or paste raw BTX <code>course.json</code> text below for instant auto-heal and validation:</div>
       <label for="inpBtxRawJson" class="ce-sr-only">Raw BTX JSON input</label>
@@ -737,7 +889,7 @@
     <div id="btxInspectionReport" aria-live="polite"></div>
   </dialog>
 
-  <!-- 7. Official CloudeX BTX Creator Prompt v7.3.3 Dialog -->
+  <!-- 9. Official CloudeX BTX Creator Prompt v7.3.3 Dialog -->
   <dialog class="ce-dialog ce-dialog-wide" id="btxPromptDialog" closedby="any" aria-labelledby="btxPromptTitle">
     <div class="ce-dialog-head">
       <div>
@@ -745,23 +897,23 @@
         <h1 class="ce-dialog-h1" id="btxPromptTitle">Official CloudeX BTX Creator Prompt v7.3.3</h1>
         <p class="ce-sec-sub">Compatible with ChatGPT, Gemini, Claude, NotebookLM, DeepSeek, Qwen, and Grok.</p>
       </div>
-      <button type="button" class="ce-icon-btn" data-close-dialog="btxPromptDialog" aria-label="Close BTX prompt viewer">
+      <button type="button" class="ce-square-btn" data-close-dialog="btxPromptDialog" aria-label="Close BTX prompt viewer">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="ce-dialog-actions" style="justify-content:flex-start;margin-bottom:10px;">
-      <button type="button" class="ce-btn-primary" id="btnCopyFullPromptModal">Copy Full v7.3.3 Prompt</button>
+      <button type="button" class="ce-btn-3d ce-btn-3d-primary" id="btnCopyFullPromptModal">Copy Full v7.3.3 Prompt</button>
       <button type="button" class="ce-btn-secondary" id="btnDownloadPromptTxt">Download .txt</button>
     </div>
     <label for="txtBtxPromptFull" class="ce-sr-only">BTX Creator Prompt v7.3.3 full specification</label>
     <textarea id="txtBtxPromptFull" class="ce-textarea ce-mono" rows="14" readonly>Loading Official CloudeX BTX Creator Prompt v7.3.3...</textarea>
   </dialog>
 
-  <!-- 8. Unified Global Search Dialog (Ctrl+K / ?q=...) -->
+  <!-- 10. Unified Global Search Dialog (Ctrl+K / ?q=...) -->
   <dialog class="ce-dialog ce-dialog-wide" id="globalSearchDialog" closedby="any" aria-labelledby="globalSearchTitle">
     <div class="ce-dialog-head">
       <h1 class="ce-dialog-h1" id="globalSearchTitle">Search Cloudearn</h1>
-      <button type="button" class="ce-icon-btn" data-close-dialog="globalSearchDialog" aria-label="Close search">
+      <button type="button" class="ce-square-btn" data-close-dialog="globalSearchDialog" aria-label="Close search">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -770,17 +922,31 @@
     <div id="globalSearchResults" class="ce-search-results" aria-live="polite"></div>
   </dialog>
 
-  <!-- 9. Scientific Calculator Dialog -->
+  <!-- 11. Scientific Calculator Dialog -->
   <dialog class="ce-dialog ce-dialog-narrow" id="calcDialog" closedby="any" aria-labelledby="calcDialogTitle">
     <div class="ce-dialog-head">
       <h1 class="ce-dialog-h1" id="calcDialogTitle">Scientific Calculator</h1>
-      <button type="button" class="ce-icon-btn" data-close-dialog="calcDialog" aria-label="Close calculator">
+      <button type="button" class="ce-square-btn" data-close-dialog="calcDialog" aria-label="Close calculator">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <label for="calcDisplay" class="ce-sr-only">Calculator expression and result</label>
     <input class="ce-search-field ce-calc-display" id="calcDisplay" placeholder="0" />
     <div id="calcKeys" class="ce-calc-grid"></div>
+  </dialog>
+
+  <!-- 12. Dynamic Utility Sheet (Config Sliders, Duel Arena, Audio Podcast, Video Study, Flashcards, Mistake Clinic, Analytics, Community, Source Files, Edit Profile, Reset Confirm) -->
+  <dialog class="ce-dialog ce-dialog-wide" id="utilityDialog" closedby="any" aria-labelledby="utilityDialogTitle">
+    <div class="ce-dialog-head">
+      <div>
+        <div class="ce-eyebrow-status" id="utilityDialogEyebrow">CLOUDEARN</div>
+        <h1 class="ce-dialog-h1" id="utilityDialogTitle">Workspace</h1>
+      </div>
+      <button type="button" class="ce-square-btn" data-close-dialog="utilityDialog" aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="utilityDialogBody"></div>
   </dialog>
 </body>
 </html>
